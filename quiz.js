@@ -186,12 +186,77 @@ window.yrPuzzle=function(el){
  pickImg()};
 })();
 ;(function(){
-const G=[{id:'quiz',t:'مسابقة الكتاب المقدس',d:'١٠ أسئلة، تختار مستواك، ومعاك مساعدتين',ic:'؟'},{id:'puz',t:'ترتيب الصور',d:'رتّب القطع وكمّل الصورة، ١٠ صور و٥ مستويات',ic:'▦'}];
+const N='#1c3a63',G='#c9a24a',R='#a33a2a';
+const sv=b=>'<svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" stroke="'+N+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+b+'</svg>';
+const IC=[
+ ['الصليب',sv('<polygon points="19,4 29,4 29,19 44,19 44,29 29,29 29,44 19,44 19,29 4,29 4,19 19,19" fill="'+G+'"/><circle cx="24" cy="24" r="3" fill="'+N+'"/>')],
+ ['الصليب القبطي',sv('<circle cx="24" cy="24" r="20"/><path d="M24 8v32M8 24h32" stroke-width="3.4"/><path d="M20 8h8M20 40h8M8 20v8M40 20v8" stroke="'+G+'" stroke-width="3"/><circle cx="24" cy="24" r="4" fill="'+G+'"/>')],
+ ['الحمامة',sv('<ellipse cx="26" cy="29" rx="14" ry="7.5" transform="rotate(-18 26 29)" fill="#fff"/><circle cx="37" cy="19" r="5" fill="#fff"/><path d="M41.5 18.5l4.5 1.8-4.5 1.8"/><circle cx="38" cy="18" r="1.1" fill="'+N+'"/><path d="M13 33L3 39l11-1 5-4" fill="#fff"/><path d="M26 25C22 14 15 9 7 9c1 9 6 15 15 19z" fill="#e8f1f8"/><path d="M46 20.3c3 1 4 3 4 5" stroke="'+G+'"/>')],
+ ['السمكة',sv('<path d="M5 24c8-13 24-13 31 0-7 13-23 13-31 0z" fill="#d9ecf5"/><path d="M36 24l8-9v18z" fill="'+G+'"/><circle cx="14" cy="22" r="1.6" fill="'+N+'"/><path d="M22 14c3 6 3 14 0 20" stroke="'+G+'"/>')],
+ ['الكأس',sv('<path d="M12 7h24c0 11-4 18-12 18S12 18 12 7z" fill="'+G+'"/><path d="M24 25v13M17 42h14M19 38h10"/><path d="M24 11v8M20 15h8" stroke="'+N+'" stroke-width="2"/>')],
+ ['الصينية',sv('<circle cx="24" cy="21" r="16" fill="#f3e3b0"/><path d="M24 10v22M13 21h22" stroke-width="3"/><path d="M14 40h20M24 37v3"/>')],
+ ['المجمرة',sv('<circle cx="24" cy="5" r="2.6" fill="'+G+'"/><path d="M24 8L12 24M24 8l12 16"/><path d="M8 24h32c0 10-7 17-16 17S8 34 8 24z" fill="'+G+'"/><path d="M20 45h8"/>')],
+ ['الكنيسة',sv('<path d="M8 43V26h32v17z" fill="#f3e3b0"/><path d="M12 26a12 12 0 0 1 24 0" fill="'+G+'"/><path d="M24 4v8M20.5 7.5h7"/><path d="M20 43v-8a4 4 0 0 1 8 0v8"/>')],
+ ['الإنجيل',sv('<rect x="9" y="6" width="30" height="36" rx="3" fill="'+R+'"/><path d="M24 14v20M16 21h16" stroke="'+G+'" stroke-width="3.2"/><path d="M13 6v36" stroke="'+G+'"/>')],
+ ['الشمعة',sv('<rect x="18" y="20" width="12" height="22" rx="2" fill="#fff8e6"/><path d="M24 5c5 6 5 10 0 12-5-2-5-6 0-12z" fill="'+G+'"/><path d="M14 42h20"/>')],
+ ['العنب',sv('<path d="M24 5v6c4 0 7-2 9-4" stroke="#4a7a3a"/><g fill="#7b4aa0"><circle cx="16" cy="18" r="5"/><circle cx="26" cy="18" r="5"/><circle cx="35" cy="18" r="5"/><circle cx="21" cy="27" r="5"/><circle cx="31" cy="27" r="5"/><circle cx="26" cy="36" r="5"/></g>')],
+ ['الخبز',sv('<path d="M5 27c0-10 8-15 19-15s19 5 19 15c0 6-5 10-19 10S5 33 5 27z" fill="#e8c27a"/><path d="M24 17v14M18 23h12" stroke="'+R+'" stroke-width="3"/>')],
+ ['سعف النخل',sv('<path d="M24 44V22" stroke="#6b4a1f"/><path d="M24 26C18 24 12 18 9 9c9 0 15 6 15 17zM24 26c6-2 12-8 15-17-9 0-15 6-15 17zM24 20c-5-4-5-11 0-16 5 5 5 12 0 16z" fill="#6ab04c"/>')],
+ ['نجمة بيت لحم',sv('<polygon points="24,3 29,17 44,17 32,27 36,43 24,33 12,43 16,27 4,17 19,17" fill="'+G+'"/>')],
+ ['التاج',sv('<path d="M6 37L8 14l10 11 6-15 6 15 10-11 2 23z" fill="'+G+'"/><circle cx="8" cy="12" r="2.4" fill="'+R+'"/><circle cx="24" cy="8" r="2.4" fill="'+R+'"/><circle cx="40" cy="12" r="2.4" fill="'+R+'"/>')]
+];
+const LV=[[2,2],[2,3],[2,4],[3,4],[4,4],[4,5],[4,6],[5,6]];
+const cfg=k=>LV[Math.min(k,LV.length)-1],dly=k=>k<=LV.length?900:Math.max(400,900-(k-LV.length)*35),PG=12;
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const css='.mm .cd .b svg{stroke:#1c3a63;stroke-width:2.4;fill:none}.mm{width:100%;box-sizing:border-box;direction:rtl;text-align:center;color:#1c3a63;padding:4px 0}.mm h3{margin:4px 0 10px;font-size:17px}.mm .ls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;box-sizing:border-box}.mm .lb{position:relative;aspect-ratio:1;border:2px solid #d4a84b;border-radius:14px;background:linear-gradient(160deg,#1f2f7a,#0a0f33);color:#ffd873;font:inherit;font-size:22px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.mm .lb small{font-size:11px;color:#fff;font-weight:400}.mm .lb.lk{background:#e6dcc0;border-color:#d9cba4;color:#a89a74;cursor:default}.mm .lb .st{font-size:11px;color:#f3cf6b;letter-spacing:1px}.mm .nt{font-size:13px;color:#7a6a45;margin:12px 0 4px}.mm .bar{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0;flex-wrap:wrap}.mm .bn{padding:8px 14px;border:1px solid #d4a84b;border-radius:18px;background:#fff8e6;color:#1c3a63;font:inherit;font-size:13px;cursor:pointer}.mm .mv{font-size:13px;color:#7a6a45}.mm .bd{direction:ltr;position:relative;margin:8px auto;width:100%;display:grid;gap:8px;padding:8px;border-radius:12px;background:#0a0f33;border:3px solid #d4a84b;box-sizing:border-box}.mm .cd{position:relative;aspect-ratio:1;perspective:500px;cursor:pointer}.mm .cd>div{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .35s;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.mm .cd .f{background:linear-gradient(160deg,#2a3c95,#141a52);border:2px solid #d4a84b;color:#f3cf6b;font:700 clamp(18px,6vw,30px) serif}.mm .cd .b{background:#fffdf6;border:2px solid #d4a84b;transform:rotateY(180deg);padding:12%}.mm .cd.on .f{transform:rotateY(180deg)}.mm .cd.on .b{transform:rotateY(0)}.mm .cd.ok .b{background:#f1fbe8;border-color:#6bd36b}.mm .win{margin:10px 0;padding:16px;border-radius:16px;background:linear-gradient(160deg,#1f2f7a,#0a0f33);color:#ffd873}.mm .win h2{margin:4px 0;font-size:22px}.mm .win p{color:#fff;margin:6px 0 4px}.mm .win .stars{font-size:28px;margin:4px 0 10px;letter-spacing:4px}.mm .win button{margin:4px;padding:10px 18px;border-radius:20px;border:2px solid #f3cf6b;background:#ffd873;color:#14186e;font:inherit;font-weight:800;cursor:pointer}';
+const load=()=>{try{const o=JSON.parse(localStorage.yrmem||'{}');return{u:Math.max(1,+o.u||1),s:o.s||{}}}catch(e){return{u:1,s:{}}}};
+const save=p=>{try{localStorage.yrmem=JSON.stringify(p)}catch(e){}};
+window.yrMemory=function(el){
+ if(!document.getElementById('yrmmcss')){const s=document.createElement('style');s.id='yrmmcss';s.textContent=css;document.head.appendChild(s)}
+ const S=()=>window.yrSND||{play(){},unlock(){},toggle(){return 0},mute:0};
+ const root=()=>{el.innerHTML='<div class="mm"></div>';return el.firstChild};
+ const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+ let pg=-1;
+ function menu(){const r=root(),p=load();if(pg<0)pg=Math.floor((p.u-1)/PG);const f=pg*PG+1;
+  let h='<h3>اختار المستوى</h3><button class="bn" id="cn" style="width:100%;padding:12px;margin:0 0 12px;font-weight:800;font-size:16px;background:#ffd873;border:2px solid #f3cf6b;color:#14186e">كمّل من المستوى '+ar(p.u)+'</button><div class="ls">';
+  for(let k=f;k<f+PG;k++){const lk=k>p.u,st=p.s[k]||0,pr=cfg(k)[0]*cfg(k)[1]/2;h+='<button class="lb'+(lk?' lk':'')+'" data-l="'+k+'">'+(lk?'🔒':ar(k))+'<small>'+(lk?'':ar(pr)+' أزواج')+'</small><span class="st">'+(st?stars(st):'')+'</span></button>'}
+  h+='</div><div class="bar" style="margin-top:12px"><button class="bn" id="pv"'+(pg<=0?' disabled style="opacity:.4"':'')+'>→ السابق</button><span class="mv">'+ar(f)+' - '+ar(f+PG-1)+'</span><button class="bn" id="nx2">التالي ←</button></div><p class="nt">المستويات مالهاش نهاية، وكل مستوى بيفتح لما تخلص اللي قبله</p>';
+  r.innerHTML=h;
+  r.querySelectorAll('.lb:not(.lk)').forEach(b=>b.onclick=()=>{S().unlock();S().play('tap');play(+b.dataset.l)});
+  r.querySelector('#cn').onclick=()=>{S().unlock();S().play('tap');play(p.u)};
+  r.querySelector('#pv').onclick=()=>{if(pg>0){pg--;menu()}};r.querySelector('#nx2').onclick=()=>{pg++;menu()}}
+ function play(k){const [c,rw]=cfg(k),n=c*rw,pr=n/2,r=root();pg=Math.floor((k-1)/PG);
+  const idx=[...Array(IC.length).keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  const cards=[];idx.slice(0,pr).forEach(i=>{cards.push(i,i)});for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+  let open=[],mv=0,miss=0,found=0,lock=0;
+  const w=c>=5?'100%':c===4?'92%':'84%';
+  r.innerHTML='<div class="bar"><b>المستوى '+ar(k)+'</b><span class="mv" id="mv">الحركات: ٠</span><button class="bn" id="mu"></button></div><div class="bd" id="bd" style="grid-template-columns:repeat('+c+',1fr);max-width:'+Math.min(c*100,360)+'px"></div><div class="bar"><button class="bn" id="lv">المستويات</button><button class="bn" id="rs">ابدأ من جديد</button></div>';
+  const bd=r.querySelector('#bd'),mu=r.querySelector('#mu');
+  const ic=()=>mu.textContent=S().mute?'🔇 الصوت':'🔊 الصوت';ic();mu.onclick=()=>{S().toggle();ic()};
+  cards.forEach((v,i)=>{const d=document.createElement('div');d.className='cd';d.innerHTML='<div class="f">✝</div><div class="b">'+IC[v][1]+'</div>';d.onclick=()=>tap(i,d);bd.appendChild(d)});
+  const els=[...bd.children];
+  function tap(i,d){if(lock||d.classList.contains('on'))return;S().unlock();d.classList.add('on');S().play('tap');open.push(i);
+   if(open.length<2)return;mv++;r.querySelector('#mv').textContent='الحركات: '+ar(mv);
+   const [a,b]=open;open=[];
+   if(cards[a]===cards[b]){found++;els[a].classList.add('ok');els[b].classList.add('ok');setTimeout(()=>S().play('ok'),200);if(found===pr)setTimeout(win,600)}
+   else{miss++;lock=1;setTimeout(()=>S().play('soft'),200);setTimeout(()=>{els[a].classList.remove('on');els[b].classList.remove('on');lock=0},dly(k))}}
+  function win(){S().play('end');try{window.yrCel(bd)}catch(e){}
+   const st=miss<=Math.ceil(pr*.5)?3:miss<=Math.ceil(pr*1.2)?2:1,p=load();p.s[k]=Math.max(p.s[k]||0,st);let nx=0;if(p.u<=k){p.u=k+1;nx=1}save(p);
+   const wn=document.createElement('div');wn.className='win';
+   wn.innerHTML='<h2>★ برافو، أحسنت! ★</h2><div class="stars">'+stars(st)+'</div><p>خلصت في '+ar(mv)+' حركة، وغلطت '+ar(miss)+' مرة</p>'+(nx?'<p>اتفتح المستوى '+ar(k+1)+'</p>':'')+'<button id="nx">المستوى التالي</button>'+'<button id="ag">العب تاني</button>';
+   r.insertBefore(wn,r.querySelector('.bar:last-child'));
+   wn.querySelector('#nx').onclick=()=>play(k+1);wn.querySelector('#ag').onclick=()=>play(k)}
+  r.querySelector('#lv').onclick=menu;r.querySelector('#rs').onclick=()=>play(k)}
+ menu()};
+})();
+
+;(function(){
+const G=[{id:'quiz',t:'مسابقة الكتاب المقدس',d:'١٠ أسئلة، تختار مستواك، ومعاك مساعدتين',ic:'؟'},{id:'puz',t:'ترتيب الصور',d:'رتّب القطع وكمّل الصورة، ١٠ صور و٥ مستويات',ic:'▦'},{id:'mem',t:'الصور المتشابهة',d:'دوّر على كل صورتين متشابهتين، مستويات بلا نهاية وبتكمّل من مستواك',ic:'✝'}];
 const css='.gl{padding:14px 16px 90px;direction:rtl}.gl h3{margin:6px 4px 12px;color:#1c3a63;font-size:16px}.gl .gc{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px;border:2px solid #d4a84b;border-radius:16px;background:linear-gradient(160deg,#1f2f7a,#0a0f33);color:#fff;font:inherit;text-align:right;cursor:pointer}.gl .gc i{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #f3cf6b;display:flex;align-items:center;justify-content:center;font:700 28px serif;color:#f3cf6b;font-style:normal}.gl .gc b{display:block;font-size:16px;color:#f3cf6b}.gl .gc span{font-size:12.5px;opacity:.85}.gl .gc.soon{background:#efe8d6;color:#7a6a45;border-color:#d9cba4;cursor:default}.gl .gc.soon b{color:#7a6a45}.gl .bk{display:inline-block;margin:0 0 10px;padding:7px 14px;border:1px solid #d4a84b;border-radius:18px;background:#fff8e6;color:#1c3a63;font:inherit;font-size:13px;cursor:pointer}';
 window.yrGames=function(el){
  if(!document.getElementById('yrgcss')){const s=document.createElement('style');s.id='yrgcss';s.textContent=css;document.head.appendChild(s)}
  function list(){el.innerHTML='<div class="gl"><h3>اختار لعبة</h3>'+G.map(g=>'<button class="gc" data-g="'+g.id+'"><i>'+g.ic+'</i><div><b>'+g.t+'</b><span>'+g.d+'</span></div></button>').join('')+'<div class="gc soon"><i>+</i><div><b>ألعاب جديدة</b><span>قريبا</span></div></div></div>';
-  el.querySelector('[data-g=quiz]').onclick=()=>game('yrQuiz');el.querySelector('[data-g=puz]').onclick=()=>game('yrPuzzle')}
+  el.querySelector('[data-g=quiz]').onclick=()=>game('yrQuiz');el.querySelector('[data-g=puz]').onclick=()=>game('yrPuzzle');el.querySelector('[data-g=mem]').onclick=()=>game('yrMemory')}
  function game(f){el.innerHTML='<div class="gl"><button class="bk" id="gbk">← كل الألعاب</button><div id="gq"></div></div>';el.querySelector('#gbk').onclick=list;window[f](el.querySelector('#gq'))}
  list()};
 })();
