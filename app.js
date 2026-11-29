@@ -236,7 +236,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v132';
+const APPV='v133';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
@@ -261,12 +261,12 @@ function cfClose(){clearTimeout(window.cfT);const m=document.getElementById('cfm
 const OSID='d4afa55f-eb6b-4ffc-8b70-f685c132edf9';
 function osLoad(){if(window.__osp)return window.__osp;return window.__osp=new Promise(res=>{window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OS){await OS.init({appId:OSID,serviceWorkerPath:'push/onesignal/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/push/onesignal/'},autoResubscribe:true});res(OS)});const x=document.createElement('script');x.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';x.defer=true;document.head.appendChild(x)})}
 function vodTags(OS,h){try{h=+h;if(!(h>=0&&h<24))h=9;const off=-new Date().getTimezoneOffset()/60,u=((Math.ceil(h-off)%24)+24)%24;OS.User.addTags({vh:String(h),vu:String(u)})}catch(x){}}
-const VODPICK=false;
+const VODPICK=true;
 function vodOpts(){const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);let o='';for(let h=5;h<=23;h++){const p=h<12?'صباحًا':'مساءً',x=h%12||12;o+='<option value="'+h+'"'+(h===9?' selected':'')+'>'+ar(x)+':٠٠ '+p+'</option>'}return o}
 function vodAsk(T){try{
  T=T||{};if(document.getElementById('vodpop'))return;
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,can='Notification'in window&&'serviceWorker'in navigator&&'PushManager'in window;
- if(!T.force){if(localStorage.vodOn==='1'){setTimeout(()=>osLoad().then(OS=>{if(VODPICK)vodTags(OS,localStorage.vodH||9)}),12000);return}
+ if(!T.force){if(localStorage.vodOn==='1'){setTimeout(()=>osLoad().then(OS=>{if(VODPICK&&localStorage.vodH)vodTags(OS,localStorage.vodH)}),12000);return}
   const n=+localStorage.vodN||0,last=+localStorage.vodNo||0;if(last&&Date.now()-last<(n>1?30:7)*864e5)return;
   if(can&&Notification.permission!=='default')return;if(sessionStorage.vodS)return}
  let hint=!!T.hint;if(!hint&&!can){if(ios&&!sa)hint=true;else return}
