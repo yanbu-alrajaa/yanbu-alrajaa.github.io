@@ -236,7 +236,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v131';
+const APPV='v132';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
@@ -260,17 +260,21 @@ function cfClose(){clearTimeout(window.cfT);const m=document.getElementById('cfm
 
 const OSID='d4afa55f-eb6b-4ffc-8b70-f685c132edf9';
 function osLoad(){if(window.__osp)return window.__osp;return window.__osp=new Promise(res=>{window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OS){await OS.init({appId:OSID,serviceWorkerPath:'push/onesignal/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/push/onesignal/'},autoResubscribe:true});res(OS)});const x=document.createElement('script');x.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';x.defer=true;document.head.appendChild(x)})}
-function vodAsk(){try{
- if(document.getElementById('vodpop'))return;
+function vodTags(OS,h){try{h=+h;if(!(h>=0&&h<24))h=9;const off=-new Date().getTimezoneOffset()/60,u=((Math.ceil(h-off)%24)+24)%24;OS.User.addTags({vh:String(h),vu:String(u)})}catch(x){}}
+const VODPICK=false;
+function vodOpts(){const ar=x=>String(x).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);let o='';for(let h=5;h<=23;h++){const p=h<12?'صباحًا':'مساءً',x=h%12||12;o+='<option value="'+h+'"'+(h===9?' selected':'')+'>'+ar(x)+':٠٠ '+p+'</option>'}return o}
+function vodAsk(T){try{
+ T=T||{};if(document.getElementById('vodpop'))return;
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches,can='Notification'in window&&'serviceWorker'in navigator&&'PushManager'in window;
- if(localStorage.vodOn==='1'){setTimeout(osLoad,12000);return}if((localStorage.vodNo&&Date.now()-(+localStorage.vodNo)<6048e5))return;
- if(can&&Notification.permission!=='default')return;
- let hint=false;if(!can){if(ios&&!sa)hint=true;else return}
- const e=document.createElement('div');e.id='vodpop';e.style.cssText='position:fixed;inset:0;z-index:50;background:#0008;display:flex;align-items:center;justify-content:center;padding:28px';
- e.innerHTML=`<div style="background:var(--bg,#f8f4e8);border:3px solid var(--gold,#c9a24a);border-radius:22px;padding:24px 20px;text-align:center;color:var(--navy,#1d3b66);max-width:360px;width:100%;box-shadow:0 10px 40px #0007"><h3 style="margin:0 0 10px;font-size:22px">تنبيه آية اليوم</h3><p style="margin:0 0 18px;font-size:17px;line-height:1.8;color:#333">${hint?'عشان توصلك آية اليوم كل يوم: أضف التطبيق للشاشة الرئيسية (زر المشاركة ثم إضافة إلى الشاشة الرئيسية) وافتحه من الأيقونة.':'تحب توصلك آية اليوم كل يوم الساعة ٩ صباحًا؟'}</p><button id="vy" style="display:block;width:100%;background:var(--navy,#1d3b66);color:#fff6dc;border:0;border-radius:14px;padding:12px;font:inherit;font-size:18px;font-weight:700;margin-bottom:10px">${hint?'تمام':'أيوه، فعّل التنبيهات'}</button>${hint?'':'<button id="vn" style="background:none;border:0;color:#6b6b6b;font:inherit;font-size:16px;padding:6px">مش دلوقتي</button>'}</div>`;
- document.body.appendChild(e);
- const close=()=>e.remove(),no=()=>{localStorage.vodNo=Date.now();close()};
- e.querySelector('#vy').onclick=async()=>{if(hint){no();return}close();try{const OS=await osLoad();await OS.Notifications.requestPermission();if(OS.Notifications.permission){await OS.User.PushSubscription.optIn();localStorage.vodOn='1'}}catch(x){}};
- const n=e.querySelector('#vn');if(n)n.onclick=no;
+ if(!T.force){if(localStorage.vodOn==='1'){setTimeout(()=>osLoad().then(OS=>{if(VODPICK)vodTags(OS,localStorage.vodH||9)}),12000);return}
+  const n=+localStorage.vodN||0,last=+localStorage.vodNo||0;if(last&&Date.now()-last<(n>1?30:7)*864e5)return;
+  if(can&&Notification.permission!=='default')return;if(sessionStorage.vodS)return}
+ let hint=!!T.hint;if(!hint&&!can){if(ios&&!sa)hint=true;else return}
+ if(!document.getElementById('vodcss')){const s=document.createElement('style');s.id='vodcss';s.textContent='@keyframes vodUp{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}#vodpop{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 12px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}#vodpop .vb{pointer-events:auto;width:100%;max-width:420px;background:var(--card,#fffdf6);border:2px solid var(--gold,#c9a24a);border-radius:22px;padding:16px 16px 12px;text-align:center;color:var(--navy,#1d3f66);box-shadow:0 10px 34px #0006;animation:vodUp .45s ease-out;position:relative}#vodpop .vi{width:46px;height:46px;margin:-34px auto 6px;border-radius:50%;background:var(--navy,#1d3f66);color:#f6d98a;border:2px solid var(--gold,#c9a24a);display:flex;align-items:center;justify-content:center;font-size:24px}#vodpop h3{margin:0 0 6px;font-size:19px}#vodpop p{margin:0 0 12px;font-size:15.5px;line-height:1.75;color:var(--ink,#4a3410)}#vodpop .vr{display:flex;gap:8px}#vodpop button{font:inherit;font-size:16.5px;border-radius:13px;padding:11px 8px;cursor:pointer}#vodpop #vy{flex:2;background:var(--navy,#1d3f66);color:#fff6dc;border:0;font-weight:700}#vodpop #vn{flex:1;background:none;border:1.5px solid var(--line,#d9c391);color:var(--soft,#7a6a4a)}#vodpop .vtm{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;font-size:15.5px;color:var(--ink,#4a3410)}#vodpop select{font:inherit;font-size:16px;color:var(--navy,#1d3f66);background:#fff;border:1.5px solid var(--gold,#c9a24a);border-radius:10px;padding:6px 8px}#vodpop .vs{text-align:right;background:#f3ecd6;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:14.5px;line-height:1.9;color:var(--ink,#4a3410)}';document.head.appendChild(s)}
+ const e=document.createElement('div');e.id='vodpop';
+ e.innerHTML='<div class="vb" role="dialog" aria-label="تنبيه آية اليوم"><div class="vi">🔔</div><h3>فعّل التنبيهات لآية كل يوم</h3>'+(hint?'<p>عشان توصلك آية اليوم الساعة ٩ الصبح، لازم التطبيق يكون على الشاشة الرئيسية:</p><div class="vs">١) اضغط زر المشاركة <b>⬆︎</b> في Safari<br>٢) اختار «إضافة إلى الشاشة الرئيسية»<br>٣) افتح التطبيق من الأيقونة وفعّل التنبيهات</div><div class="vr"><button id="vy">تمام، فهمت</button></div>':'<p>'+(VODPICK?'آية جميلة توصلك كل يوم في الوقت اللي يناسبك. تقدر تغيّره أو تقفلها في أي وقت.':'آية جميلة توصلك كل يوم الساعة ٩ الصبح. تقدر تقفلها في أي وقت.')+'</p>'+(VODPICK?'<div class="vtm"><label for="vh">الساعة</label><select id="vh">'+vodOpts()+'</select></div>':'')+'<div class="vr"><button id="vy">فعّل الآن</button><button id="vn">لاحقًا</button></div>')+'</div>';
+ setTimeout(()=>{if(document.getElementById('vodpop'))return;document.body.appendChild(e);sessionStorage.vodS=1},T.force?0:4000);
+ const close=()=>e.remove(),no=()=>{localStorage.vodNo=Date.now();localStorage.vodN=(+localStorage.vodN||0)+1;close()};
+ e.addEventListener('click',async ev=>{const id=ev.target.id;if(id==='vn'||(id==='vy'&&hint)){if(!T.force)no();else close();return}if(id!=='vy')return;close();try{const OS=await osLoad();await OS.Notifications.requestPermission();if(OS.Notifications.permission){await OS.User.PushSubscription.optIn();localStorage.vodOn='1';const h=(e.querySelector('#vh')||{}).value||9;if(VODPICK)localStorage.vodH=h;if(VODPICK)vodTags(OS,h)}else no()}catch(x){}});
 }catch(x){}}
 
