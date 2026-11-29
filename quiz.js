@@ -1,4 +1,36 @@
 (function(){
+  function popper(host){const cv=document.createElement('canvas');const W=host.clientWidth,Hh=host.clientHeight,dp=Math.min(2,window.devicePixelRatio||1);cv.width=W*dp;cv.height=Hh*dp;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:8px';host.appendChild(cv);const x=cv.getContext('2d');x.scale(dp,dp);
+   const P=[],cols=['#ff4d6d','#ffd23f','#3bc9db','#69db7c','#b197fc','#ff922b','#ffffff','#f783ac'];let t0=performance.now(),fired=0;
+   function pop(sx,dir){for(let i=0;i<46;i++){const an=-Math.PI/2+dir*(0.15+Math.random()*0.75),sp=7+Math.random()*9,rib=i%3==0;P.push({x:sx,y:Hh+4,vx:Math.cos(an)*sp*dir*-1*-1*(dir>0?-1:1)*-1,vy:Math.sin(an)*sp,rib,c:cols[(Math.random()*cols.length)|0],w:5+Math.random()*6,h:3+Math.random()*3,r:Math.random()*6,vr:(Math.random()-.5)*.4,ph:Math.random()*6,tr:[]})}}
+   function fire(){pop(8,1);pop(W-8,-1)}
+   (function fr(now){const e=now-t0;x.clearRect(0,0,W,Hh);
+    while(fired<3&&e>fired*650){fire();fired++}
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.975;p.vy*=.985;p.r+=p.vr;p.ph+=.2;if(p.vy>3)p.vy=3;p.x+=Math.sin(p.ph)*.6;
+     if(p.rib){p.tr.push([p.x,p.y]);if(p.tr.length>14)p.tr.shift();x.strokeStyle=p.c;x.lineWidth=3;x.lineCap='round';x.beginPath();p.tr.forEach((q,k)=>{const o=Math.sin(k*.9+p.ph)*3;k?x.lineTo(q[0]+o,q[1]):x.moveTo(q[0]+o,q[1])});x.stroke()}
+     else{x.save();x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.abs(Math.cos(p.ph)));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+     if(p.y>Hh+30||e>7000)P.splice(i,1)}
+    if((e<7000&&P.length)||fired<3){if(cv.isConnected)requestAnimationFrame(fr)}else cv.remove()})(t0)}
+
+window.yrCel=function(host,st,top){st=st||window.__cs||['stars','trophy','balloons','poppers'][Math.floor(Math.random()*4)];top=top||42;if(st=='poppers')return popper(host);const W=host.clientWidth,H=host.clientHeight,dp=Math.min(2,devicePixelRatio||1);
+ const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:8px;z-index:5';host.appendChild(wrap);
+ const cv=document.createElement('canvas');cv.width=W*dp;cv.height=H*dp;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%';wrap.appendChild(cv);const x=cv.getContext('2d');x.scale(dp,dp);
+ const t0=performance.now(),D=7500,P=[];
+ function star(cx,cy,r,rot){x.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath()}
+ if(st=='trophy'){const ry=document.createElement('div');ry.style.cssText='position:absolute;left:50%;top:'+top+'%;width:'+Math.max(W,H)*1.6+'px;height:'+Math.max(W,H)*1.6+'px;margin:-'+Math.max(W,H)*.8+'px 0 0 -'+Math.max(W,H)*.8+'px;background:repeating-conic-gradient(from 0deg,rgba(255,222,110,.55) 0 7deg,rgba(255,222,110,0) 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:yrsp 9s linear infinite;opacity:0;transition:opacity .8s';wrap.appendChild(ry);requestAnimationFrame(()=>ry.style.opacity=1);
+  const tr=document.createElement('div');tr.style.cssText='position:absolute;left:50%;top:'+top+'%;width:150px;height:170px;margin:-85px 0 0 -75px;transform:scale(.1);transition:transform .9s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 0 22px #ffd54a)';
+  tr.innerHTML='<svg viewBox="0 0 100 114" width="150" height="170"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><path d="M26 8h48v30c0 18-11 30-24 30S26 56 26 38z" fill="url(#tg)"/><path d="M26 16H10c0 20 8 30 20 32M74 16h16c0 20-8 30-20 32" fill="none" stroke="url(#tg)" stroke-width="6" stroke-linecap="round"/><rect x="44" y="66" width="12" height="20" fill="url(#tg)"/><path d="M28 98c0-10 10-14 22-14s22 4 22 14z" fill="url(#tg)"/><rect x="24" y="98" width="52" height="10" rx="3" fill="#8a6508"/><path d="M50 18l4.5 9.5 10 1.2-7.4 6.9 2 10-9.1-5-9.1 5 2-10-7.4-6.9 10-1.2z" fill="#fff6c8"/></svg>';wrap.appendChild(tr);requestAnimationFrame(()=>tr.style.transform='scale('+(top<30?.72:1)+')');
+  if(!document.getElementById('yrspk')){const s=document.createElement('style');s.id='yrspk';s.textContent='@keyframes yrsp{to{transform:rotate(360deg)}}';document.head.appendChild(s)}
+  for(let i=0;i<40;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*4,ph:Math.random()*6,sp:.04+Math.random()*.06})}
+ if(st=='stars')for(let i=0;i<70;i++)P.push({x:Math.random()*W,y:-Math.random()*H*1.2,vy:1.6+Math.random()*2.4,r:6+Math.random()*10,rot:Math.random()*3,vr:(Math.random()-.5)*.1,c:['#ffd23f','#ffe27a','#f5b82e','#fff3b0'][i%4],ph:Math.random()*6});
+ if(st=='balloons')for(let i=0;i<16;i++)P.push({x:20+Math.random()*(W-40),y:H+40+Math.random()*H*.9,vy:-(1.4+Math.random()*1.6),r:20+Math.random()*10,c:['#ff4d6d','#ffd23f','#3bc9db','#69db7c','#b197fc','#ff922b'][i%6],ph:Math.random()*6});
+ (function fr(now){const e=now-t0;x.clearRect(0,0,W,H);
+  if(st=='stars'){x.shadowColor='#ffd23f';x.shadowBlur=10;P.forEach(p=>{p.y+=p.vy;p.rot+=p.vr;p.ph+=.05;const px=p.x+Math.sin(p.ph)*14;if(p.y>H+20&&e<5500){p.y=-20}x.fillStyle=p.c;star(px,p.y,p.r,p.rot);x.fill()})}
+  if(st=='trophy'){P.forEach(p=>{p.ph+=p.sp;const a=Math.max(0,Math.sin(p.ph));x.fillStyle='rgba(255,236,150,'+a+')';star(p.x,p.y,p.r*1.6*a+1,0);x.fill()})}
+  if(st=='balloons'){P.forEach(p=>{p.y+=p.vy;p.ph+=.04;const px=p.x+Math.sin(p.ph)*10;x.strokeStyle='rgba(120,120,120,.7)';x.lineWidth=1;x.beginPath();x.moveTo(px,p.y+p.r*1.2);x.quadraticCurveTo(px+6,p.y+p.r*1.2+18,px,p.y+p.r*1.2+36);x.stroke();x.fillStyle=p.c;x.beginPath();x.ellipse(px,p.y,p.r*.8,p.r,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(px-p.r*.3,p.y-p.r*.35,p.r*.15,p.r*.28,0,0,7);x.fill();x.fillStyle=p.c;x.beginPath();x.moveTo(px,p.y+p.r);x.lineTo(px-4,p.y+p.r+6);x.lineTo(px+4,p.y+p.r+6);x.fill()})}
+  if(e<D)requestAnimationFrame(fr);else wrap.remove()})(t0);
+};
+})();
+(function(){
 const QM=[
 ['من هو أول إنسان خلقه الله؟','آدم','نوح','موسى','إبراهيم'],
 ['من بنى الفلك؟','نوح','موسى','داود','سليمان'],
@@ -170,7 +202,7 @@ window.yrQuiz=function(el){
    const n=document.createElement('button');n.className='nx';n.textContent=i<9?'التالي':'شوف النتيجة';n.onclick=()=>{i++;i<10?ask():end()};box.appendChild(n)},window.__qd===0?0:900)})}
  function end(){const easy=lv===1;
   const m=easy?(sc>=8?'برافو عليك! إنت شاطر جدًا':sc>=5?'حلو أوي! قربت تبقى بطل، العب تاني':'محاولة جميلة! كل مرة هتتعلم حاجة جديدة، يلا نجرّب تاني'):(sc>=9?'ممتاز! معلوماتك الكتابية قوية':sc>=6?'حلو أوي، كمّل وهتبقى أحسن':'محاولة حلوة، جرّب تاني وهتتحسن');
-  box.innerHTML='<div class="em"><span>★</span></div><h2>خلصت الأسئلة</h2><div class="sc">'+ar(sc)+' / ١٠</div><p>'+m+'</p><button class="nx" id="a0">العب تاني</button><button class="nx sec" id="c0">غيّر المستوى</button>';mb();SND.play(easy||sc>=5?'end':'tap');
+  box.innerHTML='<div class="em"><span>★</span></div><h2>★ برافو، أحسنت! ★</h2><div class="sc">'+ar(sc)+' / ١٠</div><p>'+m+'</p><button class="nx" id="a0">العب تاني</button><button class="nx sec" id="c0">غيّر المستوى</button>';mb();SND.play(easy||sc>=5?'end':'tap');try{box.style.position='relative';yrCel(box,null,17)}catch(e){}
   box.querySelector('#a0').onclick=begin;box.querySelector('#c0').onclick=front}
  SND.__ready=1;front()}
 })();
@@ -202,9 +234,14 @@ window.yrPuzzle=function(el){
    const hit=ord[a]===a||ord[i]===i;
    if(ord.every((v,j)=>v===j)){done=1;draw();win();return}
    S().play(hit?'ok':'tap');ms.textContent=hit?'برافو! قطعة في مكانها':'كمّل، إنت قربت';draw()}
-  function win(){S().play('end');bd.style.pointerEvents='none';const w=document.createElement('div');w.className='win';
-   w.innerHTML='<h2>★ برافو عليك!</h2><p>رتّبت الصورة في '+ar(mv)+' حركة</p><button id="ag">العب تاني</button><button id="nx">مستوى تاني</button>';
-   r.insertBefore(w,r.querySelector('.bar:last-child'));ms.textContent='';w.querySelector('#ag').onclick=()=>play(k);w.querySelector('#nx').onclick=pickLv}
+  function fw(host){window.yrCel(host)}
+  function win(){S().play('end');bd.style.pointerEvents='none';
+   bd.style.cssText+=';display:block;padding:0';bd.innerHTML='<div style="width:100%;height:100%;border-radius:6px;background-size:cover;background-position:center;'+bg(0).replace(/background-size:[^;]*;background-position:.*/,'')+'background-size:cover;background-position:center"></div>';
+   try{fw(bd)}catch(e){}
+   ms.innerHTML='<span style="font-size:20px">★ برافو، أحسنت! ★</span>';
+   const w=document.createElement('div');w.className='win';
+   w.innerHTML='<h2>★ برافو، أحسنت!</h2><p>رتّبت الصورة في '+ar(mv)+' حركة</p><button id="ag">العب تاني</button><button id="nx">مستوى تاني</button>';
+   r.insertBefore(w,r.querySelector('.bar:last-child'));w.querySelector('#ag').onclick=()=>play(k);w.querySelector('#nx').onclick=pickLv}
   let pv=0;r.querySelector('#pk').onclick=()=>{if(done)return;pv=!pv;if(pv){bd.innerHTML='<div class="pc" style="grid-column:1/-1;grid-row:1/-1;'+bg(0).replace(/background-size:[^;]*;background-position:.*/,'background-size:cover')+'"></div>';r.querySelector('#pk').textContent='كمّل اللعب';ms.textContent='بص كويس على الصورة'}else{r.querySelector('#pk').textContent='شوف الصورة';ms.textContent='';draw()}};
   r.querySelector('#lv').onclick=pickLv;r.querySelector('#im').onclick=pickImg;draw()}
  pickImg()};
