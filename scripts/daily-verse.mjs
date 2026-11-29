@@ -1,10 +1,10 @@
-// Sends the daily verse through OneSignal at 8:00 Italy time. Use DRY=1 to print only.
+// Sends the daily verse through OneSignal at 9:00 Italy time. Use DRY=1 to print only.
 import fs from 'node:fs';
 const APP_ID = 'd4afa55f-eb6b-4ffc-8b70-f685c132edf9';
 const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hour12: false }).formatToParts(new Date());
 const g = k => +parts.find(p => p.type === k).value;
 const [Y, M, D, H] = [g('year'), g('month'), g('day'), g('hour') % 24];
-if (H !== 8 && !process.env.FORCE) { console.log('Rome hour is', H, '- not 8, skipping'); process.exit(0); }
+if (H !== 9 && !process.env.FORCE) { console.log('Rome hour is', H, '- not 9, skipping'); process.exit(0); }
 const n = Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(Y, 0, 0)) / 864e5);
 const app = fs.readFileSync('app.js', 'utf8');
 const VODL = JSON.parse(app.match(/const VODL=(\[.*?\]);/)[1].replace(/'/g, '"'));
