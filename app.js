@@ -90,7 +90,7 @@ IC.rd='<path d="M24 12c-4-3-9-4-14-3v26c5-1 10 0 14 3 4-3 9-4 14-3V9c-5-1-10 0-1
 let RD={};const iso=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],GMN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function rdv(segs,ov,bi){const o=[];for(const [c,r] of segs){for(const x of r.split(',')){const [a,b]=x.split('-').map(Number);for(let n=a;n<=(b||a);n++){let t=ov&&ov[c+':'+n];if(!t&&BIBLE.books[bi]&&BIBLE.books[bi].ch[c-1])t=BIBLE.books[bi].ch[c-1][n-1];if(t)o.push('<sup>'+ar(n)+'</sup> '+esc(t))}}}return o.join(' ')}
-async function rdr(p){nav(0);PARTS=null;DP.innerHTML='';await load();const td=iso(new Date());let k=/^\d{4}-\d\d-\d\d$/.test(p[1]||'')?p[1]:td;const f=k<'2027-05-01'?'rd1':'rd2';
+async function rdr(p){nav(0);PARTS=null;DP.innerHTML='';await load();const td=iso(new Date(Date.now()+7*36e5));let k=/^\d{4}-\d\d-\d\d$/.test(p[1]||'')?p[1]:td;const f=k<'2027-05-01'?'rd1':'rd2';
  try{if(!RD[f])RD[f]=await (await fetch(f+'.json')).json()}catch(x){}
  const dt=new Date(k+'T12:00:00'),sh=n=>{const q=new Date(dt);q.setDate(q.getDate()+n);return iso(q)},e=(RD.rd1&&RD.rd1[k])||(RD.rd2&&RD.rd2[k]);const c=g2c(dt);
  let body='';if(e)body=e.map((s,i0)=>`<h2 id="rs${i0}"><span>${esc(s[0])}</span><span class="rbs"><button class="tsh" onclick="rdt()">إلغاء التشكيل</button><button onclick="rdz(1)">A+</button><button onclick="rdz(-1)">A-</button></span></h2>`+s[1].map(u=>`<h3>${esc(u[0])}</h3>`+u[1].map(q=>{const bk=BIBLE.books[q[0]];const nm=bk?bk.n:'';const t=rdv(q[2],q[3],q[0]);return t?`<div class="rp"><b>${esc(nm)} ${ar(q[1])}</b><p>${t}</p></div>`:''}).join('')).join('')).join('');
@@ -236,7 +236,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v138';
+const APPV='v139';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
