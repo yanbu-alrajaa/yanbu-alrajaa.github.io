@@ -256,6 +256,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelect
 const t0=new Date();S.y=t0.getFullYear();S.m=t0.getMonth();S.sel=iso(t0);
 loadServer();
 flushOutbox();
+if(/[?&]sheet=1/.test(location.search))setTimeout(()=>openSheet(null,S.sel),600);
 setInterval(loadServer,120000);
 </script>
 </body>
