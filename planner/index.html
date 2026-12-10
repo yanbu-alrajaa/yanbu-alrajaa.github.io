@@ -22,6 +22,7 @@ header h1{font-size:19px;font-weight:900;color:var(--gold2)}
 .tabs{display:flex;gap:6px;justify-content:center;margin-top:9px}
 .tab{font-size:13px;padding:5px 13px;border-radius:20px;background:rgba(255,255,255,.14);color:#d4dbe8;border:0;font-family:inherit;cursor:pointer;font-weight:700}
 .tab.on{background:var(--gold);color:var(--navy2);font-weight:900}
+.logout{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;background:rgba(255,255,255,.14);color:#d4dbe8;border:0;font-family:inherit;font-size:11px;font-weight:800;border-radius:14px;padding:5px 11px;cursor:pointer}
 .mnav{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 4px;font-weight:900;color:var(--navy2);font-size:17px}
 .mnav button{background:none;border:0;color:var(--gold);font-size:22px;cursor:pointer;padding:0 12px;font-family:inherit;font-weight:900}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:var(--soft);font-weight:800;padding:6px 10px 2px}
@@ -57,7 +58,7 @@ header h1{font-size:19px;font-weight:900;color:var(--gold2)}
 .tgl button{flex:1;font-family:inherit;font-size:13px;font-weight:900;border-radius:12px;padding:9px 0;border:2px solid var(--line);color:#8a8574;background:#faf7ee;cursor:pointer}
 .tgl button.on{border-color:var(--gold);background:#fbf3dc;color:#a07f1f}
 .lbl{font-size:12px;font-weight:900;color:var(--soft);margin:10px 0 4px}
-.inp{width:100%;background:#faf7ee;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;color:var(--ink);padding:9px 12px}
+.inp{width:100%;background:#faf7ee;border:1.5px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;color:#3a3a3a;padding:9px 12px}
 textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 .row2{display:flex;gap:8px}.row2>div{flex:1}
 .save{margin-top:16px;width:100%;background:var(--navy);color:#f6e2a8;font-family:inherit;font-size:16px;font-weight:900;border:0;border-radius:14px;padding:13px 0;cursor:pointer}
@@ -65,10 +66,27 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 .del{margin-top:10px;width:100%;background:none;color:#b04a3a;border:0;font-family:inherit;font-size:13px;font-weight:800;padding:8px 0;cursor:pointer;text-decoration:underline}
 .note2{margin-top:10px;text-align:center;font-size:10.5px;color:#8a8574;line-height:1.9}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--navy2);color:#f6e2a8;font-size:13px;font-weight:800;border-radius:24px;padding:9px 18px;z-index:40;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#auth{min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 22px 20px;width:100%;max-width:400px;box-shadow:0 10px 40px rgba(29,63,102,.12)}
+.authcard h1{font-size:20px;font-weight:900;color:var(--navy2);text-align:center}
+.authcard .sub{text-align:center;font-size:12px;color:var(--soft);margin-top:4px;margin-bottom:8px;line-height:1.9}
+.autherr{display:none;background:#fbe9e5;color:#b04a3a;font-size:12px;font-weight:800;border-radius:10px;padding:8px 12px;margin-top:10px;text-align:center}
+#app{display:none}
 </style>
 </head>
 <body>
+<div id="auth">
+  <div class="authcard">
+    <h1>مدير المحتوى</h1>
+    <div class="sub" id="authsub"></div>
+    <div id="authfields"></div>
+    <div class="autherr" id="autherr"></div>
+    <button class="save" id="authgo">دخول</button>
+  </div>
+</div>
+<div id="app">
 <header>
+  <button class="logout" id="logout">خروج</button>
   <h1>مدير المحتوى</h1>
   <div class="tabs">
     <button class="tab on" data-f="all">الكل</button>
@@ -90,66 +108,91 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 <div class="sheetbg" id="sheetbg"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
+</div>
 <script>
-const WF_KEY='f373471e-4154-4f62-b23f-6dd5a09aa6f0';
+const API='https://ediliziagroup.pythonanywhere.com/planner-api';
 const ARD='٠١٢٣٤٥٦٧٨٩';
 const ar=s=>String(s).replace(/\d/g,d=>ARD[d]);
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const WDAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const STAT={draft:['قيد التجهيز','var(--grey)'],approved:['تم الموافقة','var(--gold2)'],scheduled:['تم الجدولة','var(--blue)'],published:['تم النشر','var(--green)']};
 const PAGE={yanbu:['ينبوع','var(--navy2)'],italia:['إيطاليا','var(--italia)']};
-const TYPE={verse:'آية',episode:'حلقة',story:'قصة'};
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const now=()=>new Date().toISOString();
 const fmtTime=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const p=h>=12?'م':'ص';h=h%12||12;return ar(h+':'+String(m).padStart(2,'0'))+' '+p};
 
-let S={y:0,m:0,sel:'',filter:'all',items:[],server:[]};
-let local={},edits={},dels={},outbox=[];
-try{local=JSON.parse(localStorage.plannerLocal||'{}')}catch(e){}
-try{edits=JSON.parse(localStorage.plannerEdits||'{}')}catch(e){}
-try{dels=JSON.parse(localStorage.plannerDel||'{}')}catch(e){}
-try{outbox=JSON.parse(localStorage.plannerOutbox||'[]')}catch(e){}
+let S={y:0,m:0,sel:'',filter:'all',items:[]};
+let TOKEN='';
+try{TOKEN=localStorage.plannerToken||''}catch(e){}
 
-function saveLocal(){localStorage.plannerLocal=JSON.stringify(local);localStorage.plannerEdits=JSON.stringify(edits);localStorage.plannerDel=JSON.stringify(dels);localStorage.plannerOutbox=JSON.stringify(outbox)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',2600)}
 
-function merge(){
-  const map={};
-  for(const it of S.server){
-    if(dels[it.id]&&dels[it.id]>(it.updated||''))continue;
-    let x=Object.assign({},it,{synced:true});
-    const e=edits[it.id];
-    if(e&&e.ts>(it.updated||'')){x=Object.assign(x,e.fields,{edited:true})}
-    map[it.id]=x;
+async function api(path,opts){
+  opts=opts||{};opts.headers=opts.headers||{};
+  if(TOKEN)opts.headers['X-Token']=TOKEN;
+  const r=await fetch(API+path,opts);
+  const j=await r.json().catch(()=>({ok:false}));
+  if(r.status===401||r.status===403){TOKEN='';try{localStorage.removeItem('plannerToken')}catch(e){};showAuth(true)}
+  return j;
+}
+
+function authError(m){const e=document.getElementById('autherr');e.textContent=m;e.style.display='block';clearTimeout(e._x);e._x=setTimeout(()=>e.style.display='none',4000)}
+
+function showAuth(configured){
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth').style.display='flex';
+  const sub=document.getElementById('authsub'),f=document.getElementById('authfields'),go=document.getElementById('authgo');
+  if(!configured){
+    sub.textContent='أول مرة تفتح البرنامج: اكتب كود التفعيل اللي وصلك، واختار اسم مستخدم وكلمة سر خاصة بيك.';
+    f.innerHTML='<div class="lbl">كود التفعيل</div><input type="text" class="inp" id="aC" autocomplete="off" placeholder="PLN-…">'
+      +'<div class="lbl">اسم المستخدم</div><input type="text" class="inp" id="aU" autocomplete="username">'
+      +'<div class="lbl">كلمة السر</div><input type="password" class="inp" id="aP" autocomplete="new-password">'
+      +'<div class="lbl">تأكيد كلمة السر</div><input type="password" class="inp" id="aP2" autocomplete="new-password">';
+    go.textContent='تفعيل ودخول';
+    go.onclick=async()=>{
+      const code=document.getElementById('aC').value.trim(),u=document.getElementById('aU').value.trim(),p=document.getElementById('aP').value,p2=document.getElementById('aP2').value;
+      if(!code||!u||!p){authError('املأ كل الخانات');return}
+      if(p.length<8){authError('كلمة السر لازم ٨ حروف على الأقل');return}
+      if(p!==p2){authError('كلمتا السر مش متطابقتين');return}
+      go.disabled=true;
+      const j=await api('/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,username:u,password:p})});
+      go.disabled=false;
+      if(j.ok&&j.token){TOKEN=j.token;try{localStorage.plannerToken=TOKEN}catch(e){};enter()}
+      else authError(j.error==='bad_code'?'كود التفعيل غلط':'حصل خطأ — جرب تاني');
+    };
+  }else{
+    sub.textContent='البرنامج خاص — سجل دخولك عشان تكمل.';
+    f.innerHTML='<div class="lbl">اسم المستخدم</div><input type="text" class="inp" id="aU" autocomplete="username">'
+      +'<div class="lbl">كلمة السر</div><input type="password" class="inp" id="aP" autocomplete="current-password">';
+    go.textContent='دخول';
+    go.onclick=async()=>{
+      const u=document.getElementById('aU').value.trim(),p=document.getElementById('aP').value;
+      if(!u||!p){authError('اكتب اسم المستخدم وكلمة السر');return}
+      go.disabled=true;
+      const j=await api('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+      go.disabled=false;
+      if(j.ok&&j.token){TOKEN=j.token;try{localStorage.plannerToken=TOKEN}catch(e){};enter()}
+      else authError(j.error==='too_many'?'محاولات كتير غلط — استنى شوية وجرب تاني':'اسم المستخدم أو كلمة السر غلط');
+    };
   }
-  for(const id in local){
-    if(map[id]){delete local[id];continue}
-    if(dels[id]){delete local[id];delete dels[id];continue}
-    map[id]=Object.assign({},local[id],{synced:false});
-  }
-  saveLocal();
-  S.items=Object.values(map).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+
+function enter(){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadServer();
 }
 
 async function loadServer(){
-  try{const r=await fetch('data.json?x='+Date.now(),{cache:'no-store'});const j=await r.json();S.server=j.items||[]}catch(e){S.server=S.server||[]}
-  merge();render();
+  const j=await api('/entries');
+  if(j&&j.ok){S.items=(j.items||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));render()}
 }
 
-function flushOutbox(){
-  if(!outbox.length)return;
-  const q=outbox.slice();
-  q.forEach(o=>{
-    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-      access_key:WF_KEY,
-      subject:'[مدير المحتوى] '+o.op+' — '+(o.entry.title||o.entry.id),
-      from_name:'مدير المحتوى',
-      message:JSON.stringify(o,null,2)
-    })}).then(r=>r.json()).then(j=>{if(j.success){outbox=outbox.filter(x=>x!==o);saveLocal()}}).catch(()=>{});
-  });
+async function sendOp(op,entry){
+  const j=await api('/op',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,entry})});
+  if(j&&j.ok){S.items=(j.items||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));render();return true}
+  return false;
 }
-
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',2600)}
 
 function itemsOn(d){return S.items.filter(i=>i.date===d&&(S.filter==='all'||i.page===S.filter))}
 
@@ -184,7 +227,7 @@ function renderDetail(){
     h+='<div class="row">'
       +'<span class="ptag" style="background:'+PAGE[it.page][1]+'">'+PAGE[it.page][0]+'</span>'
       +'<span>'+esc(it.title)+(it.link?' <a href="'+esc(it.link)+'" target="_blank" onclick="event.stopPropagation()" style="color:var(--gold);font-size:11px;text-decoration:none;font-weight:900">▶ الفيديو</a>':'')+'</span>'
-      +(it.synced?'<span class="star">★</span>':'<span class="by">أضافها بيتر</span>')
+      +(it.source==='instinct'?'<span class="star">★</span>':'<span class="by">أضافها بيتر</span>')
       +'<span class="badge b-'+it.status+'">'+STAT[it.status][0]+'</span>'
       +'<span class="t">'+fmtTime(it.time)+'</span>'
       +'</div>';
@@ -223,41 +266,47 @@ function openSheet(it,dateStr){
   let type=it.type,page=it.page;
   tgl('tgT',v=>type=v);tgl('tgP',v=>page=v);
   const collect=()=>({type,page,title:document.getElementById('fT').value.trim(),date:document.getElementById('fD').value,time:document.getElementById('fH').value,note:document.getElementById('fN').value.trim()});
-  document.getElementById('fS').onclick=()=>{
+  document.getElementById('fS').onclick=async()=>{
     const f=collect();
     if(!f.title){toast('اكتب العنوان الأول');return}
     if(!f.date){toast('اختار اليوم');return}
     const entry=Object.assign({},it,f);
-    if(it.synced){edits[it.id]={ts:now(),fields:f};outbox.push({op:'تعديل',entry:Object.assign({id:it.id},f),ts:now()})}
-    else if(local[it.id]){local[it.id]=Object.assign(local[it.id],f);outbox.push({op:'تعديل',entry:entry,ts:now()})}
-    else{entry.status='draft';entry.updated=now();local[it.id]=entry;outbox.push({op:'إضافة',entry:entry,ts:now()})}
-    saveLocal();merge();render();flushOutbox();close();toast('اتحفظت ✓ هتوصل للمساعد');
+    const ok=await sendOp('upsert',entry);
+    close();
+    toast(ok?'اتحفظت ✓ المساعد هيشوفها':'حصل خطأ في الحفظ — جرب تاني');
   };
   const fA=document.getElementById('fA');
-  if(fA)fA.onclick=()=>{
-    if(it.synced){const e=edits[it.id]||{ts:now(),fields:{}};e.fields.status='approved';e.ts=now();edits[it.id]=e}
-    else if(local[it.id])local[it.id].status='approved';
-    outbox.push({op:'موافقة',entry:{id:it.id,title:it.title,status:'approved'},ts:now()});
-    saveLocal();merge();render();flushOutbox();close();toast('تمت الموافقة ✓');
+  if(fA)fA.onclick=async()=>{
+    const ok=await sendOp('approve',{id:it.id});
+    close();
+    toast(ok?'تمت الموافقة ✓':'حصل خطأ — جرب تاني');
   };
   const fX=document.getElementById('fX');
-  if(fX)fX.onclick=()=>{
+  if(fX)fX.onclick=async()=>{
     if(!confirm('متأكد إنك عايز تحذف «'+it.title+'»؟'))return;
-    dels[it.id]=now();
-    outbox.push({op:'حذف',entry:{id:it.id,title:it.title},ts:now()});
-    saveLocal();merge();render();flushOutbox();close();toast('اتحذفت');
+    const ok=await sendOp('delete',{id:it.id});
+    close();
+    toast(ok?'اتحذفت':'حصل خطأ — جرب تاني');
   };
 }
 
 document.getElementById('prev').onclick=()=>{S.m--;if(S.m<0){S.m=11;S.y--}render()};
 document.getElementById('next').onclick=()=>{S.m++;if(S.m>11){S.m=0;S.y++}render()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.filter=b.dataset.f;render()});
+document.getElementById('logout').onclick=()=>{TOKEN='';try{localStorage.removeItem('plannerToken')}catch(e){};showAuth(true)};
 
 const t0=new Date();S.y=t0.getFullYear();S.m=t0.getMonth();S.sel=iso(t0);
-loadServer();
-flushOutbox();
-if(/[?&]sheet=1/.test(location.search))setTimeout(()=>openSheet(null,S.sel),600);
-setInterval(loadServer,120000);
+(async()=>{
+  const st=await fetch(API+'/state').then(r=>r.json()).catch(()=>({ok:false,configured:false}));
+  if(!st.configured){showAuth(false);return}
+  if(TOKEN){
+    const j=await api('/entries');
+    if(j&&j.ok){S.items=(j.items||[]).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));enter();render()}
+    else showAuth(true);
+  }else showAuth(true);
+  if(/[?&]sheet=1/.test(location.search))setTimeout(()=>{if(document.getElementById('app').style.display==='block')openSheet(null,S.sel)},900);
+})();
+setInterval(()=>{if(document.getElementById('app').style.display==='block')loadServer()},120000);
 </script>
 </body>
 </html>
