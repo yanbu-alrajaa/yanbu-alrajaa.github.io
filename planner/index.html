@@ -72,6 +72,45 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 .authcard .sub{text-align:center;font-size:12px;color:var(--soft);margin-top:4px;margin-bottom:8px;line-height:1.9}
 .autherr{display:none;background:#fbe9e5;color:#b04a3a;font-size:12px;font-weight:800;border-radius:10px;padding:8px 12px;margin-top:10px;text-align:center}
 #app{display:none}
+.vtabs{display:flex;gap:6px;justify-content:center;margin-top:9px}
+.ptoggle{display:flex;gap:8px;justify-content:center;padding:12px 14px 2px}
+.pbtn{flex:1;font-family:inherit;font-size:13px;font-weight:900;border-radius:12px;padding:8px 0;border:2px solid var(--line);color:#8a8574;background:#faf7ee;cursor:pointer}
+.pbtn.yan.on{border-color:var(--navy2);background:var(--navy2);color:#fff}
+.pbtn.ita.on{border-color:var(--italia);background:var(--italia);color:#fff}
+.range{display:flex;gap:6px;justify-content:center;padding:10px 14px 4px;flex-wrap:wrap}
+.rchip{font-family:inherit;font-size:12px;font-weight:800;border-radius:16px;padding:5px 13px;border:1.5px solid var(--line);background:var(--card);color:var(--soft);cursor:pointer}
+.rchip.on{background:var(--gold);border-color:var(--gold);color:var(--navy2)}
+.cust{display:flex;gap:8px;justify-content:center;padding:6px 14px;align-items:center}
+.cust input{flex:1;max-width:150px;background:#faf7ee;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:12px;padding:6px 8px;color:#3a3a3a}
+.adates{text-align:center;font-size:11px;color:var(--soft);font-weight:700;padding:2px 0 2px}
+.platrow{display:flex;gap:8px;justify-content:center;align-items:center;padding:2px 14px 4px;font-size:12px;font-weight:900;color:var(--soft)}
+.platsel{font-family:inherit;font-size:13px;font-weight:900;color:var(--navy2);background:var(--card);border:1.5px solid var(--gold);border-radius:12px;padding:6px 12px}
+.afresh{text-align:center;font-size:10px;color:#b8860b;font-weight:800;padding:0 14px 6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.kpi .l{font-size:11px;color:var(--soft);font-weight:800}
+.kpi .v{font-size:22px;font-weight:900;color:var(--navy2);line-height:1.25}
+.kpi .d{font-size:10.5px;font-weight:800;color:var(--soft)}
+.acard{margin:6px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.acard h3{font-size:14px;font-weight:900;color:var(--navy2);margin-bottom:8px}
+.dt{width:100%;border-collapse:collapse;font-size:11.5px;font-weight:800;text-align:center}
+.dt th{background:#fbf6ea;color:var(--soft);font-size:10px;padding:6px 2px;border-bottom:1.5px solid var(--line);line-height:1.4}
+.dt td{padding:6px 2px;border-bottom:1px dashed var(--line);color:var(--navy2)}
+.dt tr.today td{background:#fdf6e3;border-top:1.5px dashed var(--gold);border-bottom:1.5px dashed var(--gold)}
+.dt tr.tot td{background:#fbf6ea;font-weight:900;border-top:1.5px solid var(--line);color:var(--navy2)}
+.prov{font-size:9px;background:#c9a24a;color:#132c4a;border-radius:8px;padding:1px 7px;font-weight:900}
+.na2{color:#b0a888;font-size:10px}
+.afoot{font-size:9.5px;color:var(--soft);font-weight:700;padding-top:7px;line-height:1.7}
+.explain{font-size:12.5px;line-height:1.9;color:var(--ink);font-weight:700}
+.explain b{color:var(--navy2)}
+.pdfbtn{display:block;margin:10px 14px 6px;text-align:center;background:var(--navy);color:var(--gold2);font-size:14px;font-weight:900;border-radius:14px;padding:11px 0;cursor:pointer;border:0;font-family:inherit;width:calc(100% - 28px)}
+.anote{text-align:center;font-size:10px;color:#b0a888;font-weight:700;padding:6px 0 14px}
+@media print{
+ header,#pageTabs,#calView,.ptoggle,.range,.cust,.afresh,.platrow,.pdfbtn,.anote,.toast,.sheetbg,.sheet{display:none!important}
+ #anaView{display:block!important}
+ body{background:#fff}
+ .acard,.kpi{border:1px solid #ddd;break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -88,12 +127,17 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 <header>
   <button class="logout" id="logout">خروج</button>
   <h1>مدير المحتوى</h1>
-  <div class="tabs">
+  <div class="tabs" id="viewTabs">
+    <button class="tab on" data-v="cal">التقويم</button>
+    <button class="tab" data-v="ana">الإحصائيات</button>
+  </div>
+  <div class="tabs" id="pageTabs">
     <button class="tab on" data-f="all">الكل</button>
     <button class="tab" data-f="yanbu">ينبوع الرجاء</button>
     <button class="tab" data-f="italia">إيطاليا بالعربي</button>
   </div>
 </header>
+<div id="calView">
 <div class="mnav"><button id="prev">›</button><span id="mtitle"></span><button id="next">‹</button></div>
 <div class="wk"><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div>
 <div class="grid" id="grid"></div>
@@ -104,6 +148,31 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
   <span><span class="dot" style="background:var(--blue)"></span>تم الجدولة</span>
   <span><span class="dot" style="background:var(--green)"></span>تم النشر</span>
   <span><span class="star">★</span>المساعد استلمها</span>
+</div>
+</div>
+<div id="anaView" style="display:none">
+  <div class="ptoggle" id="anaPage">
+    <button class="pbtn yan on" data-p="yanbu">ينبوع الرجاء</button>
+    <button class="pbtn ita" data-p="italia">إيطاليا بالعربي</button>
+  </div>
+  <div class="platrow"><span>المنصة:</span><select id="anaPlat" class="platsel">
+    <option value="youtube">يوتيوب</option>
+    <option value="facebook">فيسبوك — قريبًا</option>
+    <option value="instagram">إنستجرام — قريبًا</option>
+    <option value="tiktok">تيك توك — قريبًا</option>
+  </select></div>
+  <div class="range" id="anaRange">
+    <button class="rchip" data-r="today">اليوم</button>
+    <button class="rchip on" data-r="7">٧ أيام</button>
+    <button class="rchip" data-r="30">٣٠ يوم</button>
+    <button class="rchip" data-r="custom">تاريخ مخصص</button>
+  </div>
+  <div class="cust" id="anaCustom" style="display:none">
+    <input type="date" id="aFrom"><span style="font-size:11px;color:var(--soft);font-weight:800">لـ</span><input type="date" id="aTo">
+  </div>
+  <div class="adates" id="anaDates"></div>
+  <div class="afresh" id="anaFresh"></div>
+  <div id="anaBody"></div>
 </div>
 <div class="sheetbg" id="sheetbg"></div>
 <div class="sheet" id="sheet"></div>
@@ -292,8 +361,141 @@ function openSheet(it,dateStr){
 
 document.getElementById('prev').onclick=()=>{S.m--;if(S.m<0){S.m=11;S.y--}render()};
 document.getElementById('next').onclick=()=>{S.m++;if(S.m>11){S.m=0;S.y++}render()};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.filter=b.dataset.f;render()});
+document.querySelectorAll('#pageTabs .tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pageTabs .tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.filter=b.dataset.f;render()});
 document.getElementById('logout').onclick=()=>{TOKEN='';try{localStorage.removeItem('plannerToken')}catch(e){};showAuth(true)};
+
+/* ===== Analytics view ===== */
+let A={page:'yanbu',range:'7',platform:'youtube',rows:[],from:'',to:'',label:'',updated:''};
+const PLAT={youtube:'يوتيوب',facebook:'فيسبوك',instagram:'إنستجرام',tiktok:'تيك توك'};
+document.getElementById('anaPlat').onchange=e=>{A.platform=e.target.value;loadAnalytics()};
+function setView(v){
+  document.querySelectorAll('#viewTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  const ana=v==='ana';
+  document.getElementById('calView').style.display=ana?'none':'block';
+  document.getElementById('pageTabs').style.display=ana?'none':'flex';
+  document.getElementById('anaView').style.display=ana?'block':'none';
+  if(ana)loadAnalytics();
+}
+document.querySelectorAll('#viewTabs .tab').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll('#anaPage .pbtn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#anaPage .pbtn').forEach(x=>x.classList.remove('on'));b.classList.add('on');A.page=b.dataset.p;loadAnalytics();
+});
+document.querySelectorAll('#anaRange .rchip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#anaRange .rchip').forEach(x=>x.classList.remove('on'));b.classList.add('on');A.range=b.dataset.r;
+  document.getElementById('anaCustom').style.display=A.range==='custom'?'flex':'none';
+  if(A.range!=='custom')loadAnalytics();
+});
+document.getElementById('aFrom').onchange=()=>{if(document.getElementById('aFrom').value&&document.getElementById('aTo').value)loadAnalytics()};
+document.getElementById('aTo').onchange=()=>{if(document.getElementById('aFrom').value&&document.getElementById('aTo').value)loadAnalytics()};
+
+function calcRange(){
+  const t=new Date(),to=iso(t);
+  if(A.range==='today')return{from:to,to};
+  if(A.range==='30'){const f=new Date(t);f.setDate(f.getDate()-29);return{from:iso(f),to}}
+  if(A.range==='custom')return{from:document.getElementById('aFrom').value,to:document.getElementById('aTo').value};
+  const f=new Date(t);f.setDate(f.getDate()-6);return{from:iso(f),to};
+}
+function rangeLabel(from,to){
+  const f=new Date(from+'T12:00:00'),t=new Date(to+'T12:00:00');
+  if(from===to)return WDAYS[f.getDay()]+' '+ar(f.getDate())+' '+MONTHS[f.getMonth()]+' '+ar(f.getFullYear());
+  return 'من '+ar(f.getDate())+' '+MONTHS[f.getMonth()]+' لـ '+ar(t.getDate())+' '+MONTHS[t.getMonth()]+' '+ar(t.getFullYear());
+}
+function dateList(from,to){
+  const out=[];let d=new Date(from+'T12:00:00');const e=new Date(to+'T12:00:00');
+  while(d<=e&&out.length<400){out.push(iso(d));d.setDate(d.getDate()+1)}
+  return out;
+}
+async function loadAnalytics(){
+  const r=calcRange();
+  if(!r.from||!r.to||r.from>r.to){document.getElementById('anaBody').innerHTML='<div class="acard"><div class="empty">اختار فترة صحيحة الأول</div></div>';return}
+  A.from=r.from;A.to=r.to;A.label=rangeLabel(r.from,r.to);
+  document.getElementById('anaDates').textContent=A.label;
+  if(A.platform!=='youtube'){
+    A.rows=[];A.updated='';
+    document.getElementById('anaFresh').textContent='';
+    document.getElementById('anaBody').innerHTML='<div class="acard"><h3>'+PLAT[A.platform]+'</h3><div class="explain">المنصة دي لسه مش مربوطة — الأرقام اليومية والرسم والتقرير هيظهروا هنا لما تتربط. الأرقام المتاحة دلوقتي من يوتيوب بس.</div></div>'
+      +'<button class="pdfbtn" onclick="window.print()">🖨 طباعة / حفظ PDF — '+A.label+' ('+PLAT[A.platform]+')</button>';
+    return;
+  }
+  const j=await api('/analytics?page='+A.page+'&platform='+A.platform+'&from='+r.from+'&to='+r.to);
+  A.rows=(j&&j.ok&&j.rows)||[];
+  A.updated=(j&&j.updated)||'';
+  renderAna();
+}
+function sumField(rows,f){let s=0,n=0;rows.forEach(r=>{if(r[f]!==null&&r[f]!==undefined){s+=Number(r[f]);n++}});return n?{s,n}:null}
+function renderAna(){
+  const map={};A.rows.forEach(r=>map[r.date]=r);
+  const dates=dateList(A.from,A.to);
+  const todayIso=iso(new Date());
+  const inRange=dates.includes(todayIso);
+  document.getElementById('anaFresh').textContent=A.updated?('آخر تحديث للأرقام: '+A.updated+(inRange?' — أرقام اليوم لسه مؤقتة وبتتكمل تدريجيًا':'')) : '';
+  const vSum=sumField(A.rows,'views'),hSum=sumField(A.rows,'watch_hours'),sSum=sumField(A.rows,'subs_net'),iSum=sumField(A.rows,'interactions');
+  const chanName=A.page==='yanbu'?'ينبوع الرجاء':'إيطاليا بالعربي';
+  let lastTotal=null;A.rows.forEach(r=>{if(r.subs_total!==null&&r.subs_total!==undefined)lastTotal=r});
+  const kpi=(l,val,sub)=>'<div class="kpi"><div class="l">'+l+'</div><div class="v">'+(val===null?'<span class="na2">غير متاح</span>':val)+'</div><div class="d">'+sub+'</div></div>';
+  let h='<div class="adates" style="font-weight:900;color:var(--navy2)">'+chanName+' — '+PLAT[A.platform]+'</div><div class="kpis">'
+    +kpi('المشاهدات',vSum?ar(vSum.s):null,'من '+ar(vSum?vSum.n:0)+' '+(vSum&&vSum.n===1?'يوم':'أيام')+' متاحة')
+    +kpi('ساعات المشاهدة',hSum?ar(Number(hSum.s.toFixed(1))):null,'من '+ar(hSum?hSum.n:0)+' '+(hSum&&hSum.n===1?'يوم':'أيام')+' متاحة')
+    +kpi('مشتركين جدد (صافي)',sSum?((sSum.s>=0?'+':'')+ar(sSum.s)):null,'من '+ar(sSum?sSum.n:0)+' '+(sSum&&sSum.n===1?'يوم':'أيام')+' متاحة')
+    +kpi('إجمالي المشتركين',lastTotal?ar(lastTotal.subs_total):null,lastTotal?('آخر رصد: '+ar(lastTotal.subs_total_at||'')+' يوم '+ar(new Date(lastTotal.date+'T12:00:00').getDate())+' '+MONTHS[new Date(lastTotal.date+'T12:00:00').getMonth()]):'لسه مفيش رصد متأكد')
+    +'</div>';
+  // chart
+  const vals=dates.map(d=>{const r=map[d];return(r&&r.views!==null&&r.views!==undefined)?{d,v:Number(r.views),prov:!!r.provisional}:null});
+  if(vals.some(Boolean)){
+    const W=380,H=130,PL=34,PB=22,PR=8,PT=14;
+    const max=Math.max(...vals.filter(Boolean).map(x=>x.v),1);
+    const X=i=>PL+i*(W-PL-PR)/Math.max(dates.length-1,1);
+    const Y=v=>H-PB-(v/max)*(H-PB-PT);
+    let segs=[],cur=[];
+    vals.forEach((p,i)=>{if(p){cur.push({x:X(i),y:Y(p.v),p})}else{if(cur.length){segs.push(cur);cur=[]}}});
+    if(cur.length)segs.push(cur);
+    let svg='<svg width="100%" height="'+H+'" viewBox="0 0 '+W+' '+H+'" dir="ltr">';
+    svg+='<line x1="'+PL+'" y1="'+(H-PB)+'" x2="'+(W-PR)+'" y2="'+(H-PB)+'" stroke="#eee5d2" stroke-width="1"/>';
+    segs.forEach(sg=>{
+      for(let k=1;k<sg.length;k++){
+        const dash=sg[k].p.prov?' stroke-dasharray="4 3" stroke="#c9a24a"':' stroke="#1d3f66"';
+        svg+='<line x1="'+sg[k-1].x+'" y1="'+sg[k-1].y+'" x2="'+sg[k].x+'" y2="'+sg[k].y+'" stroke-width="2.5"'+dash+'/>';
+      }
+      sg.forEach(pt=>{svg+='<circle cx="'+pt.x+'" cy="'+pt.y+'" r="3.5" fill="'+(pt.p.prov?'#c9a24a':'#1d3f66')+'"/>'});
+    });
+    const step=Math.max(1,Math.ceil(dates.length/7));
+    dates.forEach((d,i)=>{if(i%step===0||i===dates.length-1){const dt=new Date(d+'T12:00:00');svg+='<text x="'+X(i)+'" y="'+(H-6)+'" font-size="9" fill="#8a7a4a" font-weight="700" text-anchor="middle" font-family="Cairo">'+ar(dt.getDate())+'/'+ar(dt.getMonth()+1)+'</text>'}});
+    svg+='</svg>';
+    h+='<div class="acard"><h3>المشاهدات يوم بيوم</h3>'+svg+(vals.some(p=>p&&p.prov)?'<div class="afoot">النقطة الدهبية والخط المتقطع: أرقام اليوم لسه مؤقتة.</div>':'')+'</div>';
+  }
+  // table
+  h+='<div class="acard"><h3>يوم بيوم</h3><table class="dt"><tr><th>اليوم</th><th>مشاهدات</th><th>ساعات</th><th>مشتركين<br>جدد (صافي)</th><th>تفاعل</th><th>إجمالي المشتركين<br>(آخر رصد)</th></tr>';
+  const cell=(r,f,dec)=>{
+    if(!r||r[f]===null||r[f]===undefined)return '<td class="na2">غير متاح</td>';
+    if(f==='subs_net')return '<td>'+(Number(r[f])>=0?'+':'')+ar(r[f])+'</td>';
+    if(dec)return '<td>'+ar(Number(r[f]).toFixed(dec))+'</td>';
+    return '<td>'+ar(r[f])+'</td>';
+  };
+  dates.forEach(d=>{
+    const r=map[d],dt=new Date(d+'T12:00:00');
+    const isT=d===todayIso&&r&&r.provisional;
+    h+='<tr'+(isT?' class="today"':'')+'><td>'+WDAYS[dt.getDay()]+' '+ar(dt.getDate())+'/'+ar(dt.getMonth()+1)+(isT?' <span class="prov">مؤقت</span>':'')+'</td>'
+      +cell(r,'views')+cell(r,'watch_hours',1)+cell(r,'subs_net')+cell(r,'interactions')
+      +(r&&r.subs_total!==null&&r.subs_total!==undefined?'<td>'+ar(r.subs_total)+(r.subs_total_at?' <span style="font-size:9px;color:var(--soft)">'+ar(r.subs_total_at)+'</span>':'')+'</td>':'<td class="na2">غير متاح</td>')
+      +'</tr>';
+  });
+  h+='<tr class="tot"><td>المجموع</td><td>'+(vSum?ar(vSum.s):'—')+'</td><td>'+(hSum?ar(Number(hSum.s.toFixed(1))):'—')+'</td><td>'+(sSum?((sSum.s>=0?'+':'')+ar(sSum.s)):'—')+'</td><td>'+(iSum?ar(iSum.s):'—')+'</td><td>—</td></tr>';
+  h+='</table><div class="afoot">المجموع من '+ar(vSum?vSum.n:0)+' يوم متاحة من '+ar(dates.length)+' في الفترة. إجمالي المشتركين هو آخر رصد متأكد منه بتاريخه ووقته — مش رقم آخر اليوم. الرقم الناقص يظهر «غير متاح»، مش صفر.</div></div>';
+  // explanation
+  const withV=A.rows.filter(r=>r.views!==null&&r.views!==undefined);
+  let ex='';
+  if(!A.rows.length)ex='لسه مفيش أرقام محفوظة للقناة دي في الفترة دي. الأرقام بتتجمّع يوميًا من يوتيوب ستوديو، وأقدم يوم متاح هو أول يوم اتسجّل فعلًا.';
+  else{
+    if(withV.length){const best=withV.reduce((a,b)=>Number(b.views)>Number(a.views)?b:a);const dt=new Date(best.date+'T12:00:00');ex+='أعلى يوم في الأرقام المتاحة كان <b>'+WDAYS[dt.getDay()]+' '+ar(dt.getDate())+' '+MONTHS[dt.getMonth()]+'</b> بعدد <b>'+ar(best.views)+'</b> مشاهدة. ';}
+    ex+='الفترة دي فيها أرقام مرصودة لـ <b>'+ar(A.rows.length)+' '+(A.rows.length===1?'يوم':'أيام')+'</b> من '+ar(dates.length)+'. ';
+    if(inRange)ex+='أرقام اليوم لسه مؤقتة وبتتكمل مع آخر اليوم. ';
+    ex+='الأرقام دي من يوتيوب بس — فيسبوك وإنستجرام وتيك توك مش مشمولين لحد ما تختار ربطهم.';
+  }
+  h+='<div class="acard"><h3>شرح التقرير</h3><div class="explain">'+ex+'</div></div>';
+  h+='<button class="pdfbtn" onclick="window.print()">🖨 طباعة / حفظ PDF — '+A.label+' ('+PLAT[A.platform]+')</button>';
+  h+='<div class="anote">التقرير بيتعمل على جهازك مباشرة — اختار «حفظ كـ PDF» من نافذة الطباعة</div>';
+  document.getElementById('anaBody').innerHTML=h;
+}
 
 const t0=new Date();S.y=t0.getFullYear();S.m=t0.getMonth();S.sel=iso(t0);
 (async()=>{
