@@ -1,0 +1,72 @@
+/* Shared fixed destinations. The indicator moves across the RTL grid. */
+body > .app-nav {
+  --nav-ink:#1a3557;
+  --nav-active:#805a16;
+  position:fixed;
+  inset:auto 0 0;
+  z-index:9;
+  display:flex;
+  justify-content:center;
+  padding:calc(7px / var(--z,1)) env(safe-area-inset-right,0px) calc(8px / var(--z,1) + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);
+  background:var(--card);
+  border-block-start:1px solid #e1cfa7;
+  border-radius:19px 19px 0 0;
+  box-shadow:0 -4px 14px #34270816;
+}
+.app-nav > .app-nav-track {
+  position:relative;
+  isolation:isolate;
+  direction:rtl;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:stretch;
+  width:100%;
+  max-width:560px;
+}
+.app-nav-track::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  top:0;
+  left:var(--nav-x,90%);
+  transform:translateX(-50%);
+  width:min(90%,calc(47px / var(--z,1)));
+  height:calc(27px / var(--z,1));
+  border-radius:999px;
+  background:linear-gradient(110deg,#b88625,#eac052,#b88426);
+  transition:left .24s cubic-bezier(.22,.8,.25,1);
+}
+@media(prefers-reduced-motion:reduce){.app-nav-track::before{transition:none}}
+body > .app-nav a {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-direction:column;
+  gap:calc(4px / var(--z,1));
+  min-width:0;
+  min-height:calc(48px / var(--z,1));
+  padding:0 2px;
+  text-decoration:none;
+  text-align:center;
+  color:var(--nav-ink);
+  font-size:calc(12px / var(--z,1));
+  font-weight:700;
+  line-height:1.22;
+}
+body > .app-nav a::before,body > .app-nav a::after{display:none!important}
+body > .app-nav a.on{color:var(--nav-active);font-weight:800}
+body > .app-nav a span {
+  display:grid;
+  place-items:center;
+  flex:none;
+  height:calc(27px / var(--z,1));
+  margin:0;
+}
+body > .app-nav a svg{width:calc(24px / var(--z,1));height:calc(24px / var(--z,1));stroke:currentColor;fill:none;stroke-width:1.8}
+body > .app-nav a.on svg{stroke:#fff6dc;stroke-width:2.1}
+body > .app-nav a.on svg [fill-opacity]{fill-opacity:.9}
+body > .app-nav a:focus-visible{outline:2px solid var(--nav-active);outline-offset:-1px;border-radius:10px}
+html:is([data-th=dark],[data-th=passion]) body > .app-nav{--nav-ink:#f4e9d9;--nav-active:#f4deaa;border-block-start-color:var(--line)}
+html:is([data-th=dark],[data-th=passion]) body > .app-nav a{color:var(--nav-ink)}
+html:is([data-th=dark],[data-th=passion]) body > .app-nav a.on{color:var(--nav-active)}

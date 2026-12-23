@@ -48,21 +48,12 @@ html[data-th=resurrection] #app:has(.basil-sticky){--lr-paper:#fff9e5;--lr-gold:
 #app .seasonal-branch{grid-column:1;grid-row:1/3;color:var(--lr-gold)}
 #app .seasonal-title{grid-column:2;grid-row:1;font:700 .9em/1.32 var(--lr-font);color:var(--lr-ink);overflow-wrap:anywhere}#app .seasonal-excerpt{grid-row:2;font-size:.76em;color:var(--lr-muted)}
 #app .seasonal-slot[open]{border-color:var(--lr-gold)}#app .seasonal-slot[open] summary{border-color:var(--lr-line)}#app .seasonal-place{color:var(--lr-muted)}
-body:has(#app .basil-sticky)>nav{border-radius:19px 19px 0 0;border-block-start:1px solid #e1cfa7;box-shadow:0 -4px 14px #34270816}
-body:has(#app .basil-sticky)>nav #n1 span{width:54px;min-height:28px;margin-inline:auto;border-radius:19px;background:linear-gradient(110deg,#b88625,#eac052,#b88426)}
-body:has(#app .basil-sticky)>nav #n1 span svg{opacity:1;stroke:#fff6dc}
 #app .basil-sticky :is(button,a):focus-visible,#app .seasonal-slot summary:focus-visible{outline:2px solid #deb451;outline-offset:2px}
 @media(max-width:355px){#app .basil-top{padding-inline:15px}.lit-censer{width:49px}#app .basil-tools{gap:5px;padding-inline:8px}#app .basil-tools button{font-size:.75rem;gap:3px}#app .basil-tools .lit-icon{width:13px;height:13px}#app .basil-draft{padding-inline:8px}#app .basil-draft .basil-sect{padding-inline:10px}}
 /* For short screens and the app's larger overall scale, title and all three tabs still stay pinned. */
 @media(max-height:630px){#app .basil-top{padding-block:4px 5px;border-radius:0 0 23px 23px}.lit-heading{margin-block-end:2px;min-height:35px;display:grid;place-items:center}.lit-heading h1{font-size:clamp(21px,6.9vw,28px);line-height:1.2;padding:0 74px 0 70px}.lit-heading .lit-ornament,.lit-kicker{display:none}.lit-censer{width:38px;height:63px}.lit-reader-nav{transform:translateY(-3px)}#app .lit-reader-nav :is(a,button){min-width:34px}#app .basil-tools{padding-block:4px}}
 html[data-big] #app .basil-top{padding-block:4px 6px;border-radius:0 0 26px 26px}html[data-big] .lit-heading h1{font-size:clamp(19px,6vw,29px)}html[data-big] .lit-heading .lit-ornament:first-child,html[data-big] .lit-kicker{display:none}html[data-big] .lit-censer{width:42px;height:72px}html[data-big] #app .lit-reader-nav :is(a,button){min-width:36px}html[data-big] #app .basil-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}html[data-big] #app .basil-tools button{padding-inline:2px;gap:2px}html[data-big] #app .basil-tools .lit-icon{width:13px;height:13px}
 #app .lit-ornament{stroke:currentColor;stroke-width:.85;fill:none}
-body:has(#app .basil-sticky)>nav #n1{color:#805a16}
-body:has(#app .basil-sticky)>nav :is(#n2,#n3){color:#1a3557}
-body:has(#app .basil-sticky)>nav :is(#n2,#n3) svg{opacity:.9;stroke:#1a3557}
-html:is([data-th=dark],[data-th=passion]) body:has(#app .basil-sticky)>nav #n1{color:#f4deaa}
-html:is([data-th=dark],[data-th=passion]) body:has(#app .basil-sticky)>nav :is(#n2,#n3){color:#f4e9d9}
-html:is([data-th=dark],[data-th=passion]) body:has(#app .basil-sticky)>nav :is(#n2,#n3) svg{stroke:#eddfc3}
 html[data-big] #app .basil-tools{grid-template-columns:minmax(27px,.68fr) minmax(27px,.68fr) minmax(55px,1.38fr) minmax(44px,1.02fr)}
 html[data-big] #app .basil-tools button:not(.lit-size){font-size:.7rem}
 @media(max-height:630px){.lit-heading h1,html[data-big] .lit-heading h1{font-size:clamp(17px,6vw,27px);line-height:1.48;min-width:0;overflow-wrap:normal;padding:0;white-space:nowrap;margin-inline-start:39px;margin-inline-end:64px}.lit-heading{min-height:37px}.lit-censer{width:36px;height:60px}}
