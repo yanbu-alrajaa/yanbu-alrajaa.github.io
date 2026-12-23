@@ -16,7 +16,7 @@ function apply(){const s=get();
 }
 
 const TSHR=/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,TST=/[\u064B-\u065F\u0670\u06D6-\u06ED]/,TSM=new WeakMap();
-function tsAll(root){const on=L.yrdt==='1';const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(n=>{const pn=n.parentNode&&n.parentNode.nodeName;if(pn==='SCRIPT'||pn==='STYLE')return;if(on){const v=n.nodeValue;if(TST.test(v)){TSM.set(n,v);n.nodeValue=v.replace(TSHR,'')}}else if(TSM.has(n)){n.nodeValue=TSM.get(n);TSM.delete(n)}})}
+function tsAll(root){const on=L.yrdt==='1';const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(n=>{const pn=n.parentNode&&n.parentNode.nodeName;if(pn==='SCRIPT'||pn==='STYLE'||n.parentElement?.closest('.lit-reading-verses'))return;if(on){const v=n.nodeValue;if(TST.test(v)){TSM.set(n,v);n.nodeValue=v.replace(TSHR,'')}}else if(TSM.has(n)){n.nodeValue=TSM.get(n);TSM.delete(n)}})}
 let tb=0;const mo=new MutationObserver(ms=>{if(L.yrdt!=='1'||tb)return;tb=1;ms.forEach(m=>m.addedNodes.forEach(a=>{if(a.nodeType===1)tsAll(a);else if(a.parentNode)tsAll(a.parentNode)}));tb=0});
 function tsSet(v){L.yrdt=v?'1':'0';tsAll(document.body);document.querySelectorAll('.rdp .tsh').forEach(b=>b.textContent=v?'إظهار التشكيل':'إلغاء التشكيل');document.querySelectorAll('#g-ts button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!v))}
 const tsInit=()=>{mo.observe(document.body,{childList:true,subtree:true});if(L.yrdt==='1')tsAll(document.body)};

@@ -90,7 +90,8 @@ IC.rd='<path d="M24 12c-4-3-9-4-14-3v26c5-1 10 0 14 3 4-3 9-4 14-3V9c-5-1-10 0-1
 let RD={};const iso=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],GMN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function rdv(segs,ov,bi){const o=[];for(const [c,r] of segs){for(const x of r.split(',')){const [a,b]=x.split('-').map(Number);for(let n=a;n<=(b||a);n++){let t=ov&&ov[c+':'+n];if(!t&&BIBLE.books[bi]&&BIBLE.books[bi].ch[c-1])t=BIBLE.books[bi].ch[c-1][n-1];if(t)o.push('<sup>'+ar(n)+'</sup> '+esc(t))}}}return o.join(' ')}
-async function rdr(p){nav(0);PARTS=null;DP.innerHTML='';await load();const td=iso(new Date(Date.now()+7*36e5));let k=/^\d{4}-\d\d-\d\d$/.test(p[1]||'')?p[1]:td;const f=k<'2027-05-01'?'rd1':'rd2';
+const currentReadingDay=()=>iso(new Date(Date.now()+7*36e5));
+async function rdr(p){nav(0);PARTS=null;DP.innerHTML='';await load();const td=currentReadingDay();let k=/^\d{4}-\d\d-\d\d$/.test(p[1]||'')?p[1]:td;const f=k<'2027-05-01'?'rd1':'rd2';
  try{if(!RD[f])RD[f]=await (await fetch(f+'.json')).json()}catch(x){}
  const dt=new Date(k+'T12:00:00'),sh=n=>{const q=new Date(dt);q.setDate(q.getDate()+n);return iso(q)},e=(RD.rd1&&RD.rd1[k])||(RD.rd2&&RD.rd2[k]);const c=g2c(dt);
  let body='';if(e)body=e.map((s,i0)=>`<h2 id="rs${i0}"><span>${esc(s[0])}</span><span class="rbs"><button class="tsh" onclick="rdt()">إلغاء التشكيل</button><button onclick="rdz(1)">A+</button><button onclick="rdz(-1)">A-</button></span></h2>`+s[1].map(u=>`<h3>${esc(u[0])}</h3>`+u[1].map(q=>{const bk=BIBLE.books[q[0]];const nm=bk?bk.n:'';const t=rdv(q[2],q[3],q[0]);return t?`<div class="rp"><b>${esc(nm)} ${ar(q[1])}</b><p>${t}</p></div>`:''}).join('')).join('')).join('');
@@ -186,6 +187,49 @@ async function litSwitch(from,to){
 
 const BASIL_ROLES={priest:'الكاهن',people:'الشعب',deacon:'الشماس',reader:'القارئ',all:'الكل'};
 const BASIL_READINGS={pauline:'البولس',catholic:'الكاثوليكون',praxis:'الإبركسيس',synaxarium:'السنكسار',psalm:'مزمور الإنجيل',gospel:'إنجيل القداس'};
+const LIT_INLINE_READING={'pauline':'البولس','catholic':'الكاثوليكون','praxis':'الابركسيس','gospel':'المزمور والإنجيل'};
+const litReadingStyle=document.createElement('style');
+litReadingStyle.textContent=`.basil-draft .lit-reading-inline{margin:4px 0 10px;border:1px solid var(--bas-line);background:var(--bas-card);border-radius:9px;text-align:start;overflow:hidden;position:relative}.lit-reading-inline[open]{border-color:var(--bas-ctrl)}.lit-reading-inline summary{display:flex;align-items:center;gap:10px;list-style:none;min-height:48px;box-sizing:border-box;padding:7px 10px;cursor:pointer;text-align:start}.lit-reading-inline[open] summary{padding-inline-end:110px}.lit-reading-toggle{position:absolute;inset-block-start:2px;inset-inline-end:4px;display:grid;place-items:center;min-height:44px;padding:0 5px;border:0;background:transparent;color:var(--bas-blue);font-family:inherit;font-size:.73rem;font-weight:750;cursor:pointer}.lit-reading-toggle span{padding:4px 7px;border-radius:6px;border:1px solid var(--bas-line);background:var(--bas-soft);white-space:nowrap}.lit-reading-toggle:focus-visible{outline:2px solid var(--bas-ctrl);outline-offset:-2px;border-radius:6px}.lit-reading-toggle[hidden]{display:none}.lit-reading-inline summary::-webkit-details-marker{display:none}.lit-reading-sign{display:grid;place-items:center;width:25px;height:25px;border-radius:6px;background:var(--bas-soft);color:var(--bas-blue);font:800 19px system-ui;flex:none}.lit-reading-sign::before{content:'+'}.lit-reading-inline[open] .lit-reading-sign::before{content:'−'}.lit-reading-title{font-size:.9rem;color:var(--bas-blue);font-weight:750}.lit-reading-body{padding:8px 11px 12px;border-top:1px solid var(--bas-line)}.lit-reading-body .lit-reading-day{font-size:.8rem;color:var(--bas-cp);margin-bottom:8px;text-align:start}.lit-reading-body .lit-reading-ref{color:var(--bas-blue);font-size:.9rem;display:block;text-align:start;margin:8px 0 3px}.basil-draft .lit-reading-body p.lit-reading-verses{font-size:1em;line-height:1.75;text-align:start;color:var(--bas-ink);margin-bottom:10px}.lit-reading-verses sup{font:650 .68em system-ui;color:var(--bas-cp);margin-inline-end:2px}.lit-reading-body .lit-reading-status{font-size:.9rem;line-height:1.6;text-align:start}`;
+document.head.append(litReadingStyle);
+function litReadingMarkup(key,rubric){return `<aside class="basil-reading">${rubric}<details class="lit-reading-inline" data-read="${key}" ontoggle="litFillReading(this)"><summary><span class="lit-reading-sign" aria-hidden="true"></span><span class="lit-reading-title">${BASIL_READINGS[key]}</span></summary><button type="button" class="lit-reading-toggle" hidden onclick="litToggleMarks(this)"><span>إلغاء التشكيل</span></button><div class="lit-reading-body" aria-live="polite"></div></details></aside>`;}
+const litOriginalVerseText=new WeakMap();
+function litApplyMarks(card,off){
+ const toggle=card.querySelector('.lit-reading-toggle');
+ toggle.firstElementChild.textContent=off?'إظهار التشكيل':'إلغاء التشكيل';
+ card.querySelectorAll('.lit-reading-verses').forEach(p=>{
+  for(const n of p.childNodes)if(n.nodeType===Node.TEXT_NODE){
+   if(!litOriginalVerseText.has(n))litOriginalVerseText.set(n,n.nodeValue);
+   const text=litOriginalVerseText.get(n);
+   n.nodeValue=off?text.replace(TSHR,''):text;
+  }
+ });
+}
+function litToggleMarks(button){
+ const card=button.closest('.lit-reading-inline');
+ const off=(card.dataset.marks??localStorage.yrdt)!=='1';
+ card.dataset.marks=off?'1':'0';litApplyMarks(card,off);
+}
+async function litFillReading(card){
+ if(!card.open)return;
+ const day=currentReadingDay(), f=day<'2027-05-01'?'rd1':'rd2', k=card.dataset.read, body=card.querySelector('.lit-reading-body');
+ if(card.dataset.day===day||card.dataset.loading===day)return;
+ card.dataset.loading=day;card.querySelector('.lit-reading-toggle').hidden=true;body.innerHTML='<p class="lit-reading-status">جاري تحميل القراءة…</p>';
+ try{
+  const [calendar]=await Promise.all([RD[f]||litRead(f+'.json'),load()]); RD[f]=calendar;
+  const mass=calendar[day]?.filter(s=>s[0]==='قداس')||[];
+  const selections=mass.flatMap(s=>s[1].filter(u=>u[0]===LIT_INLINE_READING[k]).flatMap(u=>u[1])).filter(q=>k!=='gospel'||[39,40,41,42].includes(q[0]));
+  const passages=selections.map(q=>{const book=BIBLE.books[q[0]];const verses=book&&rdv(q[2],q[3],q[0]);return verses?`<b class="lit-reading-ref">${esc(book.n)} <bdo dir="ltr">${ar(q[1])}</bdo></b><p class="lit-reading-verses">${verses}</p>`:'';}).join('');
+  const date=new Date(day+'T12:00:00');
+  if(!card.isConnected||card.dataset.loading!==day)return;
+  const dateTitle=`${DAYN[date.getDay()]} ${ar(date.getDate())} ${GMN[date.getMonth()]} ${ar(date.getFullYear())}`;
+  body.innerHTML=`<p class="lit-reading-day">${esc(dateTitle)}</p>${passages||'<p class="lit-reading-status">القراءة دي مش موجودة في جدول اليوم.</p>'}`;
+  litApplyMarks(card,(card.dataset.marks??localStorage.yrdt)==='1');
+  card.querySelector('.lit-reading-toggle').hidden=!passages;
+  card.dataset.day=day;
+ }catch(e){if(card.isConnected&&card.dataset.loading===day)body.innerHTML='<p class="lit-reading-status">القراءة ما اتحمّلتش. اقفل الصف وافتحه تاني للمحاولة.</p>';}
+ finally{if(card.dataset.loading===day)delete card.dataset.loading;}
+}
+
 const BASIL_OPTIONS={annual:'سنوي', 'watos-annual':'واطس سنوي', waters:'المياه', crops:'الزروع', fruits:'الثمار',combined:'المياه والزروع والثمار'};
 const BReview={};
 const LIT_SEASON_FILE='lit-seasonal-fractions-09db40e9b29d.json';
@@ -240,7 +284,7 @@ async function basilReview(rite){
    const rub=p('basil-rubric',b.rubric);
    if(b.type==='note')return `<aside class="basil-note">${rub}${p('basil-editorial',b.arabic)}</aside>`;
    if(b.type==='rubric')return rub;
-   if(b.type==='reading'){const title=BASIL_READINGS[b.reading_key];return `<aside class="basil-reading">${rub}${p('basil-editorial',title)}<a href="${b.reading_key==='synaxarium'?'#/syn':'#/rd'}">${b.reading_key==='synaxarium'?'افتح سنكسار اليوم':'افتح قراءات اليوم'}</a></aside>`}
+   if(b.type==='reading'){if(Object.hasOwn(LIT_INLINE_READING,b.reading_key))return litReadingMarkup(b.reading_key,rub);const title=BASIL_READINGS[b.reading_key];return `<aside class="basil-reading">${rub}${p('basil-editorial',title)}<a href="${b.reading_key==='synaxarium'?'#/syn':'#/rd'}">${b.reading_key==='synaxarium'?'افتح سنكسار اليوم':'افتح قراءات اليوم'}</a></aside>`}
    if(b.type==='variable'){const v=b.seasonal_variable;return `<div class="basil-variants">${rub}${p('basil-editorial',v.label_ar)}${Object.entries(v.options).map(([k,items],i)=>`<details${i===0?' open':''}><summary>${text(BASIL_OPTIONS[k]||k)}</summary>${sequence(items)}</details>`).join('')}</div>`;}
    const verify=[b.arabic,b.coptic_transliteration_arabic_letters].some(s=>s?.includes('[؟]'));
    return `${rub}<div class="basil-row${b.type==='response'?' basil-response':''}">${BASIL_ROLES[b.speaker]?p('basil-speaker basil-speaker-'+b.speaker,BASIL_ROLES[b.speaker]):''}${p('basil-ar',b.arabic)}${flag&&b.coptic_transliteration_arabic_letters?p('basil-cp basil-reviewlabel','القبطي في الملف · يحتاج مطابقة'):''}${p('basil-cp',b.coptic_transliteration_arabic_letters)}${verify?p('basil-check','نص معلّم للمراجعة في الملف'):''}</div>`;
@@ -414,7 +458,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{const jump=litPending;if(jump?.rite===litRite()&&litSection(jump.sid)){litPending=null;_w?.remove();litNotice(jump.message);litGoto(jump.sid);const seasonalItem=jump.season&&litSeasonItem(jump.season);if(seasonalItem)litSeasonScroll(seasonalItem,12);litSetAnchor({rite:jump.rite,sid:jump.sid,anchor:jump.anchor,progress:jump.progress,scrollY});}else{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v158';
+const APPV='v159';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
