@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#1d3f66;--navy2:#132c4a;--gold:#c9a24a;--gold2:#e4c87f;--cream:#f7f2e7;--card:#fffdf6;--line:#eee5d2;--ink:#3a3a3a;--soft:#8a7a4a;--italia:#1e7a46;--blue:#4d9fff;--green:#2e8b57;--grey:#b9b09a}
+:root{--navy:#1d3f66;--navy2:#132c4a;--gold:#c9a24a;--gold2:#e4c87f;--cream:#f7f2e7;--card:#fffdf6;--line:#eee5d2;--ink:#3a3a3a;--soft:#8a7a4a;--italia:#1e7a46;--blue:#4d9fff;--green:#2e8b57;--grey:#b9b09a;--orange:#f58a28}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--cream);color:var(--ink);font-family:'Cairo',-apple-system,'Noto Naskh Arabic',Tahoma,sans-serif}
 header{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;text-align:center;position:sticky;top:0;z-index:10}
@@ -35,6 +35,8 @@ header h1{font-size:19px;font-weight:900;color:var(--gold2)}
 .chip{display:block;font-size:9px;border-radius:5px;padding:1px 4px;margin:2px 1px 0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .chip.yan{background:var(--navy2)}.chip.ita{background:var(--italia)}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:3px;vertical-align:1px}
+.chip .dot.calendar-outline{background:transparent;box-shadow:inset 0 0 0 1px #d8dbdf}
+.chip .dot.calendar-scheduled{width:8px;height:8px;vertical-align:0}
 .more{font-size:9px;color:var(--soft);text-align:center;font-weight:700}
 .detail{margin:6px 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px 12px}
 .detail h2{font-size:15px;color:var(--navy2);font-weight:900;margin-bottom:6px}
@@ -44,6 +46,10 @@ header h1{font-size:19px;font-weight:900;color:var(--gold2)}
 .ptag{font-size:10px;border-radius:9px;padding:1px 8px;color:#fff;font-weight:800;white-space:nowrap}
 .badge{font-size:10.5px;font-weight:900;border-radius:12px;padding:2px 9px;white-space:nowrap}
 .b-draft{background:#f0ede4;color:#8a8574}.b-approved{background:#fbf3dc;color:#a07f1f}.b-scheduled{background:#e5efff;color:#2f6fdb}.b-published{background:#e3f2e9;color:#2e8b57}
+.b-calendar-scheduled{background:#ffebd8;color:#913b0b}.b-calendar-unknown,.b-calendar-working,.b-calendar-ready,.b-calendar-elapsed{background:#efeee9;color:#514b42}.b-calendar-start{background:#f0ede4;color:#584f40}
+#detail .badge[class*="b-calendar-"]{white-space:normal;line-height:1.35;text-align:center}
+.calendar-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.calendar-legend-note{text-align:center;color:#6b6350;font-size:11px;font-weight:700;line-height:1.55;margin:-8px 16px 14px}
 .star{color:var(--gold);font-size:12px}
 .by{font-size:9px;color:#8a8574;background:#f0ede4;border-radius:8px;padding:1px 6px;white-space:nowrap}
 .addday{display:block;width:100%;text-align:center;margin-top:8px;background:#fbf6ea;border:2px dashed var(--gold);color:#a07f1f;font-size:13px;font-weight:900;border-radius:12px;padding:8px 0;cursor:pointer;font-family:inherit}
@@ -147,13 +153,8 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 <div class="wk"><span>أحد</span><span>اثنين</span><span>ثلاثاء</span><span>أربعاء</span><span>خميس</span><span>جمعة</span><span>سبت</span></div>
 <div class="grid" id="grid"></div>
 <div class="detail" id="detail"></div>
-<div class="legend">
-  <span><span class="dot" style="background:var(--grey)"></span>قيد التجهيز</span>
-  <span><span class="dot" style="background:var(--gold2)"></span>تم الموافقة</span>
-  <span><span class="dot" style="background:var(--blue)"></span>تم الجدولة</span>
-  <span><span class="dot" style="background:var(--green)"></span>تم النشر</span>
-  <span><span class="star">★</span>المساعد استلمها</span>
-</div>
+<div class="legend" id="calendarLegend" aria-label="معاني ألوان التقويم"></div>
+<p class="calendar-legend-note" id="calendarLegendNote" hidden>لو الشغل بدأ: قيد العمل. لو الفيديو خلص من غير حجز: جاهز ولسه مش مجدول.</p>
 </div>
 <div id="anaView" style="display:none">
   <div class="acard" id="privateStatsEntry">
@@ -279,7 +280,66 @@ async function sendOp(op,entry){
 
 function itemsOn(d){return S.items.filter(i=>i.date===d&&(S.filter==='all'||i.page===S.filter))}
 
+const CAL_YANBU={
+  start:['السكريبت جاهز والفيديو لسه ما بدأش','var(--grey)','calendar-start'],
+  scheduled:['جدولة مؤكَّدة','var(--orange)','calendar-scheduled'],
+  working:['قيد العمل','','calendar-working'],
+  ready:['جاهز ولسه مش مجدول','','calendar-ready'],
+  elapsed:['ميعاد الجدولة عدى، والنشر لسه مش متأكد','','calendar-elapsed'],
+  unknown:['مرحلة الفيديو غير مسجّلة','','calendar-unknown']
+};
+const romeCalendarClock=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+function romeCalendarKey(now=new Date()){
+  const parts=Object.fromEntries(romeCalendarClock.formatToParts(now).map(p=>[p.type,p.value]));
+  return parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute;
+}
+function verifiedCalendarBooking(it,note){
+  // Only the latest platform block is evidence. Never use a proposed slot or an old block.
+  const header=[...note.matchAll(/^حالة المنصات[ \t]*\|[^\n]*$/gm)].at(-1);
+  const b=header?.[0].match(/[ \t](\d{1,2})[ \t]+(\S+)[ \t]+(\d{4})[ \t]*:[ \t]*$/);
+  if(!b)return null;
+  const m=MONTHS.indexOf(b[2]);
+  if(m<0||it.date!==b[3]+'-'+String(m+1).padStart(2,'0')+'-'+b[1].padStart(2,'0'))return null;
+  const last=note.slice(header.index+header[0].length).trim().split(/\n[ \t]*\n/)[0];
+  const booked=last.match(/^(يوتيوب|فيسبوك|إنستجرام|تيك توك): الجدولة مؤكدة على قناة ينبوع الرجاء الساعة (\d{1,2}):(\d{2}) ([صم]) بتوقيت روما، بالنسخة [^\n.]{1,60} المعتمدة\. الرابط خاص لحد الميعاد، والنشر لسه مش متحقق: https:\/\/[^\s]+[ \t]*$/m);
+  if(!booked||/إلغاء الجدولة|أُلغيت الجدولة|تم إلغاء|اتلغت|تم التحقق من النشر|النشر مؤكد/.test(last))return null;
+  const hh=Number(booked[2]),mm=Number(booked[3]);
+  if(hh<1||hh>12||mm>59)return null;
+  const time=String(hh%12+(booked[4]==='م'?12:0)).padStart(2,'0')+':'+booked[3];
+  return it.time===time?{key:it.date+'T'+time,platform:booked[1]}:null;
+}
+function calendarStatus(it,nowKey){
+  const old=STAT[it.status]||STAT.draft;
+  if(it.page!=='yanbu'||it.status==='published')return {label:old[0],color:old[1],badge:STAT[it.status]?it.status:'draft'};
+  const note=String(it.note||'').replace(/\r/g,'').replace(/[٠-٩]/g,d=>String(ARD.indexOf(d)));
+  const booking=verifiedCalendarBooking(it,note);
+  if(booking){
+    const status=CAL_YANBU[booking.key>nowKey?'scheduled':'elapsed'];
+    return {label:status[0]+(status[2]==='calendar-scheduled'?' · '+booking.platform:''),color:status[1],badge:status[2],expires:booking.key>nowKey?booking.key:''};
+  }
+  if(it.status==='approved')return {label:old[0],color:old[1],badge:'approved'};
+  const stage=[...note.matchAll(/^حالة تجهيز الفيديو:[ \t]*(السكريبت جاهز والفيديو لم يبدأ|قيد العمل|جاهز ولسه مش مجدول)[ \t]*$/gm)].at(-1)?.[1];
+  const status=CAL_YANBU[({'السكريبت جاهز والفيديو لم يبدأ':'start','قيد العمل':'working','جاهز ولسه مش مجدول':'ready'})[stage]||'unknown'];
+  return {label:status[0],color:status[1],badge:status[2]};
+}
+function renderCalendarLegend(){
+  const marker=(label,color)=>'<span><span class="dot" style="background:'+color+'"></span>'+label+'</span>';
+  const yan=S.filter!=='italia',ita=S.filter!=='yanbu';
+  document.getElementById('calendarLegend').innerHTML=
+    (yan?marker(CAL_YANBU.start[0],CAL_YANBU.start[1]):marker(STAT.draft[0],STAT.draft[1]))+
+    marker(STAT.approved[0],STAT.approved[1])+
+    (yan?marker('حجز مؤكد ولسه ما اتنشرش',CAL_YANBU.scheduled[1]):'')+
+    (ita?marker(yan?'إيطاليا: تم الجدولة':STAT.scheduled[0],STAT.scheduled[1]):'')+
+    marker(STAT.published[0],STAT.published[1])+
+    '<span><span class="star">★</span>المساعد استلمها</span>';
+  document.getElementById('calendarLegendNote').hidden=!yan;
+}
+let calendarNextBooking='';
 function render(){
+  const nowKey=romeCalendarKey();
+  calendarNextBooking='';
   document.getElementById('mtitle').textContent=MONTHS[S.m]+' '+ar(S.y);
   const first=new Date(S.y,S.m,1),dim=first.getDay(),days=new Date(S.y,S.m+1,0).getDate();
   const todayIso=iso(new Date());
@@ -290,7 +350,13 @@ function render(){
     const list=itemsOn(di);
     let c='<div class="cell'+(di===todayIso?' today':'')+(di===S.sel?' sel':'')+'" data-d="'+di+'"><div class="n">'+ar(d)+'</div>';
     list.slice(0,3).forEach(it=>{
-      c+='<span class="chip '+(it.page==='yanbu'?'yan':'ita')+'"><span class="dot" style="background:'+STAT[it.status][1]+'"></span>'+esc(it.title)+'</span>';
+      if(it.page!=='yanbu'){
+        c+='<span class="chip ita"><span class="dot" style="background:'+(STAT[it.status]||STAT.draft)[1]+'"></span>'+esc(it.title)+'</span>';
+        return;
+      }
+      const st=calendarStatus(it,nowKey);
+      if(st.expires&&(!calendarNextBooking||st.expires<calendarNextBooking))calendarNextBooking=st.expires;
+      c+='<span class="chip '+(it.page==='yanbu'?'yan':'ita')+'" title="'+esc(it.title+' · '+st.label)+'"><span aria-hidden="true" class="dot'+(st.color?'':' calendar-outline')+(st.badge==='calendar-scheduled'?' calendar-scheduled':'')+'"'+(st.color?' style="background:'+st.color+'"':'')+'></span><span class="calendar-sr">'+esc(st.label)+'، </span>'+esc(it.title)+'</span>';
     });
     if(list.length>3)c+='<div class="more">+'+ar(list.length-3)+'</div>';
     c+='</div>';
@@ -298,20 +364,28 @@ function render(){
   }
   document.getElementById('grid').innerHTML=h;
   document.querySelectorAll('.cell[data-d]').forEach(el=>el.onclick=()=>{S.sel=el.dataset.d;render()});
-  renderDetail();
+  renderDetail(nowKey);
+  renderCalendarLegend();
 }
+function expireCalendarBooking(){
+  if(calendarNextBooking&&romeCalendarKey()>=calendarNextBooking)render();
+}
+setInterval(expireCalendarBooking,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireCalendarBooking()});
 
-function renderDetail(){
+function renderDetail(nowKey){
   const d=S.sel,list=itemsOn(d);
   const dt=new Date(d+'T12:00:00');
   let h='<h2>'+WDAYS[dt.getDay()]+' '+ar(dt.getDate())+' '+MONTHS[dt.getMonth()]+'</h2>';
   if(!list.length)h+='<div class="empty">مفيش محتوى في اليوم ده</div>';
   list.forEach(it=>{
+    const st=calendarStatus(it,nowKey);
+    if(st.expires&&(!calendarNextBooking||st.expires<calendarNextBooking))calendarNextBooking=st.expires;
     h+='<div class="row">'
       +'<span class="ptag" style="background:'+PAGE[it.page][1]+'">'+PAGE[it.page][0]+'</span>'
       +'<span>'+esc(it.title)+(it.link?' <a href="'+esc(it.link)+'" target="_blank" onclick="event.stopPropagation()" style="color:var(--gold);font-size:11px;text-decoration:none;font-weight:900">▶ الفيديو</a>':'')+'</span>'
       +(it.source==='instinct'?'<span class="star">★</span>':'<span class="by">أضافها بيتر</span>')
-      +'<span class="badge b-'+it.status+'">'+STAT[it.status][0]+'</span>'
+      +'<span class="badge b-'+st.badge+'">'+esc(st.label)+'</span>'
       +'<span class="t">'+fmtTime(it.time)+'</span>'
       +'</div>';
   });
