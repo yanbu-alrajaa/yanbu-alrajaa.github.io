@@ -1,0 +1,2873 @@
+{
+ "id": "vesper",
+ "title_ar": "رفع بخور عشية",
+ "kind": "incense",
+ "version": "1.1.0",
+ "source": {
+  "edition_ar": "الخولاجي المقدس - مكتبة المحبة",
+  "entered_from": "المتاح من نسخة بيتر لرفع البخور، واستكمال الناقص والذكصولوجيات كلها من الأنبا تكلا وبنفس نصوص القداسات النهائية المشتركة",
+  "notes_ar": "ملف كامل مستقل للمراجعة قبل الاعتماد النهائي."
+ },
+ "review_status": "in_review",
+ "reviewed_by_ar": null,
+ "reviewed_on": null,
+ "sections": [
+  {
+   "number": 1,
+   "id": "vespers-opening",
+   "title_ar": "إيليسون إيماس وأبانا الذي",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يفتح الكاهن ستر الهيكل قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "ارحمنا يا الله الآب ضابط الكل. أيها الثالوث القدوس ارحمنا. أيها الرب إله القوات كن معنا، لأنه ليس لنا معين في شدائدنا وضيقاتنا سواك.",
+     "coptic_transliteration_arabic_letters": "إليسون إيماس أو ثيؤس أو باتير أو بانطوكراتور. بان أجيا إترياس إليسون إيماس. إبشويس إفنوتي إنتي نيجوم شوبي نيمان. جي إممون إنتان إن أوفويثوس خين نين إثليبسيس نيم نين هوجهيج إيفيل إيروك.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "all",
+     "arabic": "اجعلنا مستحقين أن نقول بشكر:",
+     "coptic_transliteration_arabic_letters": "آريتين إن إم إبشا إنجوس خين أو شيب إهموت جي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "أبانا الذي في السموات. ليتقدس اسمك. ليأت ملكوتك. لتكن مشيئتك كما في السماء كذلك على الأرض. خبزنا الذي للغد أعطنا اليوم. واغفر لنا ذنوبنا كما نغفر نحن أيضًا للمذنبين إلينا. ولا تدخلنا في تجربة، لكن نجنا من الشرير، بالمسيح يسوع ربنا، لأن لك الملك والقوة والمجد إلى الأبد. آمين.",
+     "coptic_transliteration_arabic_letters": "بينيوت إتخين نيفيؤوي ماريفطوفو إنجي بيكران. ماريسئي إنجي تيكميتؤرو. بيتهيناك ماريف شوبي إم إفريتي خين إتفي نيم هيجين بي كاهي. بين أويك إنتي راستي ميف نان إمفوؤو أووه كا نيئتيرون نان إيفول إم إفريتي هون إنتين كو إيفول إن نيئتي أوؤن إنتان إيروؤو. أووه إمبير إنتين إيخون إي بي راموس، أللا ناهمين إيفول ها بي بيت هوؤو خين بي إخرستوس إيسوس بين شويس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يسجد أمام باب الهيكل قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "نسجد لك أيها المسيح مع أبيك الصالح والروح القدس، لأنك أتيت وخلصتنا.",
+     "coptic_transliteration_arabic_letters": "تين أوأوشت إمموك أو بي إخرستوس نيم بيك يوت إن أغاثوس نيم بي إبنيفما إثؤواب جي أكئي أكسوتي إممون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ويطامن لإخوته الكهنة والشمامسة قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "باركوا عليّ، ها المطانية، اغفروا لي.",
+     "coptic_transliteration_arabic_letters": "إزمو إيروي إس تي ميطانيا كو ني إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "id": "vespers-thanksgiving",
+   "title_ar": "صلاة الشكر",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "بدء صلاة الشكر - لحن نى ثاڤيڤ. يقول الكاهن:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "صلّ.",
+     "coptic_transliteration_arabic_letters": "اشليل.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "للصلاة قفوا.",
+     "coptic_transliteration_arabic_letters": "ايپى إپروس اڤكى إسطاثيتى.",
+     "rubric": "يقول الشماس:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "السلام للكل.",
+     "coptic_transliteration_arabic_letters": "ايرينى پاسى.",
+     "rubric": "يقول الكاهن:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "ولروحك أيضاً.",
+     "coptic_transliteration_arabic_letters": "كى طو پنيڤماتى سو.",
+     "rubric": "يقول الشعب:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يقول الكاهن صلاة الشكر، وبعد الانتهاء منها يقول الشعب باللحن المعروف:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "فلنشكر صانع يرات الرحوم الله أبا ربنا وإلهنا ومخلصنا يسوع المسيح. لأنه سترنا وأعاننا وحفظنا وقبلنا إليه وأشفق علينا وعضدنا وأتى بنا إلى هذه الساعة.",
+     "coptic_transliteration_arabic_letters": "مارين شيبئهموت إنططف إم بيريف إير بيثنا نيف أووه إن نائيت إفنوتي إفيوت إم بين شويس أووه بيننوتي أووه بين سوتير إيسوس بي إخريستوس جي أفئير إسكيبازين إيجون آفئير فويثين إيرون أفأريه إيرون آف شوبتين إيروف آف تي آسو إيرون آف تيتوتين آف إينتين شا إى إهري إيطاي أو نو ثاي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "هو أيضًا فلنسأله أن يحفظنا في هذا اليوم المقدس وكل أيام حياتنا بكل سلام، ضابط الكل الرب إلهنا.",
+     "coptic_transliteration_arabic_letters": "إنثوف أون مارين تيهو إيروف هوبوس إنتيف آريه إيرون خين باي إيهوؤو إثؤواب فاي نيم ني إيهوؤو تيرو أنتي بين أونخ خين هيريني نيفين إنجي بي بانطوكراطور إبشويس بيننوتي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا.",
+     "coptic_transliteration_arabic_letters": "إبروس إيف إكساستي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يا رب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريى إليسون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها السيد الرب الإله ضابط الكل أبا ربنا وإلهنا ومخلصنا يسوع المسيح، نشكرك على كل حال ومن أجل كل حال وفي كل حال، لأنك سترتنا وأعنتنا وحفظتنا وقبلتنا إليك وأشفقت علينا وعضدتنا وأتيت بنا إلى هذه الساعة.",
+     "coptic_transliteration_arabic_letters": "إفنيب إبشويس إفنوتي بي بانطوكراطور إفيوت إم بين شويس أووه بيننوتي أووه بين سوتير إيسوس بي إخرستوس تين شيبئهموت إن توتك كاطا هوب نيفين نيم إثفي هوب نيفين نيم خين هوب نيفين جي آك إير إسكيبازين إجون آك إير فويثين إيرون أك أريه إيرون أك شوبتين إيروك أك تي آسو إيرون أكتي توتين أك إين تين شا إى إهري إيطاي أو نو ثاي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "اطلبوا لكي يرحمنا الله ويتراءف علينا ويسمعنا ويعيننا ويقبل سؤالات وطلبات قديسيه منهم بالصلاح عنا في كل حين ويغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "طف هينا إنتي إفنوتي ناي نان إنتيف شينهيت خارون إنتيف سوتيم إيرون إنتيف إير فويثين إيرون إنتيف تشي إن ني تيهو نيم ني طفه إنتي ني إثؤواب إنتاف إنطوطو إى إهري إيجون إبي آغاثون إنسيو نيفين إنتيف كانين نوفي نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "ويجعلنا مستحقين أن ننال من شركة أسراره المقدسة المباركة لمغفرة خطايانا.",
+     "coptic_transliteration_arabic_letters": "إنتيف آي تين إن إم إبشا إثرين تشي إيفول خين تي كونونيا إنتي نيف مستريون إثؤواب إت إزماروؤت إى بي كو إيفول إنتي نين نوفى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يا رب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريى إليسون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "من أجل هذا نسأل ونطلب من صلاحك يا محب البشر امنحنا أن نكمل هذا اليوم المقدس وكل أيام حياتنا بكل سلام مع مخافتك.",
+     "coptic_transliteration_arabic_letters": "إثفي فاي تين تيهو أووه تين طفه إن تيك ميت آغاثوس بي ماي رومى ميس نان إثرين جوك إيفول إم باي كي إيهوؤو إثؤواب فاي نيم ني إيهوؤو تيرو إنتي بين أونخ خين هيريني نيفين نيم تيك هوتي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "كل حسد وكل تجربة وكل فعل الشيطان ومؤامرة الناس الأشرار وقيام الأعداء فيين والظاهرين، انزعها عنا وعن سائر شعبك وعن موضعك المقدس هذا.",
+     "coptic_transliteration_arabic_letters": "إفثونوس نيفين بي راسموس نيفين إن إرجيا نيفين إنتي إبساطاناس إبسوتشني إنتي هان رومى إف هوؤو نيم إبطونف إى إبشوي إنتي هان جاجي ني إتهيب نيم ني إثئوأونه إيفول آليتو إيفول هارون نيم إيفول ها بيك لاؤس تيرف نيم إيفول ها باي ما إثؤواب إنتاك فاي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أما الصالحات والنافعات فارزقنا إياها لأنك أنت الذي أعطيتنا السلطان أن ندوس الحيات والعقارب وكل قوة العدو.",
+     "coptic_transliteration_arabic_letters": "ني ذي إثنانيف نيم ني إتئر نوفرى ساهنى إمموؤو نان جي إثنوك بي إتاكثي إم بي إير شيشي نان إيهومى إيجين ني هوف نيم ني إتشيلى نيم إيجين تي جوم تيرس إنتي بي جاجى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "ولا تدخلنا في تجربة لكن نجنا من الشرير، بالنعمة والرأفات ومحبة البشر اللواتي لابنك الوحيد الجنس ربنا وإلهنا ومخلصنا يسوع المسيح، هذا الذي من قبله المجد والكرامة والعزة والسجود تليق بك معه ومع الروح القدس المحيي المساوي لك الآن وكل أوان وإلى دهر الدهور آمين.",
+     "coptic_transliteration_arabic_letters": "أووه إمبير إنتين إيخون إى بي راسموس أللا ناهمين إيفول ها بي بيت هوؤو خين بي إهموت نيم ني ميت شنهيت نيم تي ميت ماي رومى إنتي بيك مونو جينيس إنشيرى بين شويس أووه بيننوتي أووه بين سوتير إيسوس بي إخرستوس فاي إيتي إيفول هيطوطف إيرى بي أوؤو نيم بي طايو نيم بي آماهى نيم تي إبروس كينيسيس إير إبريبي ناك نيماف نيم بي إبنيفما إثؤواب إثريف تانخو أووه إن أوموسيوس نيماك تينو نيم إن سيو نيفين نيم شا إينيه إنتي ني إينيه تيرو آمين.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "خلصت حقاً ومع روحك.",
+     "coptic_transliteration_arabic_letters": "سوتيس آمين كى طو پنيڤماتى سو.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وفى حضور الآب البطريرك أو أحد الآباء المطارنة يقول الشعب:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "يا كل حكماء اسرائيل صناع خيوط الذهب اصنعوا ثوباً هارونياً لائقاً بكرامة كهنوت أبينا المكرم رئيس الكهنة البابا أنبا (...) حبيب المسيح.",
+     "coptic_transliteration_arabic_letters": "نى ساڤيڤ تيرو انتى پسرائيل نى إت إيروڤ إنيكاپ ان نوڤ ماثاميو أن أواشتين ان آرون كاطا إپطايو انتى ميت أويڤ إمپين يوت إت طايوت ان أرشى ايرڤس پاپا اڤا (...) پى مينريت إنتى پى اخرستوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "id": "vespers-cymbals",
+   "title_ar": "أرباع الناقوس",
+   "phase": "incense",
+   "seasonal": true,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يصعد الكاهن إلى الهيكل بينما يرتل الشعب أرباع الناقوس. في الآدام (الأحد والاثنين والثلاثاء):",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "تعالوا فلنسجد للثالوث القدوس الذي هو الآب والابن والروح القدس.",
+     "coptic_transliteration_arabic_letters": "أمويني مارين أوؤشت إنتي إترياس إثؤواب إيتي إفيوت نيم إبشيري نيم بي إبنيفما إثؤواب.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "نحن الشعوب المسيحيين لأن هذا هو إلهنا الحقيقي.",
+     "coptic_transliteration_arabic_letters": "أنون خا ني لاؤس إن إخرستيانوس فاي غار بي بينوتي إن أليثينوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "لنا رجاء في القديسة مريم، الله يرحمنا بشفاعتها.",
+     "coptic_transliteration_arabic_letters": "أوؤن أو هيلبيس إنتان خين تي إثؤواب ماريا إيريه إفنوتي ناي نان هيتين نيس إبريسفيا.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "كل هدوء في العالم من قبل صلاة القديسة مريم العذراء.",
+     "coptic_transliteration_arabic_letters": "أوؤن أو ميت سيمينوس إخريي خين بي كوسموس إيفول هيتين بي إشليل إنتي تي أجيا ماريا تي بارثينوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وفي الواطس (الأربعاء والخميس والجمعة والسبت):",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "نسجد للآب والابن والروح القدس، الثالوث القدوس المساوي في الجوهر.",
+     "coptic_transliteration_arabic_letters": "تين أوؤشت إم إفيوت نيم إبشيري نيم بي إبنيفما إثؤواب تي إترياس إثؤواب إن أموؤسيوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام للكنيسة بيت الملائكة، السلام للعذراء التي ولدت مخلصنا.",
+     "coptic_transliteration_arabic_letters": "شيري تي إكليسيا إبئي إنتي ني أنجيلوس، شيري تي بارثينوس إياطسميس بين سوتير.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يكمل الشعب:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك يا مريم الحمامة الحسنة التي ولدت لنا الله الكلمة.",
+     "coptic_transliteration_arabic_letters": "شيري ني ماريا تي إتشرومبي إثنيوس ثي إيطاس ميسي نان إم إفنوتي بي لوغوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك يا مريم سلامًا مقدسًا، السلام لك يا مريم أم القدوس.",
+     "coptic_transliteration_arabic_letters": "شيري ني ماريا خين أو شيري إثؤواب، شيري ني ماريا إثماف إمفي إثؤواب.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لميخائيل رئيس الملائكة العظيم، السلام لغبريال المبشر المختار.",
+     "coptic_transliteration_arabic_letters": "شيري ميخائيل بي نيشتى إن أرشي أنجيلوس، شيري جبريئيل بي سوتپ إم فاي شيننوفي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام للشاروبيم، السلام للسيرافيم، السلام لجميع الطغمات السمائية.",
+     "coptic_transliteration_arabic_letters": "شيري ني شيروفيم، شيري ني سيرافيم، شيري ني طاغما تيرو إن إيبورانيون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام ليوحنا السابق العظيم، السلام للكاهن نسيب عمانوئيل.",
+     "coptic_transliteration_arabic_letters": "شيري يوحنا بي نيشتى إم إبرودروموس، شيري بي أوييب إب سينجينيس إن إممانوئيل.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لسادتي الآباء الرسل، السلام لتلاميذ ربنا يسوع المسيح.",
+     "coptic_transliteration_arabic_letters": "شيري نا شويس إنيوتي إن أبوسطولوس، شيري ني ماثيتيس إنتي بين شويس إيسوس بي إخرستوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لإسطفانوس أول الشهداء، السلام لرئيس الشمامسة المبارك.",
+     "coptic_transliteration_arabic_letters": "شيري إسطفانوس بي شورب إم مارتيروس، شيري بي أرشي ذياكون أووه إت إزمارؤوت.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد، السلام للإنجيلي، السلام للرسول أنبا مرقس ناظر الإله.",
+     "coptic_transliteration_arabic_letters": "شيري ناك أو بي مارتيروس، شيري بي إفانجيليستيس، شيري بي أبوسطولوس أفا ماركوس بي ثيؤريموس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد، السلام للشجاع البطل، السلام للابس الجهاد سيدي الملك جاورجيوس.",
+     "coptic_transliteration_arabic_letters": "شيري ناك أو بي مارتيروس، شيري بي شويج إنجينيوس، شيري بي أيثلوفوروس باشويس إبؤرو جيؤرجيوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد، السلام للشجاع البطل، السلام للابس الجهاد فيلوباتير مرقوريوس.",
+     "coptic_transliteration_arabic_letters": "شيري ناك أو بي مارتيروس، شيري بي شويج إنجينيوس، شيري بي أيثلوفوروس فيلوباتير مركوريوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد، السلام للشجاع البطل، السلام للابس الجهاد أبا مينا العجائبي.",
+     "coptic_transliteration_arabic_letters": "شيري ناك أو بي مارتيروس، شيري بي شويج إنجينيوس، شيري بي أيثلوفوروس أفا مينا إنتي ني فايات.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "العذراء الصبية الحكيمة، السيدة المختارة الحقيقية، عروس المسيح القديسة دميانة.",
+     "coptic_transliteration_arabic_letters": "تي آلو إنسافي إم بارثينوس، تي سوتپ إن كيريا إممي تي شيليت إنتي بي إخرستوس، تي أجيا ديميانى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "بشفاعات والدة الإله القديسة مريم، يا رب أنعم لنا بمغفرة خطايانا.",
+     "coptic_transliteration_arabic_letters": "هيتين ني إبريسفيا إنتي تي ثيؤطوكوس إثؤواب ماريا إبشويس آري إهموت نان إمبي كو إيفول إنتي نين نوفي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "لكي نسبحك مع أبيك الصالح والروح القدس، لأنك أتيت وخلصتنا.",
+     "coptic_transliteration_arabic_letters": "إثريك هوس إيروك نيم بيك يوت إن أغاثوس نيم بي إبنيفما إثؤواب جي أكئي أكسوتي إممون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "id": "vespers-secret-incense",
+   "title_ar": "سر البخور",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يصعد الكاهن إلى الهيكل، ويقدم له الشماس المجمرة، فيضع خمس أيادي بخور وهو يرشم درج البخور، ثم يتلو أوشية بخور عشية سرًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها المسيح إلهنا العظيم المخوف، الابن الوحيد وكلمة الله الآب، طيب مسكوب هو اسمك القدوس، وفي كل مكان يقدم بخور لاسمك القدوس صعيدة طاهرة.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل ذبيحتنا والذين قدموها.",
+     "coptic_transliteration_arabic_letters": "إبروس إيف إكساستي إيبرتيس ثيسياس إيمون إبروس فيرون طون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "نسألك يا سيدنا اقبل إليك طلباتنا، ولتستقيم أمامك صلاتنا مثل بخور، رفع أيدينا ذبيحة مسائية، لأنك أنت هو ذبيحة المساء الحقيقية الذي أصعدت ذاتك من أجل خطايانا على الصليب المكرم كإرادة أبيك، هذا الذي أنت مبارك معه ومع الروح القدس المحيي المساوي لك، الآن وكل أوان وإلى دهر الدهور. آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وأوشية أخرى تقال للابن سرًا في بخور عشية:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها المسيح إلهنا رجاء خلاصنا، الذي حياتنا مخفية فيك من قبل قيامتك المقدسة من الأموات، نشكرك يا سيدنا مقدمين لك أيضًا الآن صلواتنا المسائية إذ بلغنا غروب الشمس، ونحن عالمون أن ليس أحد نقيًا من خطية أمامك، نطلب إليك يا محب البشر أن تستنشق طلباتنا التي نقدمها لك مع البخور مثل ذبيحة نوح، وسامحنا لكل خطية أو كل توانٍ صنعناها بإرادتنا أو بغير إرادتنا، واسترنا من سهام إبليس وأوجاع الجسد، ولنستحق أن نكمل صلوات الليل بحاسة متيقظة مجدًا لك ولأبيك الصالح والروح القدس المحيي المساوي لك، الآن وكل أوان وإلى دهر الدهور. آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "id": "vespers-departed",
+   "title_ar": "أوشية الراقدين",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "صلِّ.",
+     "coptic_transliteration_arabic_letters": "إشليل.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "للصلاة قفوا.",
+     "coptic_transliteration_arabic_letters": "إيبي إبروس إفكي إستاثيتي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "السلام للكل.",
+     "coptic_transliteration_arabic_letters": "إيريني باسي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "ولروحك أيضًا.",
+     "coptic_transliteration_arabic_letters": "كيطو إبنيفماتي سو.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وأيضًا فلنسأل الله ضابط الكل، أبا ربنا وإلهنا ومخلصنا يسوع المسيح. نسأل ونطلب من صلاحك يا محب البشر، اذكر يا رب أنفس عبيدك الذين رقدوا، آباءنا وإخوتنا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "اطلبوا عن آبائنا وإخوتنا الذين رقدوا وتنيحوا في الإيمان بالمسيح منذ البدء، آبائنا القديسين رؤساء الأساقفة، وآبائنا الأساقفة، وآبائنا القمامصة، وآبائنا القسوس وإخوتنا الشمامسة، وآبائنا الرهبان، وآبائنا العلمانيين، وعن نياح كل المسيحيين، لكي المسيح إلهنا ينيح نفوسهم أجمعين في فردوس النعيم، ونحن أيضًا يصنع معنا رحمة ويغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يا رب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "تفضل يا رب نيح نفوسهم جميعًا في حضن آبائنا القديسين إبراهيم وإسحق ويعقوب. علهم في موضع خضرة على ماء الراحة في فردوس النعيم، الموضع الذي هرب منه الحزن والكآبة والتنهد في نور قديسيك. أقم أجسادهم في اليوم الذي رسمته كمواعيدك الحقيقية غير الكاذبة. هب لهم خيرات مواعيدك، ما لم تره عين ولم تسمع به أذن ولم يخطر على قلب بشر، ما أعددته يا الله لمحبي اسمك القدوس. لأنه لا يكون موت لعبيدك بل هو انتقال، وإن كان لحقهم توانٍ أو تفريط كبشر وقد لبسوا جسدًا وسكنوا في هذا العالم، فأنت كصالح ومحب البشر اللهم تفضل عبيدك المسيحيين الأرثوذكسيين الذين في المسكونة كلها من مشارق الشمس إلى مغاربها ومن الشمال إلى الجنوب، كل واحد باسمه وكل واحدة باسمها، يا رب نيحهم واغفر لهم، فإنه ليس أحد طاهرًا من دنس ولو كانت حياته يومًا واحدًا على الأرض. أما هم يا رب الذين أخذت نفوسهم نيحهم وليستحقوا ملكوت السموات، وأما نحن كلنا فهب لنا كمالنا المسيحي الذي يرضيك أمامك، وأعطهم وإيانا نصيبًا وميراثًا مع كافة قديسيك.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يا رب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "بالنعمة والرأفات ومحبة البشر اللواتي لابنك الوحيد الجنس ربنا وإلهنا ومخلصنا يسوع المسيح، هذا الذي من قبله المجد والكرامة والعز والسجود تليق بك معه ومع الروح القدس المحيي المساوي لك، الآن وكل أوان وإلى دهر الدهور. آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "id": "vespers-procession",
+   "title_ar": "دورة البخور",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يبخر الكاهن حول المذبح ويطوف، ثم ينزل أمام باب الهيكل ويعطي ثلاث أيادي بخور شرقًا قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "نسجد لك أيها المسيح مع أبيك الصالح والروح القدس، لأنك أتيت وخلصتنا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وأنا كمثل كثرة رحمتك أدخل بيتك وأسجد نحو هيكلك المقدس.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أمام الملائكة أرتل لك وأسجد نحو هيكلك المقدس.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر لجهة بحري لأجل السيدة العذراء قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "نعطيك السلام مع جبرائيل الملاك قائلين: السلام لك يا ممتلئة نعمة الرب معك.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر لجهة الغرب قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "السلام لمصاف الملائكة وسادتي الآباء الرسل وصفوف الشهداء وجميع القديسين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر لجهة قبلي قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "السلام ليوحنا بن زكريا، السلام للكاهن ابن الكاهن.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر شرقيًا قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "فلنسجد لمخلصنا محب البشر الصالح، لأنه تراءف علينا أتى وخلصنا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ويطوف الكاهن بالبخور في الكنيسة قائلًا:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "بركة بخور المساء، بركته المقدسة فلتكن معنا. آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "يسوع المسيح هو هو أمسًا واليوم وإلى الأبد، بأقنوم واحد نسجد له ونمجده.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "هذا الذي أصعد ذاته ذبيحة مقبولة على الصليب عن خلاص العالم.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "فاشتمه أبوه الصالح وقت المساء على الجلجثة.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "فتح باب الفردوس ورد آدم إلى رئاسته مرة أخرى.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "من قبل صليبه وقيامته المقدسة رد الإنسان مرة أخرى إلى الفردوس.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يصعد إلى الهيكل وهو يقول سر الرجعة:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "يا الله الذي قبل إليه اعتراف اللص على الصليب المكرم، اقبل إليك اعتراف شعبك واغفر لهم جميع خطاياهم من أجل اسمك القدوس الذي دعي علينا كرحمتك يا رب ولا كخطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يدور حول المذبح دورة واحدة ويخرج أمام باب الهيكل، ويبخر للجهات الأربع وللآب البطريرك أو الأسقف ولإخوته الكهنة وللشمامسة، ثم يعطي المجمرة للشماس ويسجد ويقف بجانب المذبح ووجهه إلى الغرب حتى نهاية الذكصولوجيات.",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "id": "vespers-doxologies",
+   "title_ar": "الذكصولوجيات",
+   "phase": "incense",
+   "seasonal": true,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقول الشعب تسبحة الملائكة في باكر، أو تفصل يا رب في عشية، ثم قدوس الله وأبانا الذي والسلام لك، ثم مقدمة الذكصولوجيات والذكصولوجيات.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "مقدمة الذكصولوجيات",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيتها العذراء الملكة الحقيقية الحقانية، السلام لفخر جنسنا، ولدت لنا عمانوئيل.",
+     "coptic_transliteration_arabic_letters": "شيري ني أو تي بارثينوس تي أورو إممي إن آليثيني، شيري إبشوشو إنتي بين جينوس آري إجفو نان إن إممانوئيل.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "نسألك أن تذكرينا أيتها الشفيعة المؤتمنة أمام ربنا يسوع المسيح ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "تين تيهو آري بين ميفئي أو تي إبروستاتيس إيتين هوت ناهرين بين شويس إيسوس بي إخرستوس إنتيف كا نين نوفي نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك نسألك أيتها القديسة الممتلئة مجدًا العذراء كل حين والدة الإله أم المسيح، أصعدي صلواتنا إلى ابنك الحبيب ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "شيري ني تين تيهو إيرو أو تي إثؤواب إثميه إن أوؤو إتؤي إم بارثينوس إن سيو نيفين تي ماسنوتي إثماف إم بي إخرستوس، آنيؤوي إنتين إبروس إفكي إي إبشوي ها بي شيري إم مينريت إنتيف كا نين نوفي نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام للتي ولدت لنا النور الحقيقي المسيح إلهنا العذراء القديسة، اسألي الرب عنا ليصنع رحمة مع نفوسنا ويغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "شيري تي إيطاس ميسي نان إم بي أويني إنتا إفمي بي إخرستوس بين نوتي تي بارثينوس إثؤواب، ماتي هو إم إبشويس إي إهري إيجون إنتيف إير أو ناي نيم نين إبسيشي إنتيف كا نين نوفي نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "أيتها العذراء مريم والدة الإله القديسة الشفيعة الأمينة لجنس البشر، اشفعي فينا أمام المسيح الذي ولدته لكي ينعم لنا بمغفرة خطايانا.",
+     "coptic_transliteration_arabic_letters": "تي بارثينوس ماريام تي ثيؤطوكوس إثؤواب تي إبروستاتيس إيتين هوت إنتي إبجينوس إنتي تي ميت رومي، آري إبريسفيفين إي إهري إيجون ناهرين بي إخرستوس فيئيت آري إجفوف هوبوس إنتيف إرإهموت نان إم بي كو إيفول إنتي نين نوفي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية السيدة العذراء في عشية",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "زينة مريم في السموات العلوية، عن يمين حبيبها تطلب منه عنا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "كما قال داود في المزمور: قامت الملكة عن يمينك أيها الملك.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "سليمان دعاها في نشيد الأنشاد وقال: أختي صديقتي مدينتي الحقيقية أورشليم.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "لأنه أعطى علامة عنها بأسماء كثيرة عالية قائلًا: اخرجي من بستانك أيتها العنبر المختار.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية السمائيين كلهم",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "سبعة رؤساء ملائكة وقوف يسبحون أمام الضابط الكل يخدمون السر الخفي.",
+     "coptic_transliteration_arabic_letters": "شاشف إن أرشى أنجيلوس: سيؤهى إيراطو إف إرهيمنوس: إمبى إمثو إمبى بانطوكراطور: إف شيمتى إم ميستيريون إتيهب.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "ميخائيل هو الأول، غبريال هو الثاني، رافائيل هو الثالث، كمثال الثالوث.",
+     "coptic_transliteration_arabic_letters": "ميخائيل بى هويت: غابرييل بى بى ماه إسناف: رافائيل بى بى ماه شمت: كاطا إبتيبوس إن تى إترياس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "سوريال سداكيال سراتيال وآنانيال، هؤلاء المنيرون العظماء الأطهار يطلبون منه عن الخليقة.",
+     "coptic_transliteration_arabic_letters": "سورييل سيداكيل سارئاثييل نيم آنانييل: ناى نيشتى إنريف إر أوؤينى إثؤاب: نى إت طوفه إمموف إى إهرى إيجين بيسونت.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الشاروبيم والسارافيم، الكراسي والأرباب والقوات، الأربعة الحيوانات غير المتجسدين الحاملون مركبة الله.",
+     "coptic_transliteration_arabic_letters": "نى شيروفيم نيم نى سيرافيم: نى إثرونوس نى ميتشويس نى جوم بى إفتوإنزوؤن إن آسوماطوس: إطفاى خا بى هارما إنثيؤس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الأربعة والعشرون قسيسًا في كنيسة الأبكار يسبحونه بلا فتور صارخين قائلين:",
+     "coptic_transliteration_arabic_letters": "بى جوت إفتو إم إبريسفى تيروس: خين تى إك إكليسيا إنتى نى شورب إمميسى: إفهوس إيروف خين أوميت أتمونك: إفؤش إيفول إفجو إمموس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "قدوس الله، المرضى اشفهم. قدوس القوي، الراقدين يا رب نيحهم.",
+     "coptic_transliteration_arabic_letters": "جى آجيوس أوثيؤس: نى إتشونى ماطالتشوؤ: آجيوس يشيروس: نى إيطاف إنكوت إبشويس ما إمطون نوؤ.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "قدوس الذي لا يموت، بارك ميراثك، ولتكن رحمتك وسلامك حصنًا لشعبك.",
+     "coptic_transliteration_arabic_letters": "آجيوس آثاناتوس: إسمو إيتيك إكليرونوميا: مارى بيك ناى نيم تيك هيرينى: أوى إنسوفت إمبيك لاؤس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "قدوس قدوس قدوس رب الصاباؤوت، السماء والأرض مملوءتان من مجدك وكرامتك.",
+     "coptic_transliteration_arabic_letters": "جى إكؤواب أووه إكؤواب: إكؤاب إبشويس سافاؤت: إتفى نيم إبكاهى ميه ايفول: خين بيك أوؤ نيم بيك طايو.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "إذا ما قالوا هلليلويا يتبعهم السمائيون قائلين: قدوس آمين هلليلويا، المجد هو لإلهنا.",
+     "coptic_transliteration_arabic_letters": "أفشان جوس إمبى الليلويا: شارى نانى فيؤيى أوووه إمموؤ: جى آجيوس آمين الليلويا: بى أوؤفا بين نوتى بى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اشفعوا فينا أيها العساكر الملائكية والطغمات السمائية ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية الشهيد يوحنا المعمدان",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "شهد يوحنا في الأناجيل الأربعة: أني عمدت مخلصي في مياه الأردن.",
+     "coptic_transliteration_arabic_letters": "إف إيرميثرى انجى يؤانس: خين بى أفتو إن إف أنجيليون: جى إبتى ومس أم باسوتير: خين نى مؤو بى يورذانيس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "ونظرت الروح القدس عندما نزل من السماء، وسمعت صوت الآب صارخًا قائلًا:",
+     "coptic_transliteration_arabic_letters": "آيناف إبنيفما إثؤواب: إيتاف إإبسيت إيفول خين إتفى: إيسوتيم إت إزمى إنتى إفيوت إس اوش إيفول إسجو امموس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "هذا هو ابني حبيبي الذي سرت به نفسي وصنع مشيئتي، اسمعوا له لأنه هو المحيي.",
+     "coptic_transliteration_arabic_letters": "جى فاى بى باشيرى بامنيريت: إيتا تا إبسيشى تى ماتى إنخيتس: أف إإير باؤوش سوتيم إنسوف: جى إنسوف بى بيريف تانخو.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اشفع فينا أمام الرب أيها السابق الصابغ يوحنا المعمدان ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "أرى إبريسفافين إى إهرى إيجون: أوبى إبروذروموس ام فابتيس تيس يؤانس بى ريف تى أيمس: انتيف كانين نوفى نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية الآباء الرسل",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الرب يسوع المسيح اختار رسله، وهم بطرس وأندراوس ويوحنا ويعقوب.",
+     "coptic_transliteration_arabic_letters": "كيريوس إيسوس بخرستوس: أف سوتب إن نيف آبوسطولوس: إيتى بيتروس نيم أنذرياس: يؤانس نيم ياكوبوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "وفيلبس ومتى، وبرثلماوس وتوما، ويعقوب بن حلفي، وسمعان القانوي.",
+     "coptic_transliteration_arabic_letters": "ليبون فيليبوس نيم ماتثيؤس: بارثولوميؤس نيم توماس: ياكوبوس إنتى ألفيؤس: نيم سيمون بى كانانيؤس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "وتداوس ومتياس، وبولس ومرقس ولوقا، وبقية التلاميذ الذين تبعوا مخلصنا.",
+     "coptic_transliteration_arabic_letters": "تاديوس نيم ماتثياس: بافلوس نيم ماركوس نيم لوكاس: نيم إبسيبى إنتى نى ماثيتيس: نى إيطاف موشى إنسا بين سوتير.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "متياس الذي صار عوضًا عن يهوذا، وكمل وبقية التلاميذ الذين تبعوا السيد.",
+     "coptic_transliteration_arabic_letters": "ماثياس في إيطاف شوبى: إن إتشيفيو إن يوذاس: نيم إيجوك إيفول نيم إبسيبى: نى إيطاف موشى إنسا ذيس يوطا.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "خرجت أصواتهم إلى وجه الأرض كلها، وبلغ كلامهم إلى أقطار المسكونة.",
+     "coptic_transliteration_arabic_letters": "آبو إخروؤ شيناف إيفول: هيجين إبهو إم إبكاهى تيرف: أووه نوساجى أف فوه: شا أفريجس إنتى إيكومينى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلبوا من الرب عنا يا سادتي الآباء الرسل والاثنان والسبعون تلميذًا ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية مار مرقس الرسول",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "يا مرقس الرسول والإنجيلي، الشاهد لآلام الإله الوحيد.",
+     "coptic_transliteration_arabic_letters": "ماركوس بى آبوسطولوس: أووه بى إيف أنجيليستيس: بى ميثرى خا نى إمكافه: إنتى بى مونوجينيس إن نوتى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "أتيت وأنرت لنا بإنجيلك، وعلمتنا الآب والابن والروح القدس.",
+     "coptic_transliteration_arabic_letters": "أكئى أكئير أوؤينى إيرون: هيتين بيك إيف أنجيليون: أك إتسافون إم إفيوت نيم إبشيرى: نيم بى إبنفما إثؤاب.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "وأخرجتنا من الظلمة إلى النور الحقيقي، وأطعمتنا خبز الحياة الذي نزل من السماء.",
+     "coptic_transliteration_arabic_letters": "أك إينتين إيفول خين إبكاكى إيخون إيبى أوؤينى إممى: أكتيمون إمبى أويك إنتى إبؤنخ: إيطافئى إيبيسيت إيفول خين إتفى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "تباركت بك كل قبائل الأرض، وأقوالك بلغت إلى أقطار المسكونة.",
+     "coptic_transliteration_arabic_letters": "إفتشى إسمو إن إخرى إنخيتك: إنجى نى فيلى تيرو إنتى إبكاهى: أووه نيك ساجى أف فوه شا أفريجس إنتى إيكومينى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد، السلام للإنجيلي، السلام للرسول مرقس ناظر الإله.",
+     "coptic_transliteration_arabic_letters": "شيرى ناك أوبي مارتيروس: شيرى بى إيف أنجليستيس: شيرى بى آبوسطولوس: ماركوس بى ثيؤريموس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلب عنا يا ناظر الإله الإنجيلي مرقس الرسول ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية الشهيد استفانوس",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الشهيد المكرم الذي لربنا يسوع المسيح، القديس استفانوس الذي تأويله الإكليل.",
+     "coptic_transliteration_arabic_letters": "في إتطايوت إممارتيروس: انتى بينشويس إيسوس بخرستوس: في اثؤاب استيفانوس: ايتى بيف أوؤهيم بي بي أكلوم.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الذي كشف له الله أسرارًا عظيمة، واستنار وجهه مثل وجه ملاك.",
+     "coptic_transliteration_arabic_letters": "في إيطا إفنوتى تشورب إيروف: إنهان نيشتى إمميستيريون: افتشييؤ أوينى إنجى بيفهو: إم افريتى إم إبهو انؤ أنجيلوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الذي رأى السموات مفتوحة وربنا يسوع عن يمين أبيه، والذين يرجمونه كان يطلب عن خلاصهم.",
+     "coptic_transliteration_arabic_letters": "في إيطاف ناف إى نيفيأوى إفؤين: أووه باشويس إيسوس سا أوينام إمبيف يوت: نى إيطاف هيؤنى إيجوف: ناف طوفه إنسا يوؤجاى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "صارخًا قائلًا: يا ربي يسوع المسيح اقبل روحي إليك، ولا تحسب هذه الخطية على هؤلاء الناس.",
+     "coptic_transliteration_arabic_letters": "إفؤش ايفول إفجو إمموس: جى باشويس إيسوس بخرستوس: شيب با ابنفما إيروك: امبيريب باى نوفى ايناى رومى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "لأنهم لا يدرون ماذا يصنعون من أجل عمى قلوبهم، يا رب لا تبكتهم.",
+     "coptic_transliteration_arabic_letters": "جى إنسيسؤون إن إهلى آن: خين نى إيتو إيرى إمموؤ: إثفى بى ثوم انتى بوهيت: إبشويس إمبير سوهى إمموؤ.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "أكمل سعيه ومات على الحق، ولبس إكليل الشهادة غير المضمحل.",
+     "coptic_transliteration_arabic_letters": "بيف إذروموس أفجو كف إيفول: أووه أفمو ايجين تى ميثمى: أفئيرفورين امبى إكلوم إن آتلوم: انتى تى ميتمارتيروس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها المجاهد الذي لربنا يسوع المسيح، القديس استفانوس الذي تأويله الإكليل.",
+     "coptic_transliteration_arabic_letters": "شيرى ناك أوبى آثليتيس: إنتى بينشويس إيسوس بخرستوس: في اثؤاب إستيفانوس: ايتى بيف أوؤهيم بى بى إكلوم.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلب من الرب عنا يا رئيس الشمامسة المبارك استفانوس الشهيد الأول ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية مار جرجس الروماني",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "سبع سنين أكملها القديس جيؤرجيوس، السبعون ملكًا المنافقين يحكمون عليه كل يوم.",
+     "coptic_transliteration_arabic_letters": "شاشف إنرومبى أفجوكو إيفول إنجى في إثؤاب جيؤرجيوس: إيرى بى إشفى إنؤرو إن آنوموس: إفتيهاب إيروف إممينى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "ولم يقدروا أن يميلوا أفكاره ولا إيمانه المستقيم ولا عظم محبته في الملك المسيح.",
+     "coptic_transliteration_arabic_letters": "إمبو إشفونه امبيف لوجيسموس: أوذى بيف ناهتى إتسوتون: أوذى تيف نيشتى إن آغابي: إيخون إبؤرو بى إخرستوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "وكان يرتل مع داود قائلًا: أحاط بي جميع الأمم، لكن باسم يسوع إلهي انتقمت منهم.",
+     "coptic_transliteration_arabic_letters": "ناف إيربسالين نيم دافيد: جى أفكوتى إبروى إنجى نى إثنوس تيرو: اللا خين إفران إن إيسوس بانوتى: آيتشسى إمباتشى إم ابشش نيموؤ.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "عظيمة هي كرامتك يا سيدي الملك جيؤرجيوس، المسيح يفرح معك في أورشليم السمائية.",
+     "coptic_transliteration_arabic_letters": "أونيشتى غار بى بيك طايو: أوباشويس إبؤرو جيؤرجيوس: إيرى بخرستوس راشى نيماك: خين بيروساليم إنتى إتفى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد، السلام للشجاع المجاهد، السلام للابس الجهاد سيدي الملك جيؤرجيوس.",
+     "coptic_transliteration_arabic_letters": "شيرى ناك أو بى مارتيروس: شيرى بى تشويج إن جينؤس: شيرى بى أثلوفوروس: باشويس إبؤرو جيؤرجيوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلب من الرب عنا أيها الشهيد المجاهد سيدي الملك جيؤرجيوس ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية الشهيد الأنبا ونس",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "طوباك بالحقيقة يا أنبا ونس الصغير، لأنك أرضيت إلهك حين سلمته نفسك.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "يوأنس هو اسمك، حلو هو في حناجرنا، فندعوك كل مرة عندما نبحث عن شيء مفقود.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لك أيها الشهيد الصغير، السلام لك أيها الشجاع القوي، السلام لك يا من قبلت عذابات كثيرة يا أنبا ونس الصبي الصغير.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "السلام لمدينتك طيبة التي كبرت فيها بالروح وأقمعت جسدك أيها القديس الحلو أنبا ونس.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "في السادس عشر من هاتور أكملت جهادك وفزت بالإكليل غير المضمحل الذي للأبطال الصديقين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلب من الرب عنا أيها الشهيد المجاهد القديس الأنبا ونس ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية القديس أنبا إبرام أسقف الفيوم",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "المصباح المنير في الفيوم وكل مصر من أجل عجائبه وآياته ومحبته للمسيح.",
+     "coptic_transliteration_arabic_letters": "بي خيبس إت إر أى أوينى: خين إفيوم نيم كيمى تيرس: إثفى نيف إشفيرى نيم نيف مينى: نيم بيف مى إم بخرستوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "ذو الإكليل الجوهر، صديق السواح والأبرار والأنبياء الذي تبع سيدنا المسيح.",
+     "coptic_transliteration_arabic_letters": "فابى إكلوم إممار غاريتيس: بى إشفير إن نى أنا خوريتيس: نيم نى إثمى نيم نى إبروفيتيس: فيئيتاف موشى إنسا بين ريسبوتيس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "هو الأنبا إبرام أسقف الفيوم، الراعي الحقيقي معلم الفضائل.",
+     "coptic_transliteration_arabic_letters": "إنثوف بى آفا آبرآم: بى إبيسكوبوس إنتى إفيوم: بى مان إسوؤ إنتا إفمى: بى ساخ إنتى نى أريتى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "داود أعلمنا بالحقيقة أنه طوبى للذي يتفهم في أمر المسكين والفقير والله يخلصه.",
+     "coptic_transliteration_arabic_letters": "دافيد أفتامون خين أو ميثمى: جى أوؤنى أتف إم في إثناكاتى: إجين أوجوب نيم اوهيكى: أووه أفى تاهميف إنجى إفنوتى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "مثل أبونا إبراهيم أبو إسحق ويعقوب، أحببت الرحمة وأكملت الوصايا.",
+     "coptic_transliteration_arabic_letters": "إم إفريتى إم بينيوت أفرآم: إفيوت إن إيسآك نيم ياكوب: أك مينرى تى ميثنائيت: أووه أكجوك إيفول إن نى إنتولى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "تعودت الشهادة للحق، وتعودت الأكل مع الفقراء باتضاع عظيم، أحببت رعيتك.",
+     "coptic_transliteration_arabic_letters": "شاك إرميثرى إنتى ميثمى: شاك أو أوم نيم نى هيكى: خين أونيشتى إن ثيفيو: أك مينرى إن نيك إسوؤ.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "محبو الأرضيات بحثوا عن أبنية جديدة، لكنك بنيت في السماء أبنية سمائية.",
+     "coptic_transliteration_arabic_letters": "نى إثمى إن ناإبكاهى: أفكوتى إنساهان جين كوت إم فيرى: اللا أكوت خين نيفيؤوى: إن نى جين كوت إن انيفيوؤي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "كم هي عجائبك، شفيت المرضى وتنبأت بالعظائم وأخرجت الشياطين.",
+     "coptic_transliteration_arabic_letters": "أؤ إرنى نيك إشفيرى: أك طالتشو إن نى إتشونى: أك إر إبروفيتيفين إن نى إشفيرى: نى ريمون أك هيتؤ إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "صرت لنا قدوة بسيرتك الطاهرة بالمحبة والرحمة والشهادة للحق.",
+     "coptic_transliteration_arabic_letters": "أكشوبى نان إن أوتيبوس: خين بيك جين موشى إتوميثنا إيت: نيم تى ميت ميثرى إن تى ميثمى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلب من الرب عنا يا أبانا القديس الأنبا إبرام أسقف الفيوم ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "طوفه إم إبشويس إإهرى إيجون: بينيوت إثؤواب آفا ابرآم: بى إبيسكوبوس إنتى إفيوم: إنتيف كانين نوفى نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية القديس الأنبا تكلا هيمانوت الحبشي",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الروح المعزي لما نزل من السماء على الطوباوي القديس تكلا هيمانوت.",
+     "coptic_transliteration_arabic_letters": "بي إبنفما إم باراكليتون: إيتاف إي إبيسيت إفولخين إتفيه: إي جين إفيوت بيماكاريوس: بي آجيوس تكلا هيمانوت.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "في اليوم الثالث لميلاده المبارك صرخ قائلًا: واحد هو الآب والابن والروح القدس.",
+     "coptic_transliteration_arabic_letters": "خين بي إهووف إم ماه شومت: إنتى بيف جين ميسي إت إسمارووت: ايف أوش إيفول جي أوواي بي: إف أوت نيم إبشيري نيم بي إبنفما إف أوواب.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "ومنذ طفوليته امتلأ من الروح القدس، وملائكة السماء كانت تظلل عليه.",
+     "coptic_transliteration_arabic_letters": "أوويب إيجين بيف ميت آلو: آفموه إفول خين بى ابنفما إفؤوواب: أوه ني آنجيلوس إنتيه إتفيه: ناف إرخيفي إيه إهري إجوف.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "ميخائيل رئيس السمائيين كائن معه كل حين، كما قال داود في المزمور.",
+     "coptic_transliteration_arabic_letters": "ميخائيل إب أرخون إن نا نيفيئوي: إيفكي نيماف إنسيو نيفين: كاتا إفريتي إتافجوس: إنجي دافيد خين بي إبسالموس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "والمسيح ظهر لك وأعطاك سلطان الربط والحل كمثل رسله.",
+     "coptic_transliteration_arabic_letters": "آبيخريستوس أوونه ناك ايفول: أووه أفتيناك إم بيرشيشي: بيسونه نيم بي فول إفول: إمفريتي إن نيف آبوستولوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "وصرت رسولًا مختارًا ليسوع المسيح، رئيس كهنة للأحباش وأبًا للرهبان.",
+     "coptic_transliteration_arabic_letters": "آكشوبي إنوو ابوستولوس: إفسوتب إن إيسوس بيخريستوس: آرشي إريوس إن ني إيثا أوش: إفيوت إنتيه نيموناخوس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "صار اسمك حلوًا في أفواهنا وأفواه الأحباش بقولنا: يا إله القديس تكلا هيمانوت تراءف علينا.",
+     "coptic_transliteration_arabic_letters": "إفهولج إنجي بيكران آفشوبي: خين نينرون نيم بيريم إفافش: جى فتي إمببي آجيوس: تكلا هيمانوت شين خيت خارون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اطلب من الرب عنا يا رسول الأحباش القديس تكلا هيمانوت ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "توفه إم ابشويس إي إهري إيجون: بي أبوستولوس إيف افش: بي آجيوس تكلا هيمانوت: إنتيفكي نين نوفي نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية الأربعة والعشرين قسيسًا",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "عظيمة هي كرامة القديسين غير المتجسدين كهنة الحق الأربعة والعشرين قسيسًا.",
+     "coptic_transliteration_arabic_letters": "اونيشتي غار بي بي تايو: انتي ني اثؤواب ان لسوماتوس: ني اوييب انتي تي ميثمي: بي جوت افتو امبريسفيتيروس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "من أجل أنهم قريبون من الله وكائنون أمام كرسيه يسبحونه بلا فتور النهار والليل.",
+     "coptic_transliteration_arabic_letters": "اثفي جي سي خونت ايخون اي افنوتي: اووه افشي ناهرين بيف ثرونوس: افهوس ايروف خين اوميت اثمونك: امبي ايهوؤو نيم بي ايجوره.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "جالسين على أربعة وعشرين كرسيًا وأكاليل على رؤوسهم، وجامات ذهب بأيديهم مملوءة بخورًا مختارًا.",
+     "coptic_transliteration_arabic_letters": "افهيمسي هيجين جوت افتو ان اثرونوس: ايري هان اكلوم هيجين نو افيؤوي: ايري هان في الي انوب خين نوجيج: افميه ان استوي نوفي افسوتب.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الذي هو صلوات القديسين الذين على الأرض يقدمونها إلى الحمل الحقيقي.",
+     "coptic_transliteration_arabic_letters": "ايتي ناي ني نيبروسيفشي: انتي ني اجيوس ايت هيجين بي كاهي كاف ايربروسكينين امؤو: ايخون شا بي هييب اممي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "الذين يظهرون أسماءهم وهم كائنون على الأرض يطلبون من الرب عنهم من أجل أنهم قريبون من الله.",
+     "coptic_transliteration_arabic_letters": "ني اثنا اوؤونه ان اوران ايفول: ايتي ايفشوب هيجين بي كاهي: سينا توبه ام ابشويس اي اهري ايجون: جي سي خونت ايخون اي افنوتي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "hymn",
+     "speaker": "people",
+     "arabic": "اشفعوا فينا يا كهنة الحق الأربعة والعشرين قسيسًا ليغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ذكصولوجية شفيع الكنيسة وصاحب اليوم",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "تقال هنا ذكصولوجية شفيع الكنيسة والقديس صاحب اليوم بحسب الكنيسة واليوم والمناسبة، ثم يختم بذكصولوجية السيدة العذراء.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "الصلوات أثناء وبعد ختام الذكصولوجيات",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "أثناء ختام الذكصولوجيات يصعد الكاهن إلى الهيكل ويقبل المذبح ويضع يد بخور واحدة ويبخر فوق المذبح ثلاث أياد إلى الشرق قائلًا: نسجد لك أيها المسيح مع أبيك الصالح والروح القدس لأنك أتيت وخلصتنا.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وأنا كمثل كثرة رحمتك أدخل بيتك وأسجد نحو هيكلك المقدس. أمام الملائكة أرتل لك وأسجد نحو هيكلك المقدس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يدور حول المذبح دورة واحدة وينزل أمام باب الهيكل ويبخر نحو الشرق، ثم لجهة بحري لأجل السيدة العذراء قائلًا: نعطيك السلام مع جبرائيل الملاك قائلين: السلام لك يا ممتلئة نعمة الرب معك.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر إلى جهة الغرب قائلًا: السلام لمصاف الملائكة وسادتي الآباء الرسل وصفوف الشهداء وجميع القديسين.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر إلى جهة قبلي قائلًا: السلام ليوحنا بن زكريا، السلام للكاهن ابن الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يبخر شرقيًا قائلًا: فلنسجد لمخلصنا محب البشر الصالح لأنه تراءف علينا أتى وخلصنا.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يطوف بالكنيسة قائلًا في عشية: بركة بخور المساء، بركته المقدسة فلتكن معنا آمين. وفي باكر: بركة بخور باكر، بركته المقدسة فلتكن معنا آمين.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يسوع المسيح هو هو أمسًا واليوم وإلى الأبد، بأقنوم واحد نسجد له ونمجده. هذا الذي أصعد ذاته ذبيحة مقبولة على الصليب عن خلاص العالم.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "فاشتمه أبوه الصالح وقت المساء على الجلجثة. فتح باب الفردوس ورد آدم إلى رئاسته مرة أخرى.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "من قبل صليبه وقيامته المقدسة رد الإنسان مرة أخرى إلى الفردوس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يصعد إلى الهيكل وهو يقول سر الرجعة: يا الله الذي قبل إليه اعتراف اللص على الصليب المكرم، اقبل إليك اعتراف شعبك واغفر لهم جميع خطاياهم من أجل اسمك القدوس الذي دعي علينا، كرحمتك يا رب ولا كخطايانا.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يدور حول المذبح دورة واحدة ويخرج أمام باب الهيكل ويبخر للجهات الأربع وللآب البطريرك أو الأسقف ولإخوته الكهنة وللشمامسة، ثم يعطي المجمرة للشماس ويسجد ويقف بجانب المذبح ووجهه إلى الغرب حتى نهاية الذكصولوجيات.",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "id": "vespers-creed",
+   "title_ar": "قانون الإيمان",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "قانون الإيمان. ثم يأخذ الشماس المجمرة من الكاهن وينادى الشعب قائلاً:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "انصتوا بحكمة الله يارب ارحم. يارب ارحم بالحقيقة.",
+     "coptic_transliteration_arabic_letters": "ان سوفيا ثيئو اپروس خومين كيريى ليسون كيريى ليسون خين أوميثمى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقول الشعب قانون الإيمان، وفي نهايته يقولون الجملة الأخيرة بصوت عالٍ:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "نؤمن بإله واحد، الله الآب ضابط الكل، خالق السماء والأرض، ما يُرى وما لا يُرى.",
+     "coptic_transliteration_arabic_letters": "تين ناهتى إى أو نوتى إن أوؤوت إفنوتى إفيوت پى پانطوكراطور ڤى إيطاف ثاميو إن إتڤيه نيم إپكاهى نى إيطوناڤ إيرؤو نيم نى إيطى إن سيناڤ إيرؤو آن.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "نؤمن برب واحد يسوع المسيح ابن الله الوحيد، المولود من الآب قبل كل الدهور، نور من نور، إله حق من إله حق، مولود غير مخلوق، مساوٍ للآب في الجوهر، الذي به كان كل شيء.",
+     "coptic_transliteration_arabic_letters": "تين ناهتى إى أو تشويس إن أوؤوت إيسوس پى إخرستوس إپشيرى إم إفنوتى پى مونوجينيس پى ميسى إيڤول خين إفيوت خاجؤو إن نى إئون تيرو.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "هذا الذي من أجلنا نحن البشر ومن أجل خلاصنا نزل من السماء، وتجسد من الروح القدس، ومن مريم العذراء تأنس.",
+     "coptic_transliteration_arabic_letters": "أو أوؤينى إيڤول خين أو أوؤينى أو نوتى إن تا إڤمى إيڤول خين أو نوتى إن تا إڤمى أو ميسى پى أو ثاميو آن پى أوموؤسيوس پى نيم إفيوت ڤى إيطا هوڤ نيڤين شوپى إيڤول هيطوطف.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "وصُلب عنا على عهد بيلاطس البنطي، تألم وقُبر، وقام من بين الأموات في اليوم الثالث كما في الكتب.",
+     "coptic_transliteration_arabic_letters": "ڤاى إيطى إثڤيتين آنون خا نى رومى نيم إثڤى پين أوجاى آف إى إپيسيت إيڤول خين إتڤى آف تشى ساركس إيڤول خين پى إپنيڤما إثؤاب نيم إيڤول خين ماريا تى پارثينوس أووه آف إر رومى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "وصعد إلى السموات، وجلس عن يمين أبيه، وأيضًا يأتي في مجده ليدين الأحياء والأموات، الذي ليس لملكه انقضاء.",
+     "coptic_transliteration_arabic_letters": "أووه آف إر إستاڤرونين إمموڤ إى إهرى إيجون ناهرين پونتيوس پيلاتوس آف شيپ إمكاه أووه آف كوسڤ أووه آف طونڤ إيڤول خين نى إثموؤوت خين پى إيهوؤو إم ماه شومت كاطا نى إغرافى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "نعم، نؤمن بالروح القدس الرب المحيي المنبثق من الآب، نسجد له ونمجده مع الآب والابن الناطق في الأنبياء.",
+     "coptic_transliteration_arabic_letters": "آف شيناڤ إى إپشوى إى نى ڤيؤوى آف هيمسى سا أوى نام إم پيڤ يوت كى پالين إڤنيو خين پيڤ أوؤو إى تى هاپ إى نى إط أونخ نيم نى إثموؤوت ڤى إيطى تيڤ ميت أورو أو آث مونك تى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "وبكنيسة واحدة مقدسة جامعة رسولية.",
+     "coptic_transliteration_arabic_letters": "سيه تين ناهتى إى پى إپنيڤما إثؤاب إپشويس إن ريڤ تى إم إپ أونخ ڤى إثنيو إيڤول خين إفيوت سى أوؤشت إمموڤ سى تى أوؤو ناڤ نيم إفيوت نيم إپشيرى ڤى إيطاف ساجى خين نى إپروفيتيس.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "ونعترف بمعمودية واحدة لمغفرة طايا.",
+     "coptic_transliteration_arabic_letters": "إى أوى إن آجيا إن كاثوليكى إن آپوسطوليكى إن إككليسيا.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "people",
+     "arabic": "وننتظر قيامة الأموات وحياة الدهر الآتي آمين.",
+     "coptic_transliteration_arabic_letters": "تين إر أومولوجين إن أو أومس إن أوؤوت إى إپ كو إيڤول إنتى نى نوڤى.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وأثناء تلاوة قانون الإيمان يغسل الكاهن يديه ثلاث مرات ثم ينفضها، وبهذا كأنه يحذر الشعب لئلا ينكر أحدهم إيمانه بالسيد المسيح، أو أن تكون تلاوة قانون الإيمان من الفم فقط، ويعلن بنفض يديه براءته من المخالف. وبعد ذلك ينشف يديه جيداً ويقف أمام المذبح بخشوع.",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "id": "vespers-efnouti-nai-nan",
+   "title_ar": "إفنوتي ناي نان (اللهم ارحمنا)",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "بعد قانون الإيمان يرفع الكاهن الصليب وعليه ثلاث شمعات موقدة ووجهه إلى الشرق ويقول:",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "اللهم ارحمنا، قرر لنا رحمة، تراءف علينا.",
+     "coptic_transliteration_arabic_letters": "إفنوتي ناي نان، ثيشو ناي إيرون، شينهيت خارون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "آمين.",
+     "coptic_transliteration_arabic_letters": "آمين.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "واسمعنا.",
+     "coptic_transliteration_arabic_letters": "سوتيم إيرون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "آمين.",
+     "coptic_transliteration_arabic_letters": "آمين.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وباركنا واحفظنا وأعنا.",
+     "coptic_transliteration_arabic_letters": "إزمو إيرون، آريه إيرون، آري فويثين إيرون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "آمين.",
+     "coptic_transliteration_arabic_letters": "آمين.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وارفع غضبك عنا، وافتقدنا بخلاصك، واغفر لنا خطايانا.",
+     "coptic_transliteration_arabic_letters": "أولي إمبيك جونت إيفول هارون، جيم بين شيني خين بيك أوجاي، أووه كا نين نوفي نان إيفول.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "آمين، يا رب ارحم، يا رب ارحم، يا رب ارحم.",
+     "coptic_transliteration_arabic_letters": "آمين، كيريي ليسون، كيريي ليسون، كيريي ليسون.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "id": "vespers-gospel",
+   "title_ar": "أوشية الإنجيل والمزمور والإنجيل",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها السيد الرب يسوع المسيح إلهنا الذي قال لتلاميذه القديسين المكرمين ورسله الأطهار إن أنبياء وأبرارًا كثيرين اشتهوا أن يروا ما أنتم ترون ولم يروا وأن يسمعوا ما أنتم تسمعون ولم يسمعوا. أما أنتم فطوبى لأعينكم لأنها تبصر ولآذانكم لأنها تسمع. فلنستحق أن نسمع ونعمل بأناجيلك المقدسة بطلبات قديسيك.",
+     "coptic_transliteration_arabic_letters": "افنيڤ إيشويس إسوس پي إخرستوس پيننوتي ڤي إيطاف جوس اننيف آجيوس ايطايوت ام ماثيتيس أووه ان آبسطولوس اثؤواڤ چي هان ميش ام إپروڤيتيس نيم هان اثمي اڤئير إپيثيمين ايناف اينيئتيتين ناف ايروؤو أووه امپو ناف أووه اسوتيم اينيئتيتين سوتيم ايروؤو أووه امپو إيسوتيم انثوتين ذي أوو نياتو اننيتين ڤال چي سيناڤ نيم نيتنين ماشج چي سيسوتيم مارين اير إپ إم إپشا إن سوتيم أووه اي ايرى ان نيك اڤ أنجيلليون اثؤواڤ خين ني طڤه انتي ني اثؤواڤ انتاك.",
+     "rubric": "يقول الكاهن . بعض كلمات القبطي المعرب غير واضحة في المسح ومعلمة.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل الإنجيل المقدس.",
+     "coptic_transliteration_arabic_letters": "إپروس اف اكساستي ايپيرتو أجيو إڤ انجيلليو.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أذكر أيضًا ياسيدنا كل الذين أمرونا أن نذكرهم في تضرعاتنا وطلباتنا التي نرفعها إليك أيها الرب إلهنا. الذين سبقوا فرقدوا يارب نيحهم، المرضى اشفهم لأنك أنت هو حياتنا كلنا وخلاصنا كلنا ورجاؤنا كلنا وشفاؤنا كلنا وقيامتنا كلنا وأنت الذي نرسل لك إلى فوق المجد والإكرام والسجود مع أبيك الصالح والروح القدس المحيي المساوي لك الآن وكل أوان وإلى دهر الدهور آمين.",
+     "coptic_transliteration_arabic_letters": "آري افميڤئي ذي أون پينديف ان أوون نيڤين ايطاف هونهين نان اثر پوميڤي خين نين تيهو نيم نين طڤه إيتنين ايري اممؤو اي إپشويس هاروك إپشويس پيننوتي. نيئطاف إير شورپ ان انكوت ما امطون نؤوني اتشوني ما تلتشوؤو. چي انثوك غار پي پين أونخ تيرونيم پين أوجاي تيرونيم تين هليبس تيرونيم پين تلتشو تيرونيم تين أنا ستاسيس تيرين أووه انثوك پي تين أو أرپ ناك إي إپشوي امپي أؤونيم پي تايونيم تي إپروس كينسيس نيم پيك يوت ان أغاثوس نيم پي إپنيڤما اثؤواڤ انريف تنخو أووه ان أموسيوس نيماك تينو نيم ان سيونيڤين نيم شا إينيه انتي پي إينيه آمين.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "أوشية أخرى للإنجيل يقولها الكاهن بدل الأولى متى أراد:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها السيد الرب يسوع المسيح إلهنا الذي أرسل تلاميذه القديسين المكرمين ورسله الأطهار في العالم كله ليكرزوا بإنجيل ملكوتك ويعلموا كل الأمم معرفتك الحقيقية. نسألك ياسيدنا افتح آذان قلوبنا لكي نسمع أناجيلك المقدسة.",
+     "coptic_transliteration_arabic_letters": "افنيڤ إپشويس إيسوس پي إخرستوس پيننوتي، ڤي إيطاف أوأورپ اننيف آجيوس ايطايوت امماثيتيس أووه ان آبسطولوس اثؤواڤ، ايڤول خين پي كوزموس تيرف إي هيؤيش إمپي إيفانجيليون انتي تيكميتؤورو، نيم إي تي اسڤو انني اثنوس تيرو ايخون اي پيك ايمي اممي. تين تيهو ايروك پين نيڤ آو أون انتي ماشج انتي نيذهيت إي إيجنسوتيم اي نيك إيفانجيليون اثؤواڤ.",
+     "rubric": "أوشية أخرى للإنجيل.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل الإنجيل المقدس.",
+     "coptic_transliteration_arabic_letters": "إپروس إڤ اكساستي ايپيرتو أجيو إڤ انجيلليو.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وافتح حواس نفوسنا ولنستحق أن نكون ليس فقط سامعين بل عاملين أيضًا بأوامرك المقدسة كمسرة الله أبيك الصالح هذا الذي أنت مبارك معه مع الروح القدس المحيي.",
+     "coptic_transliteration_arabic_letters": "أووه آو أون انتي استير يون انتي نين ابسيكي أووه مارين إرابئمبشا انشوپي أو مونون انر يفسوتيم أللا انر يف ايرى أون اننيك أواه ساهني اثؤواڤ كاتا إپتيماتي امڤنوتي پيكيوت ان آغاثوس ڤاي اتيك اسمارؤوت نيماف نيم پي إپنيڤما اثؤواڤ انر يفتانخو.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يطرح المزمور قبطيًا وفي هذه الأثناء يصعد الكاهن إلى الهيكل ويرشم درج البخور بمثال الصليب رشمًا واحدًا ويضع يد بخور في المجمرة ويطوف حول المذبح وأمامه الشماس بالبشارة وهو يقول صلاة سمعان الشيخ:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "reading",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يُقرأ من قراءات اليوم.",
+     "reading_key": "vespers_psalm",
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "الآن ياسيد تطلق عبدك بسلام كقولك لأن عينيّ قد أبصرتا خلاصك الذي أعددته قدام جميع الشعوب، نور إعلان للأمم ومجدًا لشعبك إسرائيل.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "صلاة سمعان الشيخ ، عربي فقط في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وبعد انتهاء الدورة ينزل من الهيكل ويعطي البخور للإنجيل وهو يقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "اسجدوا لإنجيل ربنا يسوع المسيح ابن الله الحي له المجد إلى الأبد.",
+     "coptic_transliteration_arabic_letters": "أو أوشت ام پي اڤ أنجيلليون انتي پين شويس إيسوس پي اخرستوس إپشيري ام افنوتي ايتئونخ پي أو أو ناف شا إينيه.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يقدم البشارة للكهنة فيقبلونها ويعطي المجمرة للكاهن الشريك إذا وجد ويتقدم للمنجلية لقراءة الإنجيل قبطيًا. أما إذا كان الأب البطريرك أو المطران حاضرًا فيقول الإنجيل قبطيًا على باب الهيكل ووجهه إلى الغرب، بينما يبخر الكاهن ادم للإنجيل.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "قفوا بخوف الله لسماع الإنجيل المقدس.",
+     "coptic_transliteration_arabic_letters": "أسطاثيتي ميتا ڤوڤو ثيئو آكو سومين طو أجيو ايڤ أنجيلليو.",
+     "rubric": "يخاطب الشماس الشعب قائلًا.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "مبارك الآتي باسم رب القوات. بارك الفصل من الإنجيل المقدس من (...).",
+     "coptic_transliteration_arabic_letters": "اف ازمارؤوت انچي ڤيئثنيو خين افران ام إپشويس انتي تي جوم. كيري افلوجيسون إك طو كاطا (...) أجيو ايڤ انجيلليون طو آنا غنوسما.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يعطي الكاهن الشريك البخور للإنجيل وهو يقول سرًا مع قارئ الإنجيل:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "بدء الإنجيل المقدس من (متى) أو من (مرقس) أو من (لوقا) أو من (يوحنا) فصل من الإنجيل المقدس.",
+     "coptic_transliteration_arabic_letters": "تي أرشي ام پي ايڤ أنجيلليون اثؤواڤ (كاطا ماتثيئون) يي (كاطا ماركون) يي (كاطا لوكان) يي (كاطا يوأنن) أجيو إڤ أنجيلليو طو آناغنوسما.",
+     "rubric": "يقول سرًا مع قارئ الإنجيل.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "المجد لك يارب.",
+     "coptic_transliteration_arabic_letters": "ذوكساسي كيريي.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "قفوا بخوف من الله وأنصتوا بحكمة لسماع الإنجيل المقدس.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقول الشماس، عربي فقط في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "ربنا وإلهنا ومخلصنا وملكنا كلنا يسوع المسيح ابن الله الحي له المجد إلى الأبد.",
+     "coptic_transliteration_arabic_letters": "پين شويس أووه پيننوتي أووه پين سوتير أووه پين أورو تيرين ايسوس پي اخرستوس إپشيري ام افنوتي ايتئونخ پي أوؤوتاف شا إينيه.",
+     "rubric": "ويكمل الكاهن قائلًا.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقف الكاهن متجهًا إلى الشرق ويعطي البخور أمام الهيكل ثلاث أياد وهو يقول مع القارئ (پين شويس) ويلتفت لإخوته الكهنة والشعب جميعًا وهو يقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أما أنتم فطوبى لأعينكم لأنها تبصر ولآذانكم لأنها تسمع. فلنستحق أن نسمع ونعمل بأناجيلك المقدسة بطلبات قديسيك.",
+     "coptic_transliteration_arabic_letters": "انثوتين ذي أوؤونياتو ان نيتين ڤال چي سيناڤ نيم نيتين ماشج چي سيسوتيم مارين اير إپ ام إپشا انسوتيم أووه إي ايرى ان نيك أيڤ أنجيلليون اثؤواڤ خين ني طڤه انتي ني اثؤواڤ انتاك.",
+     "rubric": "",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "reading",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يُقرأ من قراءات اليوم.",
+     "reading_key": "vespers_gospel",
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "في هذه الأثناء يستمر قارئ الإنجيل بصوت عال وعندما ينتهي من القراءة يقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "reader",
+     "arabic": "المجد لإلهنا إلى أبد الآبدين آمين.",
+     "coptic_transliteration_arabic_letters": "پي أوؤفا پيننوتي پي. شا اينيه انتي پي إينيه آمين.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "المجد لك يارب.",
+     "coptic_transliteration_arabic_letters": "ذوكساسي كيريي.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يعطي الكاهن البخور للإنجيل ثلاث أياد قائلًا:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وأنت الذي ينبغي لك التمجيد بصوت واحد من كل أحد والمجد والإكرام والعظمة والسجود لبهائك مع أبيك الصالح والروح القدس المحيي المساوي لك الآن وكل أوان.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "عربي فقط في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يفسر الشماس الإنجيل عربيًا بعد ذلك ويقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "ربنا وإلهنا ومخلصنا وملكنا كلنا يسوع المسيح ابن الله الحي له المجد دائمًا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "والمجد لله دائمًا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وفي نهايته يقول (أول ).",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وبعد الانتهاء من العظة يقف الكاهن أمام باب الهيكل ووجهه إلى الشرق ويصلي الأواشي وهي:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "id": "vespers-small-litanies",
+   "title_ar": "الأواشي الصغار",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "صلِّ.",
+     "coptic_transliteration_arabic_letters": "اشليل.",
+     "rubric": "",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "للصلاة قفوا.",
+     "coptic_transliteration_arabic_letters": "ايپي إپروس افكي اسطاثيتي.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "السلام للكل.",
+     "coptic_transliteration_arabic_letters": "ايريني پاسي.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "ومع روحك أيضًا.",
+     "coptic_transliteration_arabic_letters": "كيطو پنيڤماتي سو.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وأيضًا فلنسأل الله ضابط الكل أبا ربنا وإلهنا ومخلصنا يسوع المسيح نسأل ونطلب من صلاحك يامحب البشر، أذكر يارب سلام كنيستك الواحدة الوحيدة المقدسة الجامعة الرسولية هذه الكائنة من أقصى المسكونة إلى أقصاها.",
+     "coptic_transliteration_arabic_letters": "پالين أون مارين تيهو إي افنوتي پي پان طوكراطور إفيوت إم پين شويس أووه پيننوتي أووه پين سوتير إيسوس پي إخرستوس تين تيهو أووه تين طڤه إنتيك ميت آغاثوس پي ماي رومي، آري افميڤي إپشويس انتي هيريني انتي تيك أوي امما ڤتس اثؤواڤ ان كاثوليكي ان ابسطوليكي أن إككليسيا ثاي اتشوب يسچين اڤريجس انتي ايكوميني شا اڤريجس.",
+     "rubric": "يقول الكاهن أوشية السلام.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل سلام كنيسة الله الواحدة المقدسة الجامعة الرسولية الأرثوذكسية.",
+     "coptic_transliteration_arabic_letters": "إپروس اڤ اكساستي ايپيرتيس ايرينيس تيس اجياس مونيس كاثوليكيس كي ابوسطوليكيس أرثوذوكسو توثيئو إككليسياس.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أذكر يارب بطريركنا الأب المكرم رئيس الكهنة البابا الأنبا (...).",
+     "coptic_transliteration_arabic_letters": "آري افميڤي ابشويس أم پين پطرييرشيس انيوت ايطايوت أن أرشي ايرڤس پاپا آڤا (...).",
+     "rubric": "ثم يقول الكاهن أوشية الآباء.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل رئيس كهنتنا البابا الأنبا (...) بابا وبطريرك ورئيس أساقفة المدينة العظمى الاسكندرية وسائر أساقفتنا الأرثوذكسيين.",
+     "coptic_transliteration_arabic_letters": "إپروس اڤ اكساستي ايپيرتو ارشي ايريئوس ايمون پاپا اڤا (...) پاپا كي پاتريارخوكي أرشي إيپسکوپوس تيس ميغالوپوليئوس أليكساندرياس كي تون أرثوذكسون ايمون إيپيسکوپون.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "حفظًا احفظه لنا سنين كثيرة وأزمنة سالمة.",
+     "coptic_transliteration_arabic_letters": "خين أو آريه آريه ايروف نان إن هان ميش إنروميي نيم هانسيو إنهيرينيكون.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أذكر يارب خلاص هذا الموضع المقدس الذي لك وكل المواضع وكل أديرة آبائنا الأرثوذكسيين.",
+     "coptic_transliteration_arabic_letters": "آري إفميثي إپشويس أن إتسوتيريا إمپاي توپوس اثؤواڤ انتاك فاي نيم توپوس نيڤين نيم موناستيريون نيڤين انتي نين يوتي إن أورثوذكسوس.",
+     "rubric": "ثم يقول الكاهن أوشية الموضع.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل خلاص العالم ومدينتنا هذه وسائر المدن والأقاليم والجزائر والأديرة.",
+     "coptic_transliteration_arabic_letters": "إپروس اڤ اكساستي ايپيرتيس سوتير ياس طوكوزمو كي تيس پولئوس ايمون طاڤتيس كي پاسون پوليئون كي طون خورون كي نيسون كي موناستيريون.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب (أول ).",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وكل مدينة وكل كورة والقرى وكل زينتها ونجنا كلنا من الغلاء والوباء والزلازل والغرق والحريق وسبي البربر ومن سيف الغريب ومن قيام الهراطقة.",
+     "coptic_transliteration_arabic_letters": "نيم پوليس نيڤين نيم خورا نيڤين نيم ني تيمي نيم پوسلسيل تيرف أووه نهمين تيرين ايڤول ها أوإهڤون نيم أومو نيم أوملمن نيم أوكاطا پنتسموس نيم أو إكروم نيم أوإخمالوسيا انتي هان ڤرڤاروس نيم ايڤول ها اتسيڤي انتي پيشيممو نيم ايڤول ها إپچين طنف أي إپشوي انتي هان هيريتيكوس.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "reading",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يُقرأ من قراءات اليوم.",
+     "reading_key": "vespers_gospel",
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "اصعدها كمقدارها كنعمتك. فرّح وجه الأرض ليرو حرثها ولتكثّر أثمارها. أعدها للزرع والحصاد ودبر حياتنا كما يليق. بارك اكليل السنة بصلاحك من أجل فقراء شعبك من أجل الأرملة واليتيم والغريب والضيف ومن أجلنا كلنا نحن الذي نرجوك ونطلب اسمك القدوس لأن أعين الكل تترجاك لأنك أنت الذي تعطيهم طعامهم في حين حسن. اصنع معنا حسب صلاحك يامعطيًا طعامًا لكل جسد. املأ قلوبنا فرحًا ونعيمًا لكي نحن أيضًا إذ يكون لنا الكفاف في كل شئ كل حين نزداد في كل عمل صالح.",
+     "coptic_transliteration_arabic_letters": "أنيتو إيپشوي كاطا نوشي كاطا ڤي ايتي ڤوك إنئهموت ما إيؤونوف إم إپهو إم إپكاهي مارو ثيخي إنچي نيف اثلوم مارو آشاي إنچي نيف أوطاه. سيڤ ططف إي أو إچروج نيم أو أوسخ أووه أريئكو نومين إم پين چين أونخ كاطا پيتير نوڤري ازمو اي پي إكلوم انتي تي رومپي هيتين تيك ميت اخرستوس إثڤي ني هيكي انتي پيك لاؤس إثڤي تيشيرا نيم پي أورفانوس نيم پي شيممونيم پي ريم إنجويلي نيم انڤيتين تيرين خانيئت اير هيلپيس ايروك أووه إطڤه إم پيكران إثؤواڤ. چي نين ڤال إن أوون نيڤين سي اير هيلپيس ايروك چي إنثوك إت تي انطو إخرى نوؤو خين أوسيو اينانيف. اريئوي نيمان كاطاتيك ميت آغاثوس، ڤيئت تي إخرى ان ساركس نيڤين. موه ان نينهيت إن راشي نيم أوأو نوف هينا أنون هون إري إفروشي انتوتين خين هوڤ نيڤين انسيو نيڤين إنتين اير هوؤو خين هوڤ نيڤين ان اغاثون.",
+     "rubric": "وفي كل أوشية من هذه الثلاث يكمل الكاهن قائلًا (ختام الأواشي، ).",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وأيضًا فلنسأل الله ضابط الكل أبا ربنا وإلهنا ومخلصنا يسوع المسيح نسأل ونطلب من صلاحك يا محب البشر، اذكر يارب اجتماعاتنا باركها.",
+     "coptic_transliteration_arabic_letters": "پالين أون مارين تيهو إي افنوتي پي پان طوكراطور إفيوت إم پين شويس أووه پيننوتي أووه پين سوتير إيسوس پي اخرستوس تين تيهو أووه تين طڤه إنتيك ميت آغاثوس پي ماي رومي، آري افميڤي إپشويس ان نين چين ثؤوتي ازمو ايروؤو.",
+     "rubric": "ثم يقول الكاهن أوشية الاجتماعات ، ويلتفت إلى الغرب ويرشم الشعب بمثال الصليب ويقول: باركها.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "صلوا من أجل هذه الكنيسة المقدسة واجتماعاتنا.",
+     "coptic_transliteration_arabic_letters": "إپروس اڤئكساستي ايپيرتيس آجياس إككليسياس تاڤتيس كي تون ثين ڤسيون ايمون.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "يارب ارحم.",
+     "coptic_transliteration_arabic_letters": "كيريي ليسون.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أعط أن تكون لنا بغير مانع ولا عائق لنصنعها كمشيئتك المقدسة الطوباوية بيوت صلاة. بيوت طهارة. بيوت بركة. أنعم بها يارب علينا وعلى عبيدك الآتين بعدنا إلى الأبد.",
+     "coptic_transliteration_arabic_letters": "ميس اثروشوپي نان إن آتئير كولين ان أت طهنو اثرين أيطو كاطاپيك أووش اثؤواڤ أووه امما كاريون هانئي إن اڤكي. هانئي انطوڤو. هانئي ان ازمو. آريخار يذيستي ايمؤو نان إپشويس نيم نيك ايڤي أيك اثنيو ميدينسون شا إينيه.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يرفع الكاهن يده ويبخر شرقًا ثلاث مرات ويكمل قائلًا:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "قم أيها الرب الإله وليتفرق جميع أعدائك وليهرب من قدام وجهك كل مبغضي اسمك القدوس.",
+     "coptic_transliteration_arabic_letters": "طونك إپشويس افنوتي ماروجور ايڤول إنچي نيك چاچي تيرو ماروفوت ايڤول خا إتهي أم پيكهـو إنچي إؤون نيڤين إثموستي إم پيكران اثؤواڤ.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يلتفت إلى الغرب ويعطي البخور للكهنة والشمامسة والشعب قائلًا:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "وأما شعبك فليكن بالبركة ألوف ألوف وربوات ربوات يصنعون إرادتك بالنعمة.",
+     "coptic_transliteration_arabic_letters": "پيك لاؤس ذي ماريف شوپي خين پي إزمو إي هان أنشو إنشونيم هان إثڤا إن اثڤا إڤ ايري إم پيك أووش خين پي إهموت.",
+     "rubric": "يختم الكتاب النص بعلامة .",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "id": "vespers-absolutions",
+   "title_ar": "التحاليل الثلاثة",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ويبخر شرقًا ثلاث أياد وهو يقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "هذا الذي من قبله.",
+     "coptic_transliteration_arabic_letters": "فاي إيتي ايڤول هي توتف.",
+     "rubric": "مختصر بعلامة في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "أبانا الذي في السموات.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقول الشعب، عربي فقط ومختصر في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ويمسك الكاهن الصليب ووجهه إلى الشرق ويقول التحاليل الثلاثة للابن. الأول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "نعم يارب الذي أعطانا السلطان أن ندوس الحيات والعقارب وكل قوة العدو، اسحق رؤوسه تحت أقدامنا سريعًا وبدد عنا كل معقولاته الشريرة المقاومة لنا. لأنك أنت هو ملكنا أيها المسيح إلهنا وأنت الذي نرسل لك إلى فوق المجد والإكرام أيها الآب والابن والروح القدس الآن وكل أوان وإلى دهر الدهور كلها آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "التحليل الأول، عربي فقط في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "احنوا رؤوسكم للرب.",
+     "coptic_transliteration_arabic_letters": "طاس كيفلاس ايمون طو كيريو كليناتي.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "أمامك يارب.",
+     "coptic_transliteration_arabic_letters": "انوييون سو كيريي.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أنت يارب الذي طأطأت السموات ونزلت وتأنست من أجل خلاص جنس البشر. أنت هو الجالس على الشاروبيم والسيرافيم والناظر إلى المتواضعين. أنت أيضًا الآن ياسيدنا الذي نرفع أعين قلوبنا إليك أيها الرب الغافر آثامنا ومخلص نفوسنا من الفساد. نسجد لتعطفك الذي لا ينطق به ونسألك أن تعطينا سلامك لأنك أعطيتنا كل شئ اقتننا لك يا الله مخلصنا لأننا لا نعرف أحدًا سواك. اسمك القدوس هو الذي نقوله. ردنا يا الله إلى خوفك وشوقك. مر أن نتمتع بخيراتك. والذين أحنوا رؤوسهم تحت يدك ارفعهم في السيرة، زينهم بالفضائل ولنستحق كلنا ملكوتك الذي في السموات بمسرة أبيك الصالح هذا الذي أنت مبارك.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقول الكاهن التحليل الثاني ، عربي فقط ومختصر بعلامة في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "deacon",
+     "arabic": "انصتوا بخوف الله.",
+     "coptic_transliteration_arabic_letters": "إپروس خومين ثيئو ميتاڤوڤو.",
+     "rubric": "يقول الشماس.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يلتفت الكاهن إلى الغرب ويرشم الشعب بالصليب وهو يقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "السلام للكل.",
+     "coptic_transliteration_arabic_letters": "ايريني پاسي.",
+     "rubric": null,
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "ولروحك أيضًا.",
+     "coptic_transliteration_arabic_letters": "كيطو پنيڤماتي سو.",
+     "rubric": "يجاوبه الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يقول التحليل الثالث ووجهه إلى الغرب وهو مطامن الرأس:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها السيد الرب يسوع المسيح ابن الله الوحيد وكلمة الآب الذي قطع كل رباطات خطايانا من قبل آلامه المخلصة المحيية، الذي نفخ في وجه تلاميذه القديسين ورسله الأطهار وقال لهم اقبلوا الروح القدس من غفرتم لهم خطاياهم غفرت ومن أمسكتموها عليهم أمسكت. أنت الآن أيضًا ياسيدنا من قبل رسلك الأطهار أنعمت على الذين يعملون في الكهنوت كل زمان في كنيستك المقدسة أن يغفروا طايا على الأرض ويربطوا ويحلوا كل رباطات الظلم. الآن أيضًا نسأل ونطلب من صلاحك يامحب البشر عن عبيدك آبائي وإخوتي وضعفي (يرشم الشعب أولًا ونفسه ثانية ويكمل) هؤلاء المنحنين برؤوسهم أمام مجدك المقدس ارزقنا رحمتك واقطع كل رباطات خطايانا، وإن كنا أخطأنا إليك في شئ بعلم أو بغير علم أو بجزع القلب أو بالفعل أو بالقول أو بصغر القلب، فأنت أيها السيد العارف بضعف البشر كصالح ومحب البشر اللهم أنعم علينا بغفران خطايانا. (يرشم ذاته) باركنا (يرشم دام) طهرنا حاللنا (يرشم الشعب) وحالل سائر شعبك. أملأنا من خوفك وقوّمنا إلى إرادتك المقدسة الصالحة، لأنك أنت إلهنا ويليق بك المجد والكرامة والعز والسجود مع أبيك الصالح والروح القدس المحيي المساوي لك الآن وكل أوان وإلى الدهور آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "التحليل الثالث ، عربي فقط في الكتاب، والتعليمات بين قوسين كما هي ة.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "وتختم الصلاة بلحن: آمين الليلويا ذوكسابتري.",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "id": "vespers-blessing-dismissal",
+   "title_ar": "البركة والتسريح",
+   "phase": "incense",
+   "seasonal": false,
+   "shared_id": null,
+   "blocks": [
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يقول البركة الاعتيادية في ختام عشية وباكر وتسريح الشعب في ختام القداس:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "الله يترأف علينا ويباركنا ويظهر وجهه علينا ويرحمنا. يارب خلص شعبك. بارك ميراثك. أرعهم وأرفعهم إلى الأبد. ارفع شأن المسيحيين بقوة الصليب المحيي بالسؤالات والطلبات التي تصنعها عنا كل حين سيدتنا وملكتنا كلنا والدة الإله القديسة الطاهرة مريم والثلاثة العظماء المنيرون الأطهار ميخائيل وغبريال وروفائيل. والأربعة الحيوانات غير المتجسدين. والأربعة والعشرون قسيسًا وكل الطغمات السمائية والقديس يوحنا المعمدان والمائة والأربعة والأربعين ألفًا وسادتي الآباء والرسل والثلاثة فتية القديسين والقديس اسطفانوس. وناظر الإله الإنجيلي مرقس الرسول القديس والشهيد. والقديس جورجيوس والقديس تادرس وفيلوباتير مركوريوس والقديس أبا مينا وكل مصاف الشهداء. وأبونا الصديق العظيم الأنبا أنطونيوس والبار أنبا بولا. والثلاثة أنبا مقارات القديسون. وأبونا أنبا يوحنا وأبونا أنبا بيشوي وأبونا أنبا بولا الطموهي وأبوانا الرومانيان مكسيموس ودوماديوس وأبونا أنبا موسى والتسعة والأربعون شهيدًا. وكل مصاف لباس الصليب والأبرار والصديقون وجميع العذارى الحكيمات. وملاك هذا اليوم المبارك (وفي وقت القداس يقول) وملاك هذه الذبيحة المباركة، ويذكر اسم صاحب البيعة) وبركة والدة الإله القديسة الطاهرة مريم أولًا وآخرًا. وإذا كان يوم الأحد يقول: (وبركة يوم الأحد الذي لمخلصنا الصالح) ثم يكمل قائلًا: بركتهم المقدسة ونعمتهم وقوتهم وهبتهم ومحبتهم ومعونتهم تكون معنا كلنا إلى الأبد آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "البركة ، عربي فقط في الكتاب، والبدائل بين قوسين كما هي ة.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أيها المسيح إلهنا.",
+     "coptic_transliteration_arabic_letters": "پي اخرستوس پين نوتي.",
+     "rubric": "يقول الكاهن.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "response",
+     "speaker": "people",
+     "arabic": "آمين يكون.",
+     "coptic_transliteration_arabic_letters": "آمين إس إشوپي.",
+     "rubric": "يقول الشعب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "يا ملك السلام اعطنا سلامك. قرر لنا سلامك: واغفر لنا خطايانا لأن لك القوة والمجد والبركة والعزة إلى الأبد آمين.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "يقول الكاهن، عربي فقط في الكتاب.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "أبانا الذي في السموات.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "مختصر في الكتاب .",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "rubric",
+     "speaker": null,
+     "arabic": null,
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "ثم يقبل الكاهن الصليب والإنجيل ويصرف الشعب بعد أن يقبلوا هم أيضًا الصليب والإنجيل في صلاة عشية أو باكر للاستراحة قليلًا أو يرشم الشعب بالماء في ختام القداس وهو يقول:.",
+     "reading_key": null,
+     "seasonal_variable": null
+    },
+    {
+     "type": "prayer",
+     "speaker": "priest",
+     "arabic": "محبة الله الآب ونعمة الابن الوحيد ربنا وإلهنا ومخلصنا يسوع المسيح وشركة وعطية الروح القدس تكون مع جميعكم امضوا بسلام الرب معكم جميعًا.",
+     "coptic_transliteration_arabic_letters": null,
+     "rubric": "مختصر بعلامة الحذف في الكتاب .",
+     "reading_key": null,
+     "seasonal_variable": null
+    }
+   ]
+  }
+ ]
+}

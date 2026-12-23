@@ -68,7 +68,7 @@ function hbot(){const b=document.querySelector('.banner');return b?Math.ceil(b.g
 function smf(){let st=document.getElementById('smst');if(!st){st=document.createElement('style');st.id='smst';document.head.appendChild(st)}st.textContent='.read>div{scroll-margin-top:'+(hbot()+8)+'px!important}'}
 let SEL=null;
 function curPart(){if(SEL){if(SEL.o||Math.abs(scrollY-SEL.y)<140)return SEL.i;SEL=null}let b=0;const h=hbot(),P=h+(innerHeight-h)*.6;document.querySelectorAll('.read>div[id^=s]').forEach(e=>{if(e.getBoundingClientRect().top<=P)b=+e.id.slice(1)});return b}
-async function sw(to){const from=location.hash.split('/')[2];if(LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}if(Object.hasOwn(LIT_READERS,from)&&Object.hasOwn(LIT_READERS,to)){await litSwitch(from,to);return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
+async function sw(to){const from=location.hash.split('/')[2];if(Object.hasOwn(OFFICE_REPLACEMENTS,from)||Object.hasOwn(OFFICE_REPLACEMENTS,to)||LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}if(Object.hasOwn(LIT_READERS,from)&&Object.hasOwn(LIT_READERS,to)){await litSwitch(from,to);return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
 const SWB=cur=>'<div class="sw">'+[['basil','باسيلي'],['gregory','غريغوري'],['cyril','كيرلسي']].map(([k,t])=>{const on=LITM.find(x=>x[0]===k);return k===cur?`<b class="on">${t}</b>`:on&&on[2]?`<button onclick="sw('${k}')">${t}</button>`:`<button disabled>${t}</button>`}).join('')+'</div>';
 
 function hk(s){const n=(s.t||s.c.slice(0,30)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْ]/g,'').trim();if(/^(من )?المزمور الخمسون/.test(n))return 'p50';if(/^(من )?المزمور/.test(n))return 'psalm';if(/^(ال)?انجيل/.test(n))return 'gospel';if(/^(ال)?قطع/.test(n))return 'qata';if(/^تسبحة/.test(n))return 'tasbeha';if(/^بسم الاب/.test(n))return 'open';if(/^التحليل|^تحليل/.test(n))return 'absol';return n.split(/\s+/).slice(0,3).join(' ')}
@@ -191,7 +191,7 @@ const LIT_INLINE_READING={'pauline':'البولس','catholic':'الكاثولي�
 const litReadingStyle=document.createElement('style');
 litReadingStyle.textContent=`.basil-draft .lit-reading-inline{margin:4px 0 10px;border:1px solid var(--bas-line);background:var(--bas-card);border-radius:9px;text-align:start;overflow:hidden;position:relative}.lit-reading-inline[open]{border-color:var(--bas-ctrl)}.lit-reading-inline summary{display:flex;align-items:center;gap:10px;list-style:none;min-height:48px;box-sizing:border-box;padding:7px 10px;cursor:pointer;text-align:start}.lit-reading-inline[open] summary{padding-inline-end:110px}.lit-reading-toggle{position:absolute;inset-block-start:2px;inset-inline-end:4px;display:grid;place-items:center;min-height:44px;padding:0 5px;border:0;background:transparent;color:var(--bas-blue);font-family:inherit;font-size:.73rem;font-weight:750;cursor:pointer}.lit-reading-toggle span{padding:4px 7px;border-radius:6px;border:1px solid var(--bas-line);background:var(--bas-soft);white-space:nowrap}.lit-reading-toggle:focus-visible{outline:2px solid var(--bas-ctrl);outline-offset:-2px;border-radius:6px}.lit-reading-toggle[hidden]{display:none}.lit-reading-inline summary::-webkit-details-marker{display:none}.lit-reading-sign{display:grid;place-items:center;width:25px;height:25px;border-radius:6px;background:var(--bas-soft);color:var(--bas-blue);font:800 19px system-ui;flex:none}.lit-reading-sign::before{content:'+'}.lit-reading-inline[open] .lit-reading-sign::before{content:'−'}.lit-reading-title{font-size:.9rem;color:var(--bas-blue);font-weight:750}.lit-reading-body{padding:8px 11px 12px;border-top:1px solid var(--bas-line)}.lit-reading-body .lit-reading-day{font-size:.8rem;color:var(--bas-cp);margin-bottom:8px;text-align:start}.lit-reading-body .lit-reading-ref{color:var(--bas-blue);font-size:.9rem;display:block;text-align:start;margin:8px 0 3px}.basil-draft .lit-reading-body p.lit-reading-verses{font-size:1em;line-height:1.75;text-align:start;color:var(--bas-ink);margin-bottom:10px}.lit-reading-verses sup{font:650 .68em system-ui;color:var(--bas-cp);margin-inline-end:2px}.lit-reading-body .lit-reading-status{font-size:.9rem;line-height:1.6;text-align:start}`;
 document.head.append(litReadingStyle);
-function litReadingMarkup(key,rubric){return `<aside class="basil-reading">${rubric}<details class="lit-reading-inline" data-read="${key}" ontoggle="litFillReading(this)"><summary><span class="lit-reading-sign" aria-hidden="true"></span><span class="lit-reading-title">${BASIL_READINGS[key]}</span></summary><button type="button" class="lit-reading-toggle" hidden onclick="litToggleMarks(this)"><span>إلغاء التشكيل</span></button><div class="lit-reading-body" aria-live="polite"></div></details></aside>`;}
+function litReadingMarkup(key,rubric,office=''){return `<aside class="basil-reading">${rubric}<details class="lit-reading-inline" data-read="${key}"${office?` data-office="${office}"`:``} ontoggle="litFillReading(this)"><summary><span class="lit-reading-sign" aria-hidden="true"></span><span class="lit-reading-title">${office?OFFICE_CARD_TITLES[key]:BASIL_READINGS[key]}</span></summary><button type="button" class="lit-reading-toggle" hidden onclick="litToggleMarks(this)"><span>إلغاء التشكيل</span></button><div class="lit-reading-body" aria-live="polite"></div></details></aside>`;}
 const litOriginalVerseText=new WeakMap();
 function litApplyMarks(card,off){
  const toggle=card.querySelector('.lit-reading-toggle');
@@ -216,8 +216,9 @@ async function litFillReading(card){
  card.dataset.loading=day;card.querySelector('.lit-reading-toggle').hidden=true;body.innerHTML='<p class="lit-reading-status">جاري تحميل القراءة…</p>';
  try{
   const [calendar]=await Promise.all([RD[f]||litRead(f+'.json'),load()]); RD[f]=calendar;
-  const mass=calendar[day]?.filter(s=>s[0]==='قداس')||[];
-  const selections=mass.flatMap(s=>s[1].filter(u=>u[0]===LIT_INLINE_READING[k]).flatMap(u=>u[1])).filter(q=>k!=='gospel'||[39,40,41,42].includes(q[0]));
+  const office=OFFICE_READERS[card.dataset.office], service=office?.service||'قداس';
+  const group=office?'المزمور والإنجيل':LIT_INLINE_READING[k];
+  const selections=(calendar[day]||[]).filter(s=>s[0]===service).flatMap(s=>s[1].filter(u=>u[0]===group).flatMap(u=>u[1])).filter(q=>k==='office-psalm'?q[0]===18:k==='gospel'||k==='office-gospel'?[39,40,41,42].includes(q[0]):true);
   const passages=selections.map(q=>{const book=BIBLE.books[q[0]];const verses=book&&rdv(q[2],q[3],q[0]);return verses?`<b class="lit-reading-ref">${esc(book.n)} <bdo dir="ltr">${ar(q[1])}</bdo></b><p class="lit-reading-verses">${verses}</p>`:'';}).join('');
   const date=new Date(day+'T12:00:00');
   if(!card.isConnected||card.dataset.loading!==day)return;
@@ -272,6 +273,31 @@ function litSeasonSearch(panel,needle,hide){
   btn.onclick=()=>{const row=litSeasonItem(item.id);if(!row)return;basilFind(false);if(!row.open)litSeasonOpenOnly(row);row.querySelector('summary').focus({preventScroll:true});litSeasonScroll(row,12);};panel.append(btn);
  }
 }
+const OFFICE_READERS={incense:{title:'رفع بخور باكر',tab:'باكر'},vespers:{title:'رفع بخور عشية',tab:'عشية',service:'العشية'}};
+const OFFICE_CARD_TITLES={'office-psalm':'مزمور اليوم','office-gospel':'إنجيل اليوم'};
+const litReaderFrame=(displayTitle,sections,tabs,kicker,sectionName,tabsName)=>`<div class="basil-sticky"><header class="basil-top" aria-label="${sectionName==='أقسام القداس'?'تنقّل القداس':sectionName}"><img class="lit-censer" src="lit-reader-assets/censer.png" alt="" decoding="async"><div class="lit-reader-nav"><a href="#/lit" aria-label="الرجوع للقداسات">${litIcon('back')}</a><button onclick="od('p')" aria-label="${sectionName}">${litIcon('sections')}</button></div><div class="lit-heading">${LIT_ORNAMENT}<div class="lit-kicker">${kicker}</div><h1>${displayTitle}</h1>${LIT_ORNAMENT}</div><div class="basil-tabs" role="navigation" aria-label="${tabsName}">${tabs}</div></header><div class="basil-tools"><button class="lit-size" onclick="basilFont(-1)" aria-label="تصغير الخط">A−</button><button class="lit-size" onclick="basilFont(1)" aria-label="تكبير الخط">A+</button><button id="basil-lang" onclick="basilToggle()">${litIcon('language')}<span>القبطي</span></button><button onclick="basilFind()" id="basil-search" aria-expanded="false" aria-controls="basil-find-panel">${litIcon('search')}<span>بحث</span></button></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" id="basil-find-panel" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;
+function officeTabs(rite){return `<div class="sw office-tabs">${Object.entries(OFFICE_READERS).map(([key,o])=>key===rite?`<b class="on" aria-current="page">${o.tab}</b>`:`<button onclick="sw('${key}')">${o.tab}</button>`).join('')}</div>`;}
+const OFFICE_REPLACEMENTS={vespers:{url:'lit-vesper-final-9ba6ed1797e7.json',id:'vesper',count:13,keys:{vespers_psalm:'office-psalm',vespers_gospel:'office-gospel'}}};
+async function officeReplacementReview(rite,replacement){
+ const o=OFFICE_READERS[rite];let d;
+ try{d=BReview[rite]||=await litRead(replacement.url);if(d.id!==replacement.id||d.sections.length!==replacement.count)throw new Error('Office replacement mismatch');}
+ catch(e){if(litRite()===rite)$.innerHTML=banner(o.title,'#/lit','',IM.l,'رفع البخور')+'<div class="soon">لم نتمكن من تحميل نص الصلاة.</div>';return;}
+ if(litRite()!==rite)return;
+ const p=(cls,t)=>t?`<p class="${cls}">${esc(t)}</p>`:'';
+ const format=b=>{
+  const rubric=p('basil-rubric',b.rubric);
+  if(b.type==='rubric')return rubric;
+  if(b.type==='reading'){
+   const key=replacement.keys[b.reading_key];
+   if(key)return litReadingMarkup(key,rubric,rite);
+   return `<aside class="basil-note office-reading-review">${rubric}<p class="basil-editorial">موضع القراءة مش متاح.</p></aside>`;
+  }
+  return `${rubric}<div class="basil-row${b.speaker==='people'?' basil-response':''}">${BASIL_ROLES[b.speaker]?p('basil-speaker basil-speaker-'+b.speaker,BASIL_ROLES[b.speaker]):''}${p('basil-ar',b.arabic)}${p('basil-cp',b.coptic_transliteration_arabic_letters)}</div>`;
+ };
+ setParts('أقسام '+o.title,d.sections.map(section=>({l:esc(ar(section.number)+' ـ '+section.title_ar)})));
+ const sections=d.sections.map((sec,i)=>`<div class="basil-sect" id="s${i}" data-sid="${esc(sec.id)}" style="--bas-progress:${Math.round((i+1)/d.sections.length*100)}%"><h3>${esc(ar(sec.number)+' ـ '+sec.title_ar)}</h3><div class="basil-sequence">${sec.blocks.map(format).join('')}</div></div>`).join('');
+ $.innerHTML=litReaderFrame(d.title_ar,sections,officeTabs(rite),'رفع البخور','أقسام '+o.title,'صلوات رفع البخور');basilPrefs();window.scrollTo(0,0);
+}
 async function basilReview(rite){
  const seasonal=litSeasonLoad();
  const [url,count,title]=LIT_READERS[rite];let d;
@@ -302,7 +328,7 @@ async function basilReview(rite){
  };
  const sections=d.sections.map((s,i)=>`<div class="basil-sect" id="s${i}" data-sid="${text(s.id)}" style="--bas-progress:${Math.round((i+1)/d.sections.length*100)}%"><h3>${text(ar(s.number)+' ـ '+s.title_ar)}</h3>${sequence(litReviewBlocks(s.blocks,litReviewData[rite][s.id],rite==='gregory'&&s.id==='distribution-thanksgiving-dismissal',LIT_REVIEW_DISPLAY[rite]?.[s.id]))}</div>`).join('');
  const displayTitle={basil:'القُدَّاس البَاسِيلِي',gregory:'القُدَّاس الغِرِيغُورِي',cyril:'القُدَّاس الكِيرِلِّسِي'}[rite];
- $.innerHTML=`<div class="basil-sticky"><header class="basil-top" aria-label="تنقّل القداس"><img class="lit-censer" src="lit-reader-assets/censer.png" alt="" decoding="async"><div class="lit-reader-nav"><a href="#/lit" aria-label="الرجوع للقداسات">${litIcon('back')}</a><button onclick="od('p')" aria-label="أقسام القداس">${litIcon('sections')}</button></div><div class="lit-heading">${LIT_ORNAMENT}<div class="lit-kicker">القداسات</div><h1>${displayTitle}</h1>${LIT_ORNAMENT}</div><div class="basil-tabs" role="navigation" aria-label="نوع القداس">${SWB(rite)}</div></header><div class="basil-tools"><button class="lit-size" onclick="basilFont(-1)" aria-label="تصغير الخط">A−</button><button class="lit-size" onclick="basilFont(1)" aria-label="تكبير الخط">A+</button><button id="basil-lang" onclick="basilToggle()">${litIcon('language')}<span>القبطي</span></button><button onclick="basilFind()" id="basil-search" aria-expanded="false" aria-controls="basil-find-panel">${litIcon('search')}<span>بحث</span></button></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" id="basil-find-panel" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;basilPrefs();window.scrollTo(0,0);
+ $.innerHTML=litReaderFrame(displayTitle,sections,SWB(rite),'القداسات','أقسام القداس','نوع القداس');basilPrefs();window.scrollTo(0,0);
  const article=$.querySelector('.basil-draft');
  const seasonData=litSeasonData||await Promise.race([seasonal,new Promise(done=>setTimeout(()=>done(null),2500))]);
  if(litRite()===rite&&$.querySelector('.basil-draft')===article){
@@ -337,7 +363,7 @@ html:has(.basil-sticky),body:has(.basil-sticky){overflow-x:clip}
 `;document.head.appendChild(basilStyle);
 
 const LIT_PAUSED=new Set();
-const LITM=[["basil","القداس الباسيلي",46],["gregory","القداس الغريغوري",46],["cyril","القداس الكيرلسي",49],["incense","رفع بخور باكر",26],["vespers","رفع بخور عشية",25]];
+const LITM=[["basil","القداس الباسيلي",46],["gregory","القداس الغريغوري",46],["cyril","القداس الكيرلسي",49],["incense","رفع بخور باكر",26],["vespers","رفع بخور عشية",13]];
 const LITC={};
 const LC=()=>{try{return JSON.parse(localStorage.lc||'')}catch(e){return {a:1,c:1,t:0}}};
 function lt(k){const c=LC();c[k]=c[k]?0:1;if(!c.a&&!c.c&&!c.t)c.a=1;localStorage.lc=JSON.stringify(c);route()}
@@ -410,6 +436,7 @@ async function route(){
   if(p.length===1){$.innerHTML=banner('القداسات','#/','',IM.l)+VT()+`<div class="books ${VW()}">${LITM.map(l=>l[2]?`<a class="t" href="#/lit/${l[0]}"><div class="c">${svg('chalice',26)}</div><b>${l[1]}</b></a>`:`<div class="t" style="opacity:.55"><div class="c">${svg('chalice',26)}</div><b>${l[1]}</b><i>قيد البحث عن مصدر نظيف</i></div>`).join('')}</div>`+LCREDIT;return}
   if(!LITM.find(x=>x[0]===p[1]&&x[2])){location.hash='#/lit';return}
   if(LIT_PAUSED.has(p[1])){litPending=null;try{sessionStorage.removeItem('yrLitAnchor')}catch(e){}const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
+  if(Object.hasOwn(OFFICE_REPLACEMENTS,p[1])){await officeReplacementReview(p[1],OFFICE_REPLACEMENTS[p[1]]);return}
   if(Object.hasOwn(LIT_READERS,p[1])){await basilReview(p[1]);return}
   const l=LITC[p[1]]||(LITC[p[1]]=await (await fetch('lit-'+p[1]+'.json')).json());
   setParts('أجزاء '+l.title,l.parts.map(x=>({l:esc(x.t)})));
@@ -458,7 +485,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{const jump=litPending;if(jump?.rite===litRite()&&litSection(jump.sid)){litPending=null;_w?.remove();litNotice(jump.message);litGoto(jump.sid);const seasonalItem=jump.season&&litSeasonItem(jump.season);if(seasonalItem)litSeasonScroll(seasonalItem,12);litSetAnchor({rite:jump.rite,sid:jump.sid,anchor:jump.anchor,progress:jump.progress,scrollY});}else{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v159';
+const APPV='v160';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});

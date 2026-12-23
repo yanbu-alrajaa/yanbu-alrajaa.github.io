@@ -1,6 +1,6 @@
 @font-face{font-family:AmiriReader;src:url(lit-reader-assets/amiri-regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:AmiriReader;src:url(lit-reader-assets/amiri-bold.woff2) format('woff2');font-weight:700;font-display:swap}
-/* Basil, Gregory and Cyril readers only. No list-page or incense changes. */
+/* Liturgy and incense readers only. No list-page changes. */
 #app:has(.basil-sticky){--lr-font:AmiriReader,'Noto Naskh Arabic','Geeza Pro',serif;--lr-ui:system-ui,Tahoma,sans-serif;--lr-navy:#061a3b;--lr-paper:#fff8e8;--lr-ink:#0b2043;--lr-gold:#795613;--lr-line:#e4d3b0;--lr-card:#fffbef;--lr-coptic:#862934;--lr-rubric:#705641;--lr-soft:#efe1c5;--lr-people:#e5eaf0;--lr-muted:#65584c;background:var(--lr-paper)}
 html[data-th=dark] #app:has(.basil-sticky){--lr-paper:#171b22;--lr-ink:#f3e8cf;--lr-gold:#f5d98e;--lr-line:#545144;--lr-card:#222933;--lr-coptic:#ffa9b0;--lr-rubric:#e7caa1;--lr-soft:#3b3840;--lr-people:#2c3e55;--lr-muted:#dfd0b8}
 html[data-th=passion] #app:has(.basil-sticky){--lr-paper:#1d1015;--lr-ink:#f7e8e5;--lr-gold:#f1ca9e;--lr-line:#634449;--lr-card:#281a22;--lr-coptic:#ffb2bb;--lr-rubric:#edd1c5;--lr-soft:#4b303a;--lr-people:#3d2b4e;--lr-muted:#eed5d8}
@@ -66,3 +66,5 @@ html:is([data-th=dark],[data-th=passion]) body:has(#app .basil-sticky)>nav :is(#
 html[data-big] #app .basil-tools{grid-template-columns:minmax(27px,.68fr) minmax(27px,.68fr) minmax(55px,1.38fr) minmax(44px,1.02fr)}
 html[data-big] #app .basil-tools button:not(.lit-size){font-size:.7rem}
 @media(max-height:630px){.lit-heading h1,html[data-big] .lit-heading h1{font-size:clamp(17px,6vw,27px);line-height:1.48;min-width:0;overflow-wrap:normal;padding:0;white-space:nowrap;margin-inline-start:39px;margin-inline-end:64px}.lit-heading{min-height:37px}.lit-censer{width:36px;height:60px}}
+
+#app .basil-tabs .office-tabs{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;margin-inline:auto}
