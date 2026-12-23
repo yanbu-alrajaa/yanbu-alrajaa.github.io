@@ -273,11 +273,11 @@ function litSeasonSearch(panel,needle,hide){
   btn.onclick=()=>{const row=litSeasonItem(item.id);if(!row)return;basilFind(false);if(!row.open)litSeasonOpenOnly(row);row.querySelector('summary').focus({preventScroll:true});litSeasonScroll(row,12);};panel.append(btn);
  }
 }
-const OFFICE_READERS={incense:{title:'رفع بخور باكر',tab:'باكر'},vespers:{title:'رفع بخور عشية',tab:'عشية',service:'العشية'}};
+const OFFICE_READERS={incense:{title:'رفع بخور باكر',tab:'باكر',service:'باكر'},vespers:{title:'رفع بخور عشية',tab:'عشية',service:'العشية'}};
 const OFFICE_CARD_TITLES={'office-psalm':'مزمور اليوم','office-gospel':'إنجيل اليوم'};
 const litReaderFrame=(displayTitle,sections,tabs,kicker,sectionName,tabsName)=>`<div class="basil-sticky"><header class="basil-top" aria-label="${sectionName==='أقسام القداس'?'تنقّل القداس':sectionName}"><img class="lit-censer" src="lit-reader-assets/censer.png" alt="" decoding="async"><div class="lit-reader-nav"><a href="#/lit" aria-label="الرجوع للقداسات">${litIcon('back')}</a><button onclick="od('p')" aria-label="${sectionName}">${litIcon('sections')}</button></div><div class="lit-heading">${LIT_ORNAMENT}<div class="lit-kicker">${kicker}</div><h1>${displayTitle}</h1>${LIT_ORNAMENT}</div><div class="basil-tabs" role="navigation" aria-label="${tabsName}">${tabs}</div></header><div class="basil-tools"><button class="lit-size" onclick="basilFont(-1)" aria-label="تصغير الخط">A−</button><button class="lit-size" onclick="basilFont(1)" aria-label="تكبير الخط">A+</button><button id="basil-lang" onclick="basilToggle()">${litIcon('language')}<span>القبطي</span></button><button onclick="basilFind()" id="basil-search" aria-expanded="false" aria-controls="basil-find-panel">${litIcon('search')}<span>بحث</span></button></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" id="basil-find-panel" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;
 function officeTabs(rite){return `<div class="sw office-tabs">${Object.entries(OFFICE_READERS).map(([key,o])=>key===rite?`<b class="on" aria-current="page">${o.tab}</b>`:`<button onclick="sw('${key}')">${o.tab}</button>`).join('')}</div>`;}
-const OFFICE_REPLACEMENTS={vespers:{url:'lit-vesper-final-9ba6ed1797e7.json',id:'vesper',count:13,keys:{vespers_psalm:'office-psalm',vespers_gospel:'office-gospel'}}};
+const OFFICE_REPLACEMENTS={incense:{url:'lit-matins-final-5fc2e470b65b.json',id:'matins',count:15,keys:{matins_psalm:'office-psalm',matins_gospel:'office-gospel'}},vespers:{url:'lit-vesper-final-9ba6ed1797e7.json',id:'vesper',count:13,keys:{vespers_psalm:'office-psalm',vespers_gospel:'office-gospel'}}};
 async function officeReplacementReview(rite,replacement){
  const o=OFFICE_READERS[rite];let d;
  try{d=BReview[rite]||=await litRead(replacement.url);if(d.id!==replacement.id||d.sections.length!==replacement.count)throw new Error('Office replacement mismatch');}
@@ -363,7 +363,7 @@ html:has(.basil-sticky),body:has(.basil-sticky){overflow-x:clip}
 `;document.head.appendChild(basilStyle);
 
 const LIT_PAUSED=new Set();
-const LITM=[["basil","القداس الباسيلي",46],["gregory","القداس الغريغوري",46],["cyril","القداس الكيرلسي",49],["incense","رفع بخور باكر",26],["vespers","رفع بخور عشية",13]];
+const LITM=[["basil","القداس الباسيلي",46],["gregory","القداس الغريغوري",46],["cyril","القداس الكيرلسي",49],["incense","رفع بخور باكر",15],["vespers","رفع بخور عشية",13]];
 const LITC={};
 const LC=()=>{try{return JSON.parse(localStorage.lc||'')}catch(e){return {a:1,c:1,t:0}}};
 function lt(k){const c=LC();c[k]=c[k]?0:1;if(!c.a&&!c.c&&!c.t)c.a=1;localStorage.lc=JSON.stringify(c);route()}
@@ -485,7 +485,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{const jump=litPending;if(jump?.rite===litRite()&&litSection(jump.sid)){litPending=null;_w?.remove();litNotice(jump.message);litGoto(jump.sid);const seasonalItem=jump.season&&litSeasonItem(jump.season);if(seasonalItem)litSeasonScroll(seasonalItem,12);litSetAnchor({rite:jump.rite,sid:jump.sid,anchor:jump.anchor,progress:jump.progress,scrollY});}else{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v160';
+const APPV='v161';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
