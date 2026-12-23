@@ -277,7 +277,7 @@ const OFFICE_READERS={incense:{title:'رفع بخور باكر',tab:'باكر',s
 const OFFICE_CARD_TITLES={'office-psalm':'مزمور اليوم','office-gospel':'إنجيل اليوم'};
 const litReaderFrame=(displayTitle,sections,tabs,kicker,sectionName,tabsName)=>`<div class="basil-sticky"><header class="basil-top" aria-label="${sectionName==='أقسام القداس'?'تنقّل القداس':sectionName}"><img class="lit-censer" src="lit-reader-assets/censer.png" alt="" decoding="async"><div class="lit-reader-nav"><a href="#/lit" aria-label="الرجوع للقداسات">${litIcon('back')}</a><button onclick="od('p')" aria-label="${sectionName}">${litIcon('sections')}</button></div><div class="lit-heading">${LIT_ORNAMENT}<div class="lit-kicker">${kicker}</div><h1>${displayTitle}</h1>${LIT_ORNAMENT}</div><div class="basil-tabs" role="navigation" aria-label="${tabsName}">${tabs}</div></header><div class="basil-tools"><button class="lit-size" onclick="basilFont(-1)" aria-label="تصغير الخط">A−</button><button class="lit-size" onclick="basilFont(1)" aria-label="تكبير الخط">A+</button><button id="basil-lang" onclick="basilToggle()">${litIcon('language')}<span>القبطي</span></button><button onclick="basilFind()" id="basil-search" aria-expanded="false" aria-controls="basil-find-panel">${litIcon('search')}<span>بحث</span></button></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" id="basil-find-panel" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;
 function officeTabs(rite){return `<div class="sw office-tabs">${Object.entries(OFFICE_READERS).map(([key,o])=>key===rite?`<b class="on" aria-current="page">${o.tab}</b>`:`<button onclick="sw('${key}')">${o.tab}</button>`).join('')}</div>`;}
-const OFFICE_REPLACEMENTS={incense:{url:'lit-matins-final-5fc2e470b65b.json',id:'matins',count:15,keys:{matins_psalm:'office-psalm',matins_gospel:'office-gospel'}},vespers:{url:'lit-vesper-final-9ba6ed1797e7.json',id:'vesper',count:13,keys:{vespers_psalm:'office-psalm',vespers_gospel:'office-gospel'}}};
+const OFFICE_REPLACEMENTS={incense:{url:'lit-matins-final-85c0239a7836.json',id:'matins',count:15,keys:{matins_psalm:'office-psalm',matins_gospel:'office-gospel'}},vespers:{url:'lit-vesper-final-5484d24fafce.json',id:'vesper',count:13,keys:{vespers_psalm:'office-psalm',vespers_gospel:'office-gospel'}}};
 async function officeReplacementReview(rite,replacement){
  const o=OFFICE_READERS[rite];let d;
  try{d=BReview[rite]||=await litRead(replacement.url);if(d.id!==replacement.id||d.sections.length!==replacement.count)throw new Error('Office replacement mismatch');}
@@ -287,6 +287,13 @@ async function officeReplacementReview(rite,replacement){
  const format=b=>{
   const rubric=p('basil-rubric',b.rubric);
   if(b.type==='rubric')return rubric;
+  if(b.type==='variable'){
+   const v=b.seasonal_variable, rows=v?.options?.[v.default_option];
+   if(!Array.isArray(rows))return rubric;
+   const title=(v.label_ar||'').replace(/^\+\s*/, '').split(' — ',1)[0];
+   if(!rows.length)return rubric+p('basil-rubric',title);
+   return `${rubric}<details class="office-doxology"><summary><span class="office-doxology-sign" aria-hidden="true"></span><span>${esc(title)}</span></summary><div class="office-doxology-text">${rows.map(format).join('')}</div></details>`;
+  }
   if(b.type==='reading'){
    const key=replacement.keys[b.reading_key];
    if(key)return litReadingMarkup(key,rubric,rite);
@@ -345,7 +352,7 @@ function basilResults(q){
  const source=[...document.querySelectorAll('.basil-sect')],hide=document.querySelector('.basil-draft').classList.contains('basil-hide');
  litSeasonSearch(panel,needle,hide);
  const matches=source.map((s,i)=>[s,i]).filter(([s])=>Array.from(s.querySelectorAll(hide?'h3,.basil-ar':'h3,.basil-ar,p.basil-cp')).some(p=>!p.closest('.seasonal-slot')&&LN(p.textContent).includes(needle)));
- for(const [s,i] of matches){const btn=document.createElement('button');btn.type='button';btn.textContent=s.querySelector('h3').textContent;btn.onclick=()=>{basilFind(false);gp(i);};panel.append(btn);}
+ for(const [s,i] of matches){const btn=document.createElement('button');btn.type='button';btn.textContent=s.querySelector('h3').textContent;btn.onclick=()=>{s.querySelectorAll('.office-doxology').forEach(d=>{if([...d.querySelectorAll(hide?'.basil-ar':'.basil-ar,.basil-cp')].some(p=>LN(p.textContent).includes(needle)))d.open=true;});basilFind(false);gp(i);};panel.append(btn);}
  if(!panel.childElementCount)panel.textContent='مفيش نتائج';
 }
 const basilStyle=document.createElement('style');basilStyle.textContent=`

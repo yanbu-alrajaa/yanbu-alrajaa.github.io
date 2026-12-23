@@ -68,3 +68,12 @@ html[data-big] #app .basil-tools button:not(.lit-size){font-size:.7rem}
 @media(max-height:630px){.lit-heading h1,html[data-big] .lit-heading h1{font-size:clamp(17px,6vw,27px);line-height:1.48;min-width:0;overflow-wrap:normal;padding:0;white-space:nowrap;margin-inline-start:39px;margin-inline-end:64px}.lit-heading{min-height:37px}.lit-censer{width:36px;height:60px}}
 
 #app .basil-tabs .office-tabs{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px;margin-inline:auto}
+
+.basil-draft .office-doxology{margin:7px 0;border:1px solid var(--bas-line);border-radius:9px;background:var(--bas-card);overflow:hidden}
+.office-doxology summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 10px;cursor:pointer;color:var(--bas-blue);font-weight:700;line-height:1.45;list-style:none}
+.office-doxology summary::-webkit-details-marker{display:none}
+.office-doxology-sign{display:grid;place-items:center;flex:0 0 1.4em;height:1.4em;border-radius:50%;background:var(--bas-blue);color:var(--bas-card);line-height:1;font-family:system-ui,sans-serif}
+.office-doxology-sign::before{content:'+'}
+.office-doxology[open] .office-doxology-sign::before{content:'−'}
+.office-doxology[open] summary{border-bottom:1px solid var(--bas-line)}
+.office-doxology-text{padding:4px 10px}
