@@ -68,7 +68,7 @@ function hbot(){const b=document.querySelector('.banner');return b?Math.ceil(b.g
 function smf(){let st=document.getElementById('smst');if(!st){st=document.createElement('style');st.id='smst';document.head.appendChild(st)}st.textContent='.read>div{scroll-margin-top:'+(hbot()+8)+'px!important}'}
 let SEL=null;
 function curPart(){if(SEL){if(SEL.o||Math.abs(scrollY-SEL.y)<140)return SEL.i;SEL=null}let b=0;const h=hbot(),P=h+(innerHeight-h)*.6;document.querySelectorAll('.read>div[id^=s]').forEach(e=>{if(e.getBoundingClientRect().top<=P)b=+e.id.slice(1)});return b}
-async function sw(to){const from=location.hash.split('/')[2];if(Object.hasOwn(LIT_READERS,from)&&Object.hasOwn(LIT_READERS,to)){await litSwitch(from,to);return}if(LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
+async function sw(to){const from=location.hash.split('/')[2];if(LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}if(Object.hasOwn(LIT_READERS,from)&&Object.hasOwn(LIT_READERS,to)){await litSwitch(from,to);return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
 const SWB=cur=>'<div class="sw">'+[['basil','باسيلي'],['gregory','غريغوري'],['cyril','كيرلسي']].map(([k,t])=>{const on=LITM.find(x=>x[0]===k);return k===cur?`<b class="on">${t}</b>`:on&&on[2]?`<button onclick="sw('${k}')">${t}</button>`:`<button disabled>${t}</button>`}).join('')+'</div>';
 
 function hk(s){const n=(s.t||s.c.slice(0,30)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْ]/g,'').trim();if(/^(من )?المزمور الخمسون/.test(n))return 'p50';if(/^(من )?المزمور/.test(n))return 'psalm';if(/^(ال)?انجيل/.test(n))return 'gospel';if(/^(ال)?قطع/.test(n))return 'qata';if(/^تسبحة/.test(n))return 'tasbeha';if(/^بسم الاب/.test(n))return 'open';if(/^التحليل|^تحليل/.test(n))return 'absol';return n.split(/\s+/).slice(0,3).join(' ')}
@@ -291,8 +291,8 @@ async function route(){
  if(p[0]==='lit'){nav(0);
   if(p.length===1){$.innerHTML=banner('القداسات','#/','',IM.l)+VT()+`<div class="books ${VW()}">${LITM.map(l=>l[2]?`<a class="t" href="#/lit/${l[0]}"><div class="c">${svg('chalice',26)}</div><b>${l[1]}</b></a>`:`<div class="t" style="opacity:.55"><div class="c">${svg('chalice',26)}</div><b>${l[1]}</b><i>قيد البحث عن مصدر نظيف</i></div>`).join('')}</div>`+LCREDIT;return}
   if(!LITM.find(x=>x[0]===p[1]&&x[2])){location.hash='#/lit';return}
+  if(LIT_PAUSED.has(p[1])){litPending=null;try{sessionStorage.removeItem('yrLitAnchor')}catch(e){}const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
   if(Object.hasOwn(LIT_READERS,p[1])){await basilReview(p[1]);return}
-  if(LIT_PAUSED.has(p[1])){const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
   const l=LITC[p[1]]||(LITC[p[1]]=await (await fetch('lit-'+p[1]+'.json')).json());
   setParts('أجزاء '+l.title,l.parts.map(x=>({l:esc(x.t)})));
   const hc=l.parts.some(s=>s.r.some(r=>r[2])),ht=l.parts.some(s=>s.r.some(r=>r[3]));
@@ -340,7 +340,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{const jump=litPending;if(jump?.rite===litRite()&&litSection(jump.sid)){litPending=null;_w?.remove();litNotice(jump.message);litGoto(jump.sid);litSetAnchor({rite:jump.rite,sid:jump.sid,anchor:jump.anchor,progress:jump.progress,scrollY});}else{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v146';
+const APPV='v147';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
