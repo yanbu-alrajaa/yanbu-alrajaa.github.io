@@ -59,7 +59,7 @@ function hlp(sc){if(!PARTS)return;const hr=PARTS.some(x=>x.h);if(!hr&&!document.
 window.addEventListener('scroll',()=>hlp(0),{passive:true});
 function od(w){cd();if(w==='p'&&!PARTS)return;if(w==='p')hlp(0);if(w==='m')DM.innerHTML=HM+'<div class="dsc">'+hmTree()+'<div id="dmb">'+(ctx()||DMB)+'</div>'+'<div class="ver">النسخة '+APPV+'</div></div>';(w==='p'?DP:DM).classList.add('on');if(w==='m'&&/#\/occ\/pascha/.test(location.hash))setTimeout(()=>{const c=DM.querySelector('a.cur');if(c)c.scrollIntoView({block:'center'})},60);OV.classList.add('on');if(w==='p')hlp(1)}
 function to(i,f){const e=document.getElementById('s'+i);if(!e)return;const b=e.querySelector('.ob');if(!b)return;const o=f===undefined?b.hidden:f;b.hidden=!o;e.querySelector('.pm').textContent=o?'−':'+'}
-function gp(i){const sect=document.getElementById('s'+i);if(sect?.dataset.sid){cd();litSetAnchor(null);litNotice('');litGoto(sect.dataset.sid);return;}cd();to(i,true);smf();const e=document.getElementById('s'+i);if(e){const t=SEL={i,o:1,y:0};e.scrollIntoView({behavior:'smooth',block:'start'});const fin=()=>{if(SEL===t){t.o=0;t.y=scrollY;hlp(0)}};setTimeout(fin,1200);hlp(0)}}
+function gp(i){const sect=document.getElementById('s'+i);if(sect?.dataset.sid){cd();litFallback=null;litPlace({sid:sect.dataset.sid,ratio:0});litSave(litCapture());return;}cd();to(i,true);smf();const e=document.getElementById('s'+i);if(e){const t=SEL={i,o:1,y:0};e.scrollIntoView({behavior:'smooth',block:'start'});const fin=()=>{if(SEL===t){t.o=0;t.y=scrollY;hlp(0)}};setTimeout(fin,1200);hlp(0)}}
 const LN=s=>s.replace(/[\u064b-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064a ]/g,' ').replace(/\s+/g,' ').trim();
 const TG=[[/الانافورا|مستحق ?و ?عادل/,1],[/^الاعتراف/,2],[/كلمات التاسيس|لانك في الليله/,3],[/اجيوس|انت هو القيام/,4]];const tg=t=>{const x=LN(t);for(const [r,v] of TG)if(r.test(x))return v;return 0};
 function tm(a,b){const g=tg(a);if(g&&g===tg(b))return 1;const pa=a.split('/').map(LN).filter(Boolean),pb=b.split('/').map(LN).filter(Boolean);for(const x of pa)for(const y of pb){if(x.replace(/ /g,'')===y.replace(/ /g,''))return 1;const wx=[...new Set(x.split(' ').filter(w=>w.length>1))],wy=[...new Set(y.split(' ').filter(w=>w.length>1))],i=wx.filter(w=>wy.includes(w)).length;if(i>=2&&i===Math.min(wx.length,wy.length))return 1;if(i>=2&&i/Math.max(wx.length,wy.length)>=.6)return 1}return 0}
@@ -68,7 +68,7 @@ function hbot(){const b=document.querySelector('.banner');return b?Math.ceil(b.g
 function smf(){let st=document.getElementById('smst');if(!st){st=document.createElement('style');st.id='smst';document.head.appendChild(st)}st.textContent='.read>div{scroll-margin-top:'+(hbot()+8)+'px!important}'}
 let SEL=null;
 function curPart(){if(SEL){if(SEL.o||Math.abs(scrollY-SEL.y)<140)return SEL.i;SEL=null}let b=0;const h=hbot(),P=h+(innerHeight-h)*.6;document.querySelectorAll('.read>div[id^=s]').forEach(e=>{if(e.getBoundingClientRect().top<=P)b=+e.id.slice(1)});return b}
-async function sw(to){const from=location.hash.split('/')[2];if(Object.hasOwn(OFFICE_REPLACEMENTS,from)||Object.hasOwn(OFFICE_REPLACEMENTS,to)||LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}if(Object.hasOwn(LIT_READERS,from)&&Object.hasOwn(LIT_READERS,to)){await litSwitch(from,to);return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
+async function sw(to){const from=location.hash.split('/')[2];if(litGroup(from)&&litGroup(from)===litGroup(to)){litSwap(to);return}if(LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
 const SWB=cur=>'<div class="sw">'+[['basil','باسيلي'],['gregory','غريغوري'],['cyril','كيرلسي']].map(([k,t])=>{const on=LITM.find(x=>x[0]===k);return k===cur?`<b class="on">${t}</b>`:on&&on[2]?`<button onclick="sw('${k}')">${t}</button>`:`<button disabled>${t}</button>`}).join('')+'</div>';
 
 function hk(s){const n=(s.t||s.c.slice(0,30)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْ]/g,'').trim();if(/^(من )?المزمور الخمسون/.test(n))return 'p50';if(/^(من )?المزمور/.test(n))return 'psalm';if(/^(ال)?انجيل/.test(n))return 'gospel';if(/^(ال)?قطع/.test(n))return 'qata';if(/^تسبحة/.test(n))return 'tasbeha';if(/^بسم الاب/.test(n))return 'open';if(/^التحليل|^تحليل/.test(n))return 'absol';return n.split(/\s+/).slice(0,3).join(' ')}
@@ -134,21 +134,90 @@ const LIT_REVIEW_DISPLAY={
     ]
   }
 };
-let litAnchorData, litReviewData, litPending=null;
-const litRite=()=>location.hash.split('/')[2];
+let litAnchorData,litAnchorLoading,litReviewData,litRenderId=0,litRendered='',litRestore=false,litFallback=null;
+const litRite=()=>litRouteRite(location.hash);
+const litRouteRite=hash=>/^#\/lit\/([^/?#]+)$/.exec(hash)?.[1];
+const litGroup=rite=>Object.hasOwn(LIT_READERS,rite)?'liturgy':Object.hasOwn(OFFICE_REPLACEMENTS,rite)?'office':null;
+const litOfficeOrder={
+ incense:'opening thanksgiving cymbals secret-incense sick travelers-offerings procession doxologies creed efnouti-nai-nan fast-petition gospel small-litanies absolutions blessing-dismissal'.split(' '),
+ vespers:'opening thanksgiving cymbals secret-incense departed procession doxologies creed efnouti-nai-nan gospel small-litanies absolutions blessing-dismissal'.split(' ')
+};
+const litOfficePrefix={incense:'matins-',vespers:'vespers-'};
+const litPositionKeys={liturgy:'yrLiturgyPosition',office:'yrIncensePosition'};
+const litMemory=new Map();
 const litRead=(url)=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const litLoadMap=()=>litAnchorData?Promise.resolve(litAnchorData):litAnchorLoading||=(litRead(LIT_ANCHOR_FILE).then(map=>litAnchorData=map).catch(()=>null).finally(()=>litAnchorLoading=null));
 const litSection=(sid)=>Array.from($.querySelectorAll('.basil-sect')).find(s=>s.dataset.sid===sid);
-// Include the full pinned reader banner, tools, safe area and any visible switch notice.
 function litOffset(){return Math.max(0,Math.ceil($.querySelector('.basil-sticky')?.getBoundingClientRect().bottom||0));}
 const litReadingLine=()=>litOffset()+32;
 function litCurrent(){
  const line=litReadingLine(), sections=Array.from($.querySelectorAll('.basil-sect'));
  return sections.findLast(s=>s.getBoundingClientRect().top<=line)||sections[0];
 }
-function litGoto(sid){const s=litSection(sid);if(s)window.scrollTo({top:scrollY+s.getBoundingClientRect().top-litOffset()-6,behavior:'instant'});}
 function litNotice(message){const node=$.querySelector('.basil-switch-note');if(node){node.textContent=message||'';node.hidden=!message}}
-function litGetAnchor(){try{return JSON.parse(sessionStorage.yrLitAnchor||'null')}catch(e){return null}}
-function litSetAnchor(value){try{sessionStorage.yrLitAnchor=JSON.stringify(value)}catch(e){}}
+function litSaved(group){try{return litMemory.get(group)||JSON.parse(localStorage.getItem(litPositionKeys[group])||'null')}catch(e){return litMemory.get(group)||null}}
+function litSave(pos){
+ if(!pos)return;
+ const group=litGroup(pos.rite),raw=JSON.stringify(pos);
+ if(litMemory.has(group)&&JSON.stringify(litMemory.get(group))===raw)return;
+ litMemory.set(group,pos);try{localStorage.setItem(litPositionKeys[group],raw)}catch(e){}
+}
+function litCapture(){
+ const rite=litRendered,group=litGroup(rite),section=litCurrent();
+ if(litRestore||!group||!section)return null;
+ const sid=section.dataset.sid,rect=section.getBoundingClientRect(),line=litReadingLine();
+ const ratio=Math.min(.999,Math.max(0,(line-rect.top)/Math.max(1,rect.height)));
+ if(litFallback?.rite===rite&&litFallback.sid===sid&&Math.abs(litFallback.y-scrollY)<16)return {...litFallback.origin,displayRite:rite,displaySid:sid,displayRatio:ratio};
+ const pos={rite,sid,ratio};
+ if(group==='office')pos.anchor=sid.slice(litOfficePrefix[rite].length);
+ else{
+  pos.anchor=litAnchorData?.section_index[rite]?.[sid]?.primary_anchor||null;
+  const season=litSeasonItem(litSeasonOpen),box=season?.getBoundingClientRect();
+  if(box&&box.top<innerHeight-72&&box.bottom>line){pos.season=litSeasonOpen;pos.kind=season.dataset.kind;}
+ }
+ return pos;
+}
+function litResolve(pos,to){
+ if(!pos||litGroup(pos.rite)!==litGroup(to)||!Number.isFinite(pos.ratio))return null;
+ const {rite,sid,ratio}=pos;
+ if((pos.displayRite||rite)===to)return {sid:pos.displaySid||sid,ratio:pos.displayRatio??ratio,season:pos.season,origin:pos.displayRite?pos:null};
+ if(litGroup(to)==='office'){
+  const key=pos.anchor||sid.slice(litOfficePrefix[rite].length),choices=litOfficeOrder[to];
+  if(choices.includes(key))return {sid:litOfficePrefix[to]+key,ratio};
+  const src=litOfficeOrder[rite],at=src.indexOf(key);
+  const equivalent=key==='departed'?'sick':['sick','travelers-offerings'].includes(key)?'departed':null;
+  const neighbor=equivalent||src.filter(x=>choices.includes(x)).sort((a,b)=>Math.abs(src.indexOf(a)-at)-Math.abs(src.indexOf(b)-at))[0];
+  return neighbor?{sid:litOfficePrefix[to]+neighbor,ratio:0,origin:pos,message:'القسم ده مختلف بين الصلاتين. فتحنا أقرب قسم موجود.'}:null;
+ }
+ if(pos.kind&&pos.season&&LIT_SEASON_PLACES[to]?.[pos.kind])return {sid:LIT_SEASON_PLACES[to][pos.kind][0],ratio:0,season:pos.season};
+ const map=litAnchorData,entry=map?.section_index[rite]?.[sid];
+ const anchor=map?.anchors.find(a=>a.anchor===(pos.anchor||entry?.primary_anchor));
+ if(!anchor)return null;
+ const places=anchor.targets[rite]||[],index=places.findIndex(t=>t.id===sid),progress=index<0?ratio:(index+ratio)/places.length;
+ const mapped=anchor.targets[to]?.length?anchor:map.anchors.find(a=>a.anchor===anchor.fallback_anchor);
+ const choices=mapped?.targets[to];if(!choices?.length)return null;
+ const scalar=progress*choices.length,j=Math.min(choices.length-1,Math.floor(scalar)),fallback=mapped!==anchor,t=choices[fallback?0:j];
+ return {sid:t.id,ratio:fallback?0:scalar-j,origin:fallback?pos:null,message:fallback?'مفيش قسم مستقل لـ «'+anchor.title_ar+'» هنا. فتحنا أقرب موضع: «'+t.title_ar+'».':''};
+}
+function litPlace(jump){
+ const el=jump&&litSection(jump.sid);if(!el)return false;
+ litNotice(jump.message);
+ const season=jump.season&&litSeasonItem(jump.season);
+ if(season){if(!season.open)litSeasonOpenOnly(season);litSeasonScroll(season,12);}
+ else{const rect=el.getBoundingClientRect();scrollTo({top:scrollY+rect.top+(jump.ratio>0?Math.min(.999,jump.ratio)*rect.height-litReadingLine():-litOffset()-6),behavior:'instant'});}
+ return true;
+}
+function litSwap(to){
+ const from=litRite();if(litGroup(from)!==litGroup(to)||from===to)return;
+ history.pushState({n:N+1,litTabBack:from},'','#/lit/'+to);route();
+}
+function litReaderBack(){
+ if(litGroup(history.state?.litTabBack)===litGroup(litRite())&&history.state?.litTabBack){history.back();return false;}
+ return true;
+}
+let litScrollFrame=0;
+addEventListener('scroll',()=>{if(litScrollFrame)return;litScrollFrame=requestAnimationFrame(()=>{litScrollFrame=0;litSave(litCapture())});},{passive:true});
+addEventListener('pagehide',()=>litSave(litCapture()));
 function litReviewBlocks(rows,overlay,hideReviewerMarks=false,displayEdit){
  if(!overlay)return rows;
  const [notes,vars]=overlay;
@@ -159,30 +228,6 @@ function litReviewBlocks(rows,overlay,hideReviewerMarks=false,displayEdit){
   const v=b.seasonal_variable;
   return [...prior,{...b,seasonal_variable:{...v,options:Object.fromEntries(Object.entries(v.options).map(([k,items])=>[k,litReviewBlocks(items,vars[i][k],hideReviewerMarks)]))}}];
  });
-}
-async function litSwitch(from,to){
- const season=litSeasonItem(litSeasonOpen), box=season?.getBoundingClientRect(), kind=season?.dataset.kind;
- if(box&&box.top<innerHeight-72&&box.bottom>litReadingLine()&&LIT_SEASON_PLACES[to]?.[kind]){
-  litPending={rite:to,sid:LIT_SEASON_PLACES[to][kind][0],anchor:kind==='fractions'?'fraction':'aspasmos',progress:0,message:'',season:litSeasonOpen};
-  history.replaceState({n:N},'','#/lit/'+to);route();return;
- }
- let map;
- try{map=litAnchorData||=await litRead(LIT_ANCHOR_FILE)}catch(e){if(litRite()===from)litNotice('التنقّل بين المواضع مش متاح دلوقتي. جرّب تاني.');return}
- if(litRite()!==from)return;
- const section=litCurrent(), sid=section?.dataset.sid, entry=map.section_index[from]?.[sid], last=litGetAnchor();
- let anchor=map.anchors.find(a=>a.anchor===(last?.rite===from&&last.sid===sid?last.anchor:entry?.primary_anchor));
- if(!anchor){litNotice('الموضع ده مش موجود في خريطة التنقّل.');return}
- const original=anchor, places=anchor.targets[from]||[], index=places.findIndex(t=>t.id===sid);
- const rect=section.getBoundingClientRect(), within=Math.min(.999,Math.max(0,(litReadingLine()-rect.top)/Math.max(1,rect.height)));
- const returned=last?.rite===from&&last.sid===sid&&last.anchor===anchor.anchor&&Math.abs(scrollY-last.scrollY)<64;
- const progress=returned?last.progress:index>=0?(index+within)/places.length:(last?.progress||0);
- if(!anchor.targets[to]?.length)anchor=map.anchors.find(a=>a.anchor===anchor.fallback_anchor);
- const choices=anchor?.targets[to];
- if(!choices?.length){litNotice('الموضع ده ملوش مقابل في القداس ده.');return}
- const fallback=anchor!==original;
- const target=choices[fallback?0:Math.min(choices.length-1,Math.floor(progress*choices.length))];
- litPending={rite:to,sid:target.id,anchor:original.anchor,progress,message:fallback?'مفيش قسم مستقل لـ «'+original.title_ar+'» هنا. فتحنا أقرب موضع: «'+target.title_ar+'».':''};
- history.replaceState({n:N},'','#/lit/'+to);route();
 }
 
 const BASIL_ROLES={priest:'الكاهن',people:'الشعب',deacon:'الشماس',reader:'القارئ',all:'الكل'};
@@ -275,14 +320,14 @@ function litSeasonSearch(panel,needle,hide){
 }
 const OFFICE_READERS={incense:{title:'رفع بخور باكر',tab:'باكر',service:'باكر'},vespers:{title:'رفع بخور عشية',tab:'عشية',service:'العشية'}};
 const OFFICE_CARD_TITLES={'office-psalm':'مزمور اليوم','office-gospel':'إنجيل اليوم'};
-const litReaderFrame=(displayTitle,sections,tabs,kicker,sectionName,tabsName)=>`<div class="basil-sticky"><header class="basil-top" aria-label="${sectionName==='أقسام القداس'?'تنقّل القداس':sectionName}"><img class="lit-censer" src="lit-reader-assets/censer.png" alt="" decoding="async"><div class="lit-reader-nav"><a href="#/lit" aria-label="الرجوع للقداسات">${litIcon('back')}</a><button onclick="od('p')" aria-label="${sectionName}">${litIcon('sections')}</button></div><div class="lit-heading">${LIT_ORNAMENT}<div class="lit-kicker">${kicker}</div><h1>${displayTitle}</h1>${LIT_ORNAMENT}</div><div class="basil-tabs" role="navigation" aria-label="${tabsName}">${tabs}</div></header><div class="basil-tools"><button class="lit-size" onclick="basilFont(-1)" aria-label="تصغير الخط">A−</button><button class="lit-size" onclick="basilFont(1)" aria-label="تكبير الخط">A+</button><button id="basil-lang" onclick="basilToggle()">${litIcon('language')}<span>القبطي</span></button><button onclick="basilFind()" id="basil-search" aria-expanded="false" aria-controls="basil-find-panel">${litIcon('search')}<span>بحث</span></button></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" id="basil-find-panel" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;
+const litReaderFrame=(displayTitle,sections,tabs,kicker,sectionName,tabsName)=>`<div class="basil-sticky"><header class="basil-top" aria-label="${sectionName==='أقسام القداس'?'تنقّل القداس':sectionName}"><img class="lit-censer" src="lit-reader-assets/censer.png" alt="" decoding="async"><div class="lit-reader-nav"><a href="#/lit" onclick="return litReaderBack()" aria-label="الرجوع">${litIcon('back')}</a><button onclick="od('p')" aria-label="${sectionName}">${litIcon('sections')}</button></div><div class="lit-heading">${LIT_ORNAMENT}<div class="lit-kicker">${kicker}</div><h1>${displayTitle}</h1>${LIT_ORNAMENT}</div><div class="basil-tabs" role="navigation" aria-label="${tabsName}">${tabs}</div></header><div class="basil-tools"><button class="lit-size" onclick="basilFont(-1)" aria-label="تصغير الخط">A−</button><button class="lit-size" onclick="basilFont(1)" aria-label="تكبير الخط">A+</button><button id="basil-lang" onclick="basilToggle()">${litIcon('language')}<span>القبطي</span></button><button onclick="basilFind()" id="basil-search" aria-expanded="false" aria-controls="basil-find-panel">${litIcon('search')}<span>بحث</span></button></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" id="basil-find-panel" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;
 function officeTabs(rite){return `<div class="sw office-tabs">${Object.entries(OFFICE_READERS).map(([key,o])=>key===rite?`<b class="on" aria-current="page">${o.tab}</b>`:`<button onclick="sw('${key}')">${o.tab}</button>`).join('')}</div>`;}
 const OFFICE_REPLACEMENTS={incense:{url:'lit-matins-final-85c0239a7836.json',id:'matins',count:15,keys:{matins_psalm:'office-psalm',matins_gospel:'office-gospel'}},vespers:{url:'lit-vesper-final-5484d24fafce.json',id:'vesper',count:13,keys:{vespers_psalm:'office-psalm',vespers_gospel:'office-gospel'}}};
-async function officeReplacementReview(rite,replacement){
+async function officeReplacementReview(rite,replacement,renderId){
  const o=OFFICE_READERS[rite];let d;
  try{d=BReview[rite]||=await litRead(replacement.url);if(d.id!==replacement.id||d.sections.length!==replacement.count)throw new Error('Office replacement mismatch');}
- catch(e){if(litRite()===rite)$.innerHTML=banner(o.title,'#/lit','',IM.l,'رفع البخور')+'<div class="soon">لم نتمكن من تحميل نص الصلاة.</div>';return;}
- if(litRite()!==rite)return;
+ catch(e){if(renderId===litRenderId&&litRite()===rite)$.innerHTML=banner(o.title,'#/lit','',IM.l,'رفع البخور')+'<div class="soon">لم نتمكن من تحميل نص الصلاة.</div>';return;}
+ if(renderId!==litRenderId||litRite()!==rite)return;
  const p=(cls,t)=>t?`<p class="${cls}">${esc(t)}</p>`:'';
  const format=b=>{
   const rubric=p('basil-rubric',b.rubric);
@@ -305,12 +350,12 @@ async function officeReplacementReview(rite,replacement){
  const sections=d.sections.map((sec,i)=>`<div class="basil-sect" id="s${i}" data-sid="${esc(sec.id)}" style="--bas-progress:${Math.round((i+1)/d.sections.length*100)}%"><h3>${esc(ar(sec.number)+' ـ '+sec.title_ar)}</h3><div class="basil-sequence">${sec.blocks.map(format).join('')}</div></div>`).join('');
  $.innerHTML=litReaderFrame(d.title_ar,sections,officeTabs(rite),'رفع البخور','أقسام '+o.title,'صلوات رفع البخور');basilPrefs();window.scrollTo(0,0);
 }
-async function basilReview(rite){
+async function basilReview(rite,renderId){
  const seasonal=litSeasonLoad();
  const [url,count,title]=LIT_READERS[rite];let d;
  try{d=BReview[rite]||(BReview[rite]=await fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));if(d.id!==rite||d.sections.length!==count)throw new Error('Liturgy source mismatch');litReviewData||=await litRead(LIT_REVIEW_FILE);}
- catch(e){if(location.hash==='#/lit/'+rite)$.innerHTML=banner(title,'#/lit',SWB(rite),IM.l,'القداسات')+'<div class="soon">لم نتمكن من تحميل نص القداس.</div>';return;}
- if(location.hash.split('/')[2]!==rite)return;
+ catch(e){if(renderId===litRenderId&&litRite()===rite)$.innerHTML=banner(title,'#/lit',SWB(rite),IM.l,'القداسات')+'<div class="soon">لم نتمكن من تحميل نص القداس.</div>';return;}
+ if(renderId!==litRenderId||litRite()!==rite)return;
  const text=x=>esc(x||'');
  const p=(cls,t)=>t?`<p class="${cls}">${text(t)}</p>`:'';
  const block=(b, flag)=>{
@@ -336,12 +381,10 @@ async function basilReview(rite){
  const sections=d.sections.map((s,i)=>`<div class="basil-sect" id="s${i}" data-sid="${text(s.id)}" style="--bas-progress:${Math.round((i+1)/d.sections.length*100)}%"><h3>${text(ar(s.number)+' ـ '+s.title_ar)}</h3>${sequence(litReviewBlocks(s.blocks,litReviewData[rite][s.id],rite==='gregory'&&s.id==='distribution-thanksgiving-dismissal',LIT_REVIEW_DISPLAY[rite]?.[s.id]))}</div>`).join('');
  const displayTitle={basil:'القُدَّاس البَاسِيلِي',gregory:'القُدَّاس الغِرِيغُورِي',cyril:'القُدَّاس الكِيرِلِّسِي'}[rite];
  $.innerHTML=litReaderFrame(displayTitle,sections,SWB(rite),'القداسات','أقسام القداس','نوع القداس');basilPrefs();window.scrollTo(0,0);
- const article=$.querySelector('.basil-draft');
  const seasonData=litSeasonData||await Promise.race([seasonal,new Promise(done=>setTimeout(()=>done(null),2500))]);
- if(litRite()===rite&&$.querySelector('.basil-draft')===article){
-  if(seasonData)litSeasonRender(rite,seasonData);
-  else seasonal.then(loaded=>{if(loaded&&litRite()===rite&&$.querySelector('.basil-draft')===article)litSeasonRender(rite,loaded);});
- }
+ if(renderId!==litRenderId||litRite()!==rite)return;
+ if(seasonData)litSeasonRender(rite,seasonData);
+ else seasonal.then(loaded=>{if(!loaded||renderId!==litRenderId||litRite()!==rite)return;const position=litCapture();litSeasonRender(rite,loaded);if(position)litPlace(litResolve(position,rite));});
 }
 function basilPrefs(){const el=document.querySelector('.basil-draft');if(!el)return;const hide=localStorage.yrBasilHide==='1';el.classList.toggle('basil-hide',hide);el.style.setProperty('--bsz',(+localStorage.yrBasilSize||20)+'px');const b=document.getElementById('basil-lang');b.setAttribute('aria-pressed',String(!hide));b.setAttribute('title','القبطي: '+(hide?'مخفي':'ظاهر'));}
 function basilToggle(){localStorage.yrBasilHide=localStorage.yrBasilHide==='1'?'0':'1';basilPrefs();}
@@ -424,7 +467,7 @@ function pgAnim(w,d0){if(_pg0){_pg0=0;return}if(!w||_rm.matches)return;const a=d
   A(w,[{transform:'translate3d(0,0,0)'},{transform:'translate3d('+(S*100)+'%,0,0)'}]);
   A(dim,[{opacity:PGC.dim},{opacity:0}])}
  Promise.all(done).then(end)}
-async function route(){
+async function route(renderId){
  hfix();PARTS=null;cd();
  const h=decodeURIComponent(location.hash.slice(1))||'/';const p=h.split('/').filter(Boolean);
  if(!p.length){nav(1);$.innerHTML=`<img class="logo" src="33-logo.jpg" alt="ينبوع الرجاء"><div class="grid6">${SEC.map(s=>`<a class="s" href="${s[2]}"><div class="c">${svg('h_'+s[1],46)}</div>${s[0]}</a>`).join('')}</div>`;return}
@@ -442,9 +485,9 @@ async function route(){
  if(p[0]==='lit'){nav(0);
   if(p.length===1){$.innerHTML=banner('القداسات','#/','',IM.l)+VT()+`<div class="books ${VW()}">${LITM.map(l=>l[2]?`<a class="t" href="#/lit/${l[0]}"><div class="c">${svg('chalice',26)}</div><b>${l[1]}</b></a>`:`<div class="t" style="opacity:.55"><div class="c">${svg('chalice',26)}</div><b>${l[1]}</b><i>قيد البحث عن مصدر نظيف</i></div>`).join('')}</div>`+LCREDIT;return}
   if(!LITM.find(x=>x[0]===p[1]&&x[2])){location.hash='#/lit';return}
-  if(LIT_PAUSED.has(p[1])){litPending=null;try{sessionStorage.removeItem('yrLitAnchor')}catch(e){}const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
-  if(Object.hasOwn(OFFICE_REPLACEMENTS,p[1])){await officeReplacementReview(p[1],OFFICE_REPLACEMENTS[p[1]]);return}
-  if(Object.hasOwn(LIT_READERS,p[1])){await basilReview(p[1]);return}
+  if(LIT_PAUSED.has(p[1])){const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
+  if(Object.hasOwn(OFFICE_REPLACEMENTS,p[1])){await officeReplacementReview(p[1],OFFICE_REPLACEMENTS[p[1]],renderId);return}
+  if(Object.hasOwn(LIT_READERS,p[1])){await basilReview(p[1],renderId);return}
   const l=LITC[p[1]]||(LITC[p[1]]=await (await fetch('lit-'+p[1]+'.json')).json());
   setParts('أجزاء '+l.title,l.parts.map(x=>({l:esc(x.t)})));
   const hc=l.parts.some(s=>s.r.some(r=>r[2])),ht=l.parts.some(s=>s.r.some(r=>r[3]));
@@ -485,14 +528,46 @@ let N=-1,PH=null;
 const nz=h=>(h&&h!=='#')?h:'#/';
 function par(h){const p=nz(h).replace(/^#/,'').split('/').filter(Boolean);if(!p.length)return null;if(p[0]==='lit'&&p.length>1)return '#/lit';if(p[0]==='agpeya'&&p.length>1)return '#/agpeya';if(p[0]==='occ'&&p.length>1)return p.length>2?'#/occ/'+p[1]:'#/occ';if(p[0]==='book'){if(p.length>2)return '#/book/'+p[1];return '#/bible/'+(idx&&idx[+p[1]]?idx[+p[1]].t:(+p[1]<39?'OT':'NT'))}return '#/'}
 function hfix(){const st=history.state;let back=false;if(st&&typeof st.n==='number'){back=st.n<N;N=st.n}else{N++;history.replaceState({n:N},'')}
- const cur=nz(location.hash);if(back&&PH&&PH!=='#/'&&cur!==par(PH))history.replaceState({n:N},'',par(PH));PH=nz(location.hash)}
+ const cur=nz(location.hash);if(back&&PH&&PH!=='#/'&&cur!==par(PH)&&!litGroup(litRouteRite(cur)))history.replaceState({n:N},'',par(PH));PH=nz(location.hash)}
 function gb(){const n=history.state&&history.state.n;if(n>0){history.back();return false}return true}
 (function(){const h=nz(location.hash);if(h==='#/'||history.state)return;const ch=[];let x=par(h);while(x){ch.unshift(x);x=par(x)}history.replaceState({n:0},'',ch[0]);ch.slice(1).forEach((u,i)=>history.pushState({n:i+1},'',u));history.pushState({n:ch.length},'',h)})();
 try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
-const route0=route;route=async function(){const hintRoute=location.hash;SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0();if(nz(hintRoute)===nz(location.hash))yrSwipeHint();}finally{const jump=litPending;if(jump?.rite===litRite()&&litSection(jump.sid)){litPending=null;_w?.remove();litNotice(jump.message);litGoto(jump.sid);const seasonalItem=jump.season&&litSeasonItem(jump.season);if(seasonalItem)litSeasonScroll(seasonalItem,12);litSetAnchor({rite:jump.rite,sid:jump.sid,anchor:jump.anchor,progress:jump.progress,scrollY});}else{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}}};
-addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v163';
+const route0=route;route=async function(){
+ const from=litRendered,to=litRite(),group=litGroup(to),request=++litRenderId;
+ litSave(litCapture());litRendered='';litFallback=null;SEL=null;
+ const previous=PGH;PGH=location.hash;
+ const _w=from&&group?null:pgSnap(),_d0=pgDepth(previous);
+ if(group){
+  const saved=litSaved(group);
+  litRestore=true;cd();PARTS=null;DP.replaceChildren();
+  document.querySelectorAll('.pgs').forEach(el=>el.remove());
+  $.replaceChildren();gTop();
+  const waiting=document.createElement('div');waiting.className='soon';waiting.setAttribute('role','status');waiting.textContent='جاري تحميل الصلاة…';$.append(waiting);
+  $.style.visibility='visible';
+  // Render below a hidden app until the destination and its reading position are ready.
+  const hideNew=new MutationObserver(()=>{if(waiting.isConnected)return;if(request===litRenderId)$.style.visibility='hidden';hideNew.disconnect();});
+  hideNew.observe($,{childList:true});
+  try{
+   await Promise.all([route0(request),group==='liturgy'?litLoadMap():null]);
+   if(request!==litRenderId)return;
+   await document.fonts.ready;
+   if(request!==litRenderId)return;
+   const target=litResolve(saved,to);
+   if(litPlace(target)&&target.origin)litFallback={rite:to,sid:target.sid,y:scrollY,origin:target.origin};
+   if($.querySelector('.basil-draft'))litRendered=to;
+  }finally{
+   hideNew.disconnect();
+   if(request===litRenderId){$.style.removeProperty('visibility');litRestore=false;_pg0=0;litSave(litCapture());yrSwipeHint();}
+  }
+  return;
+ }
+ $.style.removeProperty('visibility');litRestore=false;gTop();try{await route0(request)}finally{
+  if(request===litRenderId&&nz(PGH)===nz(location.hash)){yrSwipeHint();gTop();smf();requestAnimationFrame(()=>{if(request===litRenderId)gTop()});swfin();pgAnim(_w,_d0);}
+ }
+};
+addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
+const APPV='v164';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
