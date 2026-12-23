@@ -63,6 +63,11 @@ textarea.inp{min-height:76px;resize:vertical;line-height:1.8}
 .row2{display:flex;gap:8px}.row2>div{flex:1}
 .save{margin-top:16px;width:100%;background:var(--navy);color:#f6e2a8;font-family:inherit;font-size:16px;font-weight:900;border:0;border-radius:14px;padding:13px 0;cursor:pointer}
 .approve{margin-top:10px;width:100%;background:#fbf3dc;color:#a07f1f;border:2px solid var(--gold);font-family:inherit;font-size:15px;font-weight:900;border-radius:14px;padding:11px 0;cursor:pointer}
+.pubctl{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px}
+.pubctl h3{font-size:15px;color:var(--navy2);margin:0 0 8px}
+.pubstates{display:flex;gap:8px;flex-wrap:wrap}.pubstate{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:112px;padding:7px 9px;border-radius:10px;background:#f3efe5;color:#4b473f;font-size:11px;font-weight:700}.pubstate .badge{font-size:13px}.pubnext{background:#e3f2e9;color:#17573b}
+.pubaction{margin-top:10px;width:100%;min-height:44px;background:var(--navy);color:#fff;font-family:inherit;font-size:14px;font-weight:900;border:0;border-radius:10px;cursor:pointer}.pubaction:disabled{opacity:.55;cursor:wait}
+.pubhelp,.pubmsg{font-size:12px;line-height:1.65;color:#495564;margin:6px 0 0}.pubmsg:empty{display:none}
 .del{margin-top:10px;width:100%;background:none;color:#b04a3a;border:0;font-family:inherit;font-size:13px;font-weight:800;padding:8px 0;cursor:pointer;text-decoration:underline}
 .note2{margin-top:10px;text-align:center;font-size:10.5px;color:#8a8574;line-height:1.9}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--navy2);color:#f6e2a8;font-size:13px;font-weight:800;border-radius:24px;padding:9px 18px;z-index:40;display:none;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -316,6 +321,7 @@ function renderDetail(){
   document.querySelectorAll('#detail .row').forEach((el,i)=>{el.style.cursor='pointer';el.onclick=()=>openSheet(list[i],d)});
 }
 
+const isYanbuPubRow=it=>it&&it.page==='yanbu'&&(it.type==='story'||it.type==='verse');
 function openSheet(it,dateStr){
   const isNew=!it;
   it=it||{id:'p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),page:'yanbu',type:'verse',title:'',date:dateStr||S.sel,time:'20:00',status:'draft',note:'',link:''};
@@ -334,6 +340,9 @@ function openSheet(it,dateStr){
    +'<div class="lbl">العنوان (الآية أو رقم الحلقة)</div><input type="text" class="inp" id="fT" maxlength="120" value="'+esc(it.title)+'" placeholder="مثال: إرميا ٢٩: ١١ أو حلقة ١٧">'
    +'<div class="lbl">السكربت / ملاحظات</div><textarea class="inp" id="fN" maxlength="4000" placeholder="اكتب فكرة الحلقة أو السكربت كامل هنا…">'+esc(it.note)+'</textarea>'
    +'<button class="save" id="fS">حفظ</button>'
+   +(!isNew&&isYanbuPubRow(it)?'<section class="pubctl" aria-labelledby="pubTitle"><h3 id="pubTitle">حالة النشر</h3><div class="pubstates"><div class="pubstate">الحالة الحالية<span class="badge b-'+it.status+'">'+STAT[it.status][0]+'</span></div>'
+     +(it.status==='published'?'':'<div class="pubstate pubnext">بعد التأكيد<span class="badge b-published">تم النشر</span></div>')+'</div>'
+     +(it.status==='published'?'':'<button type="button" class="pubaction" id="fPub" aria-describedby="pubHelp pubMsg">تسجيل النشر المؤكَّد</button><p class="pubhelp" id="pubHelp">الزر يغيّر الحالة هنا فقط. ما بينشرش ولا بيجدول، وملاحظات المنصات بتفضل زي ما هي.</p><p id="pubMsg" class="pubmsg" role="status"></p>')+'</section>':'')
    +((!isNew&&it.status==='draft')?'<button class="approve" id="fA">✓ موافق — جاهز للتجهيز</button>':'')
    +(!isNew?'<button class="del" id="fX">حذف</button>':'')
    +'<div class="note2">بعد الحفظ المساعد بيقرا الإدخال من بيانات البرنامج ويبدأ يحضر الفيديو <span class="star">★</span></div>';
@@ -353,6 +362,50 @@ function openSheet(it,dateStr){
     close();
     toast(ok?'اتحفظت ✓ المساعد هيشوفها':'حصل خطأ في الحفظ — جرب تاني');
   };
+  const fPub=document.getElementById('fPub');
+  if(fPub){
+    let confirmPub=false;
+    const msg=document.getElementById('pubMsg');
+    const formAtOpen={type:it.type,page:it.page,title:String(it.title||'').trim(),date:it.date,time:document.getElementById('fH').value,note:String(it.note||'').trim()};
+    fPub.onclick=async()=>{
+      if(JSON.stringify(collect())!==JSON.stringify(formAtOpen)){
+        msg.textContent='احفظ تعديلك الأول، وبعدها سجّل النشر.';
+        return;
+      }
+      if(!confirmPub){
+        confirmPub=true;
+        fPub.textContent='تأكيد تغيير الحالة';
+        msg.textContent='اضغط تأكيد بس لو المحتوى اتنشر فعلاً.';
+        return;
+      }
+      const blocked=[...sh.querySelectorAll('button')];
+      blocked.forEach(b=>b.disabled=true);
+      bg.onclick=null;
+      let reason='لم يتأكد حفظ الحالة. افتح القصة أو الآية من جديد وراجع اللون.';
+      try{
+        const j=await api('/entries');
+        if(j?.ok&&Array.isArray(j.items)&&fPub.isConnected&&TOKEN){
+          const matches=j.items.filter(row=>row.id===it.id);
+          const row=matches[0];
+          if(matches.length!==1||!isYanbuPubRow(row)||row.type!==it.type||row.title!==it.title){
+            reason='الإدخال اتغير أو مش موجود. اقفل التعديل وراجع التقويم.';
+          }else if(row.status==='published'){
+            S.items=j.items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));render();close();toast('الحالة بالفعل: تم النشر');return;
+          }else{
+            const ok=await sendOp('upsert',{id:row.id,status:'published'});
+            if(ok&&S.items.some(saved=>saved.id===row.id&&saved.status==='published')){
+              close();toast('تم تسجيل النشر في مدير المحتوى ✓');return;
+            }
+          }
+        }
+      }catch(e){/* Leave the action unresolved. Never retry a write here. */}
+      if(!TOKEN){close();return;}
+      msg.textContent=reason;
+      blocked.forEach(b=>b.disabled=false);
+      fPub.disabled=true;
+      bg.onclick=close;
+    };
+  }
   const fA=document.getElementById('fA');
   if(fA)fA.onclick=async()=>{
     const ok=await sendOp('approve',{id:it.id});
