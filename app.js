@@ -120,6 +120,15 @@ const LCREDIT='';
 const LIT_READERS={basil:['lit-basil-final-11eba89482d1.json', 45, 'القداس الباسيلي'],cyril:['lit-cyril-final-3f4bc6260d65.json', 39, 'القداس الكيرلسي'],gregory:['lit-gregory-final-9948689fe0dc.json',40,'القداس الغريغوري']};
 const LIT_ANCHOR_FILE='lit-anchors-9e6cc652ceda.json';
 const LIT_REVIEW_FILE='lit-review-v146.json';
+// Keep the unselected portion of the Gregory 16 editorial note.
+const LIT_REVIEW_DISPLAY={
+  "gregory": {
+    "reconciliation-shared": [
+      "ملحوظة للمراجع: صلاة الصلح الخاصة بالقداس الغريغوري تأتي بعد صلاة الحجاب في القسم 20؛ هذا القسم هو صيغة الباسيلي المشتركة، فيُؤكَّد ما يُعرض للمستخدم حتى لا تتكرر صلاة الصلح. [؟]",
+      "ملحوظة للمراجع: صلاة الصلح الخاصة بالقداس الغريغوري تأتي بعد صلاة الحجاب"
+    ]
+  }
+};
 let litAnchorData, litReviewData, litPending=null;
 const litRite=()=>location.hash.split('/')[2];
 const litRead=(url)=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
@@ -135,11 +144,11 @@ function litGoto(sid){const s=litSection(sid);if(s)window.scrollTo({top:scrollY+
 function litNotice(message){const node=$.querySelector('.basil-switch-note');if(node){node.textContent=message||'';node.hidden=!message}}
 function litGetAnchor(){try{return JSON.parse(sessionStorage.yrLitAnchor||'null')}catch(e){return null}}
 function litSetAnchor(value){try{sessionStorage.yrLitAnchor=JSON.stringify(value)}catch(e){}}
-function litReviewBlocks(rows,overlay,hideReviewerMarks=false){
+function litReviewBlocks(rows,overlay,hideReviewerMarks=false,displayEdit){
  if(!overlay)return rows;
  const [notes,vars]=overlay;
  return rows.flatMap((b,i)=>{
-  const visibleNotes=(notes[i]||[]).filter(note=>note!=='النص في هذا الموضع يحتاج مراجعة.'&&!(hideReviewerMarks&&note.includes('[؟]')));
+  const visibleNotes=(notes[i]||[]).map(note=>note===displayEdit?.[0]?displayEdit[1]:note).filter(note=>note&&note!=='النص في هذا الموضع يحتاج مراجعة.'&&!(hideReviewerMarks&&note.includes('[؟]')));
   const prior=visibleNotes.map(arabic=>({type:'note',arabic}));
   if(!vars[i])return ['prayer','hymn','response'].includes(b.type)?[{...b,reviewNotes:visibleNotes}]:[...prior,b];
   const v=b.seasonal_variable;
@@ -197,7 +206,7 @@ async function basilReview(rite){
    const segments=(cls,lines)=>lines.length?`<p class="${cls}">${lines.map(t=>`<span class="basil-source-segment">${text(t)}</span>`).join(' ')}</p>`:'';
    return `<div class="basil-sequence">${turns.map(b=>b.struct?block(b.struct,false):b.rubric?p('basil-rubric',b.rubric):`<div class="basil-row${b.speaker==='people'?' basil-response':''}">${speaker(b)}${segments('basil-ar',b.arabic)}${segments('basil-cp',b.coptic)}${b.reviewNotes.map(t=>p('basil-check',t)).join('')}${[...b.arabic,...b.coptic].filter(t=>t.includes('[؟]')).map(()=>p('basil-check','نص محتاج مراجعة في الملف')).join('')}</div>`).join('')}</div>`;
  };
- const sections=d.sections.map((s,i)=>`<div class="basil-sect" id="s${i}" data-sid="${text(s.id)}" style="--bas-progress:${Math.round((i+1)/d.sections.length*100)}%"><h3>${text(ar(s.number)+' ـ '+s.title_ar)}</h3>${sequence(litReviewBlocks(s.blocks,litReviewData[rite][s.id],rite==='gregory'&&s.id==='distribution-thanksgiving-dismissal'))}</div>`).join('');
+ const sections=d.sections.map((s,i)=>`<div class="basil-sect" id="s${i}" data-sid="${text(s.id)}" style="--bas-progress:${Math.round((i+1)/d.sections.length*100)}%"><h3>${text(ar(s.number)+' ـ '+s.title_ar)}</h3>${sequence(litReviewBlocks(s.blocks,litReviewData[rite][s.id],rite==='gregory'&&s.id==='distribution-thanksgiving-dismissal',LIT_REVIEW_DISPLAY[rite]?.[s.id]))}</div>`).join('');
  $.innerHTML=`<div role="navigation" class="basil-top" aria-label="تنقل القداس"><button onclick="od('p')">☷ الأقسام</button><strong>${text(title)}</strong><a href="#/lit">☰ القداسات</a></div><div class="basil-sticky"><div class="basil-tabs">${SWB(rite)}</div><div class="basil-tools"><button id="basil-lang" onclick="basilToggle()"></button><button onclick="basilFont(-1)" aria-label="تصغير الخط">أ−</button><button onclick="basilFont(1)" aria-label="تكبير الخط">أ+</button><button onclick="basilFind()">بحث</button></div></div><div class="basil-switch-note" role="status" hidden></div><div class="basil-find" hidden><label for="bas-q">ابحث في النص</label><input id="bas-q" type="search" oninput="basilResults(this.value)"><div class="basil-results" aria-live="polite"></div></div><article class="read basil-draft" dir="rtl">${sections}</article>`;basilPrefs();window.scrollTo(0,0);
 }
 function basilPrefs(){const el=document.querySelector('.basil-draft');if(!el)return;const hide=localStorage.yrBasilHide==='1';el.classList.toggle('basil-hide',hide);el.style.setProperty('--bsz',(+localStorage.yrBasilSize||20)+'px');const b=document.getElementById('basil-lang');b.textContent='القبطي: '+(hide?'مخفي':'ظاهر');b.setAttribute('aria-pressed',String(!hide));}
@@ -341,7 +350,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
 const route0=route;route=async function(){SEL=null;const _w=pgSnap(),_d0=pgDepth(PGH);PGH=location.hash;gTop();try{await route0()}finally{const jump=litPending;if(jump?.rite===litRite()&&litSection(jump.sid)){litPending=null;_w?.remove();litNotice(jump.message);litGoto(jump.sid);litSetAnchor({rite:jump.rite,sid:jump.sid,anchor:jump.anchor,progress:jump.progress,scrollY});}else{gTop();smf();requestAnimationFrame(gTop);swfin();pgAnim(_w,_d0)}}};
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted)gTop()});route();
-const APPV='v152';
+const APPV='v153';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
