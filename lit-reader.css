@@ -68,3 +68,10 @@ html[data-big] #app .basil-tools button:not(.lit-size){font-size:.7rem}
 .office-doxology[open] .office-doxology-sign::before{content:'−'}
 .office-doxology[open] summary{border-bottom:1px solid var(--bas-line)}
 .office-doxology-text{padding:4px 10px}
+/* Distinguish the three existing speaker labels without recoloring prayer text. */
+#app .basil-draft .basil-speaker-deacon{background:#e0eaf7;color:#18385e}
+#app .basil-draft .basil-speaker-priest{background:#f4dfe5;color:#752434}
+#app .basil-draft .basil-speaker-people{background:#e0eddd;color:#305236}
+html:is([data-th=dark],[data-th=passion]) #app .basil-draft .basil-speaker-deacon{background:#2c4260;color:#e3edff}
+html:is([data-th=dark],[data-th=passion]) #app .basil-draft .basil-speaker-priest{background:#563040;color:#ffe1e9}
+html:is([data-th=dark],[data-th=passion]) #app .basil-draft .basil-speaker-people{background:#284837;color:#e0f6e1}
