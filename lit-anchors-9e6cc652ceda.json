@@ -1,0 +1,2536 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-23",
+  "purpose_ar": "تنقل متزامن بين القداسات الثلاثة: التبديل يهبط على القسم المقابل لنفس المرساة.",
+  "liturgies": {
+    "basil": {
+      "file": "basil-final.json",
+      "title_ar": "القداس الباسيلي",
+      "sections": 45
+    },
+    "gregory": {
+      "file": "gregory-final.json",
+      "title_ar": "القداس الغريغوري — قداس القديس اغريغوريوس الناطق بالإلهيات",
+      "sections": 40
+    },
+    "cyril": {
+      "file": "cyril-final.json",
+      "title_ar": "القداس الكيرلسي (قداس القديس كيرلس / مار مرقس)",
+      "sections": 39
+    }
+  },
+  "anchors": [
+    {
+      "order": 1,
+      "anchor": "preparation",
+      "title_ar": "الاستعداد وصلاة المزامير",
+      "phase": "offertory",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 1,
+            "id": "preparation",
+            "title_ar": "الاستعداد وصلاة المزامير",
+            "blocks": 5
+          }
+        ],
+        "gregory": [
+          {
+            "number": 1,
+            "id": "preparation",
+            "title_ar": "الاستعداد وصلاة المزامير",
+            "blocks": 5
+          }
+        ],
+        "cyril": [
+          {
+            "number": 1,
+            "id": "preparation",
+            "title_ar": "الاستعداد وصلاة المزامير",
+            "blocks": 5
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "نفس الموضع؛ فروق تحريرية بسيطة في الكتل."
+    },
+    {
+      "order": 2,
+      "anchor": "offertory",
+      "title_ar": "تقديم الحمل",
+      "phase": "offertory",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 2,
+            "id": "offertory",
+            "title_ar": "تقديم الحمل ومرداته ورشوماته",
+            "blocks": 21
+          }
+        ],
+        "gregory": [
+          {
+            "number": 2,
+            "id": "offertory",
+            "title_ar": "تقديم الحمل ومرداته ورشوماته",
+            "blocks": 21
+          }
+        ],
+        "cyril": [
+          {
+            "number": 2,
+            "id": "offertory",
+            "title_ar": "تقديم الحمل ومرداته ورشوماته",
+            "blocks": 21
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا."
+    },
+    {
+      "order": 3,
+      "anchor": "thanksgiving",
+      "title_ar": "صلاة الشكر",
+      "phase": "offertory",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 3,
+            "id": "thanksgiving-prayer",
+            "title_ar": "صلاة الشكر",
+            "blocks": 21
+          }
+        ],
+        "gregory": [
+          {
+            "number": 3,
+            "id": "thanksgiving-prayer",
+            "title_ar": "صلاة الشكر",
+            "blocks": 21
+          }
+        ],
+        "cyril": [
+          {
+            "number": 3,
+            "id": "thanksgiving-prayer",
+            "title_ar": "صلاة الشكر",
+            "blocks": 21
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا."
+    },
+    {
+      "order": 4,
+      "anchor": "prothesis-absolution",
+      "title_ar": "صلاة التقدمة وتحليل الخدام",
+      "phase": "offertory",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 4,
+            "id": "oblation-absolution",
+            "title_ar": "صلاة التقدمة وتحليل الخدام",
+            "blocks": 5
+          }
+        ],
+        "gregory": [
+          {
+            "number": 4,
+            "id": "prothesis-absolution",
+            "title_ar": "صلاة التقدمة وتحليل الخدام",
+            "blocks": 5
+          }
+        ],
+        "cyril": [
+          {
+            "number": 4,
+            "id": "oblation-absolution",
+            "title_ar": "صلاة التقدمة وتحليل الخدام",
+            "blocks": 5
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا."
+    },
+    {
+      "order": 5,
+      "anchor": "incense-of-sacrifice",
+      "title_ar": "سر بخور الذبيحة",
+      "phase": "offertory",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 5,
+            "id": "incense-of-sacrifice",
+            "title_ar": "سر بخور الذبيحة والمجمرة الذهب",
+            "blocks": 19
+          }
+        ],
+        "gregory": [
+          {
+            "number": 5,
+            "id": "incense-of-sacrifice",
+            "title_ar": "سر بخور الذبيحة والمجمرة الذهب",
+            "blocks": 19
+          }
+        ],
+        "cyril": [
+          {
+            "number": 5,
+            "id": "incense-of-sacrifice",
+            "title_ar": "سر بخور الذبيحة والمجمرة الذهب",
+            "blocks": 19
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك؛ فروق بسيطة في الكيرلسي."
+    },
+    {
+      "order": 6,
+      "anchor": "hitiniat",
+      "title_ar": "الهيتينيات",
+      "phase": "word",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 6,
+            "id": "hitiniat",
+            "title_ar": "الهيتينيات",
+            "blocks": 12
+          }
+        ],
+        "gregory": [
+          {
+            "number": 6,
+            "id": "hitiniat",
+            "title_ar": "الهيتينيات",
+            "blocks": 12
+          }
+        ],
+        "cyril": [
+          {
+            "number": 6,
+            "id": "hitiniat",
+            "title_ar": "الهيتينيات",
+            "blocks": 12
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا؛ موسمي جزئيًا."
+    },
+    {
+      "order": 7,
+      "anchor": "pauline",
+      "title_ar": "البولس",
+      "phase": "word",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 7,
+            "id": "pauline",
+            "title_ar": "البولس وما يقال فيه",
+            "blocks": 10
+          }
+        ],
+        "gregory": [
+          {
+            "number": 7,
+            "id": "pauline",
+            "title_ar": "البولس وما يقال فيه",
+            "blocks": 10
+          }
+        ],
+        "cyril": [
+          {
+            "number": 7,
+            "id": "pauline",
+            "title_ar": "البولس وما يقال فيه",
+            "blocks": 10
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "القراءة من مصدر اليوم."
+    },
+    {
+      "order": 8,
+      "anchor": "catholic",
+      "title_ar": "الكاثوليكون",
+      "phase": "word",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 8,
+            "id": "catholic",
+            "title_ar": "الكاثوليكون وسره",
+            "blocks": 30
+          }
+        ],
+        "gregory": [
+          {
+            "number": 8,
+            "id": "catholic",
+            "title_ar": "الكاثوليكون وسره",
+            "blocks": 30
+          }
+        ],
+        "cyril": [
+          {
+            "number": 8,
+            "id": "catholic",
+            "title_ar": "الكاثوليكون وسره",
+            "blocks": 30
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "القراءة من مصدر اليوم."
+    },
+    {
+      "order": 9,
+      "anchor": "praxis",
+      "title_ar": "الإبركسيس",
+      "phase": "word",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 9,
+            "id": "praxis",
+            "title_ar": "الإبركسيس وسره",
+            "blocks": 10
+          }
+        ],
+        "gregory": [
+          {
+            "number": 9,
+            "id": "praxis",
+            "title_ar": "الإبركسيس وسره",
+            "blocks": 10
+          }
+        ],
+        "cyril": [
+          {
+            "number": 9,
+            "id": "praxis",
+            "title_ar": "الإبركسيس وسره",
+            "blocks": 10
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "القراءة من مصدر اليوم."
+    },
+    {
+      "order": 10,
+      "anchor": "synaxarium-trisagion",
+      "title_ar": "السنكسار والثلاث تقديسات",
+      "phase": "word",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 10,
+            "id": "synaxarium-trisagion",
+            "title_ar": "السنكسار والثلاث تقديسات",
+            "blocks": 3
+          }
+        ],
+        "gregory": [
+          {
+            "number": 10,
+            "id": "synaxarium-trisagion",
+            "title_ar": "السنكسار والثلاث تقديسات",
+            "blocks": 3
+          }
+        ],
+        "cyril": [
+          {
+            "number": 10,
+            "id": "synaxarium-trisagion",
+            "title_ar": "السنكسار والثلاث تقديسات",
+            "blocks": 3
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "السنكسار من مصدر اليوم."
+    },
+    {
+      "order": 11,
+      "anchor": "gospel",
+      "title_ar": "المزمور والإنجيل ومرد الإنجيل",
+      "phase": "word",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 11,
+            "id": "gospel",
+            "title_ar": "سر الإنجيل والمزمور والإنجيل ومرد الإنجيل",
+            "blocks": 13
+          }
+        ],
+        "gregory": [
+          {
+            "number": 11,
+            "id": "gospel",
+            "title_ar": "سر الإنجيل والمزمور والإنجيل ومرد الإنجيل",
+            "blocks": 13
+          }
+        ],
+        "cyril": [
+          {
+            "number": 11,
+            "id": "gospel",
+            "title_ar": "سر الإنجيل والمزمور والإنجيل ومرد الإنجيل",
+            "blocks": 13
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "القراءة والمرد موسميان."
+    },
+    {
+      "order": 12,
+      "anchor": "litany-peace-before",
+      "title_ar": "أوشية السلام (قبل الصلح)",
+      "phase": "faithful",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 12,
+            "id": "litany-peace-1",
+            "title_ar": "أوشية السلام",
+            "blocks": 10
+          }
+        ],
+        "gregory": [
+          {
+            "number": 12,
+            "id": "litany-peace-before",
+            "title_ar": "أوشية السلام",
+            "blocks": 10
+          }
+        ],
+        "cyril": [
+          {
+            "number": 12,
+            "id": "litany-peace-1",
+            "title_ar": "أوشية السلام (قبل الصلح)",
+            "blocks": 10
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا."
+    },
+    {
+      "order": 13,
+      "anchor": "litany-fathers-before",
+      "title_ar": "أوشية الآباء (قبل الصلح)",
+      "phase": "faithful",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 13,
+            "id": "litany-fathers-1",
+            "title_ar": "أوشية الآباء",
+            "blocks": 5
+          }
+        ],
+        "gregory": [
+          {
+            "number": 13,
+            "id": "litany-fathers-before",
+            "title_ar": "أوشية الآباء",
+            "blocks": 5
+          }
+        ],
+        "cyril": [
+          {
+            "number": 13,
+            "id": "litany-fathers-1",
+            "title_ar": "أوشية الآباء (قبل الصلح)",
+            "blocks": 5
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا."
+    },
+    {
+      "order": 14,
+      "anchor": "litany-assemblies",
+      "title_ar": "أوشية الاجتماعات",
+      "phase": "faithful",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 14,
+            "id": "litany-assemblies",
+            "title_ar": "أوشية الاجتماعات",
+            "blocks": 15
+          }
+        ],
+        "gregory": [
+          {
+            "number": 14,
+            "id": "litany-assemblies-before",
+            "title_ar": "أوشية الاجتماعات",
+            "blocks": 15
+          }
+        ],
+        "cyril": [
+          {
+            "number": 14,
+            "id": "litany-assemblies",
+            "title_ar": "أوشية الاجتماعات",
+            "blocks": 15
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا."
+    },
+    {
+      "order": 15,
+      "anchor": "creed",
+      "title_ar": "قانون الإيمان",
+      "phase": "faithful",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 15,
+            "id": "creed",
+            "title_ar": "قانون الإيمان",
+            "blocks": 13
+          }
+        ],
+        "gregory": [
+          {
+            "number": 15,
+            "id": "creed",
+            "title_ar": "قانون الإيمان",
+            "blocks": 13
+          }
+        ],
+        "cyril": [
+          {
+            "number": 15,
+            "id": "creed",
+            "title_ar": "قانون الإيمان",
+            "blocks": 13
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "مشترك حرفيًا وكامل في الثلاثة."
+    },
+    {
+      "order": 16,
+      "anchor": "reconciliation",
+      "title_ar": "صلاة الصلح",
+      "phase": "faithful",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 16,
+            "id": "reconciliation",
+            "title_ar": "صلاة الصلح",
+            "blocks": 14
+          }
+        ],
+        "gregory": [
+          {
+            "number": 16,
+            "id": "reconciliation-shared",
+            "title_ar": "صلاة الصلح",
+            "blocks": 14
+          },
+          {
+            "number": 20,
+            "id": "reconciliation-son",
+            "title_ar": "صلاة الصلح وقبلوا بعضكم بعضًا وصلاة صلح أخرى",
+            "blocks": 16
+          }
+        ],
+        "cyril": [
+          {
+            "number": 19,
+            "id": "reconciliation",
+            "title_ar": "صلاة الصلح (يا رئيس الحياة) وصلاة صلح أخرى (يا إله المحبة)",
+            "blocks": 18
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "في الكيرلسي تأتي بعد الحجاب؛ في الغريغوري صلاة صلح مشتركة ثم صلاة صلح الابن. عند التبديل اختر أقرب موضع لاتجاه التقدم (انظر المواصفة)."
+    },
+    {
+      "order": 17,
+      "anchor": "aspasmos",
+      "title_ar": "الإسبسمس",
+      "phase": "faithful",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 17,
+            "id": "aspasmos",
+            "title_ar": "الإسبسمس الآدام/الواطس",
+            "blocks": 2
+          }
+        ],
+        "gregory": [
+          {
+            "number": 17,
+            "id": "aspasmos",
+            "title_ar": "الإسبسمس الآدام/الواطس",
+            "blocks": 2
+          }
+        ],
+        "cyril": [
+          {
+            "number": 16,
+            "id": "aspasmos",
+            "title_ar": "الإسبسمس الآدام/الواطس",
+            "blocks": 2
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "موسمي؛ ترتيبه في الكيرلسي قبل قبلوا بعضكم."
+    },
+    {
+      "order": 18,
+      "anchor": "kiss-of-peace",
+      "title_ar": "قبلوا بعضكم بعضًا",
+      "phase": "faithful",
+      "match_type": "shared",
+      "targets": {
+        "basil": [
+          {
+            "number": 18,
+            "id": "kiss-of-peace",
+            "title_ar": "قبلوا بعضكم بعضًا",
+            "blocks": 1
+          }
+        ],
+        "gregory": [
+          {
+            "number": 18,
+            "id": "kiss-of-peace-shared",
+            "title_ar": "قبلوا بعضكم بعضًا",
+            "blocks": 1
+          }
+        ],
+        "cyril": [
+          {
+            "number": 17,
+            "id": "kiss-of-peace",
+            "title_ar": "قبلوا بعضكم بعضًا",
+            "blocks": 1
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "في الغريغوري تتكرر داخل قسم صلاة الصلح 20."
+    },
+    {
+      "order": 19,
+      "anchor": "veil-prayer",
+      "title_ar": "صلاة الحجاب",
+      "phase": "faithful",
+      "match_type": "specific",
+      "targets": {
+        "basil": [],
+        "gregory": [
+          {
+            "number": 19,
+            "id": "veil-prayer",
+            "title_ar": "صلاة الحجاب",
+            "blocks": 3
+          }
+        ],
+        "cyril": [
+          {
+            "number": 18,
+            "id": "veil-prayer",
+            "title_ar": "صلاة الحجاب (يا خالق البرية) وصلاة حجاب أخرى",
+            "blocks": 4
+          }
+        ]
+      },
+      "fallback_anchor": "anaphora-opening",
+      "note_ar": "لا مقابل مستقل في الباسيلي؛ أقرب موضع بداية الأنافورا."
+    },
+    {
+      "order": 20,
+      "anchor": "anaphora-opening",
+      "title_ar": "مستحق وعادل — بداية الأنافورا",
+      "phase": "anaphora",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 19,
+            "id": "anaphora-worthy",
+            "title_ar": "مستحق وعادل — بداية الأنافورا الباسيلي",
+            "blocks": 10
+          }
+        ],
+        "gregory": [
+          {
+            "number": 21,
+            "id": "worthy-and-just",
+            "title_ar": "مستحق وعادل — أيها الكائن السيد الرب",
+            "blocks": 10
+          }
+        ],
+        "cyril": [
+          {
+            "number": 20,
+            "id": "worthy-and-righteous",
+            "title_ar": "مستحق وعادل — لأنك أنت هو الذى فوق كل رئاسة",
+            "blocks": 20
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "بداية الأنافورا الخاصة بكل قداس."
+    },
+    {
+      "order": 21,
+      "anchor": "holy-holy",
+      "title_ar": "قدوس قدوس قدوس",
+      "phase": "anaphora",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 20,
+            "id": "cherubim",
+            "title_ar": "الشاروبيم يسجدون لك",
+            "blocks": 3
+          },
+          {
+            "number": 21,
+            "id": "holy-holy",
+            "title_ar": "قدوس قدوس قدوس",
+            "blocks": 4
+          }
+        ],
+        "gregory": [
+          {
+            "number": 22,
+            "id": "standing-around-you",
+            "title_ar": "أنت هو القيام حولك — قدوس قدوس",
+            "blocks": 8
+          }
+        ],
+        "cyril": [
+          {
+            "number": 21,
+            "id": "holy-holy",
+            "title_ar": "قدوس قدوس قدوس — أجيوس / تعالوا إلى المائدة",
+            "blocks": 14
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "الباسيلي يقسم الشاروبيم والتقديسات قسمين."
+    },
+    {
+      "order": 22,
+      "anchor": "salvation-history",
+      "title_ar": "التدبير: التجسد والخلاص",
+      "phase": "anaphora",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 22,
+            "id": "incarnation-resurrection",
+            "title_ar": "تجسد وتأنس، وقام من بين الأموات",
+            "blocks": 6
+          }
+        ],
+        "gregory": [
+          {
+            "number": 23,
+            "id": "turned-punishment",
+            "title_ar": "حولت لي العقوبة خلاصًا",
+            "blocks": 4
+          },
+          {
+            "number": 24,
+            "id": "came-to-slaughter",
+            "title_ar": "أتيت إلى الذبح مثل حمل",
+            "blocks": 2
+          },
+          {
+            "number": 25,
+            "id": "offer-my-freedom",
+            "title_ar": "أقدم لك مشورات حريتي",
+            "blocks": 4
+          }
+        ],
+        "cyril": [
+          {
+            "number": 20,
+            "id": "worthy-and-righteous",
+            "title_ar": "مستحق وعادل — لأنك أنت هو الذى فوق كل رئاسة",
+            "blocks": 20
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "في الكيرلسي داخل قسم مستحق وعادل 20؛ التبديل إليه يهبط على القسم نفسه."
+    },
+    {
+      "order": 23,
+      "anchor": "institution",
+      "title_ar": "التأسيس والرشومات",
+      "phase": "anaphora",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 23,
+            "id": "institution",
+            "title_ar": "التأسيس: أخذ خبزًا، رشومات الخبز والدم",
+            "blocks": 29
+          }
+        ],
+        "gregory": [
+          {
+            "number": 26,
+            "id": "institution",
+            "title_ar": "التأسيس: لأنك في الليلة، أخذت خبزًا والرشومات، أخذت كأسًا ومزجتها",
+            "blocks": 24
+          }
+        ],
+        "cyril": [
+          {
+            "number": 22,
+            "id": "institution",
+            "title_ar": "التأسيس: تقديس الخبز وتقديس الكأس (الرشومات)",
+            "blocks": 21
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "نفس اللحظة الطقسية بصياغة كل قداس."
+    },
+    {
+      "order": 24,
+      "anchor": "anamnesis",
+      "title_ar": "التذكار: تبشرون بموتي / في كل مرة",
+      "phase": "anaphora",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 24,
+            "id": "proclaim-death",
+            "title_ar": "تبشرون بموتي — آمين آمين آمين",
+            "blocks": 7
+          }
+        ],
+        "gregory": [
+          {
+            "number": 27,
+            "id": "every-time",
+            "title_ar": "في كل مرة تأكلون — فيما نحن نصنع",
+            "blocks": 6
+          }
+        ],
+        "cyril": [
+          {
+            "number": 23,
+            "id": "anamnesis",
+            "title_ar": "في كل مرة تأكلون — بموتك يا رب نبشر",
+            "blocks": 3
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 25,
+      "anchor": "epiclesis",
+      "title_ar": "حلول الروح القدس (التقديس)",
+      "phase": "anaphora",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 25,
+            "id": "epiclesis",
+            "title_ar": "سر حلول الروح القدس (التقديس)",
+            "blocks": 20
+          }
+        ],
+        "gregory": [
+          {
+            "number": 28,
+            "id": "epiclesis",
+            "title_ar": "صلوات التقديس (حلول الروح القدس)",
+            "blocks": 9
+          }
+        ],
+        "cyril": [
+          {
+            "number": 24,
+            "id": "epiclesis",
+            "title_ar": "فالآن يا الله الآب — نسأل ونطلب من صلاحك (حلول الروح القدس)",
+            "blocks": 21
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 26,
+      "anchor": "post-epiclesis-petitions",
+      "title_ar": "طلبات ما بعد التقديس",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 26,
+            "id": "make-us-worthy",
+            "title_ar": "اجعلنا مستحقين",
+            "blocks": 3
+          }
+        ],
+        "gregory": [
+          {
+            "number": 29,
+            "id": "petition-church-foundation",
+            "title_ar": "الطلبة: ثبت أساس الكنيسة",
+            "blocks": 28
+          }
+        ],
+        "cyril": [
+          {
+            "number": 25,
+            "id": "petitions",
+            "title_ar": "الطلبات: لكي يكونا لنا — حل المربوطين (الطلبة)",
+            "blocks": 12
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "اجعلنا مستحقين / ثبت أساس الكنيسة / الطلبة."
+    },
+    {
+      "order": 27,
+      "anchor": "litanies-peace-fathers",
+      "title_ar": "أواشي سلام الكنيسة والآباء",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 27,
+            "id": "litany-church-peace",
+            "title_ar": "أوشية سلام الكنيسة",
+            "blocks": 3
+          },
+          {
+            "number": 28,
+            "id": "litany-fathers-2",
+            "title_ar": "أوشية الآباء",
+            "blocks": 3
+          }
+        ],
+        "gregory": [
+          {
+            "number": 30,
+            "id": "litany-peace-fathers",
+            "title_ar": "أوشية السلام وأوشية الآباء",
+            "blocks": 11
+          }
+        ],
+        "cyril": [
+          {
+            "number": 26,
+            "id": "litany-peace",
+            "title_ar": "أوشية السلام",
+            "blocks": 4
+          },
+          {
+            "number": 28,
+            "id": "litany-patriarch-bishops",
+            "title_ar": "أواشي البابا البطريرك والأساقفة والقسوس وبقية الأرثوذكسيين",
+            "blocks": 13
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "الكيرلسي يفصل السلام عن البابا والأساقفة وبينهما أوشية الرئيس."
+    },
+    {
+      "order": 28,
+      "anchor": "litany-rulers",
+      "title_ar": "أوشية الموضع/الملوك والرئيس",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 29,
+            "id": "litany-place",
+            "title_ar": "أوشية الموضع",
+            "blocks": 4
+          }
+        ],
+        "gregory": [
+          {
+            "number": 31,
+            "id": "litany-rulers",
+            "title_ar": "أوشية الملوك والحكام",
+            "blocks": 6
+          }
+        ],
+        "cyril": [
+          {
+            "number": 27,
+            "id": "litany-ruler",
+            "title_ar": "أوشية الملك أو الرئيس",
+            "blocks": 5
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "أقرب مقابل وظيفي؛ الباسيلي أوشية الموضع."
+    },
+    {
+      "order": 29,
+      "anchor": "litany-place-mercy",
+      "title_ar": "أوشية الموضع والرحمة والمرضى",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 29,
+            "id": "litany-place",
+            "title_ar": "أوشية الموضع",
+            "blocks": 4
+          },
+          {
+            "number": 30,
+            "id": "litany-mercy",
+            "title_ar": "أوشية الرحمة",
+            "blocks": 3
+          }
+        ],
+        "gregory": [
+          {
+            "number": 33,
+            "id": "have-mercy-petitions",
+            "title_ar": "لحن ارحمنا يا الله، وحدانية القلب، شفاء المرضى، خلاص هذا الموضع",
+            "blocks": 31
+          }
+        ],
+        "cyril": [
+          {
+            "number": 29,
+            "id": "litany-place-standing",
+            "title_ar": "أوشية الموضع والقيام ها هنا وتذكار الذين أوصونا",
+            "blocks": 15
+          },
+          {
+            "number": 30,
+            "id": "litany-celebrant-priesthood",
+            "title_ar": "أوشية الكاهن الخديم والكهنوت",
+            "blocks": 8
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "تجميع مختلف بين القداسات؛ يهبط على أول قسم مقابل."
+    },
+    {
+      "order": 30,
+      "anchor": "litanies-waters-crops",
+      "title_ar": "أواشي المياه والزروع والأهوية والثمار",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 31,
+            "id": "litany-waters-crops",
+            "title_ar": "أواشي المياه والزروع والأهوية والثمار",
+            "blocks": 4
+          }
+        ],
+        "gregory": [
+          {
+            "number": 33,
+            "id": "have-mercy-petitions",
+            "title_ar": "لحن ارحمنا يا الله، وحدانية القلب، شفاء المرضى، خلاص هذا الموضع",
+            "blocks": 31
+          }
+        ],
+        "cyril": [
+          {
+            "number": 31,
+            "id": "litanies-waters-crops-fruits",
+            "title_ar": "أواشي المياه والزروع والأهوية والثمار",
+            "blocks": 4
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "موسمية؛ في الغريغوري داخل قسم الطلبات 33."
+    },
+    {
+      "order": 31,
+      "anchor": "litany-offerings",
+      "title_ar": "أوشية القرابين",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 32,
+            "id": "litany-offerings",
+            "title_ar": "أوشية القرابين",
+            "blocks": 3
+          }
+        ],
+        "gregory": [
+          {
+            "number": 32,
+            "id": "litany-oblations-captives",
+            "title_ar": "أوشية القرابين والذين في السبي",
+            "blocks": 11
+          }
+        ],
+        "cyril": [
+          {
+            "number": 32,
+            "id": "litany-oblations",
+            "title_ar": "أوشية القرابين",
+            "blocks": 8
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "في الغريغوري مع الذين في السبي."
+    },
+    {
+      "order": 32,
+      "anchor": "commemoration",
+      "title_ar": "مجمع القديسين والتراحيم",
+      "phase": "litanies",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 33,
+            "id": "commemoration",
+            "title_ar": "مجمع القديسين والقارئون فليقولوا (التراحيم)",
+            "blocks": 19
+          },
+          {
+            "number": 34,
+            "id": "those-o-lord",
+            "title_ar": "أولئك يا رب، واهدنا إلى ملكوتك",
+            "blocks": 7
+          }
+        ],
+        "gregory": [
+          {
+            "number": 34,
+            "id": "commemoration-saints",
+            "title_ar": "مجمع القديسين والقارئون فليقولوا",
+            "blocks": 15
+          },
+          {
+            "number": 35,
+            "id": "by-prayers-remember-forgive",
+            "title_ar": "بصلوات وشفاعات، اذكر يا رب، حل واغفر",
+            "blocks": 7
+          }
+        ],
+        "cyril": [
+          {
+            "number": 33,
+            "id": "commemoration-saints",
+            "title_ar": "مجمع القديسين والقارئون فليقولوا (الترحيم)",
+            "blocks": 13
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "الباسيلي والغريغوري يقسمانها قسمين."
+    },
+    {
+      "order": 33,
+      "anchor": "fraction-introduction",
+      "title_ar": "مقدمة القسمة",
+      "phase": "fraction",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 35,
+            "id": "again-give-thanks",
+            "title_ar": "وأيضًا فلنشكر",
+            "blocks": 2
+          },
+          {
+            "number": 36,
+            "id": "holy-body",
+            "title_ar": "الجسد المقدس والدم الكريم",
+            "blocks": 10
+          }
+        ],
+        "gregory": [
+          {
+            "number": 36,
+            "id": "so-that-intro-fraction",
+            "title_ar": "لكي بهذا — مقدمة القسمة",
+            "blocks": 4
+          },
+          {
+            "number": 37,
+            "id": "who-blessed-then",
+            "title_ar": "يا من بارك في ذلك الزمان",
+            "blocks": 14
+          }
+        ],
+        "cyril": [
+          {
+            "number": 34,
+            "id": "fraction-introduction",
+            "title_ar": "مقدمة القسمة — لكي بهذا، وأيضًا فلنشكر، الجسد المقدس",
+            "blocks": 11
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "وأيضًا فلنشكر / لكي بهذا / يا من بارك."
+    },
+    {
+      "order": 34,
+      "anchor": "fraction",
+      "title_ar": "صلاة القسمة",
+      "phase": "fraction",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 37,
+            "id": "fraction",
+            "title_ar": "مقدمة القسمة وصلاة القسمة",
+            "blocks": 1
+          }
+        ],
+        "gregory": [
+          {
+            "number": 38,
+            "id": "fraction-son",
+            "title_ar": "قسمة للابن",
+            "blocks": 1
+          }
+        ],
+        "cyril": [
+          {
+            "number": 35,
+            "id": "fraction-prayer",
+            "title_ar": "صلاة القسمة للآب — يا الله الذي أحبنا / سبق فوسمنا للبنوة",
+            "blocks": 6
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "القسمة الموسمية متغير داخل القسم."
+    },
+    {
+      "order": 35,
+      "anchor": "absolution-submission",
+      "title_ar": "تحليل الآب / صلاة الخضوع قبل التناول",
+      "phase": "communion",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 38,
+            "id": "absolution-father",
+            "title_ar": "تحليل الآب — أحنوا رؤوسكم",
+            "blocks": 11
+          }
+        ],
+        "gregory": [
+          {
+            "number": 39,
+            "id": "saved-confession",
+            "title_ar": "خلصت حقًا والاعتراف (آمين آمين آمين)",
+            "blocks": 21
+          }
+        ],
+        "cyril": [
+          {
+            "number": 36,
+            "id": "submission-before-communion",
+            "title_ar": "صلاة خضوع للآب قبل تناول الأسرار المقدسة",
+            "blocks": 25
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": "في الغريغوري داخل قسم خلصت حقًا والاعتراف 39."
+    },
+    {
+      "order": 36,
+      "anchor": "before-communion",
+      "title_ar": "الأواشي قبل التناول وأبانا الذي",
+      "phase": "communion",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 39,
+            "id": "before-communion",
+            "title_ar": "الأواشي قبل التناول وأبانا الذي",
+            "blocks": 4
+          }
+        ],
+        "gregory": [
+          {
+            "number": 39,
+            "id": "saved-confession",
+            "title_ar": "خلصت حقًا والاعتراف (آمين آمين آمين)",
+            "blocks": 21
+          }
+        ],
+        "cyril": [
+          {
+            "number": 36,
+            "id": "submission-before-communion",
+            "title_ar": "صلاة خضوع للآب قبل تناول الأسرار المقدسة",
+            "blocks": 25
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 37,
+      "anchor": "holy-things-confession",
+      "title_ar": "القدسات للقديسين والاعتراف",
+      "phase": "communion",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 40,
+            "id": "holy-things",
+            "title_ar": "القدسات للقديسين — جسد مقدس",
+            "blocks": 14
+          },
+          {
+            "number": 41,
+            "id": "confession",
+            "title_ar": "اعتراف الكاهن واعتراف الشماس",
+            "blocks": 8
+          }
+        ],
+        "gregory": [
+          {
+            "number": 39,
+            "id": "saved-confession",
+            "title_ar": "خلصت حقًا والاعتراف (آمين آمين آمين)",
+            "blocks": 21
+          }
+        ],
+        "cyril": [
+          {
+            "number": 37,
+            "id": "confession-distribution",
+            "title_ar": "الاعتراف والتوزيع",
+            "blocks": 16
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 38,
+      "anchor": "distribution",
+      "title_ar": "التوزيع ومزمور 150",
+      "phase": "communion",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 42,
+            "id": "distribution",
+            "title_ar": "التوزيع ومزمور 150",
+            "blocks": 8
+          }
+        ],
+        "gregory": [
+          {
+            "number": 40,
+            "id": "distribution-thanksgiving-dismissal",
+            "title_ar": "التوزيع والشكر بعد التناول والانصراف",
+            "blocks": 13
+          }
+        ],
+        "cyril": [
+          {
+            "number": 37,
+            "id": "confession-distribution",
+            "title_ar": "الاعتراف والتوزيع",
+            "blocks": 16
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 39,
+      "anchor": "thanksgiving-after-communion",
+      "title_ar": "صلاة الشكر بعد التناول",
+      "phase": "dismissal",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 43,
+            "id": "thanksgiving-after-communion",
+            "title_ar": "صلاة الشكر بعد التناول",
+            "blocks": 1
+          }
+        ],
+        "gregory": [
+          {
+            "number": 40,
+            "id": "distribution-thanksgiving-dismissal",
+            "title_ar": "التوزيع والشكر بعد التناول والانصراف",
+            "blocks": 13
+          }
+        ],
+        "cyril": [
+          {
+            "number": 38,
+            "id": "thanksgiving-after-communion",
+            "title_ar": "صلاة شكر بعد تناول الأسرار المقدسة وصلاة خضوع بعد القربان",
+            "blocks": 5
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 40,
+      "anchor": "dismissal",
+      "title_ar": "البركة والتسريح",
+      "phase": "dismissal",
+      "match_type": "equivalent",
+      "targets": {
+        "basil": [
+          {
+            "number": 44,
+            "id": "blessing-dismissal",
+            "title_ar": "صلاة وضع اليد والبركة والتسريح",
+            "blocks": 11
+          }
+        ],
+        "gregory": [
+          {
+            "number": 40,
+            "id": "distribution-thanksgiving-dismissal",
+            "title_ar": "التوزيع والشكر بعد التناول والانصراف",
+            "blocks": 13
+          }
+        ],
+        "cyril": [
+          {
+            "number": 39,
+            "id": "dismissal",
+            "title_ar": "البركة والتسريح وصرف الشعب بسلام",
+            "blocks": 11
+          }
+        ]
+      },
+      "fallback_anchor": null,
+      "note_ar": ""
+    },
+    {
+      "order": 41,
+      "anchor": "angel-of-sacrifice",
+      "title_ar": "يا ملاك هذه الذبيحة",
+      "phase": "dismissal",
+      "match_type": "specific",
+      "targets": {
+        "basil": [
+          {
+            "number": 45,
+            "id": "angel-of-sacrifice",
+            "title_ar": "يا ملاك هذه الذبيحة",
+            "blocks": 1
+          }
+        ],
+        "gregory": [],
+        "cyril": []
+      },
+      "fallback_anchor": "dismissal",
+      "note_ar": "خاص بالباسيلي في الملفات؛ أقرب موضع البركة والتسريح."
+    }
+  ],
+  "section_index": {
+    "basil": {
+      "preparation": {
+        "number": 1,
+        "title_ar": "الاستعداد وصلاة المزامير",
+        "primary_anchor": "preparation",
+        "anchors": [
+          "preparation"
+        ]
+      },
+      "offertory": {
+        "number": 2,
+        "title_ar": "تقديم الحمل ومرداته ورشوماته",
+        "primary_anchor": "offertory",
+        "anchors": [
+          "offertory"
+        ]
+      },
+      "thanksgiving-prayer": {
+        "number": 3,
+        "title_ar": "صلاة الشكر",
+        "primary_anchor": "thanksgiving",
+        "anchors": [
+          "thanksgiving"
+        ]
+      },
+      "oblation-absolution": {
+        "number": 4,
+        "title_ar": "صلاة التقدمة وتحليل الخدام",
+        "primary_anchor": "prothesis-absolution",
+        "anchors": [
+          "prothesis-absolution"
+        ]
+      },
+      "incense-of-sacrifice": {
+        "number": 5,
+        "title_ar": "سر بخور الذبيحة والمجمرة الذهب",
+        "primary_anchor": "incense-of-sacrifice",
+        "anchors": [
+          "incense-of-sacrifice"
+        ]
+      },
+      "hitiniat": {
+        "number": 6,
+        "title_ar": "الهيتينيات",
+        "primary_anchor": "hitiniat",
+        "anchors": [
+          "hitiniat"
+        ]
+      },
+      "pauline": {
+        "number": 7,
+        "title_ar": "البولس وما يقال فيه",
+        "primary_anchor": "pauline",
+        "anchors": [
+          "pauline"
+        ]
+      },
+      "catholic": {
+        "number": 8,
+        "title_ar": "الكاثوليكون وسره",
+        "primary_anchor": "catholic",
+        "anchors": [
+          "catholic"
+        ]
+      },
+      "praxis": {
+        "number": 9,
+        "title_ar": "الإبركسيس وسره",
+        "primary_anchor": "praxis",
+        "anchors": [
+          "praxis"
+        ]
+      },
+      "synaxarium-trisagion": {
+        "number": 10,
+        "title_ar": "السنكسار والثلاث تقديسات",
+        "primary_anchor": "synaxarium-trisagion",
+        "anchors": [
+          "synaxarium-trisagion"
+        ]
+      },
+      "gospel": {
+        "number": 11,
+        "title_ar": "سر الإنجيل والمزمور والإنجيل ومرد الإنجيل",
+        "primary_anchor": "gospel",
+        "anchors": [
+          "gospel"
+        ]
+      },
+      "litany-peace-1": {
+        "number": 12,
+        "title_ar": "أوشية السلام",
+        "primary_anchor": "litany-peace-before",
+        "anchors": [
+          "litany-peace-before"
+        ]
+      },
+      "litany-fathers-1": {
+        "number": 13,
+        "title_ar": "أوشية الآباء",
+        "primary_anchor": "litany-fathers-before",
+        "anchors": [
+          "litany-fathers-before"
+        ]
+      },
+      "litany-assemblies": {
+        "number": 14,
+        "title_ar": "أوشية الاجتماعات",
+        "primary_anchor": "litany-assemblies",
+        "anchors": [
+          "litany-assemblies"
+        ]
+      },
+      "creed": {
+        "number": 15,
+        "title_ar": "قانون الإيمان",
+        "primary_anchor": "creed",
+        "anchors": [
+          "creed"
+        ]
+      },
+      "reconciliation": {
+        "number": 16,
+        "title_ar": "صلاة الصلح",
+        "primary_anchor": "reconciliation",
+        "anchors": [
+          "reconciliation"
+        ]
+      },
+      "aspasmos": {
+        "number": 17,
+        "title_ar": "الإسبسمس الآدام/الواطس",
+        "primary_anchor": "aspasmos",
+        "anchors": [
+          "aspasmos"
+        ]
+      },
+      "kiss-of-peace": {
+        "number": 18,
+        "title_ar": "قبلوا بعضكم بعضًا",
+        "primary_anchor": "kiss-of-peace",
+        "anchors": [
+          "kiss-of-peace"
+        ]
+      },
+      "anaphora-worthy": {
+        "number": 19,
+        "title_ar": "مستحق وعادل — بداية الأنافورا الباسيلي",
+        "primary_anchor": "anaphora-opening",
+        "anchors": [
+          "anaphora-opening"
+        ]
+      },
+      "cherubim": {
+        "number": 20,
+        "title_ar": "الشاروبيم يسجدون لك",
+        "primary_anchor": "holy-holy",
+        "anchors": [
+          "holy-holy"
+        ]
+      },
+      "holy-holy": {
+        "number": 21,
+        "title_ar": "قدوس قدوس قدوس",
+        "primary_anchor": "holy-holy",
+        "anchors": [
+          "holy-holy"
+        ]
+      },
+      "incarnation-resurrection": {
+        "number": 22,
+        "title_ar": "تجسد وتأنس، وقام من بين الأموات",
+        "primary_anchor": "salvation-history",
+        "anchors": [
+          "salvation-history"
+        ]
+      },
+      "institution": {
+        "number": 23,
+        "title_ar": "التأسيس: أخذ خبزًا، رشومات الخبز والدم",
+        "primary_anchor": "institution",
+        "anchors": [
+          "institution"
+        ]
+      },
+      "proclaim-death": {
+        "number": 24,
+        "title_ar": "تبشرون بموتي — آمين آمين آمين",
+        "primary_anchor": "anamnesis",
+        "anchors": [
+          "anamnesis"
+        ]
+      },
+      "epiclesis": {
+        "number": 25,
+        "title_ar": "سر حلول الروح القدس (التقديس)",
+        "primary_anchor": "epiclesis",
+        "anchors": [
+          "epiclesis"
+        ]
+      },
+      "make-us-worthy": {
+        "number": 26,
+        "title_ar": "اجعلنا مستحقين",
+        "primary_anchor": "post-epiclesis-petitions",
+        "anchors": [
+          "post-epiclesis-petitions"
+        ]
+      },
+      "litany-church-peace": {
+        "number": 27,
+        "title_ar": "أوشية سلام الكنيسة",
+        "primary_anchor": "litanies-peace-fathers",
+        "anchors": [
+          "litanies-peace-fathers"
+        ]
+      },
+      "litany-fathers-2": {
+        "number": 28,
+        "title_ar": "أوشية الآباء",
+        "primary_anchor": "litanies-peace-fathers",
+        "anchors": [
+          "litanies-peace-fathers"
+        ]
+      },
+      "litany-place": {
+        "number": 29,
+        "title_ar": "أوشية الموضع",
+        "primary_anchor": "litany-rulers",
+        "anchors": [
+          "litany-rulers",
+          "litany-place-mercy"
+        ]
+      },
+      "litany-mercy": {
+        "number": 30,
+        "title_ar": "أوشية الرحمة",
+        "primary_anchor": "litany-place-mercy",
+        "anchors": [
+          "litany-place-mercy"
+        ]
+      },
+      "litany-waters-crops": {
+        "number": 31,
+        "title_ar": "أواشي المياه والزروع والأهوية والثمار",
+        "primary_anchor": "litanies-waters-crops",
+        "anchors": [
+          "litanies-waters-crops"
+        ]
+      },
+      "litany-offerings": {
+        "number": 32,
+        "title_ar": "أوشية القرابين",
+        "primary_anchor": "litany-offerings",
+        "anchors": [
+          "litany-offerings"
+        ]
+      },
+      "commemoration": {
+        "number": 33,
+        "title_ar": "مجمع القديسين والقارئون فليقولوا (التراحيم)",
+        "primary_anchor": "commemoration",
+        "anchors": [
+          "commemoration"
+        ]
+      },
+      "those-o-lord": {
+        "number": 34,
+        "title_ar": "أولئك يا رب، واهدنا إلى ملكوتك",
+        "primary_anchor": "commemoration",
+        "anchors": [
+          "commemoration"
+        ]
+      },
+      "again-give-thanks": {
+        "number": 35,
+        "title_ar": "وأيضًا فلنشكر",
+        "primary_anchor": "fraction-introduction",
+        "anchors": [
+          "fraction-introduction"
+        ]
+      },
+      "holy-body": {
+        "number": 36,
+        "title_ar": "الجسد المقدس والدم الكريم",
+        "primary_anchor": "fraction-introduction",
+        "anchors": [
+          "fraction-introduction"
+        ]
+      },
+      "fraction": {
+        "number": 37,
+        "title_ar": "مقدمة القسمة وصلاة القسمة",
+        "primary_anchor": "fraction",
+        "anchors": [
+          "fraction"
+        ]
+      },
+      "absolution-father": {
+        "number": 38,
+        "title_ar": "تحليل الآب — أحنوا رؤوسكم",
+        "primary_anchor": "absolution-submission",
+        "anchors": [
+          "absolution-submission"
+        ]
+      },
+      "before-communion": {
+        "number": 39,
+        "title_ar": "الأواشي قبل التناول وأبانا الذي",
+        "primary_anchor": "before-communion",
+        "anchors": [
+          "before-communion"
+        ]
+      },
+      "holy-things": {
+        "number": 40,
+        "title_ar": "القدسات للقديسين — جسد مقدس",
+        "primary_anchor": "holy-things-confession",
+        "anchors": [
+          "holy-things-confession"
+        ]
+      },
+      "confession": {
+        "number": 41,
+        "title_ar": "اعتراف الكاهن واعتراف الشماس",
+        "primary_anchor": "holy-things-confession",
+        "anchors": [
+          "holy-things-confession"
+        ]
+      },
+      "distribution": {
+        "number": 42,
+        "title_ar": "التوزيع ومزمور 150",
+        "primary_anchor": "distribution",
+        "anchors": [
+          "distribution"
+        ]
+      },
+      "thanksgiving-after-communion": {
+        "number": 43,
+        "title_ar": "صلاة الشكر بعد التناول",
+        "primary_anchor": "thanksgiving-after-communion",
+        "anchors": [
+          "thanksgiving-after-communion"
+        ]
+      },
+      "blessing-dismissal": {
+        "number": 44,
+        "title_ar": "صلاة وضع اليد والبركة والتسريح",
+        "primary_anchor": "dismissal",
+        "anchors": [
+          "dismissal"
+        ]
+      },
+      "angel-of-sacrifice": {
+        "number": 45,
+        "title_ar": "يا ملاك هذه الذبيحة",
+        "primary_anchor": "angel-of-sacrifice",
+        "anchors": [
+          "angel-of-sacrifice"
+        ]
+      }
+    },
+    "gregory": {
+      "preparation": {
+        "number": 1,
+        "title_ar": "الاستعداد وصلاة المزامير",
+        "primary_anchor": "preparation",
+        "anchors": [
+          "preparation"
+        ]
+      },
+      "offertory": {
+        "number": 2,
+        "title_ar": "تقديم الحمل ومرداته ورشوماته",
+        "primary_anchor": "offertory",
+        "anchors": [
+          "offertory"
+        ]
+      },
+      "thanksgiving-prayer": {
+        "number": 3,
+        "title_ar": "صلاة الشكر",
+        "primary_anchor": "thanksgiving",
+        "anchors": [
+          "thanksgiving"
+        ]
+      },
+      "prothesis-absolution": {
+        "number": 4,
+        "title_ar": "صلاة التقدمة وتحليل الخدام",
+        "primary_anchor": "prothesis-absolution",
+        "anchors": [
+          "prothesis-absolution"
+        ]
+      },
+      "incense-of-sacrifice": {
+        "number": 5,
+        "title_ar": "سر بخور الذبيحة والمجمرة الذهب",
+        "primary_anchor": "incense-of-sacrifice",
+        "anchors": [
+          "incense-of-sacrifice"
+        ]
+      },
+      "hitiniat": {
+        "number": 6,
+        "title_ar": "الهيتينيات",
+        "primary_anchor": "hitiniat",
+        "anchors": [
+          "hitiniat"
+        ]
+      },
+      "pauline": {
+        "number": 7,
+        "title_ar": "البولس وما يقال فيه",
+        "primary_anchor": "pauline",
+        "anchors": [
+          "pauline"
+        ]
+      },
+      "catholic": {
+        "number": 8,
+        "title_ar": "الكاثوليكون وسره",
+        "primary_anchor": "catholic",
+        "anchors": [
+          "catholic"
+        ]
+      },
+      "praxis": {
+        "number": 9,
+        "title_ar": "الإبركسيس وسره",
+        "primary_anchor": "praxis",
+        "anchors": [
+          "praxis"
+        ]
+      },
+      "synaxarium-trisagion": {
+        "number": 10,
+        "title_ar": "السنكسار والثلاث تقديسات",
+        "primary_anchor": "synaxarium-trisagion",
+        "anchors": [
+          "synaxarium-trisagion"
+        ]
+      },
+      "gospel": {
+        "number": 11,
+        "title_ar": "سر الإنجيل والمزمور والإنجيل ومرد الإنجيل",
+        "primary_anchor": "gospel",
+        "anchors": [
+          "gospel"
+        ]
+      },
+      "litany-peace-before": {
+        "number": 12,
+        "title_ar": "أوشية السلام",
+        "primary_anchor": "litany-peace-before",
+        "anchors": [
+          "litany-peace-before"
+        ]
+      },
+      "litany-fathers-before": {
+        "number": 13,
+        "title_ar": "أوشية الآباء",
+        "primary_anchor": "litany-fathers-before",
+        "anchors": [
+          "litany-fathers-before"
+        ]
+      },
+      "litany-assemblies-before": {
+        "number": 14,
+        "title_ar": "أوشية الاجتماعات",
+        "primary_anchor": "litany-assemblies",
+        "anchors": [
+          "litany-assemblies"
+        ]
+      },
+      "creed": {
+        "number": 15,
+        "title_ar": "قانون الإيمان",
+        "primary_anchor": "creed",
+        "anchors": [
+          "creed"
+        ]
+      },
+      "reconciliation-shared": {
+        "number": 16,
+        "title_ar": "صلاة الصلح",
+        "primary_anchor": "reconciliation",
+        "anchors": [
+          "reconciliation"
+        ]
+      },
+      "reconciliation-son": {
+        "number": 20,
+        "title_ar": "صلاة الصلح وقبلوا بعضكم بعضًا وصلاة صلح أخرى",
+        "primary_anchor": "reconciliation",
+        "anchors": [
+          "reconciliation"
+        ]
+      },
+      "aspasmos": {
+        "number": 17,
+        "title_ar": "الإسبسمس الآدام/الواطس",
+        "primary_anchor": "aspasmos",
+        "anchors": [
+          "aspasmos"
+        ]
+      },
+      "kiss-of-peace-shared": {
+        "number": 18,
+        "title_ar": "قبلوا بعضكم بعضًا",
+        "primary_anchor": "kiss-of-peace",
+        "anchors": [
+          "kiss-of-peace"
+        ]
+      },
+      "veil-prayer": {
+        "number": 19,
+        "title_ar": "صلاة الحجاب",
+        "primary_anchor": "veil-prayer",
+        "anchors": [
+          "veil-prayer"
+        ]
+      },
+      "worthy-and-just": {
+        "number": 21,
+        "title_ar": "مستحق وعادل — أيها الكائن السيد الرب",
+        "primary_anchor": "anaphora-opening",
+        "anchors": [
+          "anaphora-opening"
+        ]
+      },
+      "standing-around-you": {
+        "number": 22,
+        "title_ar": "أنت هو القيام حولك — قدوس قدوس",
+        "primary_anchor": "holy-holy",
+        "anchors": [
+          "holy-holy"
+        ]
+      },
+      "turned-punishment": {
+        "number": 23,
+        "title_ar": "حولت لي العقوبة خلاصًا",
+        "primary_anchor": "salvation-history",
+        "anchors": [
+          "salvation-history"
+        ]
+      },
+      "came-to-slaughter": {
+        "number": 24,
+        "title_ar": "أتيت إلى الذبح مثل حمل",
+        "primary_anchor": "salvation-history",
+        "anchors": [
+          "salvation-history"
+        ]
+      },
+      "offer-my-freedom": {
+        "number": 25,
+        "title_ar": "أقدم لك مشورات حريتي",
+        "primary_anchor": "salvation-history",
+        "anchors": [
+          "salvation-history"
+        ]
+      },
+      "institution": {
+        "number": 26,
+        "title_ar": "التأسيس: لأنك في الليلة، أخذت خبزًا والرشومات، أخذت كأسًا ومزجتها",
+        "primary_anchor": "institution",
+        "anchors": [
+          "institution"
+        ]
+      },
+      "every-time": {
+        "number": 27,
+        "title_ar": "في كل مرة تأكلون — فيما نحن نصنع",
+        "primary_anchor": "anamnesis",
+        "anchors": [
+          "anamnesis"
+        ]
+      },
+      "epiclesis": {
+        "number": 28,
+        "title_ar": "صلوات التقديس (حلول الروح القدس)",
+        "primary_anchor": "epiclesis",
+        "anchors": [
+          "epiclesis"
+        ]
+      },
+      "petition-church-foundation": {
+        "number": 29,
+        "title_ar": "الطلبة: ثبت أساس الكنيسة",
+        "primary_anchor": "post-epiclesis-petitions",
+        "anchors": [
+          "post-epiclesis-petitions"
+        ]
+      },
+      "litany-peace-fathers": {
+        "number": 30,
+        "title_ar": "أوشية السلام وأوشية الآباء",
+        "primary_anchor": "litanies-peace-fathers",
+        "anchors": [
+          "litanies-peace-fathers"
+        ]
+      },
+      "litany-rulers": {
+        "number": 31,
+        "title_ar": "أوشية الملوك والحكام",
+        "primary_anchor": "litany-rulers",
+        "anchors": [
+          "litany-rulers"
+        ]
+      },
+      "have-mercy-petitions": {
+        "number": 33,
+        "title_ar": "لحن ارحمنا يا الله، وحدانية القلب، شفاء المرضى، خلاص هذا الموضع",
+        "primary_anchor": "litany-place-mercy",
+        "anchors": [
+          "litany-place-mercy",
+          "litanies-waters-crops"
+        ]
+      },
+      "litany-oblations-captives": {
+        "number": 32,
+        "title_ar": "أوشية القرابين والذين في السبي",
+        "primary_anchor": "litany-offerings",
+        "anchors": [
+          "litany-offerings"
+        ]
+      },
+      "commemoration-saints": {
+        "number": 34,
+        "title_ar": "مجمع القديسين والقارئون فليقولوا",
+        "primary_anchor": "commemoration",
+        "anchors": [
+          "commemoration"
+        ]
+      },
+      "by-prayers-remember-forgive": {
+        "number": 35,
+        "title_ar": "بصلوات وشفاعات، اذكر يا رب، حل واغفر",
+        "primary_anchor": "commemoration",
+        "anchors": [
+          "commemoration"
+        ]
+      },
+      "so-that-intro-fraction": {
+        "number": 36,
+        "title_ar": "لكي بهذا — مقدمة القسمة",
+        "primary_anchor": "fraction-introduction",
+        "anchors": [
+          "fraction-introduction"
+        ]
+      },
+      "who-blessed-then": {
+        "number": 37,
+        "title_ar": "يا من بارك في ذلك الزمان",
+        "primary_anchor": "fraction-introduction",
+        "anchors": [
+          "fraction-introduction"
+        ]
+      },
+      "fraction-son": {
+        "number": 38,
+        "title_ar": "قسمة للابن",
+        "primary_anchor": "fraction",
+        "anchors": [
+          "fraction"
+        ]
+      },
+      "saved-confession": {
+        "number": 39,
+        "title_ar": "خلصت حقًا والاعتراف (آمين آمين آمين)",
+        "primary_anchor": "absolution-submission",
+        "anchors": [
+          "absolution-submission",
+          "before-communion",
+          "holy-things-confession"
+        ]
+      },
+      "distribution-thanksgiving-dismissal": {
+        "number": 40,
+        "title_ar": "التوزيع والشكر بعد التناول والانصراف",
+        "primary_anchor": "distribution",
+        "anchors": [
+          "distribution",
+          "thanksgiving-after-communion",
+          "dismissal"
+        ]
+      }
+    },
+    "cyril": {
+      "preparation": {
+        "number": 1,
+        "title_ar": "الاستعداد وصلاة المزامير",
+        "primary_anchor": "preparation",
+        "anchors": [
+          "preparation"
+        ]
+      },
+      "offertory": {
+        "number": 2,
+        "title_ar": "تقديم الحمل ومرداته ورشوماته",
+        "primary_anchor": "offertory",
+        "anchors": [
+          "offertory"
+        ]
+      },
+      "thanksgiving-prayer": {
+        "number": 3,
+        "title_ar": "صلاة الشكر",
+        "primary_anchor": "thanksgiving",
+        "anchors": [
+          "thanksgiving"
+        ]
+      },
+      "oblation-absolution": {
+        "number": 4,
+        "title_ar": "صلاة التقدمة وتحليل الخدام",
+        "primary_anchor": "prothesis-absolution",
+        "anchors": [
+          "prothesis-absolution"
+        ]
+      },
+      "incense-of-sacrifice": {
+        "number": 5,
+        "title_ar": "سر بخور الذبيحة والمجمرة الذهب",
+        "primary_anchor": "incense-of-sacrifice",
+        "anchors": [
+          "incense-of-sacrifice"
+        ]
+      },
+      "hitiniat": {
+        "number": 6,
+        "title_ar": "الهيتينيات",
+        "primary_anchor": "hitiniat",
+        "anchors": [
+          "hitiniat"
+        ]
+      },
+      "pauline": {
+        "number": 7,
+        "title_ar": "البولس وما يقال فيه",
+        "primary_anchor": "pauline",
+        "anchors": [
+          "pauline"
+        ]
+      },
+      "catholic": {
+        "number": 8,
+        "title_ar": "الكاثوليكون وسره",
+        "primary_anchor": "catholic",
+        "anchors": [
+          "catholic"
+        ]
+      },
+      "praxis": {
+        "number": 9,
+        "title_ar": "الإبركسيس وسره",
+        "primary_anchor": "praxis",
+        "anchors": [
+          "praxis"
+        ]
+      },
+      "synaxarium-trisagion": {
+        "number": 10,
+        "title_ar": "السنكسار والثلاث تقديسات",
+        "primary_anchor": "synaxarium-trisagion",
+        "anchors": [
+          "synaxarium-trisagion"
+        ]
+      },
+      "gospel": {
+        "number": 11,
+        "title_ar": "سر الإنجيل والمزمور والإنجيل ومرد الإنجيل",
+        "primary_anchor": "gospel",
+        "anchors": [
+          "gospel"
+        ]
+      },
+      "litany-peace-1": {
+        "number": 12,
+        "title_ar": "أوشية السلام (قبل الصلح)",
+        "primary_anchor": "litany-peace-before",
+        "anchors": [
+          "litany-peace-before"
+        ]
+      },
+      "litany-fathers-1": {
+        "number": 13,
+        "title_ar": "أوشية الآباء (قبل الصلح)",
+        "primary_anchor": "litany-fathers-before",
+        "anchors": [
+          "litany-fathers-before"
+        ]
+      },
+      "litany-assemblies": {
+        "number": 14,
+        "title_ar": "أوشية الاجتماعات",
+        "primary_anchor": "litany-assemblies",
+        "anchors": [
+          "litany-assemblies"
+        ]
+      },
+      "creed": {
+        "number": 15,
+        "title_ar": "قانون الإيمان",
+        "primary_anchor": "creed",
+        "anchors": [
+          "creed"
+        ]
+      },
+      "reconciliation": {
+        "number": 19,
+        "title_ar": "صلاة الصلح (يا رئيس الحياة) وصلاة صلح أخرى (يا إله المحبة)",
+        "primary_anchor": "reconciliation",
+        "anchors": [
+          "reconciliation"
+        ]
+      },
+      "aspasmos": {
+        "number": 16,
+        "title_ar": "الإسبسمس الآدام/الواطس",
+        "primary_anchor": "aspasmos",
+        "anchors": [
+          "aspasmos"
+        ]
+      },
+      "kiss-of-peace": {
+        "number": 17,
+        "title_ar": "قبلوا بعضكم بعضًا",
+        "primary_anchor": "kiss-of-peace",
+        "anchors": [
+          "kiss-of-peace"
+        ]
+      },
+      "veil-prayer": {
+        "number": 18,
+        "title_ar": "صلاة الحجاب (يا خالق البرية) وصلاة حجاب أخرى",
+        "primary_anchor": "veil-prayer",
+        "anchors": [
+          "veil-prayer"
+        ]
+      },
+      "worthy-and-righteous": {
+        "number": 20,
+        "title_ar": "مستحق وعادل — لأنك أنت هو الذى فوق كل رئاسة",
+        "primary_anchor": "anaphora-opening",
+        "anchors": [
+          "anaphora-opening",
+          "salvation-history"
+        ]
+      },
+      "holy-holy": {
+        "number": 21,
+        "title_ar": "قدوس قدوس قدوس — أجيوس / تعالوا إلى المائدة",
+        "primary_anchor": "holy-holy",
+        "anchors": [
+          "holy-holy"
+        ]
+      },
+      "institution": {
+        "number": 22,
+        "title_ar": "التأسيس: تقديس الخبز وتقديس الكأس (الرشومات)",
+        "primary_anchor": "institution",
+        "anchors": [
+          "institution"
+        ]
+      },
+      "anamnesis": {
+        "number": 23,
+        "title_ar": "في كل مرة تأكلون — بموتك يا رب نبشر",
+        "primary_anchor": "anamnesis",
+        "anchors": [
+          "anamnesis"
+        ]
+      },
+      "epiclesis": {
+        "number": 24,
+        "title_ar": "فالآن يا الله الآب — نسأل ونطلب من صلاحك (حلول الروح القدس)",
+        "primary_anchor": "epiclesis",
+        "anchors": [
+          "epiclesis"
+        ]
+      },
+      "petitions": {
+        "number": 25,
+        "title_ar": "الطلبات: لكي يكونا لنا — حل المربوطين (الطلبة)",
+        "primary_anchor": "post-epiclesis-petitions",
+        "anchors": [
+          "post-epiclesis-petitions"
+        ]
+      },
+      "litany-peace": {
+        "number": 26,
+        "title_ar": "أوشية السلام",
+        "primary_anchor": "litanies-peace-fathers",
+        "anchors": [
+          "litanies-peace-fathers"
+        ]
+      },
+      "litany-patriarch-bishops": {
+        "number": 28,
+        "title_ar": "أواشي البابا البطريرك والأساقفة والقسوس وبقية الأرثوذكسيين",
+        "primary_anchor": "litanies-peace-fathers",
+        "anchors": [
+          "litanies-peace-fathers"
+        ]
+      },
+      "litany-ruler": {
+        "number": 27,
+        "title_ar": "أوشية الملك أو الرئيس",
+        "primary_anchor": "litany-rulers",
+        "anchors": [
+          "litany-rulers"
+        ]
+      },
+      "litany-place-standing": {
+        "number": 29,
+        "title_ar": "أوشية الموضع والقيام ها هنا وتذكار الذين أوصونا",
+        "primary_anchor": "litany-place-mercy",
+        "anchors": [
+          "litany-place-mercy"
+        ]
+      },
+      "litany-celebrant-priesthood": {
+        "number": 30,
+        "title_ar": "أوشية الكاهن الخديم والكهنوت",
+        "primary_anchor": "litany-place-mercy",
+        "anchors": [
+          "litany-place-mercy"
+        ]
+      },
+      "litanies-waters-crops-fruits": {
+        "number": 31,
+        "title_ar": "أواشي المياه والزروع والأهوية والثمار",
+        "primary_anchor": "litanies-waters-crops",
+        "anchors": [
+          "litanies-waters-crops"
+        ]
+      },
+      "litany-oblations": {
+        "number": 32,
+        "title_ar": "أوشية القرابين",
+        "primary_anchor": "litany-offerings",
+        "anchors": [
+          "litany-offerings"
+        ]
+      },
+      "commemoration-saints": {
+        "number": 33,
+        "title_ar": "مجمع القديسين والقارئون فليقولوا (الترحيم)",
+        "primary_anchor": "commemoration",
+        "anchors": [
+          "commemoration"
+        ]
+      },
+      "fraction-introduction": {
+        "number": 34,
+        "title_ar": "مقدمة القسمة — لكي بهذا، وأيضًا فلنشكر، الجسد المقدس",
+        "primary_anchor": "fraction-introduction",
+        "anchors": [
+          "fraction-introduction"
+        ]
+      },
+      "fraction-prayer": {
+        "number": 35,
+        "title_ar": "صلاة القسمة للآب — يا الله الذي أحبنا / سبق فوسمنا للبنوة",
+        "primary_anchor": "fraction",
+        "anchors": [
+          "fraction"
+        ]
+      },
+      "submission-before-communion": {
+        "number": 36,
+        "title_ar": "صلاة خضوع للآب قبل تناول الأسرار المقدسة",
+        "primary_anchor": "absolution-submission",
+        "anchors": [
+          "absolution-submission",
+          "before-communion"
+        ]
+      },
+      "confession-distribution": {
+        "number": 37,
+        "title_ar": "الاعتراف والتوزيع",
+        "primary_anchor": "holy-things-confession",
+        "anchors": [
+          "holy-things-confession",
+          "distribution"
+        ]
+      },
+      "thanksgiving-after-communion": {
+        "number": 38,
+        "title_ar": "صلاة شكر بعد تناول الأسرار المقدسة وصلاة خضوع بعد القربان",
+        "primary_anchor": "thanksgiving-after-communion",
+        "anchors": [
+          "thanksgiving-after-communion"
+        ]
+      },
+      "dismissal": {
+        "number": 39,
+        "title_ar": "البركة والتسريح وصرف الشعب بسلام",
+        "primary_anchor": "dismissal",
+        "anchors": [
+          "dismissal"
+        ]
+      }
+    }
+  },
+  "unmapped_sections": {
+    "basil": [],
+    "gregory": [],
+    "cyril": []
+  },
+  "rules_ar": [
+    "كل قسم في الملفات الثلاثة مغطى بمرساة واحدة على الأقل.",
+    "target فارغ يعني لا مقابل مستقل؛ استخدم fallback_anchor.",
+    "عند تعدد الأقسام في الهدف اختر القسم الأقرب لنسبة التقدم داخل المرساة الحالية.",
+    "المرساة العالمية الأخيرة تُحفظ وتُستخدم عند أي تبديل."
+  ]
+}
