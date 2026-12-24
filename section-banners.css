@@ -500,6 +500,10 @@ html[data-th=resurrection] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#f3edf4;b
 #app .ag-prayer-confession{--pg-paper:#f4e6f1;--pg-base:#dfcadd;--pg-edge:#d2b8ce;--pg-ink:#573651;--pg-icon:#67445f;--pg-fill:#987191;--pg-shine:#fff1da}
 #app .ag-prayer-meals{--pg-paper:#fae8da;--pg-base:#eccdbc;--pg-edge:#e3beab;--pg-ink:#653927;--pg-icon:#874a34;--pg-fill:#c98263;--pg-shine:#fff2da}
 #app .ag-prayer-guidance{--pg-paper:#e5edf6;--pg-base:#ccdbe9;--pg-edge:#bbd0e0;--pg-ink:#324f63;--pg-icon:#44637d;--pg-fill:#6f9fb6;--pg-shine:#fff1d2}
+#app .ag-prayer-arrow-prayers{--pg-paper:#f4eed8;--pg-base:#dfd5b0;--pg-edge:#d2c699;--pg-ink:#51451d;--pg-icon:#695923;--pg-fill:#a98d43;--pg-shine:#fffaeb}
+#app .ag-prayer-bullets{padding-inline-start:1em;margin:0;padding-block-end:12px;line-height:1.85}
+#app .ag-prayer-bullets li{margin-block-end:.38em;padding-inline-start:.15em}
+#app .ag-prayer-bullets li::marker{color:#9d782e;font-size:.75em}
 #app .ag-prayer-repentance{--pg-paper:#e9e9f7;--pg-base:#d2d4ea;--pg-edge:#c0c3df;--pg-ink:#3f4168;--pg-icon:#535881;--pg-fill:#8b8fbf;--pg-shine:#fff4e0}
 #app .ag-prayer-studying{--pg-paper:#e7f0e8;--pg-base:#cbe1d5;--pg-edge:#b7d3c4;--pg-ink:#294f45;--pg-icon:#386d65;--pg-fill:#649990;--pg-shine:#fff3d9}
 @media(max-width:349px){#app .ag-prayer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
