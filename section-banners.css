@@ -348,3 +348,14 @@ body > .dr .dsc a .ag-psalm-opening{min-width:0}
 #app .yr-sidebar-opener:active::before{background:#294139;box-shadow:inset 0 1px 3px #0006}
 #app .yr-sidebar-opener:focus-visible{outline:2px solid #edc979;outline-offset:-3px}
 #app .yb-fusion .yr-sidebar-opener::after{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+/* The right sections drawer has its own opener on the right in every liturgy reader. */
+#app .basil-sticky .lit-reader-nav-right{inset-inline-end:auto;inset-inline-start:calc(2px + var(--screen-right))}
+#app .basil-sticky .lit-reader-nav :is(a,button){min-width:44px}
+#app .basil-top .lit-heading{padding-right:calc(86px + max(0px,var(--screen-left) - var(--screen-right)));padding-left:calc(86px + max(0px,var(--screen-right) - var(--screen-left)))}
+#app .basil-top .lit-heading h1{font-size:clamp(18px,5.6vw,27px)}
+@media(max-width:360px){
+ html[data-big] #app .basil-top .lit-heading{margin-top:40px;padding-inline:6px;min-height:36px}
+}
+/* A deliberate in-page drawer gesture must not also trigger horizontal history navigation. */
+html:has(#app .yr-sidebar-opener[onclick="od('p')"]){overscroll-behavior-x:none}
