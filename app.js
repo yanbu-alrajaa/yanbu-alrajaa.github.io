@@ -75,7 +75,15 @@ const kids={'#/lit':LITM.filter(l=>l[2]).map(l=>['#/lit/'+l[0],l[1]]),'#/agpeya'
 let n=0;const items=SEC.map(x=>{const k=kids[x[2]];if(!k)return '<div class="kr">'+L(x[2],x[0],'mn')+'</div>';const id='ck'+(n++);return `<div class="kr kp" onclick="tgx(this.querySelector('.pl'),'${id}')"><a class="mn" href="javascript:void 0">${x[0]}</a><button class="pl" aria-label="expand">+</button></div><div class="gx" id="${id}"><div class="gi">${L(x[2],x[0],'sb')+k.map(y=>L(y[0],y[1],'sb')).join('')}</div></div>`}).join('');
 return '<div class="gx" id="hmp"><div class="gi">'+L('#/','الصفحة الرئيسية','sb')+items+'</div></div>'}
 function ctx(){const p=nz(location.hash).replace(/^#/,'').split('/').filter(Boolean);const a=(h,l,on)=>`<a href="${h}"${on?' class="cur"':''}>${l}</a>`;let o='';
- if(p[0]==='lit'&&p[1])o='<h4>القداسات</h4>'+LITM.filter(l=>l[2]).map(l=>l[0]===p[1]?`<a class="cur" href="javascript:void 0">${l[1]}</a>`:`<a href="javascript:void 0" onclick="sw('${l[0]}')">${l[1]}</a>`).join('');
+ if(p[0]==='lit'&&p[1]){
+  const currentGroup=litGroup(p[1]);
+  o='<h4>القداسات</h4>'+LITM.filter(l=>l[2]).map(([key,label])=>{
+   const href='#/lit/'+key;
+   if(key===p[1])return `<a class="cur" aria-current="page" href="${href}">${label}</a>`;
+   const sameGroup=currentGroup&&litGroup(key)===currentGroup;
+   return `<a href="${href}"${sameGroup?` onclick="sw('${key}');return false"`:''}>${label}</a>`;
+  }).join('');
+ }
  else if(p[0]==='agpeya'&&p[1]!==undefined)o='<h4>الأجبية: الساعات</h4>'+HRS.map((h,i)=>i===+p[1]?`<a class="cur" href="javascript:void 0">صلاة ${h[0]}</a>`:`<a href="javascript:void 0" onclick="swh(${i})">صلاة ${h[0]}</a>`).join('');
  else if(p[0]==='occ'&&p[1]==='pascha'){let lg='';o='<h4>البصخة</h4>'+OCC.find(x=>x[0]==='pascha')[2].map((x,i)=>(x[2]!==lg?(lg=x[2],`<h5 class="dg">${lg}</h5>`):'')+(p[2]!==undefined&&+p[2]===i?`<a class="cur" href="#/occ/pascha/${i}">${esc(x[0])}</a>`:`<a href="#/occ/pascha/${i}">${esc(x[0])}</a>`)).join('')}
  else if(p[0]==='book'&&p[1]!==undefined&&idx&&idx[+p[1]]){const i=+p[1],b=idx[i];if(p[2])o='<h4>إصحاحات '+b.n+'</h4>'+Array.from({length:b.c},(_,k)=>a('#/book/'+i+'/'+(k+1),b.n+' '+ar(k+1),+p[2]===k+1)).join('');o+='<h4>'+(b.t==='NT'?'العهد الجديد':'العهد القديم')+'</h4>'+idx.map((x,j)=>x.t===b.t?a('#/book/'+j,x.n,j===i):'').join('')}
@@ -663,7 +671,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v189';
+const APPV='v190';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
