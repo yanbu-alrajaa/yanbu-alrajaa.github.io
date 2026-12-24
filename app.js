@@ -21,6 +21,17 @@ const litCardShapes=(i)=>{
  return `<path d="M3 3.5 7 9h6l3-4m-5-1.5 2 5.5M7 9v3m6-3v3"/><path d="M5 12h10v1.5a5 5 0 1 1-10 0z"/><path d="M8 20h4m-5 2h6"/>${time}`;
 };
 const litCardIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${litCardShapes(['basil','gregory','cyril','incense','vespers'].indexOf(k))}</svg>`;
+const ybOccShapes={
+ pascha:'<path d="M12 2v17m-5-12h10M8 21h8"/><path d="M9 3l3 2 3-2"/>',
+ bap:'<path d="M12 2c2 4 5 6.2 5 9a5 5 0 0 1-10 0c0-2.8 3-5 5-9zM4 19c3 2 5 2 8 0 3 2 5 2 8 0"/>',
+ crown:'<path d="m3 6 5 4 4-6 4 6 5-4-3 11H6L3 6zM7 20h10"/>',
+ lakkan:'<path d="M3 13h18a9 6 0 0 1-18 0zM7 20h10M5 8q3-3 7 0t7 0"/>',
+ funeral:'<path d="M9 11h6v10H9zM12 3c-1.6 2-3 3.3-3 5a3 3 0 0 0 6 0c0-1.7-1.4-3-3-5zM6 21h12"/>',
+ unction:'<path d="M10 5h4v4l4 5v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-5l4-5zm-1-3h6m-3 11v5m-2-2h4"/>',
+ veneration:'<circle cx="12" cy="7" r="4"/><path d="M12 10a2.7 2.7 0 1 0 0-5 2.7 2.7 0 1 0 0 5zM5 21v-3c0-3 3-5 7-5s7 2 7 5v3z"/>',
+ consecrations:'<path d="M4 21h16V10l-8-5-8 5zm5 0v-6h6v6m-3-16V1m-2 2h4"/>'
+};
+const ybOccIcon=k=>ybOccShapes[k]?`<svg viewBox="0 0 24 24" aria-hidden="true">${ybOccShapes[k]}</svg>`:svg('cal',26);
 const HCK={Prime:6,Terce:9,Sext:12,None:3,Vespers:5,Compline:9,Midnight_1:12,Midnight_2:12,Midnight_3:12};
 const hclk=k=>{const h=HCK[k];if(h===undefined)return svg('clock',26);const a=h*Math.PI/6,hx=(24+8*Math.sin(a)).toFixed(1),hy=(24-8*Math.cos(a)).toFixed(1);let t='';for(let i=0;i<12;i++){const b=i*Math.PI/6,r1=i%3?13.2:12,r2=14.2;t+=`M${(24+r1*Math.sin(b)).toFixed(1)} ${(24-r1*Math.cos(b)).toFixed(1)}L${(24+r2*Math.sin(b)).toFixed(1)} ${(24-r2*Math.cos(b)).toFixed(1)}`}return `<svg width="26" height="26" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><path d="${t}" stroke-width="1.4"/><path d="M24 24L${hx} ${hy}M24 24V12.5"/></svg>`};
 
@@ -41,7 +52,11 @@ let BIBLE=null;
 async function load(){if(!BIBLE)BIBLE=await (await fetch('38-bible.json')).json();idx=BIBLE.books.map(b=>({n:b.n,t:b.t,c:b.ch.length}));return BIBLE}
 async function index(){await load();return idx}
 let PARTS=null;
-const banner=(t,back,x,img,sub)=>`<div class="banner${img?' im':x?' hs':''}"${img?` style="background-image:url(${img})"`:''}>${back?`<a class="back" href="${back}" onclick="return gb()">›</a>`:''}<button class="mb" onclick="od('m')" aria-label="القائمة">☰</button>${PARTS?'<button class="mb pb" onclick="od(\'p\')" aria-label="الأجزاء">☷</button>':''}${img?`<div class="bt"><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}${x||''}</div>`:`<h1>${t}</h1>${x||''}`}</div>`;
+const banner=(t,back,x,img,sub,options={})=>{
+ const page=location.hash.split('/')[1]||'';
+ const art=img||({games:'banner-games.svg',hymns:'banner-hymns.svg'})[page]||'34-banner.jpg';
+ const ornament=LIT_ORNAMENT.replace('lit-ornament','yb-ornament');
+ return `<header class="banner yb-fusion" data-art="${art}">${art===IM.l?'<img class="yb-censer" src="lit-reader-assets/censer.png" alt="" decoding="async">':''}<div class="yb-image" aria-hidden="true" style="--yb-photo:url('${art}')"></div>${back?`<a class="back" href="${back}" onclick="return gb()" aria-label="رجوع">›</a>`:''}<button class="mb" onclick="od('m')" aria-label="القائمة">☰</button>${PARTS&&!options.skipParts?'<button class="mb pb" onclick="od(\'p\')" aria-label="الأجزاء">☷</button>':''}<div class="yb-words">${ornament}${sub?`<p>${sub}</p>`:''}<h1>${t}</h1>${ornament}</div></header>${x?`<div class="yb-tools">${x}</div>`:''}`;};
 const IM={h:'1-banner-holyweek-5c3f6e0a.jpg',p:'2-banner-passion-96cffc8e.jpg',l:'3-banner-liturgy-0956fca7.jpg',b:'4-banner-bible-9bbad506.jpg',a:'5-banner-agpeya-e59da5ca.jpg',s:'6-banner-synaxarium-9787aed1.jpg',o:'1-about-banner.jpg',t:'2-settings-banner.jpg',ms:'7-banner-stories.webp',mv:'8-banner-verses.webp',oc:'9-banner-occasions.webp',bp:'10-banner-baptism.webp',bq:'11-banner-baptism-order.webp',cr:'16-banner-crown.webp',lk:'17-banner-lakkan.webp',un:'19-banner-unction.webp',bb:'22-banner-bible-book.webp',cn:'21-banner-consecration.webp',mm:'12-banner-media.webp',sc:'13-banner-social.webp',rd:'14-banner-readings.webp',vd:'15-banner-votd.webp',fn:'18-banner-funeral.webp',vn:'20-banner-veneration.webp'};
 const OB={crown:[IM.cr,'سر الزيجة'],lakkan:[IM.lk,'غسل الأرجل'],unction:[IM.un,'سر مسحة المرضى'],consecrations:[IM.cn,'خدمة المسيح'],funeral:[IM.fn,'رجاء القيامة'],veneration:[IM.vn,'تماجيد']};
 const st=document.createElement('style');st.textContent=`.dr{position:fixed;top:0;bottom:0;width:78%;max-width:320px;background:#fffdf6;z-index:30;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 12px 20px;transition:transform .25s;box-shadow:0 0 30px #0005}.dl{left:0;transform:translateX(-110%)}.dr2{right:0;transform:translateX(110%)}.dr.on{transform:none}#ov{position:fixed;inset:0;background:#0006;z-index:29;display:none}#ov.on{display:block}.dr a{display:block;padding:13px 10px;border-bottom:1px solid #e0d4b0;color:#2b2418;text-decoration:none;font-size:18px;font-weight:700}.dr h4{color:#1f3a5f;margin:0 0 8px;font-size:19px}.mb{position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top));background:#0007;color:#fff;border:0;border-radius:12px;padding:2px 10px;font-size:24px;z-index:3}.pb{left:64px}.read>div{scroll-margin-top:190px}`;document.head.append(st);
@@ -451,15 +466,15 @@ const OCC=[['bap','المعمودية',[["تحليل المرأة (بعد ولا
 const cpt=t=>/[\u2C80-\u2CFF]/.test(t)?`<span class="cp">${esc(t)}</span>`:esc(t);
 const PASCHA_NAMES={'الأحد':'أحد الشعانين','الإثنين':'الإثنين','الثلاثاء':'الثلاثاء','الأربعاء':'الأربعاء','الخميس':'الخميس الكبير','الجمعة':'الجمعة العظيمة','السبت':'سبت الفرح','القيامة':'أحد القيامة'};
 const PASCHA_CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2 2-1 1v4h4l1-1 2 2-2 2-1-1h-4v7l1 1-2 3-2-3 1-1v-7H7l-1 1-2-2 2-2 1 1h4V5l-1-1z"/></svg>';
-function paschaHero(title,back,sub,detail=false){return `<header class="pas-hero${detail?' pas-hero-small':''}"><a class="pas-back" href="${back}" onclick="return gb()" aria-label="رجوع">›</a><button class="pas-menu" type="button" onclick="od('m')" aria-label="القائمة">☰</button><div class="pas-hero-words"><span>${esc(sub)}</span><h1>${esc(title)}</h1></div></header>`;}
+function paschaHero(title,back,sub,detail=false){return banner(esc(title),back,'',IM.h,esc(sub),{skipParts:true})}
 function paschaIndex(entries){let groups='';for(let i=0;i<entries.length;){const day=entries[i][2],start=i;let links='';while(i<entries.length&&entries[i][2]===day){links+=`<a href="#/occ/pascha/${i}" class="pas-card"><span class="pas-mark">${PASCHA_CROSS}</span><b>${esc(entries[i][0])}</b><span class="pas-next" aria-hidden="true">‹</span></a>`;i++;}groups+=`<section class="pas-day" aria-labelledby="pas-day-${start}"><h2 id="pas-day-${start}">${esc(PASCHA_NAMES[day]||day)}</h2><div class="pas-grid">${links}</div></section>`;}
  return `<main class="pas-shell">${paschaHero('البصخة المقدسة','#/occ','أسبوع الآلام')}<div class="pas-bar"><p>صلوات وقراءات البصخة</p>${VT()}</div><div class="pas-days ${VW()}">${groups}</div></main>`;}
 async function occr(p){nav(0);PARTS=null;DP.innerHTML='';
- if(!p[1]){$.innerHTML=banner('الأعياد والمناسبات','#/','',IM.oc,'أعياد الكنيسة')+VT()+`<div class="books ${VW()}">${OCC.map(o=>`<a class="t" href="#/occ/${o[0]}"><div class="c">${svg('cal',26)}</div><b>${o[1]}</b>${o[2].length>1?`<i>${ar(o[2].length)} أجزاء</i>`:''}</a>`).join('')}</div>`;return}
+ if(!p[1]){$.innerHTML=banner('الأعياد والمناسبات','#/','',IM.oc,'أعياد الكنيسة')+VT()+`<div class="books ${VW()}">${OCC.map(o=>`<a class="t" href="#/occ/${o[0]}"><div class="c">${ybOccIcon(o[0])}</div><b>${o[1]}</b>${o[2].length>1?`<i>${ar(o[2].length)} أجزاء</i>`:''}</a>`).join('')}</div>`;return}
  const o=OCC.find(x=>x[0]===p[1]);if(!o){location.hash='#/occ';return}
  const one=o[2].length===1;
  if(o[0]==='pascha'&&p[2]===undefined){$.innerHTML=paschaIndex(o[2]);return}
- if(!one&&p[2]===undefined){$.innerHTML=(o[0]==='bap'?banner(o[1],'#/occ','',IM.bp,'سر العماد'):OB[o[0]]?banner(o[1],'#/occ','',OB[o[0]][0],OB[o[0]][1]):banner(o[1],'#/occ'))+VT()+`<div class="books ${VW()}">${o[2].map((d,i)=>`<a class="t" href="#/occ/${o[0]}/${i}"><div class="c">${svg('cal',26)}</div><b>${esc(d[0])}</b></a>`).join('')}</div>`;return}
+ if(!one&&p[2]===undefined){$.innerHTML=(o[0]==='bap'?banner(o[1],'#/occ','',IM.bp,'سر العماد'):OB[o[0]]?banner(o[1],'#/occ','',OB[o[0]][0],OB[o[0]][1]):banner(o[1],'#/occ'))+VT()+`<div class="books ${VW()}">${o[2].map((d,i)=>`<a class="t" href="#/occ/${o[0]}/${i}"><div class="c">${ybOccIcon(o[0])}</div><b>${esc(d[0])}</b></a>`).join('')}</div>`;return}
  const di=one?0:+p[2],dd=o[2][di];if(!dd){location.hash='#/occ/'+o[0];return}
  const back=one?'#/occ':'#/occ/'+o[0],ttl=one?o[1]:dd[0],PI=o[0]==='pascha'?(dd[2]==='الجمعة'?IM.p:IM.h):(o[0]==='bap'?(di===2?IM.bq:IM.bp):OB[o[0]]?OB[o[0]][0]:''),PS=PI?(o[0]==='bap'?'سر العماد':OB[o[0]]?OB[o[0]][1]:dd[2]):'';
  if(!OD[dd[1]])try{OD[dd[1]]=await (await fetch(dd[1])).json()}catch(e){}
@@ -595,7 +610,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v181';
+const APPV='v182';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});

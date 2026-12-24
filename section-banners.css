@@ -1,0 +1,49 @@
+/* Same ornamental section banner, with each section’s own image. */
+html:is([data-th=dark],[data-th=passion]) body:has(#app .yb-fusion){background:var(--bg)}
+#app .banner.yb-fusion{position:relative;top:auto;isolation:isolate;box-sizing:border-box;min-height:172px;height:auto;max-width:560px;margin:14px 14px 3px;padding:52px 15px 17px;overflow:hidden;display:flex;justify-content:flex-start;align-items:center;direction:rtl;border:1px solid #c6a56b;border-radius:20px;background:linear-gradient(112deg,#275654,#113c42 47%,#0c2d34);color:#fff4df;box-shadow:0 6px 15px #152b291a;font-family:PeterCairo,'Noto Sans Arabic',sans-serif}
+#app .yb-fusion:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(45deg,transparent 0 16px,#bfaa7225 17px 17.4px,transparent 18px 25px);mask-image:linear-gradient(90deg,transparent 59%,#0006 100%)}
+#app .yb-fusion .yb-words{width:62%;margin:0;position:relative;min-width:0}#app .yb-fusion .yb-words h1{margin:3px 0 0;color:#fff2da;font:700 clamp(18px,6vw,28px)/1.42 PeterCairo,sans-serif;overflow-wrap:break-word;text-shadow:0 2px 8px #0b242a}
+#app .yb-fusion .yb-words p{display:inline-block;margin:0 0 2px;padding:2px 9px;border:1px solid #d7b88280;border-radius:99px;background:#133237;color:#ffe5b4;font:700 11px/1.55 PeterCairo,sans-serif}
+#app .yb-fusion :is(.back,.mb){position:absolute;top:8px;z-index:1;display:grid;place-items:center;border:1px solid #dbc28d70;background:#0c2e34e8;color:#fff0d1;text-decoration:none;border-radius:13px;min-width:44px;min-height:44px;padding:0;text-shadow:none;font:700 24px/1 PeterCairo,sans-serif}#app .yb-fusion .back{right:9px}#app .yb-fusion .mb{left:9px;font-size:17px}#app .yb-fusion .mb.pb{left:59px}
+#app .bp-search-banner .yb-fusion{min-height:142px}#app .yb-tools{margin:7px 12px 0}
+#app:has(.yb-fusion) :is(.books,.chs,.soc,.ve,.view-toggle){font-family:PeterCairo,'Noto Sans Arabic',sans-serif}html:not([data-th=dark]):not([data-th=passion]) #app:has(.yb-fusion) :is(.t,.chs a,.soc>a,.sg){color:#193d41;background:#fffdf7;border-color:#e3d5b8}
+@media(max-width:345px){#app .banner.yb-fusion{margin:10px 10px 3px;min-height:154px;padding-inline:12px}#app .yb-fusion .yb-words{width:65%}}
+#app .yb-tools .sw{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:8px 0}#app .yb-tools .sw button{min-height:44px;padding:6px 15px;border:1px solid #c9ae78;border-radius:12px;background:#fff9eb;color:#193d41;font:700 13px/1.35 PeterCairo,sans-serif}
+/* Selected rays and section-card medallions. */
+#app{--yb-ray-base:radial-gradient(ellipse 73% 115% at 98% 0%,#93a87d63,#4d8e7541 32%,transparent 69%),linear-gradient(112deg,#275654,#113c42 47%,#0c2d34);--yb-rays:conic-gradient(from 160deg at 87% -14%,transparent 0deg,#cddcad1f 13deg,transparent 25deg,transparent 32deg,#cddcad23 43deg,transparent 51deg,transparent 60deg,#cddcad20 70deg,transparent 81deg);--yb-rays-mask:linear-gradient(90deg,transparent 38%,#000 69%);--yb-medallion:radial-gradient(ellipse at 35% 20%,#2c6265,#1a4149 59%,#17323f)}
+#app .banner.yb-fusion{background:var(--yb-ray-base)}
+#app .yb-fusion:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--yb-rays);mask-image:var(--yb-rays-mask)}
+#app :is(.books .t .c,.soc :is(a,.n) .c,.ve .c,.pas-mark){background:var(--yb-medallion);color:#f5d98b!important;border:1.5px solid #b78d48;border-radius:50%;box-shadow:inset 0 0 0 3px #ece0b12c;flex:0 0 auto}
+#app .books:not(.list) .t .c{width:min(66px,100%);height:auto;aspect-ratio:1}
+#app .books:not(.list) .t .c svg{width:33px;height:33px}
+#app :is(.books .t .c,.soc .c,.ve .c,.pas-mark) svg{stroke:currentColor!important;fill:none!important;stroke-width:1.55}
+#app :is(.books .t .c,.soc .c,.ve .c,.pas-mark) svg :is(path,circle,rect){stroke:currentColor!important;fill:none!important;stroke-linecap:round;stroke-linejoin:round}
+#app .books .t .c svg[viewBox="0 0 24 24"] :is(path,circle){stroke-width:1.55}
+#app .books .t .c svg[viewBox="0 0 48 48"] :is(path,circle,rect){stroke-width:2.3}
+#app .pas-mark{width:30px;height:30px}#app .pas-mark svg{width:16px;height:16px}
+
+/* Unified section banner from the Basil/Gregory reader reference. */
+#app .banner.yb-fusion{max-width:560px;min-height:150px;margin:9px 12px 10px;padding:20px 19px 13px;justify-content:center;border:1px solid #ab925970;border-radius:15px 15px 35px 35px;box-shadow:0 5px 14px #10282718;text-align:center}
+#app .yb-fusion .yb-words{width:100%;max-width:285px}
+#app .yb-fusion .yb-words h1{font-size:clamp(21px,7.15vw,31px);line-height:1.28;text-wrap:balance;margin:7px 0 8px;text-shadow:0 2px 6px #061f26,0 0 16px #061f26}
+#app .yb-fusion .yb-words p{border:none;background:none;color:#f4dfab;padding:0;margin:2px 0 0;font-size:12px;text-shadow:0 1px 5px #071a20}
+#app .yb-fusion .yb-ornament{display:block;width:78px;height:15px;margin:auto;color:#d4ad58;stroke:currentColor;fill:none;opacity:.87}
+#app .yb-fusion .yb-censer{position:absolute;right:0;top:4px;width:45px;height:91px;object-fit:fill;mask-image:radial-gradient(ellipse 55% 53% at 60% 47%,black 36%,#000e 62%,transparent 100%);mix-blend-mode:lighten;filter:saturate(.92);z-index:-1;pointer-events:none}
+#app .yb-fusion :is(.back,.mb){top:3px;background:transparent;border:0;color:#f5dda3;min-width:44px;min-height:44px;border-radius:9px;font-size:0}
+#app .yb-fusion :is(.back,.mb):focus-visible{outline:2px solid #edc979;outline-offset:-4px}
+#app .yb-fusion .back{left:2px;right:auto}#app .yb-fusion .mb:not(.pb){left:45px}#app .yb-fusion:not(:has(.back)) .mb:not(.pb){left:2px}#app .yb-fusion .mb.pb{left:auto;right:2px}
+#app .yb-fusion :is(.back,.mb)::after{content:'';width:16px;height:16px;background:currentColor;mask:var(--yb-navicon) center/contain no-repeat}
+#app .yb-fusion .back{--yb-navicon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m9 4-6 6 6 6m-6-6h14' stroke='black' fill='none' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#app .yb-fusion .mb{--yb-navicon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 5h12M4 10h12M4 15h12' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+#app .yb-fusion .mb.pb{--yb-navicon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 5h8M8 10h8M8 15h8M4 5h.1M4 10h.1M4 15h.1' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+@media(max-width:345px){#app .banner.yb-fusion{margin-inline:8px;min-height:139px;padding-inline:13px;border-radius:13px 13px 28px 28px}#app .yb-fusion .yb-ornament{width:68px}}
+
+#app .pas-shell .banner.yb-fusion{margin:0 0 10px}
+#app .bp-search-banner .yb-fusion{min-height:150px}
+@media(max-width:345px){#app .bp-search-banner .yb-fusion{min-height:139px}}
+/* Full-width, centered section art. The photo fills the banner under the teal wash. */
+#app .yb-fusion .yb-image{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0b292ed9 0%,#0c2b30b7 27%,#0c282da1 50%,#103139d0 74%,#113b42e0 100%),var(--yb-photo) center center/cover no-repeat}
+#app .yb-fusion:before{z-index:-1;pointer-events:none}
+#app .yb-fusion .yb-image{z-index:-2}
+/* The Holy Week portrait is darker than the other art, so keep it visible behind the title. */
+#app .yb-fusion[data-art='1-banner-holyweek-5c3f6e0a.jpg'] .yb-image{background:linear-gradient(90deg,#0b292ea6 0%,#0c2b306b 27%,#0c282d76 50%,#103139ad 74%,#113b42d9 100%),var(--yb-photo) center center/cover no-repeat}
