@@ -131,3 +131,31 @@ body > .dr .rd-drawer h4{margin:0;color:var(--ink);font-size:20px}
 /* The open drawer owns vertical scroll, including at its ends. */
 html.yr-drawer-open,html.yr-drawer-open body{overflow:hidden;overscroll-behavior:none}
 body > .dr.on .dsc{overscroll-behavior-y:contain}
+
+/* One layout toggle, following the active appearance across all sections. */
+html[data-th=dark] #app .vt-grid{background:linear-gradient(150deg,#0b533c,#063825);color:#fff;border-color:#79b79b;box-shadow:0 2px 9px #04150f}
+html[data-th=dark] #app .vt-list{background:linear-gradient(145deg,#e3f1cc,#c3dfac);color:#134833;border-color:#c4dfa9;box-shadow:0 0 11px #a9d18b45,0 2px 7px #04150f}
+html[data-th=passion] #app .vt-grid{background:linear-gradient(150deg,#252022,#090809);color:#f4e4d4;border-color:#ad858a;box-shadow:none}
+html[data-th=passion] #app .vt-list{background:#33282b;color:#f7e8e1;border-color:#ad858a;box-shadow:none}
+html[data-th=resurrection] #app .vt-grid{background:linear-gradient(145deg,#f5dfac,#dcb96d);color:#452d08;border-color:#9e7531;box-shadow:0 1px 7px #c08a2735}
+html[data-th=resurrection] #app .vt-list{background:#fffdf2;color:#765013;border-color:#c49b50;box-shadow:0 1px 7px #c08a2728}
+html[data-th=dark] #app .view-toggle:focus-visible{outline:2px solid #e3f1cc;outline-offset:3px}
+html[data-th=passion] #app .view-toggle:focus-visible{outline:2px solid #f4e4d4;outline-offset:3px}
+html[data-th=resurrection] #app .view-toggle:focus-visible{outline:2px solid #765013;outline-offset:3px}
+
+/* Fixed five-item nav: one line per label and a consistent 44px touch row. */
+body > .app-nav{padding-block:calc(3px / var(--z,1)) calc(4px / var(--z,1) + env(safe-area-inset-bottom,0px))}
+body:has(#app .pm-home) > .app-nav{bottom:calc(6px + env(safe-area-inset-bottom,0px));padding-block:3px 4px}
+body > .app-nav a{min-height:calc(44px / var(--z,1));gap:calc(2px / var(--z,1));justify-content:center;padding-inline:1px;white-space:nowrap;font-size:calc(clamp(9px,2.85vw,11px) / var(--z,1));line-height:1.14}
+body > .app-nav a span{height:calc(23px / var(--z,1))}
+body > .app-nav a svg{width:calc(21px / var(--z,1));height:calc(21px / var(--z,1))}
+body > .app-nav .app-nav-track::before{top:calc(3px / var(--z,1));height:calc(23px / var(--z,1));width:min(90%,calc(44px / var(--z,1)))}
+@media(max-width:420px){
+  body > .app-nav .app-nav-track{grid-template-columns:1fr 1fr 1fr 1.28fr 1fr}
+  body > .app-nav .app-nav-track::before{left:var(--nav-narrow-x,var(--nav-x,90.53%))}
+  .app-nav-track:has([data-nav=home].on){--nav-narrow-x:90.53%}
+  .app-nav-track:has([data-nav=lit].on){--nav-narrow-x:71.59%}
+  .app-nav-track:has([data-nav=agpeya].on){--nav-narrow-x:52.65%}
+  .app-nav-track:has([data-nav=bible].on){--nav-narrow-x:31.06%}
+  .app-nav-track:has([data-nav=settings].on){--nav-narrow-x:9.47%}
+}
