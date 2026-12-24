@@ -74,5 +74,5 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function abOpen(){if(document.getElementById('abm0'))return;const m=document.createElement('div');m.id='abm0';m.className='cfmod';m.onclick=e=>{if(e.target===m)abClose()};m.innerHTML='<div class="cfbox"><button class="cfx" onclick="abClose()" aria-label="إغلاق">✕</button><h3>من نحن؟</h3><div style="font-size:17px;line-height:1.95;color:var(--ink);text-align:start"><p style="margin:0 0 10px">نحن مجموعة من الشباب القبطي الأرثوذكسي، يجمعنا حب المسيح والانتماء لكنيستنا القبطية الأرثوذكسية، ونسعى بكل محبة أن نكون سبب بركة وخدمة لأبنائها.</p><p style="margin:0 0 10px">ومن هنا جاءت فكرة هذا التطبيق، ليكون وسيلة لخدمة الكنيسة وأولادها، ونشر الإيمان والتعاليم الأرثوذكسية، وتقديم محتوى روحي هادف يساعد الجميع على النمو في الحياة الروحية والارتباط بكنيستنا.</p><p style="margin:0;font-weight:700;color:var(--navy);text-align:center">هدفنا أن نخدم بمحبة، وننمو معًا في المسيح.</p></div></div>';document.body.appendChild(m);document.documentElement.style.overflow='hidden'}
 function abClose(){const m=document.getElementById('abm0');if(m)m.remove();document.documentElement.style.overflow=''}
 window.abOpen=abOpen;window.abClose=abClose;
-window.YRS={page,apply,ts:tsSet};
+window.YRS={page,apply,ts:tsSet,originalText:n=>TSM.get(n)??n.nodeValue,applyTashkeel:tsAll};
 })();
