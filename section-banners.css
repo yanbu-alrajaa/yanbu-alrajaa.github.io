@@ -220,8 +220,7 @@ html:not(.yr-drawer-open):has(#app .yb-fusion,.pm-home),html:not(.yr-drawer-open
 #app .banner.yb-fusion{position:sticky;top:0;z-index:8;--pinned-body:48px;--pinned-height:calc(var(--screen-top) + var(--pinned-body))}
 html.yr-banner-compact #app .banner.yb-fusion{clip-path:inset(0 0 max(0px,calc(100% - var(--pinned-height))) round 0 0 14px 14px)}
 html.yr-banner-compact #app .yb-fusion::after{height:var(--pinned-height);background:linear-gradient(180deg,var(--status-tint),#09262bc2)}
-html.yr-banner-compact #app .yb-fusion .yb-words{position:absolute;top:var(--screen-top);left:calc(89px + var(--screen-left));right:calc(13px + var(--screen-right));width:auto;max-width:none;height:var(--pinned-body);display:grid;place-items:center}
-html.yr-banner-compact #app .yb-fusion:has(.pb) .yb-words{right:calc(47px + var(--screen-right))}
+html.yr-banner-compact #app .yb-fusion .yb-words{position:absolute;top:var(--screen-top);inset-inline:calc(91px + max(var(--screen-left),var(--screen-right)));width:auto;max-width:none;height:var(--pinned-body);display:grid;place-items:center;text-align:center;pointer-events:none}
 html.yr-banner-compact #app .yb-fusion .yb-words :is(p,.yb-ornament){display:none}
 html.yr-banner-compact #app .yb-fusion .yb-words h1{font-size:clamp(15px,4.75vw,22px);line-height:1.16;margin:0;padding:0 3px;max-height:100%;text-wrap:balance}
 html.yr-banner-compact #app .yb-fusion .yb-censer{display:none}
@@ -231,7 +230,8 @@ html[data-big].yr-banner-compact #app .yb-fusion .yb-words h1{font-size:clamp(14
 html.yr-banner-compact #app .pm-header h1{font-size:20px}
 @media(max-width:345px){#app .pm-header{margin-inline:-12px;padding-inline:12px}}
 /* Keep the reader's text sizing, tools and switching reachable in the scrolled state. */
-html.yr-banner-compact #app .basil-top .lit-heading h1{font-size:clamp(15px,4.75vw,22px)}
+html.yr-banner-compact #app .basil-top .lit-heading{padding-left:calc(86px + max(0px,var(--screen-right) - var(--screen-left)));padding-right:calc(86px + max(0px,var(--screen-left) - var(--screen-right)))}
+html.yr-banner-compact #app .basil-top .lit-heading h1{margin-inline:0;font-size:clamp(15px,4.75vw,22px)}
 html.yr-banner-compact #app .basil-sticky .basil-tools{padding-block:0}
 html.yr-banner-compact #app .basil-sticky .basil-tools button{border-radius:10px}
 html[data-big].yr-banner-compact #app .basil-top .lit-heading h1{font-size:clamp(13px,4.1vw,19px)}
@@ -257,10 +257,9 @@ html.yr-banner-compact #app .yb-fusion ~ .ctl :is(button,a){border-radius:12px}
 html[data-big] #app .basil-sticky .basil-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;padding-inline:5px}
 html[data-big] #app .basil-sticky .basil-tools button{min-width:44px}
 
-@media(max-width:370px){
+@media(max-width:520px){
  html[data-big].yr-banner-compact #app .banner.yb-fusion{--pinned-body:83px}
- html[data-big].yr-banner-compact #app .yb-fusion .yb-words,
- html[data-big].yr-banner-compact #app .yb-fusion:has(.pb) .yb-words{top:calc(var(--screen-top) + 47px);left:calc(5px + var(--screen-left));right:calc(5px + var(--screen-right));height:36px}
+ html[data-big].yr-banner-compact #app .yb-fusion .yb-words{top:calc(var(--screen-top) + 47px);inset-inline:calc(5px + max(var(--screen-left),var(--screen-right)));height:36px}
 }
 /* Header changes must not look like an opposite-direction gesture to scroll anchoring. */
 #app:has(.yb-fusion,.basil-sticky,.pm-header){overflow-anchor:none}
@@ -311,6 +310,9 @@ html.yr-banner-compact #app .lit-rite-toolbar{margin-block:0 1px;border-radius:9
 #app .yr-section-rail{position:sticky;top:var(--banner-sticky-edge,142px);z-index:7;background:var(--bg,var(--cream));padding-bottom:4px}
 #app .yr-section-strip{display:flex;flex-wrap:nowrap;align-items:stretch;direction:rtl;max-width:min(calc(100% - 8px),560px);width:max-content;margin:0 auto;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#be995a55 transparent;border:1px solid #d3ae6980;border-radius:10px;background:linear-gradient(180deg,#20474c,#112c34);box-shadow:0 2px 8px #07181f inset}
 #app .yb-fusion + .yr-section-rail{margin-top:-8px}
+/* Smaller paint for the standalone font strip; keep its full touch row. */
+#app .yr-section-strip:has(> .yr-font-only:only-child){position:relative;isolation:isolate;margin-left:calc(4px + env(safe-area-inset-left,0px) / var(--z,1));margin-right:auto;background:none;border-color:transparent;box-shadow:none}
+#app .yr-section-strip:has(> .yr-font-only:only-child)::before{content:'';position:absolute;z-index:-1;inset:5px 0;pointer-events:none;border:1px solid #d3ae6980;border-radius:8px;background:linear-gradient(180deg,#20474c,#112c34);box-shadow:0 2px 8px #07181f inset}
 #app .yr-section-strip .yr-strip-group:not(:is(button,a)){display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:stretch;gap:0;width:auto;min-width:0;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 #app .yr-section-strip :is(button,a,b){position:relative;display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;box-sizing:border-box;width:auto;height:auto;margin:0;padding:5px 10px;color:#fff0cc;font-size:clamp(12px,3.5vw,15px);font-weight:700;line-height:1.25;white-space:nowrap;text-align:center;text-decoration:none;border:0;border-radius:0;background:none;box-shadow:none}
 #app .yr-section-strip :is(button,a,b) :is(svg,.vt-icon){width:15px;height:15px;flex:none}
