@@ -476,3 +476,12 @@ html[data-th=resurrection] #app #qzh .mm .nd.now{background:var(--game-badge);bo
 html[data-th=resurrection] #app #qzh .mm .cd .b :is(svg,[stroke='#1c3a63']){stroke:var(--game-accent-ink)}
 html[data-th=resurrection] #app #qzh .mm .cd .b [fill='#1c3a63']{fill:var(--game-accent-ink)}
 html[data-th=resurrection] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#f3edf4;border-color:#c1b0ca;color:#6c5876}
+
+/* Main prayers entry and list inside the Agpeya. */
+#app .ag-extra-entry{margin:12px 14px 0}
+#app .ag-extra-entry .t{flex-direction:row;justify-content:flex-start;gap:12px;min-height:60px;padding:8px 13px;text-align:start}
+#app .ag-extra-entry .c,#app .ag-extra .c{width:44px;height:44px;flex:none}
+#app .ag-extra-entry b{font-size:19px}
+#app .ag-extra{padding-bottom:14px}
+#app .ag-extra .t{text-align:start;min-width:0}
+#app .ag-extra-arrow{direction:ltr;unicode-bidi:isolate;margin-right:auto;color:var(--ink);font-size:23px;font-weight:700}

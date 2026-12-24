@@ -582,6 +582,10 @@ const VT=()=>{const next=VW()==='list'?'grid':'list',label=next==='grid'?'عرض
 function tv(){localStorage.vw=VW()==='list'?'grid':'list';route()}
 const HRS=[['باكر','الساعة الأولى، ٦ صباحا','Prime'],['الثالثة','الساعة الثالثة، ٩ صباحا','Terce'],['السادسة','الساعة السادسة، ١٢ ظهرا','Sext'],['التاسعة','الساعة التاسعة، ٣ عصرا','None'],['الغروب','الساعة الحادية عشرة، ٥ مساء','Vespers'],['النوم','الساعة الثانية عشرة، ٩ مساء','Compline'],['نصف الليل ١','الخدمة الأولى','Midnight_1'],['نصف الليل ٢','الخدمة الثانية','Midnight_2'],['نصف الليل ٣','الخدمة الثالثة','Midnight_3'],['الستار','صلاة الستار','Viel']];
 let AG=null;
+let AG_EXTRA=null;
+const agExtraLoad=async()=>AG_EXTRA??=(await (await fetch('agpeya-extra-prayers.json')).json());
+const agExtraEntry=()=>`<div class="ag-extra-entry"><a href="#/agpeya/prayers" class="t"><span class="c" aria-hidden="true">${svg('book',25)}</span><b>صلوات</b><span class="ag-extra-arrow" aria-hidden="true">‹</span></a></div>`;
+const agExtraMenu=prayers=>`<section class="ag-extra" aria-label="الصلوات"><div class="books ag list">${prayers.map(({key,title,icon})=>`<a class="t" href="#/agpeya/prayer/${encodeURIComponent(key)}"><div class="c" aria-hidden="true">${svg(icon,26)}</div><b>${esc(title)}</b><span class="ag-extra-arrow" aria-hidden="true">‹</span></a>`).join('')}</div></section>`;
 // Preserve the Agpeya's existing psalm numbering, rather than using a different Psalter.
 const AG_PSALM_ORDINALS={الأول:1,الحادي:1,الثاني:2,الثالث:3,الرابع:4,الخامس:5,السادس:6,السابع:7,الثامن:8,التاسع:9,العاشر:10,عشر:10,العشرون:20,الثلاثون:30,الأربعون:40,الخمسون:50,الستون:60,الثمانون:80,التسعون:90,المائة:100};
 function agpeyaPartLabel(section){
@@ -719,7 +723,18 @@ async function route(renderId){
  if(p[0]==='soon'){nav(0);$.innerHTML=banner(p[1],'#/')+`<div class="soon">قسم ${p[1]} قيد الإعداد.<br>سيضاف قريبا.</div>`;return}
 
  if(p[0]==='agpeya'){nav(0);
-  if(p.length===1){$.innerHTML=banner('الأجبية','#/','',IM.a,'صلوات الساعات')+VT()+`<div class="books ag ${VW()}">${HRS.map((h,i)=>`<a class="t" href="#/agpeya/${i}"><div class="c">${hclk(h[2])}</div><b>${h[0]}</b><i>${h[1].replace('، ','<br>')}</i></a>`).join('')}</div>`+ACREDIT;return}
+  if(p.length===1){$.innerHTML=banner('الأجبية','#/','',IM.a,'صلوات الساعات')+VT()+agExtraEntry()+`<div class="books ag ${VW()}">${HRS.map((h,i)=>`<a class="t" href="#/agpeya/${i}"><div class="c">${hclk(h[2])}</div><b>${h[0]}</b><i>${h[1].replace('، ','<br>')}</i></a>`).join('')}</div>`+ACREDIT;return}
+  if(p[1]==='prayers'||p[1]==='prayer'){
+   const routeHash=location.hash;let prayers;
+   try{prayers=await agExtraLoad()}catch(e){if(location.hash===routeHash)$.innerHTML=banner('صلوات','#/agpeya','',IM.a,'الأجبية')+'<div class="soon">تعذّر تحميل الصلوات.</div>';return}
+   if(location.hash!==routeHash)return;
+   if(p[1]==='prayers'){$.innerHTML=banner('صلوات','#/agpeya','',IM.a,'الأجبية')+agExtraMenu(prayers);window.scrollTo(0,0);return}
+   const prayer=prayers.find(x=>x.key===p[2]);if(!prayer){location.replace('#/agpeya/prayers');return}
+   const body=prayer.text.split(/\n\n+/).map(x=>`<p>${esc(x)}</p>`).join('');
+   const sourceLabel='مصدر النص: '+(prayer.sourceLabel||'موقع الأنبا تكلا هيمانوت');
+   const credit=prayer.source?`<a href="${esc(prayer.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceLabel)}</a>`:esc(sourceLabel);
+   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div><div class="read ag-extra-reader">${body}</div><div class="credit">${credit}</div>`;window.scrollTo(0,0);return
+  }
   const h=HRS[+p[1]];if(!h){location.hash='#/agpeya';return}
   if(!AG)AG=await (await fetch('39-agpeya.json')).json();
   const secs=AG[h[2]];
@@ -741,7 +756,7 @@ function fs(d){const v=Math.max(18,Math.min(40,(+localStorage.fs||24)+d));localS
 document.documentElement.style.setProperty('--fs',(localStorage.fs||24)+'px');
 let N=-1,PH=null;
 const nz=h=>(h&&h!=='#')?h:'#/';
-function par(h){const p=nz(h).replace(/^#/,'').split('/').filter(Boolean);if(!p.length)return null;if(p[0]==='lit'&&p.length>1)return '#/lit';if(p[0]==='agpeya'&&p.length>1)return '#/agpeya';if(p[0]==='occ'&&p.length>1)return p.length>2?'#/occ/'+p[1]:'#/occ';if(p[0]==='book'){if(p.length>2)return '#/book/'+p[1];return '#/bible/'+(idx&&idx[+p[1]]?idx[+p[1]].t:(+p[1]<39?'OT':'NT'))}return '#/'}
+function par(h){const p=nz(h).replace(/^#/,'').split('/').filter(Boolean);if(!p.length)return null;if(p[0]==='lit'&&p.length>1)return '#/lit';if(p[0]==='agpeya'&&p.length>1)return p[1]==='prayer'?'#/agpeya/prayers':'#/agpeya';if(p[0]==='occ'&&p.length>1)return p.length>2?'#/occ/'+p[1]:'#/occ';if(p[0]==='book'){if(p.length>2)return '#/book/'+p[1];return '#/bible/'+(idx&&idx[+p[1]]?idx[+p[1]].t:(+p[1]<39?'OT':'NT'))}return '#/'}
 function hfix(){const st=history.state;let back=false;if(st&&typeof st.n==='number'){back=st.n<N;N=st.n}else{N++;history.replaceState({n:N},'')}
  const cur=nz(location.hash);if(back&&PH&&PH!=='#/'&&!cur.startsWith('#/bible/search')&&cur!==par(PH)&&!litGroup(litRouteRite(cur)))history.replaceState({n:N},'',par(PH));PH=nz(location.hash)}
 function gb(){const n=history.state&&history.state.n;if(n>0){history.back();return false}return true}
@@ -784,7 +799,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v204';
+const APPV='v205';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});

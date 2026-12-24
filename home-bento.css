@@ -20,3 +20,12 @@ html[data-th=dark] body:has(.pm-home){background:#15292f}html[data-th=dark] .pm-
 .pm-third .pm-tile-label{width:49%;left:6%;font-size:clamp(10px,3.35vw,14px)}
 .pm-ghost .pm-tile-label{font-size:10px}
 .pm-tile:is([data-key=agpeya],[data-key=lit]) .pm-tile-label{width:50%}
+
+html #app .pm-home .pm-prayers {
+  background:radial-gradient(circle at 55% 15%,#b77671,transparent 65%),linear-gradient(145deg,#8a575d,#472940 82%);
+  color:#fff2d9;
+  border-color:#9f6574;
+}
+.pm-prayers img{display:block;width:min(79px,90%);height:71px;object-fit:contain}
+.pm-reads.pm-prayers strong{font-size:16px;line-height:1.2;margin-top:6px}
+.pm-reads.pm-prayers small{font-size:10px;line-height:1.3}
