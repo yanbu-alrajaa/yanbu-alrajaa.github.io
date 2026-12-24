@@ -500,6 +500,8 @@ html[data-th=resurrection] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#f3edf4;b
 #app .ag-prayer-confession{--pg-paper:#f4e6f1;--pg-base:#dfcadd;--pg-edge:#d2b8ce;--pg-ink:#573651;--pg-icon:#67445f;--pg-fill:#987191;--pg-shine:#fff1da}
 #app .ag-prayer-meals{--pg-paper:#fae8da;--pg-base:#eccdbc;--pg-edge:#e3beab;--pg-ink:#653927;--pg-icon:#874a34;--pg-fill:#c98263;--pg-shine:#fff2da}
 #app .ag-prayer-guidance{--pg-paper:#e5edf6;--pg-base:#ccdbe9;--pg-edge:#bbd0e0;--pg-ink:#324f63;--pg-icon:#44637d;--pg-fill:#6f9fb6;--pg-shine:#fff1d2}
+#app .ag-prayer-life-partner{--pg-paper:#f8e5e6;--pg-base:#e8c4c8;--pg-edge:#ddb1b8;--pg-ink:#633d4c;--pg-icon:#835065;--pg-fill:#ad6c81;--pg-shine:#fff1dd}
+#app .ag-prayer-switch button:not(:has(span)){align-content:center}
 #app .ag-prayer-arrow-prayers{--pg-paper:#f4eed8;--pg-base:#dfd5b0;--pg-edge:#d2c699;--pg-ink:#51451d;--pg-icon:#695923;--pg-fill:#a98d43;--pg-shine:#fffaeb}
 #app .ag-prayer-bullets{padding-inline-start:1em;margin:0;padding-block-end:12px;line-height:1.85}
 #app .ag-prayer-bullets li{margin-block-end:.38em;padding-inline-start:.15em}
