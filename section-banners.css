@@ -113,3 +113,21 @@ html[data-th=dark] #app #qzh .qz2 .pop{background:#081912f2}
 html[data-th=dark] #app #qzh :is(.qz2 .lv,.pz .win button,.mm .win button){color:#13251b}
 html[data-th=dark] #app .yb-fusion[data-art='banner-games.svg']{--yb-ray-base:radial-gradient(ellipse 80% 100% at 98% 0%,#b7ce9e42,transparent 70%),linear-gradient(112deg,#254b3a,#0d2119)}
 html[data-th=dark] #app .yb-fusion[data-art='banner-games.svg'] .yb-image{background:linear-gradient(90deg,#0b2319c9,#0e251b8a,#1a3d2de0),var(--yb-photo) center center/cover no-repeat}
+
+/* Right-side jump list for the readings on the selected day. */
+body > .dr .rd-drawer{direction:rtl;padding:calc(20px + env(safe-area-inset-top)) 16px 24px;background:var(--cream);color:var(--ink)}
+.rd-drawer-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body > .dr .rd-drawer h4{margin:0;color:var(--ink);font-size:20px}
+.rd-drawer > p{margin:4px 0 16px;color:var(--soft);font-size:13px}
+.rd-drawer button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.rd-drawer .rd-drawer-close{width:44px;height:44px;border-radius:11px;font-size:25px}
+.rd-drawer-links{display:grid;gap:8px}
+.rd-drawer-links button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:8px 12px;border-radius:12px;text-align:start;font-weight:750}
+.rd-drawer-links button b{color:var(--ink);font-size:23px}
+.rd-drawer-links button small{font-size:12px;color:var(--soft);font-weight:400}
+.rd-drawer-links button:disabled{cursor:default;color:var(--soft)}
+.rd-drawer button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* The open drawer owns vertical scroll, including at its ends. */
+html.yr-drawer-open,html.yr-drawer-open body{overflow:hidden;overscroll-behavior:none}
+body > .dr.on .dsc{overscroll-behavior-y:contain}
