@@ -56,3 +56,44 @@ body > .app-nav a svg{color:var(--yb-icon-teal)}
 html:is([data-th=dark],[data-th=passion]) body > .app-nav a:not(.on) svg{color:#8ac7bd}
 #app .basil-tools.kh-tools .kh-note-plus:not([aria-pressed=true]){background:var(--yb-icon-medallion);color:#f5d98b}
 #app .bp-bible-tabs a.on{background:var(--yb-icon-medallion);color:#f5d98b}
+
+/* Dark mode only: keep body text, controls, and active states readable. */
+html[data-th=dark] #app .pm-greet{color:#f6eee0}
+html[data-th=dark] body:has(#app .pm-home) > nav.app-nav a.on svg{color:#ffdfa0}
+html[data-th=dark] #app .stg :is(.ntm label,.abt),
+html[data-th=dark] #app .gl h3{color:#a8cfe9!important}
+html[data-th=dark] #app .stg :is(.seg,.fl) button.on{background:#294c65}
+html[data-th=dark] #app .stg .th button[data-v=light] i{color:#815e1f}
+html[data-th=dark] #app .syn .sc i{color:#bfb49d}
+html[data-th=dark] #app .gc.soon{background:#242e30;color:#e1dbcb}
+html[data-th=dark] #app .gc.soon :is(b,span){color:#ded5bd}
+html[data-th=dark] #app .gc.soon i{color:#f3cf6b}
+html[data-th=dark] #app .vod-day-card{background:#204453!important}
+html[data-th=dark] #app .vod-day-card > div:not(:nth-child(2)){color:#f5d98b!important}
+
+/* Warm, dark evergreen paper across the dark theme. */
+html[data-th=dark]{--cream:#081912;--card:#11271e;--line:#476357;--soft:#c0bda5;--bg:var(--cream)}
+html[data-th=dark] body:has(#app .pm-home),html[data-th=dark] body:has(#app > .pas-shell){background:var(--cream)}
+html[data-th=dark] body:has(#app .pm-home) > nav.app-nav{background:#142d23}
+html[data-th=dark] #app .pm-greet{background:#173127}
+html[data-th=dark] #app .pm-reads{background:#173127;border-color:var(--line)}
+html[data-th=dark] #app:has(.basil-sticky){--lr-paper:var(--cream);--lr-card:var(--card);--lr-line:var(--line)}
+html[data-th=dark] #app .pas-shell{--pas-bg:var(--cream);--pas-tile:var(--card);--pas-border:var(--line)}
+html[data-th=dark] #app .ai h3{color:#a8cfe9}
+html[data-th=dark] #app .stg #vsh{color:#c3e0ee!important}
+html:is([data-th=dark],[data-th=passion]) #app .bp-modes a:not(.on){color:var(--ink)}
+
+/* Keep the two liturgical appearances separate from the general dark mode. */
+html[data-th=passion]{--cream:#000;--card:#171416;--line:#55434a;--bg:var(--cream)}
+html[data-th=passion] body:has(#app .pm-home),html[data-th=passion] body:has(#app > .pas-shell){background:var(--cream)}
+html[data-th=passion] body:has(#app .pm-home) > nav.app-nav{background:#171416;--nav-ink:#f4e9d9;--nav-active:#f4deaa}
+html[data-th=passion] #app .pm-home{color:#f0e2e0}
+html[data-th=passion] #app .pm-header h1,html[data-th=passion] #app .pm-iconlink{color:#f0e2e0}
+html[data-th=passion] #app .pm-greet,html[data-th=passion] #app .pm-reads{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-th=passion] body:has(#app .pm-home) > nav.app-nav a.on svg{color:#ffdfa0}
+html[data-th=passion] #app:has(.basil-sticky){--lr-paper:var(--cream);--lr-card:var(--card)}
+html[data-th=passion] #app .pas-shell{--pas-bg:var(--cream);--pas-tile:var(--card);--pas-border:var(--line)}
+html[data-th=resurrection]{--cream:#fffcf3;--bg:var(--cream);background:var(--cream)}
+html[data-th=resurrection] body,html[data-th=resurrection] body:has(#app .pm-home),html[data-th=resurrection] body:has(#app > .pas-shell){background:var(--cream)}
+html[data-th=resurrection] #app:has(.basil-sticky){--lr-paper:var(--cream)}
+html[data-th=resurrection] #app .pas-shell{--pas-bg:var(--cream)}
