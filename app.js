@@ -585,7 +585,17 @@ let AG=null;
 let AG_EXTRA=null;
 const agExtraLoad=async()=>AG_EXTRA??=(await (await fetch('agpeya-extra-prayers.json')).json());
 const agExtraEntry=()=>`<div class="ag-extra-entry"><a href="#/agpeya/prayers" class="t"><span class="c" aria-hidden="true">${svg('book',25)}</span><b>صلوات</b><span class="ag-extra-arrow" aria-hidden="true">‹</span></a></div>`;
-const agExtraMenu=prayers=>`<section class="ag-extra" aria-label="الصلوات"><div class="books ag list">${prayers.map(({key,title,icon})=>`<a class="t" href="#/agpeya/prayer/${encodeURIComponent(key)}"><div class="c" aria-hidden="true">${svg(icon,26)}</div><b>${esc(title)}</b><span class="ag-extra-arrow" aria-hidden="true">‹</span></a>`).join('')}</div></section>`;
+const AG_PRAYER_GRID_ART={
+ communion:'<path d="M11 7h26c0 11-5 17-13 17S11 18 11 7Z" fill="var(--pg-fill)"/><path d="M24 24v11m-9 5h18m-15-5h12M12 11h24" fill="none"/><path d="M24 11v9m-4-5h8" stroke="var(--pg-shine)"/>',
+ confession:'<path d="M8 12q0-4 4-4h24q4 0 4 4v17q0 4-4 4H23l-9 7v-7h-2q-4 0-4-4Z" fill="var(--pg-fill)"/><path d="M24 13v14m-6-9h12" stroke="var(--pg-shine)"/>',
+ meals:'<path d="M6 25h36c-2 9-8 15-18 15S8 34 6 25Z" fill="var(--pg-fill)"/><path d="M14 41h20M14 22c0-6 4-8 4-12m6 12c0-7 4-8 4-15m6 15c0-6 4-8 4-12" fill="none"/><path d="M12 29h24" stroke="var(--pg-shine)"/>',
+ guidance:'<path d="M24 5l4 12 12 7-12 4-4 15-4-15-12-4 12-7Z" fill="var(--pg-fill)"/><path d="M24 15v16m-7-8h14" stroke="var(--pg-shine)"/><path d="M36 10v6m-3-3h6M12 33v6m-3-3h6" fill="none"/>',
+ studying:'<path d="M24 13c-6-5-13-7-20-4v27c7-2 14-1 20 4 6-5 13-6 20-4V9c-7-3-14-1-20 4Z" fill="var(--pg-fill)"/><path d="M24 13v27m-14-22c3 0 6 1 9 3m-9 4c3 0 6 1 9 3m10-7c3-2 6-3 9-3m-9 10c3-2 6-3 9-3" fill="none" stroke="var(--pg-shine)"/>',
+};
+const agExtraMenu=prayers=>`<section class="ag-extra" aria-label="الصلوات"><div class="ag-prayer-grid">${prayers.map(({key,title})=>{
+ const kind=key.replace(/^(before|after)-/,'');
+ return `<a class="ag-prayer-card ag-prayer-${kind}" href="#/agpeya/prayer/${encodeURIComponent(key)}"><span class="ag-prayer-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${AG_PRAYER_GRID_ART[kind]||AG_PRAYER_GRID_ART.studying}</svg></span><b>${esc(title)}</b></a>`;
+ }).join('')}</div></section>`;
 // Preserve the Agpeya's existing psalm numbering, rather than using a different Psalter.
 const AG_PSALM_ORDINALS={الأول:1,الحادي:1,الثاني:2,الثالث:3,الرابع:4,الخامس:5,السادس:6,السابع:7,الثامن:8,التاسع:9,العاشر:10,عشر:10,العشرون:20,الثلاثون:30,الأربعون:40,الخمسون:50,الستون:60,الثمانون:80,التسعون:90,المائة:100};
 function agpeyaPartLabel(section){
@@ -731,9 +741,8 @@ async function route(renderId){
    if(p[1]==='prayers'){$.innerHTML=banner('صلوات','#/agpeya','',IM.a,'الأجبية')+agExtraMenu(prayers);window.scrollTo(0,0);return}
    const prayer=prayers.find(x=>x.key===p[2]);if(!prayer){location.replace('#/agpeya/prayers');return}
    const body=prayer.text.split(/\n\n+/).map(x=>`<p>${esc(x)}</p>`).join('');
-   const sourceLabel='مصدر النص: '+(prayer.sourceLabel||'موقع الأنبا تكلا هيمانوت');
-   const credit=prayer.source?`<a href="${esc(prayer.source)}" target="_blank" rel="noopener noreferrer">${esc(sourceLabel)}</a>`:esc(sourceLabel);
-   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div><div class="read ag-extra-reader">${body}</div><div class="credit">${credit}</div>`;window.scrollTo(0,0);return
+   const credit=prayer.sourceLabel?`<div class="credit">مصدر النص: ${esc(prayer.sourceLabel)}</div>`:'';
+   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div><div class="read ag-extra-reader">${body}</div>${credit}`;window.scrollTo(0,0);return
   }
   const h=HRS[+p[1]];if(!h){location.hash='#/agpeya';return}
   if(!AG)AG=await (await fetch('39-agpeya.json')).json();
@@ -799,7 +808,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v205';
+const APPV='v206';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
