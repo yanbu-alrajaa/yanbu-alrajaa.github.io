@@ -335,3 +335,16 @@ html #app .yr-section-rail .yr-section-strip .bp-modes a:not([aria-current]),
 html #app .basil-sticky .lit-rite-toolbar .basil-tools button,
 #app .lit-rite-toolbar .basil-tabs .sw button{background:none;color:#fff0cc;border:0;box-shadow:none}
 #app .basil-sticky .lit-rite-toolbar .basil-tools.kh-tools .kh-note-plus[aria-pressed]{background:none;border:0;box-shadow:none;color:#fff0cc;font-size:12px}
+
+/* Keep each Agpeya Psalm number and opening in the same tappable drawer row. */
+body > .dr .dsc a .ag-psalm-row{display:flex;align-items:center;gap:calc(8px / var(--z,1));direction:rtl;white-space:nowrap;font:650 calc(clamp(15px,4.4vw,18px) / var(--z,1))/1.45 PeterCairo,"Noto Sans Arabic",sans-serif}
+body > .dr .dsc a .ag-psalm-number{flex:0 0 calc(32px / var(--z,1));border-radius:7px;background:#a0844430;text-align:center;font-variant-numeric:tabular-nums}
+body > .dr .dsc a .ag-psalm-opening{min-width:0}
+
+/* Give drawer openers a visible square without shrinking their tap targets. */
+#app .yr-sidebar-opener{isolation:isolate}
+#app .yr-sidebar-opener::before{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;transform:translate(-50%,-50%);z-index:-1;box-sizing:border-box;border:1px solid currentColor;background:#0e2b2be8;border-radius:4px;box-shadow:inset 0 1px 0 #fff2,0 2px 4px #0008;pointer-events:none}
+#app .lit-reader-nav .yr-sidebar-opener{position:relative}
+#app .yr-sidebar-opener:active::before{background:#294139;box-shadow:inset 0 1px 3px #0006}
+#app .yr-sidebar-opener:focus-visible{outline:2px solid #edc979;outline-offset:-3px}
+#app .yb-fusion .yr-sidebar-opener::after{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
