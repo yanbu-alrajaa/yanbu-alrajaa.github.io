@@ -97,3 +97,19 @@ html[data-th=resurrection]{--cream:#fffcf3;--bg:var(--cream);background:var(--cr
 html[data-th=resurrection] body,html[data-th=resurrection] body:has(#app .pm-home),html[data-th=resurrection] body:has(#app > .pas-shell){background:var(--cream)}
 html[data-th=resurrection] #app:has(.basil-sticky){--lr-paper:var(--cream)}
 html[data-th=resurrection] #app .pas-shell{--pas-bg:var(--cream)}
+
+/* Games load their own styles; tint the game surfaces only in dark mode. */
+html[data-th=dark] #app #qzh{--game-panel:#173127;--game-rim:#698b75;--game-gold:#f5d98b;--game-text:#f6eee0;--game-quiet:#cbd6c8;--game-deep:#081912;--game-raised:linear-gradient(160deg,#254b3a,#11271e)}
+html[data-th=dark] #app #qzh :is(.gl h3,.pz,.mm){color:var(--game-text)!important}
+html[data-th=dark] #app #qzh :is(.gl .gc:not(.soon),.pz .lvs button,.pz .win,.mm .nd:not(.lk),.mm .lb:not(.lk),.mm .cd .f,.mm .win){background:var(--game-raised);border-color:var(--game-rim)}
+html[data-th=dark] #app #qzh .gl .gc.soon{background:#17231e;border-color:#465a50}
+html[data-th=dark] #app #qzh :is(.gl .bk,.pz .bn,.mm .bn,.pz .th){background:var(--game-panel);color:var(--game-text);border-color:var(--game-rim)}
+html[data-th=dark] #app #qzh :is(.pz .th b,.pz .mv,.mm .mv,.mm .nt){color:var(--game-quiet)}
+html[data-th=dark] #app #qzh :is(.pz .msg,.mm .mn .st){color:var(--game-gold)}
+html[data-th=dark] #app #qzh :is(.pz .bd,.mm .bd){background:var(--game-deep);border-color:var(--game-rim)}
+html[data-th=dark] #app #qzh .qz2{background:radial-gradient(ellipse at 50% 20%,#254b3a,#11271e 57%,var(--game-deep));color:var(--game-text)}
+html[data-th=dark] #app #qzh .qz2 :is(.hx:not(.sel):not(.ok):not(.no):not(.soft)>span,.ll,.mu,.lad i:not(.cu):not(.dn),div.em){background:var(--game-raised)}
+html[data-th=dark] #app #qzh .qz2 .pop{background:#081912f2}
+html[data-th=dark] #app #qzh :is(.qz2 .lv,.pz .win button,.mm .win button){color:#13251b}
+html[data-th=dark] #app .yb-fusion[data-art='banner-games.svg']{--yb-ray-base:radial-gradient(ellipse 80% 100% at 98% 0%,#b7ce9e42,transparent 70%),linear-gradient(112deg,#254b3a,#0d2119)}
+html[data-th=dark] #app .yb-fusion[data-art='banner-games.svg'] .yb-image{background:linear-gradient(90deg,#0b2319c9,#0e251b8a,#1a3d2de0),var(--yb-photo) center center/cover no-repeat}
