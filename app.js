@@ -572,8 +572,10 @@ function agpeyaPartLabel(section){
  if(!ordinal)return esc(section.t||(section.c.split(/\s+/).slice(0,4).join(' ')+'…'));
  const values=ordinal.replace(/ى/g,'ي').split(/\s+/u).map(word=>AG_PSALM_ORDINALS[word.replace(/^و/u,'')]);
  if(values.some(n=>!Number.isInteger(n)))return esc(title);
- const number=ar(values.reduce((sum,n)=>sum+n,0));
- const opening=words.filter(word=>/\p{L}/u.test(word)).slice(0,3).join(' ').replace(/\p{P}+$/u,'');
+ const psalm=values.reduce((sum,n)=>sum+n,0);
+ if(psalm===50)return 'المزمور الخمسين';
+ const number=ar(psalm);
+ const opening=words.filter(word=>/\p{L}/u.test(word)).slice(0,2).join(' ').replace(/\p{P}+$/u,'');
  return `<span class="ag-psalm-row" aria-label="${esc(title+'، '+opening).replace(/"/g,'&quot;')}"><bdi class="ag-psalm-number">${number}</bdi><span class="ag-psalm-opening">${esc(opening)}…</span></span>`;
 }
 const ACREDIT='<div class="credit">نصوص الأجبية: النص التقليدي للكنيسة القبطية الأرثوذكسية.</div>';
@@ -763,7 +765,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v195';
+const APPV='v196';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
