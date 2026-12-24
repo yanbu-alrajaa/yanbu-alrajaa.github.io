@@ -128,10 +128,9 @@ function khMakeBubble(item){
 function khReveal(item){requestAnimationFrame(()=>{const el=document.getElementById(item.id+'-note');if(!el)return;const end=document.querySelector('.app-nav')?.getBoundingClientRect().top||innerHeight;const top=$.querySelector('.basil-sticky')?.getBoundingClientRect().bottom||0;const r=el.getBoundingClientRect();if(r.bottom>end-12)scrollBy(0,Math.min(r.bottom-end+12,Math.max(0,r.top-top-13)));});}
 function khNotify(text){const t=$.querySelector('.kh-toast');if(!t)return;clearTimeout(khToastTimer);t.textContent=text;t.hidden=false;khToastTimer=setTimeout(()=>t.hidden=true,2700);}
 function khSelect(mode=''){
- if(khMode==='copy'&&mode!=='copy')window.getSelection()?.removeAllRanges();
- khMode=mode;khHeld=null;$.classList.toggle('kh-selecting',mode==='note'||mode==='marker');$.classList.toggle('kh-copying',mode==='copy');
+ khMode=mode;khHeld=null;$.classList.toggle('kh-selecting',mode==='note'||mode==='marker');
  const b=$.querySelector('.kh-note-plus');if(!b)return;b.innerHTML=mode==='note'?'+':KH_PEN;b.setAttribute('aria-pressed',String(mode==='note'));
- const tip=$.querySelector('.kh-hint');tip.hidden=!mode;tip.querySelector('span').textContent={note:'اضغط على المقطع اللي عايز تضيف له ملاحظة',marker:'اضغط على المقطع اللي عايز تحط عنده ماركر',copy:'اضغط مطوّل لتحديد النص ونسخه. اضغط «إلغاء» لما تخلص.'}[mode]||'';
+ const tip=$.querySelector('.kh-hint');tip.hidden=!mode;tip.querySelector('span').textContent={note:'اضغط على المقطع اللي عايز تضيف له ملاحظة',marker:'اضغط على المقطع اللي عايز تحط عنده ماركر'}[mode]||'';
  khPaint();
 }
 const khPrivacy=()=>`<p class="kh-privacy">${KH_LOCK}<span>ملاحظاتك وعلاماتك على الجهاز ده بس، من غير حساب.</span></p>`;
@@ -199,7 +198,7 @@ function khFinishJump(){
 }
 function khPick(e){
  const line=e.target.closest('.basil-ar'),item=line&&khByLine.get(line);
- if(!item||khMode==='copy'||!window.getSelection()?.isCollapsed)return;
+ if(!item||!window.getSelection()?.isCollapsed)return;
  if(performance.now()<khSuppress&&e.detail){e.preventDefault();return;}
  if(khMode==='marker'){
   if(!khUpdate(item,{marker:true})){khNotify('مش قادرين نحفظ الماركر.');return;}
@@ -220,7 +219,7 @@ function khToggleGold(item,sentence){
 function khGestures(root){
  root.addEventListener('pointerdown',e=>{
   if(khHeld){khHeld=null;return;}
-  if(khMode==='copy'||!e.isPrimary||e.button!==0||!window.getSelection()?.isCollapsed)return;
+  if(!e.isPrimary||e.button!==0||!window.getSelection()?.isCollapsed)return;
   const target=e.target.closest('.kh-sentence');if(!target)return;
   const item=khByLine.get(target.closest('.basil-ar'));if(!item)return;
   khHeld={id:e.pointerId,x:e.clientX,y:e.clientY,sc:scrollY,at:performance.now(),mode:khMode,item,n:+target.dataset.khSentence};
@@ -232,7 +231,7 @@ function khGestures(root){
   if(khMode!==h.mode||!h.item.line.isConnected||!window.getSelection()?.isCollapsed||Math.abs(scrollY-h.sc)>4||performance.now()-h.at<510||Math.hypot(e.clientX-h.x,e.clientY-h.y)>10)return;
   khSuppress=performance.now()+650;if(!khMode)khToggleGold(h.item,h.n);
  });
- root.addEventListener('contextmenu',e=>{if(khMode!=='copy'&&e.target.closest('.basil-ar[data-kh-ready]'))e.preventDefault();});
+ root.addEventListener('contextmenu',e=>{if(e.target.closest('.basil-ar[data-kh-ready]'))e.preventDefault();});
  root.addEventListener('click',khPick);
  root.addEventListener('keydown',e=>{
   const line=e.target.closest('.basil-ar');if(!line||e.target!==line)return;
@@ -255,8 +254,8 @@ function khRoute(rite){
  $.insertAdjacentHTML('beforeend','<div class="kh-toast" role="status" hidden></div>');
  tools.querySelector('.kh-note-plus').onclick=()=>khSelect(khMode==='note'?'':'note');$.querySelector('.kh-hint button').onclick=()=>khSelect();
  const title=DP.querySelector('h4');if(title){
-  title.insertAdjacentHTML('afterend',`<div class="kh-sections"><button type="button" class="kh-private">${KH_BOOK} خولاجيي الخاص</button><button type="button" class="kh-copy">تحديد النص للنسخ</button></div>`);
-  DP.querySelector('.kh-private').onclick=()=>khList();DP.querySelector('.kh-copy').onclick=()=>{cd();khSelect('copy');};
+  title.insertAdjacentHTML('afterend',`<div class="kh-sections"><button type="button" class="kh-private">${KH_BOOK} خولاجيي الخاص</button></div>`);
+  DP.querySelector('.kh-private').onclick=()=>khList();
  }
  khBuildIndex();khGestures(khRoot);khPaint();khFinishJump();
  khObserver=new MutationObserver(rows=>{if(rows.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches('.basil-ar')||n.querySelector('.basil-ar'))))){khBuildIndex();khPaint();}});

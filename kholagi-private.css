@@ -27,8 +27,7 @@ html[data-big] #app .basil-tools.kh-tools,#app .basil-tools.kh-tools{grid-templa
 .kh-sections{position:sticky;top:0;z-index:2;display:grid;gap:5px;margin-block:6px 10px;padding:5px;background:var(--kh-paper);border-radius:10px}
 .kh-sections button{width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
 .kh-sections .kh-private{background:var(--kh-navy);color:#fff3ca;border-color:var(--kh-gold)}
-#app:not(.kh-copying) .basil-ar[data-kh-ready]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#app.kh-copying .basil-ar[data-kh-ready]{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+#app .basil-ar[data-kh-ready]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .basil-draft .kh-sentence.kh-gold{background:var(--kh-sentence);color:inherit;border-radius:.14em}
 .basil-draft .basil-ar[data-kh-legacy]{box-shadow:inset -3px 0 var(--kh-legacy);background:color-mix(in srgb,var(--kh-legacy) 18%,transparent);border-radius:6px;padding-inline:7px}
 .basil-draft .basil-ar[data-kh-note]{position:relative;padding-inline:7px 17px;cursor:pointer}
