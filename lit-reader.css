@@ -75,3 +75,19 @@ html[data-big] #app .basil-tools button:not(.lit-size){font-size:.7rem}
 html:is([data-th=dark],[data-th=passion]) #app .basil-draft .basil-speaker-deacon{background:#2c4260;color:#e3edff}
 html:is([data-th=dark],[data-th=passion]) #app .basil-draft .basil-speaker-priest{background:#563040;color:#ffe1e9}
 html:is([data-th=dark],[data-th=passion]) #app .basil-draft .basil-speaker-people{background:#284837;color:#e0f6e1}
+
+/* Shared banner for the three liturgies and the morning/evening incense readers. */
+#app .basil-top{background:radial-gradient(ellipse 73% 115% at 98% 0%,#93a87d63,#4d8e7541 32%,transparent 69%),linear-gradient(112deg,#275654,#113c42 47%,#0c2d34);border-bottom:1px solid #ba9b64;font-family:PeterCairo,var(--lr-font)}
+#app .basil-top::before,#app .basil-top::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+#app .basil-top::before{background:linear-gradient(90deg,#0b292ed9 0%,#0c2b30b7 27%,#0c282da1 50%,#103139d0 74%,#113b42e0 100%),url(3-banner-liturgy-0956fca7.jpg) center center/cover no-repeat}
+#app .basil-top::after{background:conic-gradient(from 160deg at 87% -14%,transparent 0deg,#cddcad1f 13deg,transparent 25deg,transparent 32deg,#cddcad23 43deg,transparent 51deg,transparent 60deg,#cddcad20 70deg,transparent 81deg);-webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 69%);mask-image:linear-gradient(90deg,transparent 38%,#000 69%)}
+#app .basil-top .lit-heading h1{color:#fff2da;font-family:PeterCairo,var(--lr-font);text-shadow:0 2px 5px #061f26}
+#app .basil-top .lit-censer{opacity:.84}
+#app .basil-top .lit-heading{text-align:center}
+/* Only the five entry cards on the Liturgy index; leave the fixed nav and reader tools alone. */
+#app .lit-entry-cards .t .c{color:#f5d98b;background:radial-gradient(ellipse at 35% 20%,#2c6265,#1a4149 59%,#17323f);border:1.5px solid #b78d48;border-radius:50%;box-shadow:inset 0 0 0 3px #ece0b12c;flex:0 0 auto}
+#app .lit-entry-cards:not(.list) .t .c{width:min(66px,100%);height:auto;aspect-ratio:1}
+#app .lit-entry-cards:not(.list) .t .c svg{width:33px;height:33px}
+#app .lit-entry-cards .t .c svg,#app .lit-entry-cards .t .c svg :is(path,circle){stroke:currentColor!important;fill:none!important;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-height:630px){#app .basil-top .lit-heading h1{margin-inline:52px}}
