@@ -48,3 +48,8 @@ html:is([data-th=dark],[data-th=passion]) .kh-dots button[aria-pressed=true]::af
 .kh-list{margin-block-start:10px}.kh-group>h3,.kh-item>h4{font:750 15px/1.3 system-ui;margin:7px 0 5px}.kh-group>h3,.kh-orphan,.kh-kind{color:var(--kh-muted)}
 .kh-item-actions{flex-wrap:wrap}.kh-toast{position:fixed;z-index:31;inset:auto 12px calc(77px + env(safe-area-inset-bottom));margin-inline:auto;max-width:min(92vw,30rem);padding:8px 11px;border:1px solid var(--kh-gold);border-radius:13px;background:var(--kh-navy);color:#fff3ca;text-align:center;font:650 14px/1.4 system-ui;pointer-events:none}
 @media(max-width:355px){.kh-bubble{padding-inline:7px}.kh-bubble-head{gap:2px}.kh-bubble .kh-bubble-close{padding-inline:0}}
+
+.kh-actions:has(.kh-note-remove)>button{font-size:15px;padding-inline:9px;white-space:nowrap}
+.kh-actions .kh-note-remove{flex:0 0 auto;color:#8b302f!important;border-color:#c3928e}
+html:is([data-th=dark],[data-th=passion]) .kh-actions .kh-note-remove{color:#ffb1ad!important;border-color:#ab6a69}
+@media(max-width:355px){.kh-actions:has(.kh-note-remove){flex-wrap:wrap}.kh-actions .kh-note-remove{flex:1 0 100%}}

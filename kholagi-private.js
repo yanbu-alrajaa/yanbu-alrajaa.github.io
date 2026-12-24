@@ -139,11 +139,17 @@ function khClose(){if(khDialog?.open)khDialog.close();}
 function khSheet(title,sub,body){if(!khDialog){khDialog=document.createElement('dialog');khDialog.className='kh-sheet';khDialog.dir='rtl';khDialog.setAttribute('aria-labelledby','kh-sheet-title');document.body.append(khDialog);khDialog.addEventListener('close',()=>{document.documentElement.classList.remove('kh-open');if(khFocus?.isConnected)khFocus.focus({preventScroll:true});});khDialog.onclick=e=>{if(e.target===khDialog){const r=khDialog.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)khClose();}};}if(!khDialog.open)khFocus=document.activeElement;khDialog.innerHTML=`<div class="kh-grip" aria-hidden="true"></div><header class="kh-head"><div><h2 id="kh-sheet-title">${title}</h2><p>${sub}</p></div><button type="button" class="kh-close" aria-label="إغلاق" autofocus>×</button></header>${body}`;khDialog.querySelector('.kh-close').onclick=khClose;if(!khDialog.open){document.documentElement.classList.add('kh-open');khDialog.showModal();}return khDialog;}
 function khEditor(item,back=null){
  const state=khRead(),row=state.entries[item.id]||(item.orphan?khReadKey(KH_KEY)[item.id]:null)||{},old=!!row.note;
- const d=khSheet(old?'عدّل الملاحظة':'ملاحظة جديدة',esc(KH_NAMES[item.rite]+' · '+item.part),`<blockquote class="kh-quote">${esc(item.quote)}</blockquote><label class="kh-note-label" for="kh-note">ملاحظتك</label><textarea id="kh-note" dir="auto" rows="3" maxlength="1500" placeholder="اكتب ملاحظتك هنا…"></textarea><div class="kh-actions"><button type="button" class="kh-primary kh-save">${old?'احفظ التعديل':'احفظ الملاحظة'}</button><button type="button" class="kh-cancel">إلغاء</button></div><p class="kh-message" role="status" hidden></p>${khPrivacy()}`);
+ const d=khSheet(old?'عدّل الملاحظة':'ملاحظة جديدة',esc(KH_NAMES[item.rite]+' · '+item.part),`<blockquote class="kh-quote">${esc(item.quote)}</blockquote><label class="kh-note-label" for="kh-note">ملاحظتك</label><textarea id="kh-note" dir="auto" rows="3" maxlength="1500" placeholder="اكتب ملاحظتك هنا…"></textarea><div class="kh-actions"><button type="button" class="kh-primary kh-save">${old?'احفظ التعديل':'احفظ الملاحظة'}</button><button type="button" class="kh-cancel">إلغاء</button>${old?'<button type="button" class="kh-delete kh-note-remove">حذف الملاحظة</button>':''}</div><p class="kh-message" role="status" hidden></p>${khPrivacy()}`);
  const field=d.querySelector('textarea');field.value=row.note||'';
  const stop=()=>back?khList('notes',back.query,back.allowAdd):khClose();
  const err=text=>{const n=d.querySelector('.kh-message');n.textContent=text;n.hidden=false;};
  d.querySelector('.kh-cancel').onclick=stop;
+ const remove=d.querySelector('.kh-note-remove');
+ if(remove)remove.onclick=()=>{
+  if(remove.dataset.confirm!=='1'){remove.dataset.confirm='1';remove.textContent='أكد الحذف';err('هتتحذف الملاحظة بس. أي ماركر أو تظليل هيفضل زي ما هو.');return;}
+  if(!khUpdate(item,{note:'',open:false,noteColor:''})){err('مش قادرين نحذف الملاحظة دلوقتي.');return;}
+  khPaint();stop();if(!back)khNotify('اتحذفت الملاحظة');
+ };
  d.querySelector('.kh-save').onclick=()=>{
   const note=field.value.trim();if(!note){err('اكتب ملاحظة عشان تحفظها.');return;}
   if(!khUpdate(item,{note,open:old?!!row.open:true,noteColor:khUsableColor(row.noteColor)})){err('مش قادرين نحفظ على الجهاز. جرّب تاني.');return;}
