@@ -370,41 +370,42 @@ html:has(#app .yr-sidebar-opener[onclick="od('p')"]){overscroll-behavior-x:none}
 #app .bible-reader-tools ~ .read + .ctl,
 #app .yr-section-rail ~ .read + .ctl{justify-content:flex-end}
 
-/* Light-theme games use the same ivory, gold and warm-ink surfaces as the app. */
-html[data-th=light] #app #qzh{--game-paper:var(--card);--game-panel:#f4ead5;--game-rim:#c6a56b;--game-ink:#463319;--game-muted:#6d5737;--game-deep:#e6d5af;--game-raised:linear-gradient(155deg,#fffdf6,#f5e9ce)}
-html[data-th=light] #app #qzh :is(.gl h3,.pz,.mm,.qz2){color:var(--game-ink)}
-html[data-th=light] #app #qzh :is(.gl .gc:not(.soon),.pz .lvs button,.pz .win,.mm .nd:not(.lk),.mm .lb:not(.lk),.mm .cd .f,.mm .win){background:var(--game-raised);border-color:var(--game-rim);color:var(--game-ink)}
-html[data-th=light] #app #qzh :is(.gl .gc:not(.soon) b,.gl .gc:not(.soon) i,.pz .lvs button b,.mm .cd .f){color:#705126}
-html[data-th=light] #app #qzh .gl .gc:not(.soon) i{background:var(--game-panel);border-color:var(--game-rim)}
-html[data-th=light] #app #qzh :is(.gl .gc:not(.soon) span,.pz .mv,.pz .msg,.mm .mv,.mm .nt,.mm .mn .st,.mm .lb .st){color:var(--game-muted)}
-html[data-th=light] #app #qzh :is(.gl .bk,.pz .bn,.mm .bn,.pz .th,.mm .cd .b){background:var(--game-paper);color:var(--game-ink);border-color:var(--game-rim)}
-html[data-th=light] #app #qzh :is(.pz .th b,.pz .win p,.mm .win p,.mm .lb small){color:var(--game-ink)}
-html[data-th=light] #app #qzh :is(.pz .win button,.mm .win button){background:#efdb9c;border-color:var(--game-rim);color:var(--game-ink)}
-html[data-th=light] #app #qzh :is(.pz .bd,.mm .bd){background:var(--game-deep);border-color:var(--game-rim)}
-html[data-th=light] #app #qzh .mm .nd.now{box-shadow:0 0 0 3px #f5dc94,0 0 14px #80612b3d}
-html[data-th=light] #app #qzh .mm .cd.ok .b{background:#edf7e8;border-color:#52834b}
-html[data-th=light] #app #qzh .qz2{background:var(--game-paper);border:1px solid var(--game-rim);box-shadow:0 3px 12px #5d462717}
-html[data-th=light] #app #qzh .qz2 .pop{background:var(--game-paper)}
-html[data-th=light] #app #qzh .qz2 :is(h2,.em span,.sc,.pop h3,.ll,.mu,.nx.sec,.aud div,.aud div u,.lv,.fb){color:var(--game-ink)}
-html[data-th=light] #app #qzh .qz2 :is(p,.tt,.pop small,.pop .hx em small){color:var(--game-muted)}
-html[data-th=light] #app #qzh .qz2 :is(.ll,.mu,.em,.lad i:not(.cu):not(.dn)){background:var(--game-panel);border-color:var(--game-rim)}
-html[data-th=light] #app #qzh .qz2 .mu svg{stroke:currentColor}
-html[data-th=light] #app #qzh .qz2 .lad i.cu{background:#a27a30;box-shadow:none}
-html[data-th=light] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft){background:var(--game-rim)}
-html[data-th=light] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft)>span{background:var(--game-raised);color:var(--game-ink);text-shadow:none}
-html[data-th=light] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft) b{color:#705126}
-html[data-th=light] #app #qzh .qz2 .qq .hx>span{background:linear-gradient(160deg,#f7ecd1,#f1dfae)}
-html[data-th=light] #app #qzh .qz2 .lv{background:#f2e3b9}
-html[data-th=light] #app #qzh .qz2 :is(.hx.sel,.hx.ok,.hx.no,.hx.soft)>span{text-shadow:none}
-html[data-th=light] #app #qzh .qz2 .hx.ok>span{background:#216039}
-html[data-th=light] #app #qzh .qz2 .hx.no>span{background:#a32f24}
-html[data-th=light] #app #qzh .qz2 .hx.soft>span{background:#f0ca85;color:var(--game-ink)}
-html[data-th=light] #app #qzh .qz2 .hx.soft b{color:var(--game-ink)}
-html[data-th=light] #app #qzh .qz2 .top{flex-wrap:wrap;justify-content:center;gap:8px 12px}
-html[data-th=light] #app #qzh .qz2 .ll{width:auto;min-width:58px;min-height:36px;height:auto;padding:3px 8px;white-space:nowrap}
-html[data-th=light] #app #qzh .qz2 .lad{gap:4px}
-html[data-th=light] #app #qzh .mm .cd .b :is(svg,[stroke='#1c3a63']){stroke:#705126}
-html[data-th=light] #app #qzh .mm .cd .b [fill='#1c3a63']{fill:#705126}
+/* Light and Resurrection games share ivory, muted gold and warm ink. */
+html:is([data-th=light],[data-th=resurrection]) #app #qzh{--game-paper:var(--card);--game-panel:#f4ead5;--game-rim:#c6a56b;--game-ink:#463319;--game-muted:#6d5737;--game-deep:#e6d5af;--game-raised:linear-gradient(155deg,#fffdf6,#f5e9ce)}
+html[data-th=resurrection] #app #qzh{--game-paper:#fffdf6}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.gl h3,.pz,.mm,.qz2){color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.gl .gc:not(.soon),.pz .lvs button,.pz .win,.mm .nd:not(.lk),.mm .lb:not(.lk),.mm .cd .f,.mm .win){background:var(--game-raised);border-color:var(--game-rim);color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.gl .gc:not(.soon) b,.gl .gc:not(.soon) i,.pz .lvs button b,.mm .cd .f){color:#705126}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .gl .gc:not(.soon) i{background:var(--game-panel);border-color:var(--game-rim)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.gl .gc:not(.soon) span,.pz .mv,.pz .msg,.mm .mv,.mm .nt,.mm .mn .st,.mm .lb .st){color:var(--game-muted)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.gl .bk,.pz .bn,.mm .bn,.pz .th,.mm .cd .b){background:var(--game-paper);color:var(--game-ink);border-color:var(--game-rim)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.pz .th b,.pz .win p,.mm .win p,.mm .lb small){color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.pz .win button,.mm .win button){background:#efdb9c;border-color:var(--game-rim);color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh :is(.pz .bd,.mm .bd){background:var(--game-deep);border-color:var(--game-rim)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .mm .nd.now{box-shadow:0 0 0 3px #f5dc94,0 0 14px #80612b3d}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .mm .cd.ok .b{background:#edf7e8;border-color:#52834b}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2{background:var(--game-paper);border:1px solid var(--game-rim);box-shadow:0 3px 12px #5d462717}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .pop{background:var(--game-paper)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 :is(h2,.em span,.sc,.pop h3,.ll,.mu,.nx.sec,.aud div,.aud div u,.lv,.fb){color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 :is(p,.tt,.pop small,.pop .hx em small){color:var(--game-muted)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 :is(.ll,.mu,.em,.lad i:not(.cu):not(.dn)){background:var(--game-panel);border-color:var(--game-rim)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .mu svg{stroke:currentColor}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .lad i.cu{background:#a27a30;box-shadow:none}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft){background:var(--game-rim)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft)>span{background:var(--game-raised);color:var(--game-ink);text-shadow:none}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft) b{color:#705126}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .qq .hx>span{background:linear-gradient(160deg,#f7ecd1,#f1dfae)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .lv{background:#f2e3b9}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 :is(.hx.sel,.hx.ok,.hx.no,.hx.soft)>span{text-shadow:none}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx.ok>span{background:#216039}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx.no>span{background:#a32f24}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx.soft>span{background:#f0ca85;color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .hx.soft b{color:var(--game-ink)}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .top{flex-wrap:wrap;justify-content:center;gap:8px 12px}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .ll{width:auto;min-width:58px;min-height:36px;height:auto;padding:3px 8px;white-space:nowrap}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .qz2 .lad{gap:4px}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .mm .cd .b :is(svg,[stroke='#1c3a63']){stroke:#705126}
+html:is([data-th=light],[data-th=resurrection]) #app #qzh .mm .cd .b [fill='#1c3a63']{fill:#705126}
 #app #qzh .gl .gc[data-g=quiz] .game-icon{background:#dff0e5;border-color:#6a9d81}
 #app #qzh .gl .gc[data-g=puz] .game-icon{background:#fde9d6;border-color:#ca8d56}
 #app #qzh .gl .gc[data-g=mem] .game-icon{background:#eee6fa;border-color:#a38cc3}
@@ -448,3 +449,30 @@ html[data-th=passion] #app #qzh .mm .cd .b [fill='#1c3a63']{fill:#f0d3b0}
 html[data-th=passion] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#21191d;border-color:#614751;color:var(--game-muted)}
 html[data-th=passion] #app #qzh .qz2 :is(.vs span,.vs b){color:var(--game-ink)}
 html[data-th=passion] #app #qzh .qz2 .lad i.dn{background:#9c737a}
+
+/* Resurrection games: cream cards and a distinct accent for each game. */
+html[data-th=resurrection] #app #qzh .gl .gc:not(.soon){--game-accent:#427963;--game-badge:#e8f1e7;position:relative;background:#fffdf7;border:1px solid #e0c98d;border-inline-start:5px solid var(--game-accent);border-radius:13px;box-shadow:0 4px 12px #5f512419}
+html[data-th=resurrection] #app #qzh .gl .gc[data-g=puz]{--game-accent:#ac682f;--game-badge:#f9e8d5}
+html[data-th=resurrection] #app #qzh .gl .gc[data-g=mem]{--game-accent:#87659b;--game-badge:#f0e7f7}
+html[data-th=resurrection] #app #qzh .gl .gc:not(.soon) i{background:var(--game-badge);border-color:var(--game-accent);border-radius:12px}
+html[data-th=resurrection] #app #qzh .qz2{--game-accent:#427963;--game-badge:#e8f1e7;--game-accent-ink:#285b47;--game-paper:#fffdf7;--game-panel:var(--game-badge);--game-raised:var(--game-paper);border-color:#e0c98d;border-inline-start:5px solid var(--game-accent)}
+html[data-th=resurrection] #app #qzh .pz{--game-accent:#ac682f;--game-badge:#f9e8d5;--game-accent-ink:#79431a;--game-paper:#fffdf7;--game-raised:var(--game-paper);--game-deep:#f2dec5;--game-rim:#e0c98d}
+html[data-th=resurrection] #app #qzh .mm{--game-accent:#87659b;--game-badge:#f0e7f7;--game-accent-ink:#644378;--game-paper:#fffdf7;--game-raised:var(--game-paper);--game-deep:#eee4f3;--game-rim:#e0c98d}
+html[data-th=resurrection] #app #qzh .qz2 .pop{border-radius:inherit}
+html[data-th=resurrection] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft){clip-path:none;padding:0;background:var(--game-paper);border:1px solid #e0c98d;border-inline-start:4px solid var(--game-accent);border-radius:13px;overflow:hidden}
+html[data-th=resurrection] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft)>span{clip-path:none;background:var(--game-paper)}
+html[data-th=resurrection] #app #qzh .qz2 .qq .hx>span{background:var(--game-badge)}
+html[data-th=resurrection] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft) b{color:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh .qz2 :is(.hx.sel,.hx.ok,.hx.no,.hx.soft,.hx.sel>span,.hx.ok>span,.hx.no>span,.hx.soft>span){clip-path:none;border-radius:11px}
+html[data-th=resurrection] #app #qzh .qz2 :is(.ll,.mu,.lv,.vs,.nx:not(.sec)){background:var(--game-badge);color:var(--game-accent-ink);border-color:var(--game-accent)}
+html[data-th=resurrection] #app #qzh .qz2 :is(.vs span,.vs b){color:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh .qz2 .lad i:is(.cu,.dn){background:var(--game-accent);border-color:var(--game-accent)}
+html[data-th=resurrection] #app #qzh .pz.pz :is(.lvs button,.th,.win){border:1px solid var(--game-rim);border-inline-start:5px solid var(--game-accent)}
+html[data-th=resurrection] #app #qzh .pz .lvs button b{color:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh :is(.pz,.mm) :is(.bn,.win button){background:var(--game-badge);border-color:var(--game-accent);color:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh :is(.pz,.mm) .bd{border-color:var(--game-accent)}
+html[data-th=resurrection] #app #qzh .mm.mm :is(.nd:not(.lk),.lb:not(.lk),.cd .f,.cd:not(.ok) .b){border-color:var(--game-accent);color:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh .mm .nd.now{background:var(--game-badge);box-shadow:0 0 0 3px #d9c0e7,0 0 14px #87659b55;animation:none}
+html[data-th=resurrection] #app #qzh .mm .cd .b :is(svg,[stroke='#1c3a63']){stroke:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh .mm .cd .b [fill='#1c3a63']{fill:var(--game-accent-ink)}
+html[data-th=resurrection] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#f3edf4;border-color:#c1b0ca;color:#6c5876}
