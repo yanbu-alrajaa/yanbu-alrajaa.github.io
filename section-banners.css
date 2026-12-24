@@ -13,14 +13,13 @@ html:is([data-th=dark],[data-th=passion]) body:has(#app .yb-fusion){background:v
 #app{--yb-ray-base:radial-gradient(ellipse 73% 115% at 98% 0%,#93a87d63,#4d8e7541 32%,transparent 69%),linear-gradient(112deg,#275654,#113c42 47%,#0c2d34);--yb-rays:conic-gradient(from 160deg at 87% -14%,transparent 0deg,#cddcad1f 13deg,transparent 25deg,transparent 32deg,#cddcad23 43deg,transparent 51deg,transparent 60deg,#cddcad20 70deg,transparent 81deg);--yb-rays-mask:linear-gradient(90deg,transparent 38%,#000 69%);--yb-medallion:radial-gradient(ellipse at 35% 20%,#2c6265,#1a4149 59%,#17323f)}
 #app .banner.yb-fusion{background:var(--yb-ray-base)}
 #app .yb-fusion:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--yb-rays);mask-image:var(--yb-rays-mask)}
-#app :is(.books .t .c,.soc :is(a,.n) .c,.ve .c,.pas-mark){background:var(--yb-medallion);color:#f5d98b!important;border:1.5px solid #b78d48;border-radius:50%;box-shadow:inset 0 0 0 3px #ece0b12c;flex:0 0 auto}
+#app :is(.books .t .c,.soc :is(a,.n) .c,.ve .c){background:var(--yb-medallion);color:#f5d98b!important;border:1.5px solid #b78d48;border-radius:50%;box-shadow:inset 0 0 0 3px #ece0b12c;flex:0 0 auto}
 #app .books:not(.list) .t .c{width:min(66px,100%);height:auto;aspect-ratio:1}
 #app .books:not(.list) .t .c svg{width:33px;height:33px}
-#app :is(.books .t .c,.soc .c,.ve .c,.pas-mark) svg{stroke:currentColor!important;fill:none!important;stroke-width:1.55}
-#app :is(.books .t .c,.soc .c,.ve .c,.pas-mark) svg :is(path,circle,rect){stroke:currentColor!important;fill:none!important;stroke-linecap:round;stroke-linejoin:round}
+#app :is(.books .t .c,.soc .c,.ve .c) svg{stroke:currentColor!important;fill:none!important;stroke-width:1.55}
+#app :is(.books .t .c,.soc .c,.ve .c) svg :is(path,circle,rect){stroke:currentColor!important;fill:none!important;stroke-linecap:round;stroke-linejoin:round}
 #app .books .t .c svg[viewBox="0 0 24 24"] :is(path,circle){stroke-width:1.55}
 #app .books .t .c svg[viewBox="0 0 48 48"] :is(path,circle,rect){stroke-width:2.3}
-#app .pas-mark{width:30px;height:30px}#app .pas-mark svg{width:16px;height:16px}
 
 /* Unified section banner from the Basil/Gregory reader reference. */
 #app .banner.yb-fusion{max-width:560px;min-height:150px;margin:9px 12px 10px;padding:20px 19px 13px;justify-content:center;border:1px solid #ab925970;border-radius:15px 15px 35px 35px;box-shadow:0 5px 14px #10282718;text-align:center}
