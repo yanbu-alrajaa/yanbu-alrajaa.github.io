@@ -176,3 +176,40 @@ body > .dr .pascha-hours .pascha-jump{display:flex;align-items:center;min-height
 body > .dr .pascha-hours .pascha-jump.is-hour{grid-column:auto}
 body > .dr .pascha-hours .pascha-jump[aria-current]{background:var(--pascha-current);color:var(--pascha-current-ink);border-color:var(--pascha-current)}
 body > .dr .pascha-hours .pascha-jump:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+
+/* Flush section art fills the existing height, including the OS status band. */
+#app :is(.yb-fusion,.basil-sticky,.pm-home){--screen-top:calc(env(safe-area-inset-top,0px) / var(--z,1));--screen-left:calc(env(safe-area-inset-left,0px) / var(--z,1));--screen-right:calc(env(safe-area-inset-right,0px) / var(--z,1));--status-tint:#09252dee}
+html[data-th=dark] #app :is(.yb-fusion,.basil-sticky){--status-tint:#081912ef}
+html[data-th=passion] #app :is(.yb-fusion,.basil-sticky){--status-tint:#090608ef}
+html[data-th=resurrection] #app :is(.yb-fusion,.basil-sticky){--status-tint:#342615ef}
+#app .banner.yb-fusion{margin:0 0 8px;border-top:0;border-inline:0;border-start-start-radius:0;border-start-end-radius:0;min-height:142px;padding:calc(max(26px,var(--screen-top) + 3px)) calc(14px + var(--screen-right)) 8px calc(14px + var(--screen-left))}
+#app .yb-fusion .yb-words .yb-ornament{height:9px}#app .yb-fusion .yb-words h1{margin-block:2px 4px;font-size:clamp(19px,6.1vw,29px)}
+#app .yb-fusion :is(.back,.mb){top:calc(3px + var(--screen-top))}
+#app .yb-fusion .back,#app .yb-fusion:not(:has(.back)) .mb:not(.pb){left:calc(2px + var(--screen-left))}
+#app .yb-fusion .mb:not(.pb){left:calc(45px + var(--screen-left))}
+#app .yb-fusion .mb.pb{right:calc(2px + var(--screen-right))}
+#app .yb-fusion .yb-censer{top:calc(4px + var(--screen-top));right:var(--screen-right)}
+#app .yb-fusion::after{content:"";position:absolute;pointer-events:none;inset:0 0 auto;z-index:-1;height:calc(var(--screen-top) + 18px);background:linear-gradient(var(--status-tint),transparent)}
+#app .pas-shell{padding-top:0;--pas-edge:14px}
+#app .pas-shell .banner.yb-fusion{margin:0 calc(-1 * var(--pas-edge)) 8px}
+#app .bp-search-banner .yb-fusion{min-height:142px}
+#app .pm-home{padding-top:max(12px,var(--screen-top))}
+#app .basil-sticky{top:0}
+#app .basil-sticky .basil-top{padding:calc(max(5px,var(--screen-top) + 1px)) calc(13px + var(--screen-right)) 4px calc(13px + var(--screen-left))}
+#app .basil-sticky .basil-top::before{background:linear-gradient(to bottom,var(--status-tint) 0%,transparent calc(var(--screen-top) + 18px)),linear-gradient(90deg,#0b292ed9 0%,#0c2b30b7 27%,#0c282da1 50%,#103139d0 74%,#113b42e0 100%),url(3-banner-liturgy-0956fca7.jpg) center center/cover no-repeat}
+#app .basil-top .lit-heading{min-height:44px;margin:0 0 3px;display:grid;place-content:center;padding:0 15px 0 79px}
+#app .basil-top .lit-heading h1{padding:0;margin:0;font-size:clamp(19px,6.1vw,29px);line-height:1.19;white-space:normal;overflow-wrap:anywhere}
+#app .basil-top .lit-heading .lit-ornament,#app .basil-top .lit-kicker{display:none}
+#app .basil-sticky .lit-reader-nav{inset-block-start:calc(2px + var(--screen-top));inset-inline-end:calc(1px + var(--screen-left));transform:none}
+#app .basil-sticky .lit-censer{top:calc(var(--screen-top) - 3px);right:calc(var(--screen-right) - 1px)}
+#app .basil-sticky .basil-tools{padding-block:4px}
+@media(max-width:345px){#app .banner.yb-fusion,#app .bp-search-banner .yb-fusion{min-height:135px}#app .pas-shell{--pas-edge:10px}}
+html[data-big] #app .basil-top .lit-heading h1{font-size:clamp(17px,5.5vw,25px)}
+html[data-big] #app .basil-sticky .basil-top{padding-block:calc(max(5px,var(--screen-top) + 1px)) 4px}
+
+/* Compact visible rite tabs without shrinking their touch area. */
+#app .basil-tabs[aria-label="نوع القداس"] .sw{max-width:320px;margin-inline:auto;gap:5px}
+#app .basil-tabs[aria-label="نوع القداس"] .sw :is(button,b){position:relative;isolation:isolate;min-height:44px;border:0;border-radius:14px;background:transparent;box-shadow:none;font-size:15px}
+#app .basil-tabs[aria-label="نوع القداس"] .sw :is(button,b)::after{content:"";position:absolute;inset:5px 1px;z-index:-1;border:1px solid #b2a28ab3;border-radius:14px;background:#0e284c22;pointer-events:none}
+#app .basil-tabs[aria-label="نوع القداس"] .sw b.on::before{width:10px;height:10px;margin-inline-end:4px}
+#app .basil-tabs[aria-label="نوع القداس"] .sw b.on::after{background:linear-gradient(112deg,#f9e7a6,#d6a53d 31%,#e3bd58 65%,#f3d477);border-color:#f5dc9b;box-shadow:inset 0 0 8px #ffe9ab91}
