@@ -740,9 +740,20 @@ async function route(renderId){
    if(location.hash!==routeHash)return;
    if(p[1]==='prayers'){$.innerHTML=banner('صلوات','#/agpeya','',IM.a,'الأجبية')+agExtraMenu(prayers);window.scrollTo(0,0);return}
    const prayer=prayers.find(x=>x.key===p[2]);if(!prayer){location.replace('#/agpeya/prayers');return}
-   const body=prayer.text.split(/\n\n+/).map(x=>`<p>${esc(x)}</p>`).join('');
+   const prayerText=text=>text.split(/\n\n+/).map(x=>`<p>${esc(x)}</p>`).join('');
+   const versions=prayer.continuation?[prayer,prayer.continuation]:null;
+   const selector=versions?`<div class="ag-prayer-switch" role="group" aria-label="اختيار الصلاة">${versions.map((part,index)=>`<button type="button" aria-pressed="${index===0}" aria-controls="ag-prayer-text"><b>${index===0?'الصلاة الأولى':'الصلاة الثانية'}</b><span>${esc(part.opening)}</span></button>`).join('')}</div>`:'';
    const credit=prayer.sourceLabel?`<div class="credit">مصدر النص: ${esc(prayer.sourceLabel)}</div>`:'';
-   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div><div class="read ag-extra-reader">${body}</div>${credit}`;window.scrollTo(0,0);return
+   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div>${selector}<div class="read ag-extra-reader" id="ag-prayer-text">${prayerText(prayer.text)}</div>${credit}`;
+   if(versions){
+    const buttons=[...$.querySelectorAll('.ag-prayer-switch button')], reader=$.querySelector('#ag-prayer-text');
+    buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+     if(button.getAttribute('aria-pressed')==='true')return;
+     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+     reader.innerHTML=prayerText(versions[index].text);
+    }));
+   }
+   window.scrollTo(0,0);return
   }
   const h=HRS[+p[1]];if(!h){location.hash='#/agpeya';return}
   if(!AG)AG=await (await fetch('39-agpeya.json')).json();
@@ -808,7 +819,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v206';
+const APPV='v207';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
