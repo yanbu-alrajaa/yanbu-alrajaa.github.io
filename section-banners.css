@@ -359,3 +359,13 @@ body > .dr .dsc a .ag-psalm-opening{min-width:0}
 }
 /* A deliberate in-page drawer gesture must not also trigger horizontal history navigation. */
 html:has(#app .yr-sidebar-opener[onclick="od('p')"]){overscroll-behavior-x:none}
+/* Place short control rows at the physical left without reversing Arabic order. */
+#app .yr-section-strip{
+  --yr-rail-left:calc(4px + env(safe-area-inset-left,0px) / var(--z,1));
+  --yr-rail-right:calc(4px + env(safe-area-inset-right,0px) / var(--z,1));
+  max-width:min(calc(100% - var(--yr-rail-left) - var(--yr-rail-right)),560px);
+  margin-left:var(--yr-rail-left);
+  margin-right:auto;
+}
+#app .bible-reader-tools ~ .read + .ctl,
+#app .yr-section-rail ~ .read + .ctl{justify-content:flex-end}
