@@ -71,8 +71,21 @@ html[data-th=dark] #app .syn .sc i{color:#bfb49d}
 html[data-th=dark] #app .gc.soon{background:#242e30;color:#e1dbcb}
 html[data-th=dark] #app .gc.soon :is(b,span){color:#ded5bd}
 html[data-th=dark] #app .gc.soon i{color:#f3cf6b}
-html[data-th=dark] #app .vod-day-card{background:#204453!important}
-html[data-th=dark] #app .vod-day-card > div:not(:nth-child(2)){color:#f5d98b!important}
+/* Verse of the Day detail card. Follow the selected appearance, not the home tile. */
+#app .vod-day-card{--vod-bg:linear-gradient(135deg,#fbf5e8,#f1e4c9 72%,#e9d9b8);--vod-book-paper:#fff1cb;--vod-book-edge:#87643a;--vod-book-gilt:#a77a43;--vod-shadow:#6645111f;--vod-ink:#28363a;--vod-accent:#654927;--vod-border:#dbc8a1;background:var(--vod-bg);color:var(--vod-ink);border:3px solid var(--vod-border);border-radius:22px;padding:26px 20px 62px;text-align:center;position:relative;box-shadow:0 7px 18px var(--vod-shadow)}
+html[data-th=dark] #app .vod-day-card{--vod-bg:linear-gradient(135deg,#102d24,#235744 67%,#163e32);--vod-book-paper:#f6e6b9;--vod-book-edge:#557e66;--vod-book-gilt:#b89150;--vod-shadow:#0006;--vod-ink:#fff;--vod-accent:#fff;--vod-border:#416858}
+html[data-th=passion] #app .vod-day-card{--vod-bg:linear-gradient(138deg,#080709,#170f14 68%,#241217);--vod-book-paper:#ebd5c8;--vod-book-edge:#78454d;--vod-book-gilt:#ac6c72;--vod-shadow:#0008;--vod-ink:#fff;--vod-accent:#ffc5ca;--vod-border:#593539}
+html[data-th=resurrection] #app .vod-day-card{--vod-bg:linear-gradient(135deg,#fff,#fcfcf7 68%,#f0f1e3);--vod-book-paper:#fff8d9;--vod-book-edge:#78805b;--vod-book-gilt:#a8844b;--vod-shadow:#4d532017;--vod-ink:#303b24;--vod-accent:#4a542e;--vod-border:#e3dfd0}
+#app .vod-day-card :is(.vod-day-date,.vod-day-ref){color:var(--vod-accent);font-weight:800}
+#app .vod-day-card .vod-day-date{margin-bottom:14px}
+#app .vod-day-card .vod-day-ref{margin-top:16px}
+#app .vod-day-card .vod-day-text{font-size:22px;line-height:2}
+#app .vod-day-card .vod-day-book{display:block;position:absolute;left:12px;bottom:9px;width:75px;height:47px;pointer-events:none;stroke:none}
+#app .vod-day-card .vod-book-shadow{fill:var(--vod-shadow)}
+#app .vod-day-card .vod-book-cover{fill:var(--vod-book-edge);stroke:var(--vod-book-gilt);stroke-width:1.2}
+#app .vod-day-card .vod-book-leaf{fill:var(--vod-book-paper);stroke:var(--vod-book-gilt);stroke-width:1.25}
+#app .vod-day-card .vod-book-binding{fill:none;stroke:var(--vod-book-gilt);stroke-width:1.15;stroke-linecap:round}
+#app .vod-day-card .vod-book-cross{fill:none;stroke:var(--vod-book-edge);stroke-width:2.15;stroke-linecap:round}
 
 /* Warm, dark evergreen paper across the dark theme. */
 html[data-th=dark]{--cream:#081912;--card:#11271e;--line:#476357;--soft:#c0bda5;--bg:var(--cream)}
@@ -510,3 +523,43 @@ html[data-th=resurrection] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#f3edf4;b
 #app .ag-prayer-studying{--pg-paper:#e7f0e8;--pg-base:#cbe1d5;--pg-edge:#b7d3c4;--pg-ink:#294f45;--pg-icon:#386d65;--pg-fill:#649990;--pg-shine:#fff3d9}
 @media(max-width:349px){#app .ag-prayer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:540px){#app .ag-prayer-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Reference-based ornament on the dedicated verse page, following app appearance. */
+#app .vod-day-card :is(.vod-ref-overline,.vod-frame-ornaments){display:none}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card{isolation:isolate;--vod-card-gold:#c4a366;--vod-card-glint:#efd599;--vod-card-dim:#b18e4f;overflow:hidden;color:var(--vod-card-ink);padding:24px clamp(20px,7vw,43px) 66px;border:2px solid var(--vod-card-gold);box-shadow:0 7px 18px #0005;border-radius:18px}
+html[data-th=dark] #app .vod-day-card{--vod-bg:radial-gradient(ellipse at 50% -10%,#3b5470,#162e44 48%,#0c1c2e 100%);--vod-card-ink:#fff0c7;--vod-card-panel:#142b3e;--vod-card-panel-end:#0f2537;--vod-card-ref:#e3c887;--vod-card-title:#f0d28a;--vod-card-band:#233b4f;--vod-book-edge:#876945}
+html[data-th=passion] #app .vod-day-card{--vod-bg:radial-gradient(ellipse at 50% 35%,#6c1c21,#440c15 73%,#260911 100%);--vod-card-ink:#29150e;--vod-card-panel:#fff0ba;--vod-card-panel-end:#e3c184;--vod-card-ref:#593615;--vod-card-title:#f5d88f;--vod-card-band:#edd195;--vod-book-edge:#754330}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card::before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid var(--vod-card-gold);border-radius:11px;box-shadow:0 0 0 3px inset #0002;pointer-events:none}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card::after{content:"";position:absolute;z-index:-1;inset:10px 14px;pointer-events:none;background:radial-gradient(ellipse,transparent 42%,var(--vod-card-gold) 46% 51%,transparent 55%) top left/13px 7px repeat-x,radial-gradient(ellipse,transparent 42%,var(--vod-card-gold) 46% 51%,transparent 55%) bottom left/13px 7px repeat-x;opacity:.7}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-ref-overline{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--vod-card-title);font-weight:800}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-ref-overline span:first-child{padding:2px 13px;border-block:1px solid var(--vod-card-dim);background:var(--vod-card-band);font-size:14px;border-radius:14px}
+html[data-th=passion] #app .vod-day-card .vod-ref-overline span:first-child{color:#4a2019}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-ref-overline span:last-child{font-size:25px;line-height:1.55;letter-spacing:.01em}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-day-date{color:var(--vod-card-glint);font-size:12px;margin-bottom:12px}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-day-panel{padding:15px 10px 11px;border:3px double var(--vod-card-gold);border-radius:6px 16px;background:radial-gradient(ellipse at 50% 20%,var(--vod-card-panel),var(--vod-card-panel-end));box-shadow:0 0 0 3px #0003}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-day-ref{color:var(--vod-card-ref);margin-top:8px}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-day-book{left:17px;bottom:14px;width:62px;height:39px}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-card .vod-frame-ornaments{display:block;z-index:-1;position:absolute;right:18px;top:14px;width:58px;height:37px;fill:#8d9c5d;stroke:none;transform:rotate(4deg);opacity:.78;pointer-events:none}
+html[data-th=passion] #app .vod-day-card .vod-frame-ornaments{fill:var(--vod-card-gold)}
+html[data-th=light] #app .vod-day-card{--vod-bg:radial-gradient(ellipse at 50% 12%,#fff9e9,#f8eddb 64%,#edd6b8);--vod-card-gold:#a16c32;--vod-card-glint:#692c27;--vod-card-dim:#ae7947;--vod-card-ink:#542422;--vod-card-title:#752e2c;--vod-card-panel:#fffbef;--vod-card-panel-end:#f5e5c9;--vod-card-ref:#6e2d28;--vod-card-band:#f0d7a8;--vod-book-edge:#8f6738}
+html[data-th=resurrection] #app .vod-day-card{--vod-bg:radial-gradient(ellipse at 50% -10%,#f8f9e9,#fff 65%,#f5f3e6);--vod-card-gold:#98965e;--vod-card-glint:#34402d;--vod-card-dim:#9a9c73;--vod-card-ink:#29332a;--vod-card-title:#455132;--vod-card-panel:#fff;--vod-card-panel-end:#f6f7ed;--vod-card-ref:#424e32;--vod-card-band:#ebedda;--vod-book-edge:#7d794c}
+html[data-th=light] #app .vod-day-card .vod-frame-ornaments{fill:#a97539}
+#app .vod-day-card .vod-ref-cross{width:25px;height:25px;fill:none;stroke:var(--vod-card-gold);stroke-width:1.5;stroke-linejoin:round;position:relative;margin-top:-6px;margin-bottom:2px;flex:none}
+#app .vod-day-card .vod-day-panel{position:relative}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-panel::before,html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-panel::after{content:"";position:absolute;width:7px;height:7px;left:50%;border:1px solid var(--vod-card-gold);background:var(--vod-card-panel);transform:translateX(-50%) rotate(45deg);pointer-events:none}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-panel::before{top:-6px}
+html:is([data-th=dark],[data-th=passion],[data-th=light],[data-th=resurrection]) #app .vod-day-panel::after{bottom:-6px}
+#app .vod-day-card .vod-resurrection-lilies{display:none}
+html[data-th=resurrection] #app .vod-day-card{--vod-bg:radial-gradient(ellipse at 50% 10%,#fffdf2,#f9f2d9);--vod-card-gold:#b7974f;--vod-card-glint:#584829;--vod-card-ink:#582127;--vod-card-title:#825e26;--vod-card-panel:#fff2bf;--vod-card-panel-end:#edcf81;--vod-card-ref:#613327;--vod-book-edge:#96713c}
+html[data-th=resurrection] #app .vod-day-card .vod-frame-ornaments{display:none}
+html[data-th=resurrection] #app .vod-day-card .vod-resurrection-lilies{display:block;position:absolute;width:61px;height:41px;top:15px;right:15px;pointer-events:none}
+html[data-th=resurrection] #app .vod-day-card .vod-day-panel{background:repeating-conic-gradient(from -12deg at 50% 20%,#fffdef48 0 8deg,transparent 9deg 24deg),radial-gradient(ellipse at 50% 25%,var(--vod-card-panel),var(--vod-card-panel-end));border-inline:6px double var(--vod-card-gold);border-radius:4px}
+
+/* Verse card closing blessing, separate from the live verse and citation. */
+#app .vod-day-card .vod-day-footer{display:flex;position:relative;align-items:center;justify-content:center;gap:7px;margin:14px -2px 0;padding:6px 7px 7px;border-block:1px solid var(--vod-card-gold);color:var(--vod-card-ref);background:var(--vod-card-panel);line-height:1.6;font-weight:700;font-size:calc(14px * var(--z,1));border-radius:9px 2px}
+#app .vod-day-card .vod-day-footer span:not([aria-hidden]){display:none}
+#app .vod-day-card .vod-day-footer span[aria-hidden]{color:var(--vod-card-gold);font-weight:400;flex:none}
+html[data-th=light] #app .vod-day-card .vod-day-footer .vod-footer-light,
+html[data-th=dark] #app .vod-day-card .vod-day-footer .vod-footer-dark,
+html[data-th=passion] #app .vod-day-card .vod-day-footer .vod-footer-passion,
+html[data-th=resurrection] #app .vod-day-card .vod-day-footer .vod-footer-resurrection{display:block}
