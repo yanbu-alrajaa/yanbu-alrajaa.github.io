@@ -19,9 +19,10 @@ const hclk=k=>{const h=HCK[k];if(h===undefined)return svg('clock',26);const a=h*
 
 const VODV={0:'mMZAghmJrVI',1:'WY0KrP6nbaM',2:'7ab-h9CRa7w',3:'NfKAjXMzPfc',4:'L875pk862nE'};
 const VODL=[['إشعياء',41,10],['يوحنا',14,27],['فيلبي',4,6],['المزامير',23,1],['رومية',15,13],['يوحنا',3,16],['فيلبي',4,13],['المزامير',46,1]];
-async function vodr(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([fetch('vodsched.json').then(x=>x.json()).catch(()=>({})),fetch('vod.json').then(x=>x.json()).catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}if(!ov)await load();
-const b=ov?null:BIBLE.books.find(x=>x.n===r[0]),ch=b&&b.ch[r[1]-1];let t=ov||'';if(!ov&&ch)for(let i=r[2];i<=v2;i++)if(ch[i-1])t+=(t?' ':'')+ch[i-1];if(!t){$.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+'<p style="padding:20px">—</p>';return}
-const ref=rf||(r[0]+' '+ar(r[1])+': '+ar(r[2])+(v2>r[2]?'-'+ar(v2):''));
+async function getVOD(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([fetch('vodsched.json').then(x=>x.json()).catch(()=>({})),fetch('vod.json').then(x=>x.json()).catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}if(!ov)await load();
+const b=ov?null:BIBLE.books.find(x=>x.n===r[0]),ch=b&&b.ch[r[1]-1];let t=ov||'';if(!ov&&ch)for(let i=r[2];i<=v2;i++)if(ch[i-1])t+=(t?' ':'')+ch[i-1];
+const ref=rf||(r[0]+' '+ar(r[1])+': '+ar(r[2])+(v2>r[2]?'-'+ar(v2):''));return {d,t,ref,vid};}
+async function vodr(){const {d,t,ref,vid}=await getVOD();if(!t){$.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+'<p style="padding:20px">—</p>';return}
 $.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+`<div style="padding:26px 22px"><div style="background:var(--navy);color:#fff6dc;border:3px solid var(--gold);border-radius:22px;padding:26px 20px;text-align:center"><div style="color:var(--gold);font-weight:800;margin-bottom:14px">آية اليوم · ${ar(d.getDate())} / ${ar(d.getMonth()+1)}</div><div style="font-size:22px;line-height:2">${esc(t)}</div><div style="margin-top:16px;color:var(--gold);font-weight:800">${ref}</div></div>${vid?`<div style="margin:20px auto 0;width:270px;max-width:100%;border:3px solid var(--gold);border-radius:22px;overflow:hidden;background:#000"><div class="vt sh" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" onclick="ytp(this,'${vid}',1)"><span>▶</span></div></div>`:''}</div>`;vodAsk()}
 
 async function vodfill(){try{const V=await (await fetch('vod.json')).json(),d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=V[n%V.length],e=document.getElementById('vodc');if(e&&r&&r.t){e.href='#/book/'+r.i+'/'+r.c+'/'+r.v;e.innerHTML='<small>✦ آية اليوم</small><span>'+esc(r.t)+'</span><small>'+r.n+' '+ar(r.c)+': '+ar(r.v)+'</small>'}}catch(x){}}
@@ -481,7 +482,7 @@ function pgAnim(w,d0){if(_pg0){_pg0=0;return}if(!w||_rm.matches)return;const a=d
 async function route(renderId){
  hfix();nav();PARTS=null;cd();
  const h=decodeURIComponent(location.hash.slice(1))||'/';const p=h.split('/').filter(Boolean);
- if(!p.length){nav(1);$.innerHTML=`<img class="logo" src="33-logo.jpg" alt="ينبوع الرجاء"><div class="grid6">${SEC.map(s=>`<a class="s" href="${s[2]}"><div class="c">${svg('h_'+s[1],46)}</div>${s[0]}</a>`).join('')}</div>`;return}
+ if(!p.length){nav(1);PMHome.render($,SEC,svg,async()=>{const {t,ref}=await getVOD();return {t,ref};});return}
 
  if(p[0]==='settings'&&p[1]==='about'){nav(3);$.innerHTML=banner('من نحن','#/settings','',IM.o)+'<div class="ab"><div class="sg ai"><h3>من نحن؟</h3><p>نحن مجموعة من الشباب القبطي الأرثوذكسي، يجمعنا حب المسيح والانتماء لكنيستنا القبطية الأرثوذكسية، ونسعى بكل محبة أن نكون سبب بركة وخدمة لأبنائها.</p><p>ومن هنا جاءت فكرة هذا التطبيق، ليكون وسيلة لخدمة الكنيسة وأولادها، ونشر الإيمان والتعاليم الأرثوذكسية، وتقديم محتوى روحي هادف يساعد الجميع على النمو في الحياة الروحية والارتباط بكنيستنا.</p><p>هدفنا أن نخدم بمحبة، وننمو معًا في المسيح.</p></div></div>';window.scrollTo(0,0);return}if(p[0]==='settings'){nav(3);YRS.page($);return}
  if(p[0]==='media'){nav(0);let M=[];try{M=await (await fetch('media.json?x='+Date.now())).json()}catch(e){}
@@ -579,7 +580,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v175';
+const APPV='v176';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
