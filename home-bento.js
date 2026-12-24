@@ -20,7 +20,7 @@ function render(host,sections,svg,readVerse){
   const g=home.querySelector('.pm-'+layout);g.replaceChildren();
   for(let i=first;i<last;i++){const key=order[i], t=routes.get(key);if(!t)continue;
    const a=document.createElement('a');a.href=t.href;a.className='pm-tile';a.dataset.slot=String(i);a.dataset.key=key;a.setAttribute('aria-label',t.label);a.setAttribute('aria-keyshortcuts','Shift+ArrowLeft Shift+ArrowRight');if(i===0)a.classList.add('pm-bible');
-   if(normalSlot.get(key)===kind(i)){const img=document.createElement('img');img.src='home-tiles/'+key+'.jpg';img.alt='';img.draggable=false;a.append(img);}else{a.classList.add('pm-tile-adapt');a.style.setProperty('--tile-bg',PALETTE[key][0]);a.style.setProperty('--tile-ink',PALETTE[key][1]);const art=document.createElement('i');art.setAttribute('aria-hidden','true');art.innerHTML=svg('h_'+t.icon,44);const span=document.createElement('b');span.textContent=t.label;a.append(art,span);}
+   if(normalSlot.get(key)===kind(i)){const img=document.createElement('img');img.src='home-tiles/'+key+'.jpg';img.alt='';img.draggable=false;const span=document.createElement('b');span.className='pm-tile-label';span.textContent=t.label;a.append(img,span);}else{a.classList.add('pm-tile-adapt');a.style.setProperty('--tile-bg',PALETTE[key][0]);a.style.setProperty('--tile-ink',PALETTE[key][1]);const art=document.createElement('i');art.setAttribute('aria-hidden','true');art.innerHTML=svg('h_'+t.icon,44);const span=document.createElement('b');span.textContent=t.label;a.append(art,span);}
    g.append(a);
   }
  }}
