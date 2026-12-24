@@ -14,6 +14,9 @@ html:is([data-th=dark],[data-th=passion]) body:has(#app .yb-fusion){background:v
 #app .banner.yb-fusion{background:var(--yb-ray-base)}
 #app .yb-fusion:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--yb-rays);mask-image:var(--yb-rays-mask)}
 #app :is(.books .t .c,.soc :is(a,.n) .c,.ve .c){background:var(--yb-medallion);color:#f5d98b!important;border:1.5px solid #b78d48;border-radius:50%;box-shadow:inset 0 0 0 3px #ece0b12c;flex:0 0 auto}
+/* Bible card titles can wrap at spaces, not inside an Arabic word. */
+#app .bible-books:not(.list){grid-template-columns:repeat(auto-fill,minmax(min(100%,max(28%,84px,calc(98px / var(--z,1)))),1fr))!important}
+#app .bible-books .t > b{overflow-wrap:normal;word-break:normal;text-wrap:balance}
 #app .books:not(.list) .t .c{width:min(66px,100%);height:auto;aspect-ratio:1}
 #app .books:not(.list) .t .c svg{width:33px;height:33px}
 #app :is(.books .t .c,.soc .c,.ve .c) svg{stroke:currentColor!important;fill:none!important;stroke-width:1.55}
@@ -144,21 +147,18 @@ html[data-th=passion] #app .view-toggle:focus-visible{outline:2px solid #f4e4d4;
 html[data-th=resurrection] #app .view-toggle:focus-visible{outline:2px solid #765013;outline-offset:3px}
 
 /* Fixed five-item nav: one line per label and a consistent 44px touch row. */
-body > .app-nav{padding-block:calc(3px / var(--z,1)) calc(4px / var(--z,1) + env(safe-area-inset-bottom,0px))}
-body:has(#app .pm-home) > .app-nav{bottom:calc(6px + env(safe-area-inset-bottom,0px));padding-block:3px 4px}
-body > .app-nav a{min-height:calc(44px / var(--z,1));gap:calc(2px / var(--z,1));justify-content:center;padding-inline:1px;white-space:nowrap;font-size:calc(clamp(9px,2.85vw,11px) / var(--z,1));line-height:1.14}
+body > .app-nav a{min-height:var(--nav-touch-row);gap:calc(2px / var(--z,1));justify-content:center;padding-inline:1px;white-space:nowrap;font-size:calc(clamp(9px,2.85vw,11px) / var(--z,1));line-height:1.14}
 body > .app-nav a span{height:calc(23px / var(--z,1))}
 body > .app-nav a svg{width:calc(21px / var(--z,1));height:calc(21px / var(--z,1))}
 body > .app-nav .app-nav-track::before{top:calc(3px / var(--z,1));height:calc(23px / var(--z,1));width:min(90%,calc(44px / var(--z,1)))}
-@media(max-width:420px){
-  body > .app-nav .app-nav-track{grid-template-columns:1fr 1fr 1fr 1.28fr 1fr}
-  body > .app-nav .app-nav-track::before{left:var(--nav-narrow-x,var(--nav-x,90.53%))}
-  .app-nav-track:has([data-nav=home].on){--nav-narrow-x:90.53%}
-  .app-nav-track:has([data-nav=lit].on){--nav-narrow-x:71.59%}
-  .app-nav-track:has([data-nav=agpeya].on){--nav-narrow-x:52.65%}
-  .app-nav-track:has([data-nav=bible].on){--nav-narrow-x:31.06%}
-  .app-nav-track:has([data-nav=settings].on){--nav-narrow-x:9.47%}
-}
+/* The floating bar is capped at 410px; the longest label always gets a wider slot. */
+body > .app-nav .app-nav-track{grid-template-columns:1fr 1fr 1fr 1.28fr 1fr}
+body > .app-nav .app-nav-track::before{left:var(--nav-narrow-x,var(--nav-x,90.53%))}
+.app-nav-track:has([data-nav=home].on){--nav-narrow-x:90.53%}
+.app-nav-track:has([data-nav=lit].on){--nav-narrow-x:71.59%}
+.app-nav-track:has([data-nav=agpeya].on){--nav-narrow-x:52.65%}
+.app-nav-track:has([data-nav=bible].on){--nav-narrow-x:31.06%}
+.app-nav-track:has([data-nav=settings].on){--nav-narrow-x:9.47%}
 
 /* Holy Week day and hour navigation, isolated from other sections. */
 body > .dr .pascha-drawer{--pascha-current:var(--navy);--pascha-current-ink:var(--card);padding-bottom:calc(24px + env(safe-area-inset-bottom));scroll-padding-top:12px}

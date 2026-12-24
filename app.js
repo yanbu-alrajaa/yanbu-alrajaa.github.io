@@ -695,7 +695,7 @@ async function route(renderId){
  if(p[0]==='bible'){nav(2);const routeHash=location.hash;const I=await index();if(location.hash!==routeHash)return;
   if(p[1]==='search'&&typeof bpShow==='function'){bpShow(p[2],bpLast[p[2]||'verse']);return;}
   const t=p[1]==='NT'?'NT':'OT';
-  $.innerHTML=banner('الكتاب المقدس','#/','',IM.b,'اقرأ وابحث')+(typeof bpSearchLink==='function'?bpSearchLink()+bpTabs(t):`<div class="tabs"><a href="#/bible/OT">العهد القديم</a><a href="#/bible/NT">العهد الجديد</a></div>`)+`${VT()}<div class="books ${VW()}">${I.map((b,i)=>b.t===t?`<a class="t" href="#/book/${i}"><div class="c">${svg('book',26)}</div><b>${esc(b.n)}</b><i>${ar(b.c)} إصحاحا</i></a>`:'').join('')}</div>`+CREDIT;return}
+  $.innerHTML=banner('الكتاب المقدس','#/','',IM.b,'اقرأ وابحث')+(typeof bpSearchLink==='function'?bpSearchLink()+bpTabs(t):`<div class="tabs"><a href="#/bible/OT">العهد القديم</a><a href="#/bible/NT">العهد الجديد</a></div>`)+`${VT()}<div class="books bible-books ${VW()}">${I.map((b,i)=>b.t===t?`<a class="t" href="#/book/${i}"><div class="c">${svg('book',26)}</div><b>${esc(b.n)}</b><i>${ar(b.c)} إصحاحا</i></a>`:'').join('')}</div>`+CREDIT;return}
  if(p[0]==='book'){nav(2);const routeHash=location.hash,I=await index(),i=+p[1],b=I[i];if(location.hash!==routeHash)return;if(!b||p.length>2&&(!Number.isInteger(+p[2])||+p[2]<1||+p[2]>b.c)){location.replace('#/bible');return;}
   if(p.length===2){$.innerHTML=banner(b.n,'#/bible/'+b.t,'',IM.bb,'الكتاب المقدس')+`${VT()}<div class="chs ${VW()}">${Array.from({length:b.c},(_,k)=>`<a href="#/book/${i}/${k+1}">${ar(k+1)}</a>`).join('')}</div>`+CREDIT;return}
   const c=+p[2];setParts('الإصحاحات: '+b.n,Array.from({length:b.c},(_,k)=>({l:b.n+' '+ar(k+1),h:'#/book/'+i+'/'+(k+1)})));$.innerHTML=banner(`${b.n} ${ar(c)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+'<div class="soon">...</div>';
@@ -750,7 +750,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v192';
+const APPV='v193';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
