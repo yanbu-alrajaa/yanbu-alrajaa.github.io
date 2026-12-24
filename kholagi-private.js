@@ -250,7 +250,7 @@ function khRoute(rite){
  }
  const tools=$.querySelector('.basil-tools');khRoot=$.querySelector('.basil-draft');if(!tools||!khRoot)return;
  tools.classList.add('kh-tools');tools.querySelectorAll('.lit-size')[1].insertAdjacentHTML('afterend',`<button type="button" class="kh-note-plus" aria-label="إضافة ملاحظة" aria-pressed="false">${KH_PEN}</button>`);
- tools.insertAdjacentHTML('afterend','<div class="kh-hint" hidden><span role="status"></span><button type="button">إلغاء</button></div>');
+ (tools.closest('.lit-rite-toolbar')||tools).insertAdjacentHTML('afterend','<div class="kh-hint" hidden><span role="status"></span><button type="button">إلغاء</button></div>');
  $.insertAdjacentHTML('beforeend','<div class="kh-toast" role="status" hidden></div>');
  tools.querySelector('.kh-note-plus').onclick=()=>khSelect(khMode==='note'?'':'note');$.querySelector('.kh-hint button').onclick=()=>khSelect();
  const title=DP.querySelector('h4');if(title){

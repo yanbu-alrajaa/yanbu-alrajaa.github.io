@@ -213,3 +213,123 @@ html[data-big] #app .basil-sticky .basil-top{padding-block:calc(max(5px,var(--sc
 #app .basil-tabs[aria-label="نوع القداس"] .sw :is(button,b)::after{content:"";position:absolute;inset:5px 1px;z-index:-1;border:1px solid #b2a28ab3;border-radius:14px;background:#0e284c22;pointer-events:none}
 #app .basil-tabs[aria-label="نوع القداس"] .sw b.on::before{width:10px;height:10px;margin-inline-end:4px}
 #app .basil-tabs[aria-label="نوع القداس"] .sw b.on::after{background:linear-gradient(112deg,#f9e7a6,#d6a53d 31%,#e3bd58 65%,#f3d477);border-color:#f5dc9b;box-shadow:inset 0 0 8px #ffe9ab91}
+
+/* Scrolling deeper reduces the pinned artwork without moving the reading underneath. */
+html:not(.yr-drawer-open):has(#app .yb-fusion,.pm-home),html:not(.yr-drawer-open) body:has(#app .yb-fusion,.pm-home){overflow-x:clip}
+#app .bp-search-banner{display:contents}
+#app .banner.yb-fusion{position:sticky;top:0;z-index:8;--pinned-body:48px;--pinned-height:calc(var(--screen-top) + var(--pinned-body))}
+html.yr-banner-compact #app .banner.yb-fusion{clip-path:inset(0 0 max(0px,calc(100% - var(--pinned-height))) round 0 0 14px 14px)}
+html.yr-banner-compact #app .yb-fusion::after{height:var(--pinned-height);background:linear-gradient(180deg,var(--status-tint),#09262bc2)}
+html.yr-banner-compact #app .yb-fusion .yb-words{position:absolute;top:var(--screen-top);left:calc(89px + var(--screen-left));right:calc(13px + var(--screen-right));width:auto;max-width:none;height:var(--pinned-body);display:grid;place-items:center}
+html.yr-banner-compact #app .yb-fusion:has(.pb) .yb-words{right:calc(47px + var(--screen-right))}
+html.yr-banner-compact #app .yb-fusion .yb-words :is(p,.yb-ornament){display:none}
+html.yr-banner-compact #app .yb-fusion .yb-words h1{font-size:clamp(15px,4.75vw,22px);line-height:1.16;margin:0;padding:0 3px;max-height:100%;text-wrap:balance}
+html.yr-banner-compact #app .yb-fusion .yb-censer{display:none}
+html[data-big].yr-banner-compact #app .yb-fusion .yb-words h1{font-size:clamp(14px,4.5vw,20px)}
+#app .pm-home:has(.pm-header){padding-top:0}
+#app .pm-header{position:sticky;top:0;z-index:8;padding-top:max(7px,var(--screen-top));background:var(--cream);min-height:calc(45px + var(--screen-top));margin-inline:-16px;padding-inline:16px}
+html.yr-banner-compact #app .pm-header h1{font-size:20px}
+@media(max-width:345px){#app .pm-header{margin-inline:-12px;padding-inline:12px}}
+/* Keep the reader's text sizing, tools and switching reachable in the scrolled state. */
+html.yr-banner-compact #app .basil-top .lit-heading h1{font-size:clamp(15px,4.75vw,22px)}
+html.yr-banner-compact #app .basil-sticky .basil-tools{padding-block:0}
+html.yr-banner-compact #app .basil-sticky .basil-tools button{border-radius:10px}
+html[data-big].yr-banner-compact #app .basil-top .lit-heading h1{font-size:clamp(13px,4.1vw,19px)}
+
+@media(min-width:384px){
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-top{padding-inline:calc(6px + var(--screen-right)) calc(6px + var(--screen-left));border-radius:0 0 14px 14px}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tabs{width:calc(100% - var(--tools-used,180px));margin:0 auto 0 0}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:has(.kh-tools){--tools-used:225px}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tabs .sw{gap:2px}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tabs .sw :is(button,b){font-size:13px;padding-inline:0;min-width:44px}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tabs .sw b.on::before{display:none}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tools{position:absolute;top:calc(max(5px,var(--screen-top) + 1px) + 47px);right:calc(5px + var(--screen-right));width:var(--tools-used,180px);grid-template-columns:repeat(4,minmax(44px,1fr));gap:1px;padding-inline:0;background:none;border:0;z-index:1}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tools.kh-tools{grid-template-columns:repeat(5,minmax(44px,1fr))}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tools button{font-size:13px;min-width:44px;padding:0;border-radius:10px}
+ html:not([data-big]).yr-banner-compact #app .basil-sticky:not(:has(.lit-rite-toolbar)) .basil-tools button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* Keep each reader's existing font controls above the text while it scrolls. */
+#app .yb-fusion ~ .ctl{position:sticky;top:var(--banner-sticky-edge,142px);z-index:7;background:var(--bg,var(--cream));margin-top:-8px;padding:3px calc(11px + env(safe-area-inset-right,0px)) 3px calc(11px + env(safe-area-inset-left,0px))}
+#app .yb-fusion ~ .ctl :is(button,a){min-height:44px;min-width:44px;box-sizing:border-box}
+html.yr-banner-compact #app .yb-fusion ~ .ctl{padding-block:0}
+html.yr-banner-compact #app .yb-fusion ~ .ctl :is(button,a){border-radius:12px}
+html[data-big] #app .basil-sticky .basil-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;padding-inline:5px}
+html[data-big] #app .basil-sticky .basil-tools button{min-width:44px}
+
+@media(max-width:370px){
+ html[data-big].yr-banner-compact #app .banner.yb-fusion{--pinned-body:83px}
+ html[data-big].yr-banner-compact #app .yb-fusion .yb-words,
+ html[data-big].yr-banner-compact #app .yb-fusion:has(.pb) .yb-words{top:calc(var(--screen-top) + 47px);left:calc(5px + var(--screen-left));right:calc(5px + var(--screen-right));height:36px}
+}
+/* Header changes must not look like an opposite-direction gesture to scroll anchoring. */
+#app:has(.yb-fusion,.basil-sticky,.pm-header){overflow-anchor:none}
+
+
+/* One row: the three large rite choices on the right, smaller tools on the left. */
+#app .basil-sticky .basil-top:has(.lit-rite-toolbar){padding-inline:calc(4px + var(--screen-right)) calc(4px + var(--screen-left))}
+#app .basil-top:has(.lit-rite-toolbar) .lit-heading{min-height:56px}
+#app .lit-rite-toolbar{display:flex;direction:rtl;flex-wrap:nowrap;gap:5px;align-items:center;padding:4px 0 6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#be995a55 transparent}
+#app .lit-rite-toolbar .basil-tabs{flex:1 0 157px;width:auto;max-width:none;margin:0}
+#app .lit-rite-toolbar .basil-tabs .sw{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:2px;max-width:none;margin:0}
+#app .lit-rite-toolbar .basil-tabs .sw :is(button,b){flex:1 0 51px;max-width:88px;min-width:51px;min-height:48px;font-size:clamp(15px,4.13vw,18px);padding:0 1px}
+#app .lit-rite-toolbar .basil-tabs .sw :is(button,b)::after{inset:3px 0;border-radius:13px;background:#0d343bc9}
+#app .lit-rite-toolbar .basil-tabs .sw b.on::before{display:none}
+#app .lit-rite-toolbar .basil-tabs .sw b.on::after{background:linear-gradient(112deg,#f9e7a6,#d6a53d 31%,#e3bd58 65%,#f3d477)}
+html #app .basil-sticky .lit-rite-toolbar .basil-tools{display:flex;flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end;gap:0;position:static;width:auto;margin:0;padding:0;background:none;border:0}
+html #app .lit-rite-toolbar .basil-tools button{position:relative;isolation:isolate;box-sizing:border-box;display:grid;place-items:center;gap:0;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;background:none;border:0;color:#f5d98b;font-size:12px;border-radius:10px}
+#app .lit-rite-toolbar .basil-tools button::before{content:'';position:absolute;inset:5px 3px;z-index:-1;border:1px solid #9c7949;border-radius:9px;background:var(--yb-icon-medallion);pointer-events:none}
+#app .lit-rite-toolbar .basil-tools button[aria-pressed=true]::before{background:#926718;border-color:#efcc6b}
+#app .lit-rite-toolbar .basil-tools button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#app .lit-rite-toolbar .basil-tools button svg{width:14px;height:14px}
+html.yr-banner-compact #app .basil-sticky .basil-top:has(.lit-rite-toolbar){border-radius:0 0 14px 14px;padding-bottom:3px}
+html.yr-banner-compact #app .basil-top:has(.lit-rite-toolbar) .lit-heading{min-height:44px}
+html.yr-banner-compact #app .lit-rite-toolbar{padding-block:0}
+html.yr-banner-compact #app .lit-rite-toolbar .basil-tabs .sw :is(button,b){min-height:44px;font-size:clamp(14px,3.98vw,17px)}
+
+/* Connected strip: one surface with short hairline dividers between items. */
+#app .lit-rite-toolbar{gap:0;padding:0;margin:5px 0 6px;border:1px solid #d3ae6980;border-radius:11px;background:linear-gradient(180deg,#20474cff,#112c34ff);box-shadow:0 2px 8px #07181fcc inset}
+#app .lit-rite-toolbar .basil-tabs{flex-basis:153px}
+#app .lit-rite-toolbar .basil-tabs .sw{gap:0}
+#app .lit-rite-toolbar .basil-tabs .sw :is(button,b){position:relative;max-width:none;border-radius:0}
+#app .lit-rite-toolbar .basil-tabs .sw :is(button,b)::after{display:none}
+#app .lit-rite-toolbar .basil-tabs .sw b.on{background:linear-gradient(112deg,#f6e3a2,#dcb653 55%,#f2d583);color:#302407}
+html #app .basil-sticky .lit-rite-toolbar .basil-tools button{border-radius:0;align-self:stretch;height:auto}
+#app .lit-rite-toolbar .basil-tools button::before{display:none}
+#app .lit-rite-toolbar .basil-tabs .sw :is(button,b)::before,
+#app .lit-rite-toolbar .basil-tabs .sw b.on::before,
+#app .lit-rite-toolbar .basil-tools button:not(:last-child)::after{content:'';position:absolute;display:block;inset:22% auto 22% 0;width:1px;height:auto;margin:0;mask:none;background:#c6a76670;pointer-events:none}
+#app .lit-rite-toolbar .basil-tabs .sw b.on::before{background:#6f532d72}
+#app .lit-rite-toolbar :is(.basil-tabs button,.basil-tools button):focus-visible{outline:2px solid #f4d57f;outline-offset:-3px;z-index:1}
+html.yr-banner-compact #app .lit-rite-toolbar{margin-block:0 1px;border-radius:9px}
+/* Give the rightmost Basil choice a little extra breathing room. */
+#app .lit-rite-toolbar:not(.yr-office-strip) .basil-tabs .sw :is(button,b){flex-basis:49px;min-width:49px}
+#app .lit-rite-toolbar:not(.yr-office-strip) .basil-tabs .sw :is(button,b):first-child{flex-basis:55px;min-width:55px;padding-inline:3px}
+
+/* The same connected, pinned strip for controls that belong to a section banner. */
+#app .lit-rite-toolbar.yr-office-strip .basil-tabs{flex-basis:104px}
+#app .yr-section-rail{position:sticky;top:var(--banner-sticky-edge,142px);z-index:7;background:var(--bg,var(--cream));padding-bottom:4px}
+#app .yr-section-strip{display:flex;flex-wrap:nowrap;align-items:stretch;direction:rtl;max-width:min(calc(100% - 8px),560px);width:max-content;margin:0 auto;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#be995a55 transparent;border:1px solid #d3ae6980;border-radius:10px;background:linear-gradient(180deg,#20474c,#112c34);box-shadow:0 2px 8px #07181f inset}
+#app .yb-fusion + .yr-section-rail{margin-top:-8px}
+#app .yr-section-strip .yr-strip-group:not(:is(button,a)){display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:stretch;gap:0;width:auto;min-width:0;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#app .yr-section-strip :is(button,a,b){position:relative;display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;box-sizing:border-box;width:auto;height:auto;margin:0;padding:5px 10px;color:#fff0cc;font-size:clamp(12px,3.5vw,15px);font-weight:700;line-height:1.25;white-space:nowrap;text-align:center;text-decoration:none;border:0;border-radius:0;background:none;box-shadow:none}
+#app .yr-section-strip :is(button,a,b) :is(svg,.vt-icon){width:15px;height:15px;flex:none}
+#app .yr-section-strip :is(button,a,b):is(.on,[aria-current=page],[aria-current=location]){background:linear-gradient(112deg,#f6e3a2,#dcb653 55%,#f2d583);color:#302407}
+#app .yr-section-strip :is(button,a,b)::after{content:'';position:absolute;inset:22% auto 22% 0;width:1px;height:auto;background:#c6a76670;pointer-events:none}
+#app .yr-section-strip > :is(button,a,b):last-child::after,#app .yr-section-strip > :last-child > :is(button,a,b):last-child::after{display:none}
+#app .yr-section-strip :is(button,a):focus-visible{outline:2px solid #f4d57f;outline-offset:-3px;z-index:1}
+#app .yr-section-strip .bp-entry :is(small,[aria-hidden=true]:not(svg)),#app .yr-section-strip .kh-entry :is(small,[aria-hidden=true]:not(svg)){display:none}
+#app .yr-section-strip :is(.bp-entry,.kh-entry) b{display:inline;min-width:0;min-height:0;padding:0;font:inherit;color:inherit;background:none}
+#app .yr-section-strip :is(.bp-entry,.kh-entry) b::after{display:none}
+#app .yr-section-strip .bp-entry b{font-size:0}
+#app .yr-section-strip .bp-entry b::before{content:'بحث';font-size:14px}
+#app .yr-section-strip > .view-toggle:first-child:last-child{min-width:100px}
+#app .pas-bar:not(:has(.view-toggle)){margin-top:6px}
+html.yr-banner-compact #app .yr-section-strip{border-radius:8px}
+
+/* Only a current destination gets a distinct segment color. */
+html #app .yr-section-rail .yr-section-strip .view-toggle,
+html #app .yr-section-rail .yr-section-strip .bp-modes a:not([aria-current]),
+html #app .basil-sticky .lit-rite-toolbar .basil-tools button,
+#app .lit-rite-toolbar .basil-tabs .sw button{background:none;color:#fff0cc;border:0;box-shadow:none}
+#app .basil-sticky .lit-rite-toolbar .basil-tools.kh-tools .kh-note-plus[aria-pressed]{background:none;border:0;box-shadow:none;color:#fff0cc;font-size:12px}
