@@ -46,3 +46,13 @@ html:is([data-th=dark],[data-th=passion]) body:has(#app .yb-fusion){background:v
 #app .yb-fusion .yb-image{z-index:-2}
 /* The Holy Week portrait is darker than the other art, so keep it visible behind the title. */
 #app .yb-fusion[data-art='1-banner-holyweek-5c3f6e0a.jpg'] .yb-image{background:linear-gradient(90deg,#0b292ea6 0%,#0c2b306b 27%,#0c282d76 50%,#103139ad 74%,#113b42d9 100%),var(--yb-photo) center center/cover no-repeat}
+
+/* Use the section medallion palette on reader tools and fixed-nav glyphs. */
+:root{--yb-icon-teal:#1a4149;--yb-icon-medallion:radial-gradient(ellipse at 35% 20%,#2c6265,#1a4149 59%,#17323f)}
+#app{--yb-medallion:var(--yb-icon-medallion)}
+#app .ctl :is(button,a),#app .basil-tools button{background:var(--yb-icon-medallion);color:#f5d98b;border-color:#b78d48}
+#app .basil-tools button[aria-pressed=false]{background:#19383e;color:#e2c796;border-color:#9c7949}
+body > .app-nav a svg{color:var(--yb-icon-teal)}
+html:is([data-th=dark],[data-th=passion]) body > .app-nav a:not(.on) svg{color:#8ac7bd}
+#app .basil-tools.kh-tools .kh-note-plus:not([aria-pressed=true]){background:var(--yb-icon-medallion);color:#f5d98b}
+#app .bp-bible-tabs a.on{background:var(--yb-icon-medallion);color:#f5d98b}
