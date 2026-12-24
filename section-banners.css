@@ -409,3 +409,42 @@ html[data-th=light] #app #qzh .mm .cd .b [fill='#1c3a63']{fill:#705126}
 #app #qzh .gl .gc[data-g=puz] .game-icon{background:#fde9d6;border-color:#ca8d56}
 #app #qzh .gl .gc[data-g=mem] .game-icon{background:#eee6fa;border-color:#a38cc3}
 #app #qzh .gl .game-icon svg{display:block;width:38px;height:38px;overflow:visible}
+
+/* Games in Passion Week use the theme's charcoal, muted burgundy and warm text. */
+html[data-th=passion] #app #qzh{--game-paper:var(--card,#171416);--game-panel:#32272c;--game-rim:#a77c83;--game-ink:#f8e9da;--game-muted:#d5bdbe;--game-deep:#20181c;--game-raised:linear-gradient(155deg,#392a30,#241d21)}
+html[data-th=passion] #app #qzh :is(.gl h3,.pz,.mm,.qz2){color:var(--game-ink)}
+html[data-th=passion] #app #qzh :is(.gl .gc:not(.soon),.pz .lvs button,.pz .win,.mm .nd:not(.lk),.mm .lb:not(.lk),.mm .cd .f,.mm .win){background:var(--game-raised);border-color:var(--game-rim);color:var(--game-ink)}
+html[data-th=passion] #app #qzh :is(.gl .gc:not(.soon) b,.gl .gc:not(.soon) i,.pz .lvs button b,.mm .cd .f){color:#f0d3b0}
+html[data-th=passion] #app #qzh .gl .gc:not(.soon) i{background:#f0dfd1;border-color:var(--game-rim)}
+html[data-th=passion] #app #qzh :is(.gl .gc:not(.soon) span,.pz .mv,.pz .msg,.mm .mv,.mm .nt,.mm .mn .st,.mm .lb .st){color:var(--game-muted)}
+html[data-th=passion] #app #qzh :is(.gl .bk,.pz .bn,.mm .bn,.pz .th,.mm .cd .b){background:var(--game-paper);color:var(--game-ink);border-color:var(--game-rim)}
+html[data-th=passion] #app #qzh :is(.pz .th b,.pz .win p,.mm .win p,.mm .lb small){color:var(--game-ink)}
+html[data-th=passion] #app #qzh :is(.pz .win button,.mm .win button){background:#6f424b;border-color:var(--game-rim);color:var(--game-ink)}
+html[data-th=passion] #app #qzh :is(.pz .bd,.mm .bd){background:var(--game-deep);border-color:var(--game-rim)}
+html[data-th=passion] #app #qzh .mm .nd.now{box-shadow:0 0 0 3px #b99588,0 0 14px #683b4c77}
+html[data-th=passion] #app #qzh .mm .cd.ok .b{background:#244333;border-color:#80ad85}
+html[data-th=passion] #app #qzh .qz2{background:var(--game-paper);border:1px solid var(--game-rim);box-shadow:0 3px 12px #0007}
+html[data-th=passion] #app #qzh .qz2 .pop{background:var(--game-paper)}
+html[data-th=passion] #app #qzh .qz2 :is(h2,.em span,.sc,.pop h3,.ll,.mu,.nx.sec,.aud div,.aud div u,.lv,.fb){color:var(--game-ink)}
+html[data-th=passion] #app #qzh .qz2 :is(p,.tt,.pop small,.pop .hx em small){color:var(--game-muted)}
+html[data-th=passion] #app #qzh .qz2 :is(.ll,.mu,.em,.lad i:not(.cu):not(.dn)){background:var(--game-panel);border-color:var(--game-rim)}
+html[data-th=passion] #app #qzh .qz2 .mu svg{stroke:currentColor}
+html[data-th=passion] #app #qzh .qz2 .lad i.cu{background:#d5ab84;box-shadow:none}
+html[data-th=passion] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft){background:var(--game-rim)}
+html[data-th=passion] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft)>span{background:var(--game-raised);color:var(--game-ink);text-shadow:none}
+html[data-th=passion] #app #qzh .qz2 .hx:not(.sel,.ok,.no,.soft) b{color:#f0d3b0}
+html[data-th=passion] #app #qzh .qz2 .qq .hx>span{background:linear-gradient(160deg,#52343d,#37262b)}
+html[data-th=passion] #app #qzh .qz2 .lv{background:#54343d}
+html[data-th=passion] #app #qzh .qz2 :is(.hx.sel,.hx.ok,.hx.no,.hx.soft)>span{text-shadow:none}
+html[data-th=passion] #app #qzh .qz2 .hx.ok>span{background:#216039}
+html[data-th=passion] #app #qzh .qz2 .hx.no>span{background:#a32f24}
+html[data-th=passion] #app #qzh .qz2 .hx.soft>span{background:#8c5626;color:var(--game-ink)}
+html[data-th=passion] #app #qzh .qz2 .hx.soft b{color:var(--game-ink)}
+html[data-th=passion] #app #qzh .qz2 .top{flex-wrap:wrap;justify-content:center;gap:8px 12px}
+html[data-th=passion] #app #qzh .qz2 .ll{width:auto;min-width:58px;min-height:36px;height:auto;padding:3px 8px;white-space:nowrap}
+html[data-th=passion] #app #qzh .qz2 .lad{gap:4px}
+html[data-th=passion] #app #qzh .mm .cd .b :is(svg,[stroke='#1c3a63']){stroke:#f0d3b0}
+html[data-th=passion] #app #qzh .mm .cd .b [fill='#1c3a63']{fill:#f0d3b0}
+html[data-th=passion] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#21191d;border-color:#614751;color:var(--game-muted)}
+html[data-th=passion] #app #qzh .qz2 :is(.vs span,.vs b){color:var(--game-ink)}
+html[data-th=passion] #app #qzh .qz2 .lad i.dn{background:#9c737a}
