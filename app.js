@@ -254,6 +254,12 @@ addEventListener('touchend',e=>{
  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)/1.5)return;
  const left=DM.classList.contains('on'),right=DP.classList.contains('on'),custom=customPartsDrawer();
  if(tx<25||(tx>innerWidth-25&&!((dx<0||right)&&custom)))return;
+ if(!left&&!right&&/^#\/book\/\d+\/\d+(?:\/\d+)?$/.test(location.hash)&&e.target?.closest?.('#app > .bible-chapter-text')){
+  if(!window.getSelection()?.isCollapsed)return;
+  const link=$.querySelector(`.bible-reader-tools [data-bible-chapter="${dx>0?'next':'previous'}"]`);
+  if(link){if(e.cancelable)e.preventDefault();location.hash=link.hash}
+  return;
+ }
  if(dx<0&&!left&&!right&&!PARTS&&!custom)return;
  if(e.cancelable)e.preventDefault();
  if(dx<0){if(left)cd();else od('p')}
@@ -728,8 +734,8 @@ async function route(renderId){
   if(p.length===2){$.innerHTML=banner(b.n,'#/bible/'+b.t,'',IM.bb,'الكتاب المقدس')+`${VT()}<div class="chs ${VW()}">${Array.from({length:b.c},(_,k)=>`<a href="#/book/${i}/${k+1}">${ar(k+1)}</a>`).join('')}</div>`+CREDIT;return}
   const c=+p[2];setParts('الإصحاحات: '+b.n,Array.from({length:b.c},(_,k)=>({l:b.n+' '+ar(k+1),h:'#/book/'+i+'/'+(k+1)})));$.innerHTML=banner(`${b.n} ${ar(c)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+'<div class="soon">...</div>';
   const d=BIBLE.books[i].ch;
-  const nx=c<b.c?`<a href="#/book/${i}/${c+1}">التالي ‹</a>`:'',pv=c>1?`<a href="#/book/${i}/${c-1}">› السابق</a>`:'';
-  $.innerHTML=banner(`${b.n} ${ar(c)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+`<div class="ctl bible-reader-tools${pv||nx?'':' yr-font-only'}">${pv}<button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button>${nx}</div><div class="read">${d[c-1].map((v,k)=>`<p id="v${k+1}"${+p[3]===k+1?' style="background:#e8c56640;border-radius:10px;padding:4px 6px"':''}><sup>${ar(k+1)}</sup>${v}</p>`).join('')}</div><div class="ctl">${pv}${nx}</div>`+CREDIT;window.scrollTo(0,0);if(p[3]){const e=document.getElementById('v'+p[3]);if(e)setTimeout(()=>{if(e.isConnected)bannerJumpTo(e)},50)}return}
+  const nx=c<b.c?`<a data-bible-chapter="next" href="#/book/${i}/${c+1}"><bdi dir="ltr" aria-hidden="true">→</bdi> التالي</a>`:'',pv=c>1?`<a data-bible-chapter="previous" href="#/book/${i}/${c-1}">السابق <bdi dir="ltr" aria-hidden="true">←</bdi></a>`:'';
+  $.innerHTML=banner(`${b.n} ${ar(c)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+`<div class="ctl bible-reader-tools${pv||nx?'':' yr-font-only'}">${nx}<button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button>${pv}</div><div class="read bible-chapter-text">${d[c-1].map((v,k)=>`<p id="v${k+1}"${+p[3]===k+1?' style="background:#e8c56640;border-radius:10px;padding:4px 6px"':''}><sup>${ar(k+1)}</sup>${v}</p>`).join('')}</div><div class="ctl bible-chapter-footer">${nx}${pv}</div>`+CREDIT;window.scrollTo(0,0);if(p[3]){const e=document.getElementById('v'+p[3]);if(e)setTimeout(()=>{if(e.isConnected)bannerJumpTo(e)},50)}return}
  location.hash='#/'}
 function fs(d){const v=Math.max(18,Math.min(40,(+localStorage.fs||24)+d));localStorage.fs=v;document.documentElement.style.setProperty('--fs',v+'px')}
 document.documentElement.style.setProperty('--fs',(localStorage.fs||24)+'px');
@@ -778,7 +784,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v203';
+const APPV='v204';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
