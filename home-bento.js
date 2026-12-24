@@ -8,40 +8,10 @@ const search='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="
 const arrow='<svg class="pm-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>';
 const kind=(i)=>i===0?'tall':i<7?'wide':'small';
 function readOrder(){try{const d=JSON.parse(localStorage.getItem(STORE));if(Array.isArray(d)&&d.length===DEFAULT.length&&new Set(d).size===DEFAULT.length&&d.every(k=>DEFAULT.includes(k)))return d;}catch(_){}return DEFAULT.slice();}
-// January 8 at midnight in the viewer's time zone.
-const christmasEnd=()=>new Date(2027,0,8).getTime();
-let treeExpiryTimer;
-function checkTreeExpiry(){
- clearTimeout(treeExpiryTimer);
- const tree=document.querySelector('.pm-home .pm-christmas-tree');
- if(!tree)return;
- const remaining=christmasEnd()-Date.now();
- if(remaining<=0)tree.remove();
- else treeExpiryTimer=setTimeout(checkTreeExpiry,Math.min(remaining,2147483647));
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkTreeExpiry();});
-window.addEventListener('pageshow',checkTreeExpiry);
-function addChristmasTree(home){
- if(Date.now()>=christmasEnd())return;
- const decor=document.createElement('div');decor.className='pm-christmas-tree';decor.setAttribute('aria-hidden','true');
-  decor.innerHTML=`<svg viewBox="0 0 96 98" aria-hidden="true">
-   <defs><linearGradient id="pm-tree-pine" x2="1" y2="1"><stop stop-color="#3d8e65"/><stop offset="1" stop-color="#164a38"/></linearGradient></defs>
-   <ellipse cx="48" cy="93" rx="30" ry="3.5" fill="#785e41" opacity=".17"/>
-   <path d="M43 79h10v12a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2Z" fill="#795036"/>
-   <path d="M48 15Q42 29 30 40l10-1Q32 54 24 58l9-1Q24 74 13 81q8 5 23 0 12 5 24 0 15 5 23 0-10-7-20-24l9 1q-9-7-16-19l10 1Q55 29 48 15Z" fill="url(#pm-tree-pine)" stroke="#245540" stroke-width="1"/>
-   <path d="M35 37q15 5 24-5M29 57q24 3 36-10M22 73q32 2 49-10" fill="none" stroke="#e1bb60" stroke-width="1.3" stroke-linecap="round"/>
-   ${[[35,37],[44,39],[53,36],[30,57],[41,57],[52,54],[63,49],[23,73],[36,73],[48,72],[60,69],[70,64]].map(([x,y],i)=>`<circle class="pm-tree-light" cx="${x}" cy="${y}" r="1.8" fill="${['#ffdf78','#ffedac','#ffd0ba'][i%3]}" style="--lamp-delay:${-(i%4)*.52}s"/>`).join('')}
-   ${[[47,29,'#ce655e'],[55,44,'#edc261'],[39,48,'#cf6963'],[56,63,'#d87c76'],[35,66,'#edc261'],[67,76,'#eab965'],[48,78,'#da766f']].map(([x,y,t])=>`<g><path d="M${x} ${y-5}v3" stroke="#ffe2a2" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="3.5" fill="${t}" stroke="#522f2a" stroke-opacity=".28" stroke-width=".8"/><circle cx="${x-1}" cy="${y-1}" r=".9" fill="#fff4da" opacity=".85"/></g>`).join('')}
-   <path d="m48 4 2.8 5.4 6 .9-4.3 4.2 1 6-5.5-2.8-5.5 2.8 1-6-4.3-4.2 6-.9Z" fill="#f8dc8b" stroke="#a9722d" stroke-width="1" stroke-linejoin="round"/>
-  </svg>`;
- home.querySelector('.pm-arrange').after(decor);
-}
 function render(host,sections,svg,readVerse){
  const routes=new Map(sections.map(([label,icon,href])=>[href.slice(2),{label,icon,href}]));
- const home=document.createElement('div');home.className='pm-home';home.innerHTML=`<div class="pm-header"><span></span><h1>ينبوع الرجاء</h1><a class="pm-iconlink" href="#/settings" aria-label="إعدادات التنبيهات">${bell}</a></div><div class="pm-greet"><span>أهلاً بك في ينبوع الرجاء</span><a class="pm-iconlink" href="#/bible/search" aria-label="البحث في الكتاب المقدس">${search}</a></div><div class="pm-panes"><a href="#/vod" class="pm-verse"><strong>آية اليوم</strong><b></b><span class="pm-vref"></span>${arrow}</a><a href="#/agpeya/prayers" class="pm-reads pm-prayers" aria-label="افتح قسم صلوات"><img src="home-tiles/prayers-candle.webp" alt="" width="79" height="71" draggable="false"><strong>صلوات</strong><small>من الأجبية</small></a></div><div class="pm-arrange"><div class="pm-cards pm-primary"></div><div class="pm-cards pm-second"></div><div class="pm-cards pm-third"></div></div><div role="status" class="pm-sr"></div><div class="pm-drag-tip" aria-hidden="true">اسحب البطاقة للمكان اللي يناسبك</div>`;
- addChristmasTree(home);
+ const home=document.createElement('div');home.className='pm-home';home.innerHTML=`<div class="pm-header"><span></span><h1>ينبوع الرجاء</h1><a class="pm-iconlink" href="#/settings" aria-label="إعدادات التنبيهات">${bell}</a></div><div class="pm-greet"><span>أهلاً بك في ينبوع الرجاء</span><a class="pm-iconlink" href="#/bible/search" aria-label="البحث في الكتاب المقدس">${search}</a></div><div class="pm-panes"><a href="#/vod" class="pm-verse"><strong>آية اليوم</strong><b></b><span class="pm-vref"></span>${arrow}</a><a href="#/agpeya/prayers" class="pm-reads pm-prayers" aria-label="افتح قسم صلوات"><img src="home-tiles/prayers-candle.webp" alt="" width="79" height="71" draggable="false"><strong>صلوات</strong><small>من الأجبية</small></a></div><div class="pm-dots" aria-hidden="true"><i></i><span></span></div><div class="pm-arrange"><div class="pm-cards pm-primary"></div><div class="pm-cards pm-second"></div><div class="pm-cards pm-third"></div></div><div role="status" class="pm-sr"></div><div class="pm-drag-tip" aria-hidden="true">اسحب البطاقة للمكان اللي يناسبك</div>`;
  host.replaceChildren(home);
- checkTreeExpiry();
  const wrapper=home.querySelector('.pm-arrange'), status=home.querySelector('[role=status]');
  let order=readOrder(), active=null, suppressUntil=0;
  const normalSlot=new Map(DEFAULT.map((k,i)=>[k,kind(i)]));
