@@ -1133,12 +1133,22 @@ html[data-th=light] body:has(#app > [data-occ-landing]) > .app-nav{--nav-active:
 html.yr-banner-compact #app > .banner.yb-fusion[data-occ-landing] .syn-coptic-cross{display:none}
 html.yr-banner-compact #app > .banner.yb-fusion[data-occ-landing] h1{font-size:18px;padding:5px 17px 6px}
 
-/* Fill the usable screen in grid mode while keeping the last row above the floating nav. */
-#app:has(>[data-occ-landing]):has(>.occ-landing-grid.grid){--occ-nav-space:calc(var(--nav-bottom,6px) + var(--nav-touch-row,44px) + var(--nav-pad-top,3px) + var(--nav-pad-bottom,4px) + 8px);display:flex;flex-direction:column;box-sizing:border-box;min-height:100dvh;padding-bottom:var(--occ-nav-space)}
-#app:has(>[data-occ-landing]) > :is([data-occ-landing],.occ-view){flex:none}
-#app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid{width:100%;flex:2 0 0;grid-auto-rows:1fr;row-gap:8px}
-#app:has(>[data-occ-landing]) > .books.occ-landing-extras.grid{flex:1 0 0;margin-top:8px}
-@media(min-height:620px){
- #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid > a.t{gap:4px}
- #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid > a.t .occ-glyph{height:clamp(30px,10vw,52px);width:clamp(30px,10vw,52px)}
+/* Give landing grids room below the banner without stretching the cards. */
+#app:has(>[data-ag-landing]) > .books.ag-new-hours.grid,
+#app:has(>[data-lit-landing]) > .books.lit-entry-themed.grid,
+#app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid{row-gap:9px}
+#app:has(>[data-occ-landing]) > .books.occ-landing-extras.grid{margin-top:9px}
+@media(min-height:610px){
+ #app:has(>[data-ag-landing]) > .books.ag-new-hours.grid,
+ #app:has(>[data-lit-landing]) > .books.lit-entry-themed.grid,
+ #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid:not(.occ-landing-extras){margin-top:clamp(13px,2.6dvh,24px)}
+ #app:has(>[data-occ-landing]) > .occ-view{margin-top:6px}
+ #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid:not(.occ-landing-extras){margin-top:7px}
+ #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid > a.t .occ-glyph{height:clamp(28px,9.15vw,50px);width:clamp(28px,9.15vw,50px)}
+ #app > .books.ag-new-hours.grid .ag-landing-glyph{width:clamp(35px,13vw,56px);height:clamp(34px,11.45vw,55px)}
+ #app:has(>[data-ag-landing]) > .books.ag.ag-new-hours.grid > a.t:nth-child(n+7) svg{height:clamp(30px,9.4vw,45px)}
+ #app > .books.ag-new-hours.grid + .ag-landing-extras{margin-top:9px}
+ #app > .books.ag-new-hours.grid + .ag-landing-extras svg{width:25px;height:25px}
+ #app:has(>[data-lit-landing]) .lit-entry-themed.grid .t .lit-art-medallion{width:clamp(53px,18.5vw,91px)}
+ #app:has(>[data-lit-landing]) .lit-entry-themed.grid .t:nth-child(n+4) .lit-art-medallion{width:clamp(47px,15.5vw,73px)}
 }
