@@ -1724,3 +1724,6 @@ html[data-th=light] #app .pas-shell:not(.pas-reader) .pas-bar .view-toggle{
   --pas-pill-ink:#4d3016;
   --pas-line:#ab7d3c;
 }
+
+/* Center the remaining card in the final row of Feasts and Occasions. */
+#app:has(>[data-occ-landing]) > .books.occ-landing-extras.grid:has(>a:only-child){grid-template-columns:minmax(0,calc(50% - 3px))!important;justify-content:center}
