@@ -29,3 +29,9 @@ html #app .pm-home .pm-prayers {
 .pm-prayers img{display:block;width:min(79px,90%);height:71px;object-fit:contain}
 .pm-reads.pm-prayers strong{font-size:16px;line-height:1.2;margin-top:6px}
 .pm-reads.pm-prayers small{font-size:10px;line-height:1.3}
+
+.pm-candle{position:relative;isolation:isolate;display:block;width:min(79px,90%);height:71px;flex:none}
+.pm-prayers .pm-candle img{position:relative;width:100%;height:100%}
+.pm-candle::before{content:'';position:absolute;z-index:-1;pointer-events:none;left:50%;top:23%;width:66px;height:57px;transform:translate(-50%,-50%) scale(.83);opacity:.56;background:radial-gradient(ellipse,#ffd17ab0 0%,#ff9b4c80 31%,#ffb76934 54%,transparent 74%);animation:pm-candle-glow 2.3s ease-in-out 2}
+@keyframes pm-candle-glow{0%,100%{opacity:.56;transform:translate(-50%,-50%) scale(.83)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.28)}}
+@media(prefers-reduced-motion:reduce){.pm-candle::before{animation:none}}
