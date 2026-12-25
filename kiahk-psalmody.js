@@ -365,6 +365,65 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
     "يا ربى يا قدوس. احفظ شعب Ⲡⲓⲭⲣⲓⲥⲧⲟⲥ. قمامصة وقسوس. ساهرين فى الطلب.",
     "وشمامسة ساجدين. أمامك مسبحين. ونُساك متعبدين. لرضاك بلا تعب."
   ]
+},
+{
+  "title": "إبصالية أنشئ وزناً ونظام",
+  "hymn": "إبصالية أنشئ وزناً ونظام",
+  "rubric": "إبصالية آدام ثانية عربى على الهوس الثانى",
+  "redRubric": true,
+  "inlineCoptic": "anywhere",
+  "marks": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30
+  ],
+  "stanzas": [
+    "أُنشئ وزناً ونظام. على شرح الآدام. فيكِ يا ماريام. مع ابنكِ ماسياس.",
+    "بشركِ جبرائيل. بحلول عمانوئيل. وحملتيه بالتهليل. حملاً من غيرأدناس.",
+    "تم المكتوب عنكِ. وإلهكِ صار ابنكِ. ووضعتيه من بطنكِ. كما قال Ⲡⲓⲡ̀ⲣⲟⲫⲏⲧⲏⲥ.",
+    "جل إله القدرة. أتى بالنصرة. من بكر بتول عذراء. شريفة فى الأجناس.",
+    "حملتِ سر عظيم. فى جوف أحشاكِ مقيم. وصرتِ كالشاروبيم. وأيضاً قدس الأقداس.",
+    "خلاص البشرية. ظهر بالكلية. من بكر بتولية. عذراء من خاص الناس.",
+    "ذو المقدار الأعظم. حملتيه يا مريم. كما باح وتكلم. Ⲇⲁⲩⲓⲇ ⲡⲓⲡ̀ⲣⲟⲫⲏⲧⲏⲥ.",
+    "دُعيتِ أم يسوع. وصار اسمكِ مرفوع. ومنكِ ينبوع. شفاء لأوجاع الناس.",
+    "رؤوف القلب تراءف. وتحنن لمَّا شاف. وخضعت له الأجناس. الألسن والأصناف.",
+    "زلّ آدم وتاه. ووعدته بالعوده. كقول أنبا شنوده. Ⲡⲓⲁⲣⲭⲓⲙⲁⲛⲇⲣⲓⲧⲏⲥ.",
+    "سيدنا أتانا. من مريم ونجانا. من قبضة أعدانا. واعطانا الخلاص.",
+    "شعباً مؤمناً صرنا. والنور كائن معنا. كما قال يوحنا. Ⲡⲓⲉⲩⲁⲅⲅⲉⲗⲓⲥⲧⲏⲥ.",
+    "صَلَّح الكرم وَعَمَّر. ورب الكرم أمر. قال غصناً لا يثمر. يقطع أصله بالفاس.",
+    "تعب وفنى حالى. والنوم لم يهنالى. حين جونى أعدائى. جهلاً من غير قياس.",
+    "طبيب أهل الأسقام. أتانا بالأنعام. حين نادى الميت قام. ورجعت الأنفاس.",
+    "ظهر من جوف أحشاكِ. الرب الذى أنشاكِ. ومن يؤمن بهُداكِ. بنى بيته بأساس.",
+    "عجزت كل الأنام. وتحيرت الأفهام. فيكِ يا ماريام. مع ابنكِ ماسياس.",
+    "غاب العقل وكلَّت. والألسن قد ملَّت. والأعداء بكِ ذُلَّت. ونالوا القصاص.",
+    "فعل الأعداء ضجَّة. بيسوع من غير حجة. والدنيا مرتجة. معترفاً به ديماس.",
+    "قبلنا نحن Ⲩⲓⲟⲥ. غالب بذيابوليس. عرفه ديوناسيوس. بمدينة أثيناس.",
+    "قُبِر رب القوات. فى جوف القبر ومات. ومن بين الأموات. قام فى سحر الأغلاس.",
+    "لما لاحت بالعين. مريم نظرت ملاكين. واحد عند الرجلين. والآخر عند الرأس.",
+    "مريم نظرت مجهر. فى يوم الأحد سحر. سيدنا قام وظهر. لرسله فى عمواس.",
+    "قدَّم فى خميس عهده. جسده ودمه بيده. وفى عظمة مجده. نحضر وقت القداس.",
+    "هذا لأجل الخطية. قرباناً وذبيحة. موضوعاً فى صينية. مهروقاً دمه فى الكأس.",
+    "وفانا تقويمه. ومنحنا تعليمه. ووعدنا بنعيمه. ورجونا بعد اليأس.",
+    "لا تعطنى تهوين. أنا عبدك مسكين. أبو السعد المهين. بالاسم أُدعى شماس.",
+    "يا مريم شفاعاتكِ. نجينى بصلاتكِ. يا من بشفاعاتكِ. خلصت متياس.",
+    "السلام لكِ يا عذراء. من قلب حزين يقرا. كونى لى نصرة. وأنال حسن الخلاص.",
+    "السلام لكِ من فكرى. يا مريم يا ذخرى. أنتِ تاجى وفخرى. عند ابنك ماسياس.",
+    "يرحمنا بصلاتكِ. وانجو بشفاعاتكِ. واحظى بطلباتكِ. فى يوم زحمة وقصاص.",
+    "وأنا بكِ متحسب. ويرجوكِ من يغلب. لأنى بكِ متطلب. ولن يغلبنى اليأس."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
 function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
@@ -399,7 +458,7 @@ function render(parent,back){const shell=document.createElement('main');shell.cl
   if(active.rows){for(const [i,[ar,cp]] of active.rows.entries()){const row=add(items,'article','kp-pair');row.dataset.kpRow=i+1;const arabic=add(row,'p','kp-arabic');arabic.setAttribute('aria-label','العربي: '+ar);if(active.marks?.includes(i)){const mark=add(arabic,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');arabic.append(' ')}arabic.append(ar);add(row,'p','kp-coptic',cp).setAttribute('aria-label','القبطي المعرّب: '+cp);}}
   else{for(const [i,line] of active.stanzas.entries()){const row=add(items,'article','kp-stanza');row.dataset.kpStanza=i+1;const para=add(row,'p',i===0&&!active.marks?'kp-cop-opening':'');if(active.marks ? active.marks.includes(i) : i%2===0){const mark=add(para,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');para.append(' ');}
    if(active.arabicOnly){para.lang='ar';para.append(line);continue;}
-   if(active.inlineCoptic==='anywhere'){para.lang='ar';let cursor=0;for(const match of line.matchAll(/[\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*/gu)){para.append(line.slice(cursor,match.index));const cop=add(para,'bdi','kp-cop',match[0]);cop.dir='ltr';cop.lang='cop';cursor=match.index+match[0].length;}para.append(line.slice(cursor));continue;}
+   if(active.inlineCoptic==='anywhere'){para.lang='ar';let cursor=0;for(const match of line.matchAll(/[\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*(?: [\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*)*/gu)){para.append(line.slice(cursor,match.index));const cop=add(para,'bdi','kp-cop',match[0]);cop.dir='ltr';cop.lang='cop';cursor=match.index+match[0].length;}para.append(line.slice(cursor));continue;}
    if(active.inlineCoptic){para.lang='ar';const match=line.match(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f ]*)(\.)?$/u);if(!match){para.append(line);continue;}
     para.append(line.slice(0,match.index));const cop=add(para,'bdi','kp-cop',match[1]);cop.dir='ltr';cop.lang='cop';if(match[2])para.append(match[2]);continue;}
    for(const part of line.split(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff .]*)/u)){if(!part)continue;if(/^[\u03e2-\u03ef\u2c80-\u2cff]/u.test(part)){const cop=add(para,'bdi','kp-cop',part.trimEnd());cop.dir='ltr';cop.lang='cop';para.append(part.slice(part.trimEnd().length));}else para.append(part);}}}
