@@ -589,6 +589,7 @@ const AG_PRAYER_GRID_ART={
  communion:'<path d="M11 7h26c0 11-5 17-13 17S11 18 11 7Z" fill="var(--pg-fill)"/><path d="M24 24v11m-9 5h18m-15-5h12M12 11h24" fill="none"/><path d="M24 11v9m-4-5h8" stroke="var(--pg-shine)"/>',
  confession:'<path d="M8 12q0-4 4-4h24q4 0 4 4v17q0 4-4 4H23l-9 7v-7h-2q-4 0-4-4Z" fill="var(--pg-fill)"/><path d="M24 13v14m-6-9h12" stroke="var(--pg-shine)"/>',
  meals:'<path d="M6 25h36c-2 9-8 15-18 15S8 34 6 25Z" fill="var(--pg-fill)"/><path d="M14 41h20M14 22c0-6 4-8 4-12m6 12c0-7 4-8 4-15m6 15c0-6 4-8 4-12" fill="none"/><path d="M12 29h24" stroke="var(--pg-shine)"/>',
+ protection:'<path d="M24 5c5 4 10 6 16 7v10c0 9-6 15-16 21-10-6-16-12-16-21V12c6-1 11-3 16-7Z" fill="var(--pg-fill)"/><path d="M24 14v17m-6-11h12" stroke="var(--pg-shine)" stroke-width="2.8"/>',
  guidance:'<path d="M24 5l4 12 12 7-12 4-4 15-4-15-12-4 12-7Z" fill="var(--pg-fill)"/><path d="M24 15v16m-7-8h14" stroke="var(--pg-shine)"/><path d="M36 10v6m-3-3h6M12 33v6m-3-3h6" fill="none"/>',
  'life-partner':'<circle cx="17" cy="27" r="10" fill="none" stroke-width="3"/><circle cx="31" cy="27" r="10" fill="none" stroke="var(--pg-fill)" stroke-width="3"/><path d="M24 5v10m-5-6h10" fill="none"/>',
  'arrow-prayers':'<path d="M9 39 38 10m-13 0h13v13M17 31h-7m7 0v7" stroke="currentColor" stroke-width="2.8"/><path d="M12 18V8m-5 5h10m19 22v8m-4-4h8" stroke="var(--pg-fill)"/>',
@@ -747,13 +748,26 @@ async function route(renderId){
    const versions=prayer.continuation?[prayer,prayer.continuation]:null;
    const selector=versions?`<div class="ag-prayer-switch" role="group" aria-label="اختيار الصلاة">${versions.map((part,index)=>`<button type="button" aria-pressed="${index===0}" aria-controls="ag-prayer-text"><b>${esc(part.label||(index===0?'الصلاة الأولى':'الصلاة الثانية'))}</b>${part.opening?`<span>${esc(part.opening)}</span>`:''}</button>`).join('')}</div>`:'';
    const credit=prayer.sourceLabel?`<div class="credit">مصدر النص: ${esc(prayer.sourceLabel)}</div>`:'';
-   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div>${selector}<div class="read ag-extra-reader" id="ag-prayer-text">${prayerText(prayer.text)}</div>${credit}`;
+   const diacritics=prayer.key==='protection'?`<button type="button" class="ag-prayer-diacritics" aria-controls="ag-prayer-text">إلغاء التشكيل</button>`:'';
+   $.innerHTML=banner(prayer.title,'#/agpeya/prayers','',IM.a,'الأجبية')+`<div class="ctl yr-font-only">${diacritics}<button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div>${selector}<div class="read ag-extra-reader" id="ag-prayer-text">${prayerText(prayer.text)}</div>${credit}`;
    if(versions){
     const buttons=[...$.querySelectorAll('.ag-prayer-switch button')], reader=$.querySelector('#ag-prayer-text');
+    const toggle=$.querySelector('.ag-prayer-diacritics');
+    let selected=0, plain=false;
+    const render=()=>{
+     const {text}=versions[selected];
+     reader.innerHTML=prayerText(plain?text.replace(/[\u064b-\u0652\u0670]/gu,''):text);
+    };
+    toggle?.addEventListener('click',()=>{
+     plain=!plain;
+     toggle.textContent=plain?'إظهار التشكيل':'إلغاء التشكيل';
+     render();
+    });
     buttons.forEach((button,index)=>button.addEventListener('click',()=>{
-     if(button.getAttribute('aria-pressed')==='true')return;
+     if(selected===index)return;
+     selected=index;
      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
-     reader.innerHTML=prayerText(versions[index].text);
+     render();
     }));
    }
    window.scrollTo(0,0);return
@@ -822,7 +836,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v214';
+const APPV='v215';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});

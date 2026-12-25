@@ -512,6 +512,8 @@ html[data-th=resurrection] #app #qzh .mm :is(.nd.lk,.lb.lk){background:#f3edf4;b
 #app .ag-prayer-communion{--pg-paper:#f9ebca;--pg-base:#e8c78d;--pg-edge:#d8b779;--pg-ink:#523817;--pg-icon:#80511c;--pg-fill:#e4a84e;--pg-shine:#fff4cd}
 #app .ag-prayer-confession{--pg-paper:#f4e6f1;--pg-base:#dfcadd;--pg-edge:#d2b8ce;--pg-ink:#573651;--pg-icon:#67445f;--pg-fill:#987191;--pg-shine:#fff1da}
 #app .ag-prayer-meals{--pg-paper:#fae8da;--pg-base:#eccdbc;--pg-edge:#e3beab;--pg-ink:#653927;--pg-icon:#874a34;--pg-fill:#c98263;--pg-shine:#fff2da}
+#app .ag-prayer-protection{--pg-paper:#e2eee9;--pg-base:#bfd9d1;--pg-edge:#b1d0c4;--pg-ink:#244942;--pg-icon:#2e6960;--pg-fill:#579386;--pg-shine:#f6ffef}
+#app .ag-prayer-diacritics{padding-inline:12px}
 #app .ag-prayer-guidance{--pg-paper:#e5edf6;--pg-base:#ccdbe9;--pg-edge:#bbd0e0;--pg-ink:#324f63;--pg-icon:#44637d;--pg-fill:#6f9fb6;--pg-shine:#fff1d2}
 #app .ag-prayer-life-partner{--pg-paper:#f8e5e6;--pg-base:#e8c4c8;--pg-edge:#ddb1b8;--pg-ink:#633d4c;--pg-icon:#835065;--pg-fill:#ad6c81;--pg-shine:#fff1dd}
 #app .ag-prayer-switch button:not(:has(span)){align-content:center}
