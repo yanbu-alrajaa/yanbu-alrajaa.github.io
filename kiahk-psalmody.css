@@ -58,9 +58,9 @@ html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) 
 html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-rubric-arabic{color:#ff9e95}
 
 /* Keep both readings side-by-side on even the narrowest phone. */
-.kiahk-psalmody .kp-ipahait .kp-coptic-subtitle{color:#962a20}
-html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-ipahait .kp-coptic-subtitle{color:#ff9e95}
-.kiahk-psalmody .kp-ipahait .kp-pair{padding-block:6px;font-size:calc(var(--kp-reader-font,19px) - 1px);line-height:1.5}
-.kiahk-psalmody .kp-ipahait .kp-pair p{padding:1px clamp(7px,2.5vw,12px) 2px}
-.kiahk-psalmody .kp-ipahait .kp-pair .kp-coptic{border-inline-start-color:var(--kp-ink)}
-@media(max-width:360px){.kiahk-psalmody .kp-ipahait .kp-pair{font-size:calc(var(--kp-reader-font,19px) - 2px)}}
+.kiahk-psalmody .kp-compact-pairs .kp-coptic-subtitle{color:#962a20}
+html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-compact-pairs .kp-coptic-subtitle{color:#ff9e95}
+.kiahk-psalmody .kp-compact-pairs .kp-pair{padding-block:6px;font-size:calc(var(--kp-reader-font,19px) - 1px);line-height:1.5}
+.kiahk-psalmody .kp-compact-pairs .kp-pair p{padding:1px clamp(7px,2.5vw,12px) 2px}
+.kiahk-psalmody .kp-compact-pairs .kp-pair .kp-coptic{border-inline-start-color:var(--kp-ink)}
+@media(max-width:360px){.kiahk-psalmody .kp-compact-pairs .kp-pair{font-size:calc(var(--kp-reader-font,19px) - 2px)}}
