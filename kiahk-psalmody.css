@@ -29,8 +29,8 @@ html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-mary{display:block
 .kiahk-psalmody .kp-hymn::-webkit-details-marker{display:none}
 .kiahk-psalmody .kp-hymn::after{content:'';width:6px;height:6px;display:block;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .kiahk-psalmody .kp-picker[open] .kp-hymn::after{transform:translateY(2px) rotate(225deg)}
-.kiahk-psalmody .kp-choices{position:absolute;inset-block-start:calc(100% + 4px);inset-inline-start:0;min-width:100%;width:max-content;padding:4px;border:1px solid var(--kp-line);border-radius:10px;background:var(--kp-bg);box-shadow:0 6px 15px #0004}
-.kiahk-psalmody .kp-choice{width:100%;white-space:nowrap}
+.kiahk-psalmody .kp-choices{position:absolute;inset-block-start:calc(100% + 4px);inset-inline-start:0;min-width:100%;width:max-content;max-width:calc(100vw - 20px);max-height:var(--kp-menu-space,60dvh);overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--kp-line);border-radius:10px;background:var(--kp-bg);box-shadow:0 6px 15px #0004}
+.kiahk-psalmody .kp-choice{width:100%;white-space:normal}
 .kiahk-psalmody .kp-choice[aria-current=true]::after{content:'✓';color:var(--kp-cp);margin-inline-start:auto}
 .kiahk-psalmody :is(.kp-hymn,.kp-choice):focus-visible{outline:2px solid var(--kp-cp);outline-offset:1px}
 .kiahk-psalmody .kp-passage{margin:0 10px}
@@ -53,3 +53,4 @@ html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) 
 .kp-stanza-cross{color:var(--kp-cp);font-size:.85em}
 .kiahk-psalmody .kp-hymn{white-space:normal;overflow-wrap:anywhere}
 .kiahk-psalmody .kp-coptic-subtitle{margin:0;padding:8px 12px;color:var(--kp-cp);font:600 17px/1.5 CopticYR,serif;text-align:center}
+.kiahk-psalmody .kp-rubric{margin:0;padding:12px 12px 0;color:var(--kp-sub);font:800 16px/1.6 KiahkCairo,system-ui,sans-serif;text-align:center;text-wrap:pretty}
