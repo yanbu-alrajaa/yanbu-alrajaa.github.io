@@ -183,3 +183,36 @@ html[data-th] #app .pm-home{--pm-nav-space:calc((var(--nav-bottom) + var(--nav-t
 #app .pm-home .pm-third{flex:77 0 auto;grid-auto-rows:1fr}
 #app .pm-home :is(.pm-second,.pm-third) a{align-self:stretch}
 html[data-th] body:has(.pm-home) #app{padding-bottom:var(--pm-nav-space,83px)}
+
+/* On portrait phones, fit the home between the live viewport and the fixed bar. */
+@media (max-width:600px) and (orientation:portrait) and (pointer:coarse){
+  html[data-th] #app .pm-home{
+    --pm-viewport:calc(100dvh / var(--z,1));
+    --pm-nav-space:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 5px) / var(--z,1));
+    --pm-usable:calc(var(--pm-viewport) - var(--pm-nav-space));
+    --pm-space:clamp(5px, calc((100dvh - 490px) / 33), 10px);
+    --pm-pane:clamp(64px, calc(var(--pm-usable) * .125), 86px);
+    --pm-rows:clamp(44px, calc((var(--pm-usable) - 120px - var(--pm-pane) - 7 * var(--pm-space)) / 5), clamp(64px,20vw,84px));
+    --pm-hero-max:clamp(110px,34vw,160px);
+    min-height:var(--pm-usable);
+  }
+  html[data-th] body:has(.pm-home) #app{padding-bottom:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 5px) / var(--z,1))}
+  #app .pm-home .pm-header{flex:1 0 78px;max-height:var(--pm-hero-max);aspect-ratio:auto;background-size:100% 100%,cover;background-position:center,center center}
+  #app .pm-home .pm-header .pm-iconlink{top:calc(50% - 17px)}
+  html[data-th] #app .pm-home .pm-panes :is(.pm-prayers,.pm-verse){min-height:var(--pm-pane)}
+  #app .pm-home .pm-arrange{flex:0 0 auto}
+  #app .pm-home .pm-cards{gap:var(--pm-space);margin-bottom:var(--pm-space)}
+  #app .pm-home .pm-primary{flex:none;aspect-ratio:auto;grid-template-rows:repeat(2,var(--pm-rows))}
+  #app .pm-home :is(.pm-second,.pm-third){flex:none;grid-auto-rows:var(--pm-rows)}
+  #app .pm-home :is(.pm-second,.pm-third) a{aspect-ratio:auto;min-height:0}
+  #app .pm-home .pm-third{margin-bottom:0}
+  /* If the viewport has more room than the banner can use, share it with the rows. */
+  @supports (height: 1dvh){
+    html[data-th] #app .pm-home{--pm-fit-rows:max(var(--pm-rows),calc((var(--pm-usable) - var(--pm-hero-max) - var(--pm-pane) - var(--pm-space) * 6 - 33px) / 5))}
+    #app .pm-home .pm-primary{grid-template-rows:repeat(2,var(--pm-fit-rows,var(--pm-rows)))}
+    #app .pm-home :is(.pm-second,.pm-third){grid-auto-rows:var(--pm-fit-rows,var(--pm-rows))}
+  }
+}
+@media (max-width:345px) and (orientation:portrait) and (pointer:coarse){
+  #app .pm-home .pm-second .pm-tile[data-key=rd] .pm-tile-label{left:3%;width:49%;font-size:clamp(10px,3.25vw,12px)}
+}
