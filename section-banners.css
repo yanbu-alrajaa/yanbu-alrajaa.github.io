@@ -1152,3 +1152,30 @@ html.yr-banner-compact #app > .banner.yb-fusion[data-occ-landing] h1{font-size:1
  #app:has(>[data-lit-landing]) .lit-entry-themed.grid .t .lit-art-medallion{width:clamp(53px,18.5vw,91px)}
  #app:has(>[data-lit-landing]) .lit-entry-themed.grid .t:nth-child(n+4) .lit-art-medallion{width:clamp(47px,15.5vw,73px)}
 }
+
+/* Baptism keeps the compact occasion grid and has its own devotional artwork. */
+body:has(#app > :is([data-bap-landing],[data-bap-reader])){--oc-art:url('bap-landing-light.webp');--bap-water:#d8f3fb;--bap-water-line:#185e81;--bap-dove:#fffaf1;--bap-olive:#5f7531;--bap-gold:#edc474}
+html[data-th=dark] body:has(#app > :is([data-bap-landing],[data-bap-reader])){--oc-art:url('bap-landing-dark.webp');--bap-water:#244f50;--bap-water-line:#a9e4df;--bap-olive:#d2d88c;--bap-gold:#7e581d}
+html[data-th=passion] body:has(#app > :is([data-bap-landing],[data-bap-reader])){--oc-art:url('bap-landing-passion.webp');--bap-water:#281a1a;--bap-water-line:#f8d590;--bap-olive:#f1bc78;--bap-gold:#69461e}
+html[data-th=resurrection] body:has(#app > :is([data-bap-landing],[data-bap-reader])){--oc-art:url('bap-landing-resurrection.webp')}
+#app > .banner.yb-fusion:is([data-bap-landing],[data-bap-reader]) .yb-image{background:linear-gradient(180deg,transparent 75%,var(--oc-base)),var(--oc-art) center center/100% 100% no-repeat}
+#app > .banner.yb-fusion:is([data-bap-landing],[data-bap-reader]) .back,
+#app > .banner.yb-fusion[data-bap-reader] .mb.pb{inset:auto;top:calc(10px + var(--screen-top));right:9px;position:absolute;width:44px;height:44px;margin:0;display:grid;place-items:center;color:#4b2c13;padding:0;isolation:isolate}
+#app > .banner.yb-fusion[data-bap-reader] .mb.pb{right:49px}
+#app > .banner.yb-fusion:is([data-bap-landing],[data-bap-reader]) .back::before{content:'';position:absolute;inset:4px;border:1px solid var(--oc-rim);border-radius:10px;background:linear-gradient(140deg,#fff5dd,#efd1a0);box-shadow:0 2px 5px #3b1c125e;z-index:-1}
+#app > .banner.yb-fusion[data-bap-reader] h1{font-size:clamp(16px,4.65vw,27px);max-width:87%;text-wrap:balance}
+#app > .occ-view.bap-view{justify-content:center;padding-inline:0}
+#app:has(>[data-bap-landing]) > .books.occ-landing-grid.bap-grid b{font-size:calc(clamp(12px,3.55vw,17px)*var(--z,1));line-height:1.22;max-width:100%;text-align:center;text-wrap:balance}
+#app:has(>[data-bap-landing]) > .books.bap-grid.grid > a.t{padding:5px 4px;min-height:clamp(76px,22vw,105px);gap:3px}
+#app:has(>[data-bap-landing]) > .books.bap-extra.grid{width:min(85%,500px);grid-template-columns:1fr!important;padding:0}
+#app:has(>[data-bap-landing]) > .books.bap-extra.grid > a.t{flex-direction:row-reverse;min-height:47px;border-radius:999px;gap:9px;padding:3px 10px}
+#app:has(>[data-bap-landing]) .bap-glyph .bap-gold{fill:var(--bap-gold)}
+#app:has(>[data-bap-landing]) .bap-glyph .bap-water{fill:var(--bap-water);stroke:var(--bap-water-line)}
+#app:has(>[data-bap-landing]) .bap-glyph .bap-wave{stroke:var(--bap-water-line)}
+#app:has(>[data-bap-landing]) .bap-glyph .bap-dove{fill:var(--bap-dove);stroke:var(--bap-water-line);stroke-width:1.7}
+#app:has(>[data-bap-landing]) .bap-glyph .bap-olive{stroke:var(--bap-olive);stroke-width:1.55}
+#app:has(>[data-bap-landing]) > .books.bap-grid.list b{text-align:start}
+html.yr-banner-compact #app > .banner.yb-fusion:is([data-bap-landing],[data-bap-reader]) :is(.mb,.back,.mb.pb){top:calc(2px + var(--screen-top))}
+html.yr-banner-compact #app > .banner.yb-fusion[data-bap-reader] .yb-words{width:auto;inset-inline:98px 55px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-bap-reader] h1{font-size:clamp(13px,3.65vw,18px);padding:4px 12px;max-width:100%}
+html.yr-banner-compact #app > .banner.yb-fusion[data-bap-reader] .yb-image{bottom:auto;height:var(--pinned-height);background:linear-gradient(180deg,#0004,transparent),var(--oc-art) center 42%/100% auto no-repeat}
