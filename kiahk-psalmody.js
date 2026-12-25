@@ -51,6 +51,23 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
       "تين أوو أوشت إمموك أوبيخرستوس: نيم بيك يوت إن أغاثوس: نيم بى إبنفما إثؤواب: جي أك إى أكسوتى إممون."
     ]
   ]
+},
+{
+  "title": "لبش يقال على الهوس الأول",
+  "hymn": "لبش يقال على الهوس الأول",
+  "rubric": "لبش يقال على الهوس الأول على شهر كيهك",
+  "arabicOnly": true,
+  "marks": [1, 3, 5, 7],
+  "stanzas": [
+    "قد طرح. موسى عصا. من خشب فى البحر. فأنشقت المياه.",
+    "رمز لنا بها على. خشبة الصليب. التى صلبوا ربى عليها. آدم الثانى.",
+    "عجيب بالحقيقة. هو عبور. بنى إسرائيل. فى وسط البحر.",
+    "الذين كانوا يسيرون بأرجلهم. فى وسط البحر. ولم تبلهم الماء. لأن الله كائن معهم.",
+    "موسى النبى. كان يعزيهم. وبقوة الصليب. أضاء عليهم.",
+    "لأنه أى العصا. صانع العجائب قد شق البحر. بالقوة الإلهية.",
+    "موسى النبى. وكل الشعب. كانوا يسبحون الرب. لأنه بالمجد قد تمجد.",
+    "بصلوات موسى رئيس الأنبياء. يارب انعم لنا بغفران خطايانا."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
 function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
@@ -79,10 +96,11 @@ function render(parent,back){const shell=document.createElement('main');shell.cl
  function select(index){const active=hymns[index];title.textContent=active.title;label.textContent=active.hymn;label.setAttribute('aria-label','اختيار اللحن: '+active.hymn);
   buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current')});
   const items=document.createDocumentFragment();
-  if(active.rubric)add(items,'p','kp-rubric',active.rubric);
+  if(active.rubric)add(items,'p',active.arabicOnly?'kp-rubric kp-rubric-arabic':'kp-rubric',active.rubric);
   if(active.copticHeading){const sub=add(items,'p','kp-coptic-subtitle',active.copticHeading);sub.dir='ltr';sub.lang='cop';}
   if(active.rows){for(const [i,[ar,cp]] of active.rows.entries()){const row=add(items,'article','kp-pair');row.dataset.kpRow=i+1;const arabic=add(row,'p','kp-arabic');arabic.setAttribute('aria-label','العربي: '+ar);if(active.marks?.includes(i)){const mark=add(arabic,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');arabic.append(' ')}arabic.append(ar);add(row,'p','kp-coptic',cp).setAttribute('aria-label','القبطي المعرّب: '+cp);}}
   else{for(const [i,line] of active.stanzas.entries()){const row=add(items,'article','kp-stanza');row.dataset.kpStanza=i+1;const para=add(row,'p',i===0&&!active.marks?'kp-cop-opening':'');if(active.marks ? active.marks.includes(i) : i%2===0){const mark=add(para,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');para.append(' ');}
+   if(active.arabicOnly){para.lang='ar';para.append(line);continue;}
    for(const part of line.split(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff .]*)/u)){if(!part)continue;if(/^[\u03e2-\u03ef\u2c80-\u2cff]/u.test(part)){const cop=add(para,'bdi','kp-cop',part.trimEnd());cop.dir='ltr';cop.lang='cop';para.append(part.slice(part.trimEnd().length));}else para.append(part);}}}
   reading.replaceChildren(items);}
  select(0);

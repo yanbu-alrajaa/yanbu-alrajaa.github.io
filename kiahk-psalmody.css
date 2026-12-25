@@ -54,3 +54,5 @@ html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) 
 .kiahk-psalmody .kp-hymn{white-space:normal;overflow-wrap:anywhere}
 .kiahk-psalmody .kp-coptic-subtitle{margin:0;padding:8px 12px;color:var(--kp-cp);font:600 17px/1.5 CopticYR,serif;text-align:center}
 .kiahk-psalmody .kp-rubric{margin:0;padding:12px 12px 0;color:var(--kp-sub);font:800 16px/1.6 KiahkCairo,system-ui,sans-serif;text-align:center;text-wrap:pretty}
+.kiahk-psalmody .kp-rubric-arabic{color:#962a20}
+html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-rubric-arabic{color:#ff9e95}
