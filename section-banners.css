@@ -1717,3 +1717,10 @@ html:is([data-th=dark],[data-th=passion]) #syn-date-dialog input{color-scheme:da
 .syn-coptic-year{display:block;font-size:.67rem;line-height:1.25;color:var(--sy-date-ink);opacity:.85}
 .syn-date-trigger svg,.syn-date-icon svg{color:var(--sy-date-ink)!important;stroke:currentColor!important;fill:none!important}
 #syn-date-readable{display:block;min-height:1em;font-size:.78rem;font-weight:700}
+
+/* Match the Light Pascha view switch to its warm gold artwork. */
+html[data-th=light] #app .pas-shell:not(.pas-reader) .pas-bar .view-toggle{
+  --pas-pill:#e7c389;
+  --pas-pill-ink:#4d3016;
+  --pas-line:#ab7d3c;
+}
