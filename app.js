@@ -124,7 +124,7 @@ const banner=(t,back,x,img,sub,options={})=>{
  const art=img||({games:'banner-games.svg',hymns:'banner-hymns.svg'})[page]||'34-banner.jpg';
  const partId=options.paschaParts?'pascha-drawer':options.readingsParts?'rd-drawer':'';
  const partLabel=page==='book'?'إصحاحات السفر':options.paschaParts?'أيام وساعات البصخة':options.readingsParts?'أقسام القراءات اليومية':'الأجزاء';
- const sectionArt=(page==='agpeya'&&art===IM.a)||(page==='lit'&&art===IM.l)||(page==='bible'&&options.bibleLanding&&art===IM.b)?page:page==='book'&&art===IM.bb?'bible':'';
+ const sectionArt=(page==='agpeya'&&art===IM.a)||(page==='lit'&&art===IM.l)||(page==='bible'&&options.bibleLanding&&art===IM.b)||(page==='rd'&&options.readingsParts&&art===IM.rd)?page:page==='book'&&art===IM.bb?'bible':'';
  const ornament=LIT_ORNAMENT.replace('lit-ornament','yb-ornament');
  return `<header class="banner yb-fusion"${sectionArt?` data-section-art="${sectionArt}"`:``}${options.bibleLanding?' data-bible-landing':''} data-art="${art}">${art===IM.l?'<img class="yb-censer" src="lit-reader-assets/censer.png" alt="" decoding="async">':''}<div class="yb-image" aria-hidden="true" style="--yb-photo:url('${art}')"></div>${back?`<a class="back" href="${back}" onclick="return gb()" aria-label="رجوع">›</a>`:''}<button class="mb yr-sidebar-opener" onclick="od('m')" aria-label="${page==='book'?'أسفار الكتاب المقدس':'القائمة'}">☰</button>${(PARTS||partId)&&!options.skipParts?`<button class="mb pb yr-sidebar-opener" onclick="od('p')" aria-label="${partLabel}"${partId?` aria-controls="${partId}" aria-expanded="false"`:''}>☷</button>`:''}<div class="yb-words">${ornament}${sub?`<p>${sub}</p>`:''}<h1>${t}</h1>${ornament}</div></header>${x?`<div class="yb-tools">${x}</div>`:''}`;};
 const IM={h:'1-banner-holyweek-5c3f6e0a.jpg',p:'2-banner-passion-96cffc8e.jpg',l:'3-banner-liturgy-0956fca7.jpg',b:'4-banner-bible-9bbad506.jpg',a:'5-banner-agpeya-e59da5ca.jpg',s:'6-banner-synaxarium-9787aed1.jpg',o:'1-about-banner.jpg',t:'2-settings-banner.jpg',ms:'7-banner-stories.webp',mv:'8-banner-verses.webp',oc:'9-banner-occasions.webp',bp:'10-banner-baptism.webp',bq:'11-banner-baptism-order.webp',cr:'16-banner-crown.webp',lk:'17-banner-lakkan.webp',un:'19-banner-unction.webp',bb:'22-banner-bible-book.webp',cn:'21-banner-consecration.webp',mm:'12-banner-media.webp',sc:'13-banner-social.webp',rd:'14-banner-readings.webp',vd:'15-banner-votd.webp',fn:'18-banner-funeral.webp',vn:'20-banner-veneration.webp'};
@@ -228,7 +228,7 @@ function hbot(){
 function updateReadingStrip(){
  const links=$.querySelectorAll('.yr-section-strip [data-rd-strip-section]');if(!links.length)return;
  const line=hbot()+28,headings=$.querySelectorAll('.rdp h2[id]');
- const current=Array.from(headings).findLast(h=>h.getBoundingClientRect().top<=line)?.id;
+ const current=(Array.from(headings).findLast(h=>h.getBoundingClientRect().top<=line)||headings[0])?.id;
  for(const link of links){if(link.dataset.rdStripSection===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
 }
 function smf(){
@@ -266,16 +266,30 @@ let RD={};const iso=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],GMN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function rdv(segs,ov,bi){const o=[];for(const [c,r] of segs){for(const x of r.split(',')){const [a,b]=x.split('-').map(Number);for(let n=a;n<=(b||a);n++){let t=ov&&ov[c+':'+n];if(!t&&BIBLE.books[bi]&&BIBLE.books[bi].ch[c-1])t=BIBLE.books[bi].ch[c-1][n-1];if(t)o.push('<sup>'+ar(n)+'</sup> '+esc(t))}}}return o.join(' ')}
 const currentReadingDay=()=>iso(new Date(Date.now()+7*36e5));
+const rdGlyph=(path,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+const rdCorner='<svg viewBox="0 0 42 42" aria-hidden="true"><path d="M2 28C2 10 10 2 28 2h10M6 31C6 17 11 9 21 7c6-1 9 3 7 7-2 3-7 3-8-1m-12 9c2-5 7-7 10-4 3 4 0 8-4 8m19-23c-1 4 0 7 6 9M4 33c3 1 5 4 5 7M12 14c1-4 3-6 8-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14" cy="13" r="1.3" fill="currentColor"/><circle cx="25" cy="11" r="1.15" fill="currentColor"/></svg>';
+const rdCalendar=rdGlyph('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/>');
+const rdClock=rdGlyph('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const rdCross=rdGlyph('<path d="m12 2 1.6 2-1 1v4h4l1-1 2 1.6-2 1.5-1-1h-4v8l1 1-1.6 2-1.6-2 1-1v-8h-4l-1 1-2-1.5 2-1.6 1 1h4V5l-1-1z" fill="currentColor"/>');
+const rdSize=(d)=>`<button type="button" class="rd-size" dir="ltr" aria-label="${d>0?'تكبير':'تصغير'} خط القراءات" onclick="rdz(${d})">A${d>0?'+':'−'}</button>`;
+function rdJump(id){const h=document.getElementById(id);if(!h)return;setBannerScroll(true);bannerJumpTo(h,matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')}
+const rdControls=()=>`<span class="rbs"><button type="button" class="rd-mark" role="switch" aria-checked="true" onclick="rdt()"><span class="rd-switch" aria-hidden="true"></span><span>إظهار التشكيل</span></button>${rdSize(1)}${rdSize(-1)}</span>`;
+
 async function rdr(p){const routeHash=location.hash;nav(0);PARTS=null;DP.innerHTML='';await load();const td=currentReadingDay();let k=/^\d{4}-\d\d-\d\d$/.test(p[1]||'')?p[1]:td;const f=k<'2027-05-01'?'rd1':'rd2';
  try{if(!RD[f])RD[f]=await (await fetch(f+'.json')).json()}catch(x){}
  if(location.hash!==routeHash)return;
  const dt=new Date(k+'T12:00:00'),sh=n=>{const q=new Date(dt);q.setDate(q.getDate()+n);return iso(q)},e=(RD.rd1&&RD.rd1[k])||(RD.rd2&&RD.rd2[k]);const c=g2c(dt);
- let body='';if(e)body=e.map((s,i0)=>`<h2 id="rs${i0}"><span>${esc(s[0])}</span><span class="rbs"><button class="tsh" onclick="rdt()">إلغاء التشكيل</button><button onclick="rdz(1)">A+</button><button onclick="rdz(-1)">A-</button></span></h2>`+s[1].map(u=>(u[0]?`<h3>${esc(u[0])}</h3>`:'')+u[1].map(q=>{const bk=BIBLE.books[q[0]];const nm=bk?bk.n:'';const t=rdv(q[2],q[3],q[0]);return t?`<div class="rp"><b>${esc(nm)} ${ar(q[1])}</b><p>${t}</p></div>`:''}).join('')).join('')).join('');
+ let body='';if(e)body=e.map((s,i0)=>`<h2 id="rs${i0}"><span class="rd-section-name">${esc(s[0])}${rdCross}</span>${rdControls()}</h2>`+s[1].map(u=>(u[0]?`<h3>${esc(u[0])}</h3>`:'')+u[1].map(q=>{const bk=BIBLE.books[q[0]];const nm=bk?bk.n:'';const t=rdv(q[2],q[3],q[0]);return t?`<div class="rp"><b>${esc(nm)} ${ar(q[1])}</b><p>${t}</p></div>`:''}).join('')).join('')).join('');
  else body='<div class="soon">مفيش قراءات متاحة لليوم ده.</div>';
- const rbt=e?e.map((s,i0)=>[s[0]==='العشية'?'عشية':s[0]==='باكر'?'باكر':s[0]==='قداس'?'قداس':'',i0]).filter(x=>x[0]).map(x=>`<button data-rd-strip-section="rs${x[1]}" onclick="bannerJumpTo(document.getElementById('rs${x[1]}'),matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')">${x[0]}</button>`).join(''):'';
- $.innerHTML=banner('القراءات اليومية','#/',rbt?`<div class="sw">${rbt}</div>`:'',IM.rd,'القطمارس',{readingsParts:true})+(e?`<div class="ctl rd-font-tools yr-font-only" aria-label="حجم خط القراءات"><button onclick="rdz(-1)" aria-label="تصغير خط القراءات">A−</button><button onclick="rdz(1)" aria-label="تكبير خط القراءات">A+</button></div>`:'')+`<div class="syn rdp" data-rd-date="${k}"><div class="sd"><a href="#/rd/${sh(-1)}" class="sb" aria-label="قراءات اليوم السابق">›</a><div class="sc"><span class="rd-date-label">القراءات المعروضة</span><b>${DAYN[dt.getDay()]} ${ar(dt.getDate())} ${GMN[dt.getMonth()]} ${ar(dt.getFullYear())}</b><i>${ar(c.d)} ${CM[c.m-1]} ${ar(c.y)} للشهداء</i></div><a href="#/rd/${sh(1)}" class="sb" aria-label="قراءات اليوم التالي">‹</a></div><p class="rd-rollover-note">بعد الساعة ٥ مساءً، بتظهر قراءات اليوم التالي</p><div class="sp"><input type="date" id="rdd" value="${k}" min="2026-11-26" max="2027-12-30" onchange="location.hash='#/rd/'+this.value">${k===td?'':'<a href="#/rd" class="sb2">اليوم</a>'}</div>${body}<div class="credit">جدول القراءات: من مشروع Katameros (github.com/pierresaid/katameros-api)، رخصة MIT. نص الكتاب المقدس: فان دايك.</div></div>`;setReadingParts(e||[],`${DAYN[dt.getDay()]} ${ar(dt.getDate())} ${GMN[dt.getMonth()]} ${ar(dt.getFullYear())}`,k);rda();window.scrollTo(0,0)}
+ const rbt=e?e.map((s,i0)=>[s[0]==='العشية'?'عشية':s[0]==='باكر'?'باكر':s[0]==='قداس'?'قداس':'',i0]).filter(x=>x[0]).map(x=>`<button data-rd-strip-section="rs${x[1]}" onclick="rdJump('rs${x[1]}')">${x[0]}</button>`).join(''):'';
+ const dateLabel=`${DAYN[dt.getDay()]} ${ar(dt.getDate())} ${GMN[dt.getMonth()]} ${ar(dt.getFullYear())}`;
+ const prev=rdGlyph('<path d="m14 5-7 7 7 7"/>'),next=rdGlyph('<path d="m10 5 7 7-7 7"/>');
+ const dateCard=`<section class="rd-date-card" aria-label="القراءات المعروضة">${['tl','tr','bl','br'].map(c=>`<span class="rd-corner rd-${c}" aria-hidden="true">${rdCorner}</span>`).join('')}<div class="sd"><a href="#/rd/${sh(-1)}" class="sb" aria-label="قراءات اليوم السابق">${prev}</a><div class="sc" dir="rtl"><span class="rd-date-label">القراءات المعروضة</span><b>${dateLabel}</b><i>${ar(c.d)} ${CM[c.m-1]} ${ar(c.y)} للشهداء</i></div><a href="#/rd/${sh(1)}" class="sb" aria-label="قراءات اليوم التالي">${next}</a></div><p class="rd-rollover-note">${rdClock}<span>بعد الساعة ٥ مساءً، بتظهر قراءات اليوم التالي</span></p><div class="rd-date-actions"><bdi class="rd-date-value" dir="ltr">${ar(k.replaceAll('-','/'))}</bdi><label class="rd-calendar-pill"><span aria-hidden="true">${rdCalendar}</span><input type="date" id="rdd" aria-label="اختر يوم" value="${k}" min="2026-11-26" max="2027-12-30" onchange="if(this.value)location.hash='#/rd/'+this.value"></label>${k===td?'':'<a href="#/rd" class="sb2">اليوم</a>'}</div></section>`;
+ $.innerHTML=banner('القراءات اليومية','#/',rbt?`<div class="sw rd-main-tools" aria-label="أقسام القراءات وحجم الخط">${rbt}${rdSize(-1)}${rdSize(1)}</div>`:'',IM.rd,'',{readingsParts:true})+`<div class="syn rdp" data-rd-date="${k}">${dateCard}${body}<div class="credit">جدول القراءات: من مشروع Katameros (github.com/pierresaid/katameros-api)، رخصة MIT. نص الكتاب المقدس: فان دايك.</div></div>`;
+ setReadingParts(e||[],dateLabel,k);rda();window.scrollTo(0,0)
+}
 const TSHR=/[\u064B-\u065F\u0670\u06D6-\u06ED]/g;
-function rda(){const on=localStorage.yrdt==='1',z=+localStorage.yrrz||0;document.querySelectorAll('.rdp .tsh').forEach(b=>b.textContent=on?'إظهار التشكيل':'إلغاء التشكيل');const r=document.querySelector('.rdp');if(r)r.style.setProperty('--rz',z+'px')}
+function rda(){const on=localStorage.yrdt==='1',z=+localStorage.yrrz||0;document.querySelectorAll('.rdp .rd-mark').forEach(b=>b.setAttribute('aria-checked',String(!on)));const r=document.querySelector('.rdp');if(r)r.style.setProperty('--rz',z+'px')}
 function rdt(){YRS.ts(localStorage.yrdt!=='1');rda()}
 function rdz(d){localStorage.yrrz=Math.max(-6,Math.min(14,(+localStorage.yrrz||0)+d*2));rda()}
 const _s8=document.createElement('style');_s8.textContent='.dsc h5.dg{margin:14px 4px 4px;color:#9a7b1c;font-size:15px;border-bottom:1px solid #e3c77a;padding-bottom:3px}';document.head.appendChild(_s8);
@@ -294,7 +308,7 @@ function setReadingParts(items,date,k){
  const extras=items.map((s,i)=>[s[0],i]).filter(([name])=>!standard.some(([key])=>key===name));
  DP.innerHTML=`<section class="dsc rd-drawer" inert id="rd-drawer" data-date="${k}" aria-labelledby="rd-drawer-title"><div class="rd-drawer-top"><h4 id="rd-drawer-title">القراءات اليومية</h4><button type="button" class="rd-drawer-close" aria-label="إغلاق الأقسام">×</button></div><p>${date}</p><div class="rd-drawer-links">${standard.map(([key,label])=>jump(label,items.findIndex(x=>x[0]===key))).join('')}${extras.map(([label,i])=>jump(esc(label),i)).join('')}</div></section>`;
  DP.querySelector('.rd-drawer-close').onclick=()=>{cd();document.querySelector('[aria-controls=rd-drawer]')?.focus({preventScroll:true})};
- DP.querySelectorAll('[data-rd-jump]').forEach(b=>b.onclick=()=>{const h=document.getElementById('rs'+b.dataset.rdJump);if(!h||!rdPartsReady())return;cd();h.tabIndex=-1;h.focus({preventScroll:true});bannerJumpTo(h,matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth')});
+ DP.querySelectorAll('[data-rd-jump]').forEach(b=>b.onclick=()=>{const h=document.getElementById('rs'+b.dataset.rdJump);if(!h||!rdPartsReady())return;cd();h.tabIndex=-1;h.focus({preventScroll:true});rdJump(h.id)});
 }
 const drawerTrigger=drawer=>document.querySelector(`button[aria-controls="${drawer.id}"]`);
 function customPartsDrawer(){const pascha=DP.querySelector('#pascha-drawer');return rdPartsReady()?DP.querySelector('#rd-drawer'):pascha?.dataset.route===nz(location.hash)&&drawerTrigger(pascha)?pascha:null}
@@ -916,7 +930,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v222';
+const APPV='v223';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
