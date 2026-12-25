@@ -672,10 +672,12 @@ const LITM=[["basil","القداس الباسيلي",46],["gregory","القدا�
 const LITC={};
 const LC=()=>{try{return JSON.parse(localStorage.lc||'')}catch(e){return {a:1,c:1,t:0}}};
 function lt(k){const c=LC();c[k]=c[k]?0:1;if(!c.a&&!c.c&&!c.t)c.a=1;localStorage.lc=JSON.stringify(c);route()}
-const VW=()=>localStorage.vw==='list'?'list':'grid';
+// Start the new layout default on grid; remember choices made from this release onward.
+const VIEW_PREF='yr-view-layout-v2';
+const VW=()=>localStorage.getItem(VIEW_PREF)==='list'?'list':'grid';
 const VIEW_ICONS={grid:'<rect x="4" y="4" width="6" height="6" rx=".9"/><rect x="14" y="4" width="6" height="6" rx=".9"/><rect x="4" y="14" width="6" height="6" rx=".9"/><rect x="14" y="14" width="6" height="6" rx=".9"/>',list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>'};
 const VT=()=>{const next=VW()==='list'?'grid':'list',label=next==='grid'?'عرض شبكي':'عرض قائمة';return `<button type="button" class="view-toggle vt-${next}" onclick="tv()" aria-label="${label}"><svg class="vt-icon" viewBox="0 0 24 24" aria-hidden="true">${VIEW_ICONS[next]}</svg><span>${label}</span></button>`;};
-function tv(){localStorage.vw=VW()==='list'?'grid':'list';route()}
+function tv(){localStorage.setItem(VIEW_PREF,VW()==='list'?'grid':'list');route()}
 const bibleOpenBookIcon=`<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path class="bbl-pages" d="M14 8c-3-2-6-2-10-1v13c4-1 7-1 10 1 3-2 6-2 10-1V7c-4-1-7-1-10 1Z"/><path class="bbl-book-detail" d="M14 8v13M6.8 10.5c1.7-.3 3.2-.1 4.9.5m-4.9 2.1c1.7-.3 3.2-.1 4.9.5m-4.9 2.1c1.7-.3 3.2-.1 4.9.5m4.6-5.2c1.7-.6 3.2-.8 4.9-.5m-4.9 3.1c1.7-.6 3.2-.8 4.9-.5m-4.9 3.1c1.7-.6 3.2-.8 4.9-.5"/></svg>`;
 function bibleLanding(books,t){
  const tabs=[['OT','العهد القديم'],['NT','العهد الجديد']].map(([id,label])=>`<a href="#/bible/${id}"${t===id?' aria-current="page"':''}>${label}</a>`).join('');
