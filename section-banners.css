@@ -1697,3 +1697,23 @@ html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) > .yr-section-rail
 body:has(#app > .pas-shell) > .app-nav .app-nav-track a:not(.on) svg{color:inherit;stroke:currentColor}
 html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) > .yr-section-rail{z-index:9;overflow:visible}
 body:has(#app > .pas-shell) > .app-nav .app-nav-track a:not(.on):not(:last-child)::after{display:block!important}
+
+/* Synaxarium date selection uses the active appearance's date-card palette. */
+#app:has(>[data-syn-landing]) > .syn .sd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;row-gap:2px;padding:5px 4px}
+.syn-date-controls{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding:0 4px}
+.syn-date-trigger,.syn-today,#syn-date-dialog button{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--sy-stroke);border-radius:999px;background:var(--sy-date);color:var(--sy-date-ink);font:800 .83rem/1.25 PeterCairo,Tahoma,sans-serif;text-decoration:none;cursor:pointer}
+.syn-date-trigger svg,.syn-date-icon svg{width:19px;height:19px;flex:none}
+#syn-date-dialog{box-sizing:border-box;width:min(calc(100% - 30px),360px);max-height:calc(100% - 30px);margin:auto;padding:17px 17px 19px;border:1.5px solid var(--sy-stroke);border-radius:22px;background:var(--sy-date);color:var(--sy-date-ink);box-shadow:0 14px 35px var(--sy-shade);text-align:center}
+#syn-date-dialog::backdrop{background:#110d0ab0}
+#syn-date-dialog form{position:relative;display:grid;gap:8px;font-family:PeterCairo,Tahoma,sans-serif}
+#syn-date-dialog .syn-date-close{position:absolute;inset:0 auto auto 0;width:44px;padding:0;font:600 22px/1 sans-serif}
+.syn-date-icon{display:grid;place-items:center;width:45px;height:45px;margin:0 auto;border:1px solid var(--sy-stroke);border-radius:14px}
+#syn-date-dialog h2{margin:1px 0 0;color:inherit;font-size:1.35rem;line-height:1.25}
+#syn-date-dialog p{margin:0 0 6px;font:inherit;font-size:.85rem;line-height:1.5}
+#syn-date-dialog label{text-align:start;font-size:.82rem;font-weight:800}
+#syn-date-dialog input{box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:0 10px;border:1px solid var(--sy-stroke);border-radius:12px;background:var(--sy-date);color:var(--sy-date-ink);font:inherit;direction:ltr;text-align:center;text-align-last:center;color-scheme:light}
+html:is([data-th=dark],[data-th=passion]) #syn-date-dialog input{color-scheme:dark}
+#syn-date-dialog .syn-date-submit{background:var(--sy-date-ink);color:var(--sy-base);border-radius:12px;margin-top:5px}
+.syn-coptic-year{display:block;font-size:.67rem;line-height:1.25;color:var(--sy-date-ink);opacity:.85}
+.syn-date-trigger svg,.syn-date-icon svg{color:var(--sy-date-ink)!important;stroke:currentColor!important;fill:none!important}
+#syn-date-readable{display:block;min-height:1em;font-size:.78rem;font-weight:700}
