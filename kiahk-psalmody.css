@@ -51,3 +51,4 @@ html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) 
 .kp-cop-opening{display:flex;flex-direction:row;align-items:flex-start;gap:7px}
 .kp-cop-opening .kp-cop{min-width:0;white-space:normal}
 .kp-stanza-cross{color:var(--kp-cp);font-size:.85em}
+.kiahk-psalmody .kp-hymn{white-space:normal;overflow-wrap:anywhere}
