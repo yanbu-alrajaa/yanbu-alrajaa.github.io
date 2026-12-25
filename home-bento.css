@@ -37,7 +37,7 @@ html #app .pm-home .pm-prayers {
 @media(prefers-reduced-motion:reduce){.pm-candle::before{animation:none}}
 
 /* Home artwork and card treatments from the approved design reference, with live labels. */
-html[data-th] body:has(.pm-home){--pm-ground:#fbf4e6;--pm-art:url('home-tiles/home-four-light.webp');--pm-end:url('unction-lilies-light.webp');--pm-ink:#17383c;--pm-welcome:linear-gradient(165deg,#fffcf4,#f1e5cf);--pm-rim:#c6a260;--pm-shadow:#42311243;--pm-nav:linear-gradient(160deg,#fffae7,#edd9ac);--pm-nav-ink:#153a40;--pm-nav-line:#aa895264;--pm-picked:linear-gradient(152deg,#fff0a6,#d89a29);--pm-picked-ink:#223721;background:var(--pm-ground)}
+html[data-th] body:has(.pm-home){--pm-ground:#fbf4e6;--pm-art:url('home-tiles/home-four-light.webp?v=243');--pm-end:url('unction-lilies-light.webp');--pm-ink:#17383c;--pm-welcome:linear-gradient(165deg,#fffcf4,#f1e5cf);--pm-rim:#c6a260;--pm-shadow:#42311243;--pm-nav:linear-gradient(160deg,#fffae7,#edd9ac);--pm-nav-ink:#153a40;--pm-nav-line:#aa895264;--pm-picked:linear-gradient(152deg,#fff0a6,#d89a29);--pm-picked-ink:#223721;background:var(--pm-ground)}
 html[data-th=dark] body:has(.pm-home){--pm-ground:#08271d;--pm-art:url('home-tiles/home-four-dark.webp');--pm-end:url('unction-lilies-dark.webp');--pm-ink:#fff2d7;--pm-welcome:linear-gradient(165deg,#183e31,#0c2a20);--pm-rim:#aa965e;--pm-shadow:#0009;--pm-nav:linear-gradient(155deg,#183c2c,#061c15);--pm-nav-ink:#fff3d8;--pm-nav-line:#ded09165}
 html[data-th=passion] body:has(.pm-home){--pm-ground:#240e14;--pm-art:url('home-tiles/home-four-passion.webp');--pm-end:url('unction-lilies-passion.webp');--pm-ink:#fff1dd;--pm-welcome:linear-gradient(165deg,#46252c,#290f18);--pm-rim:#d19569;--pm-shadow:#070102a0;--pm-nav:linear-gradient(155deg,#3f1a22,#19080e);--pm-nav-ink:#fff3dd;--pm-nav-line:#f6968070;--pm-picked:linear-gradient(152deg,#dc5348,#951a26);--pm-picked-ink:#fff5dd}
 html[data-th=resurrection] body:has(.pm-home){--pm-ground:#fff9ed;--pm-art:url('home-tiles/home-four-resurrection.webp');--pm-end:url('unction-lilies-resurrection.webp');--pm-ink:#153746;--pm-welcome:linear-gradient(165deg,#fffef9,#fff0cc);--pm-rim:#d5b261;--pm-nav:linear-gradient(160deg,#fffcef,#f2e3bb);--pm-nav-ink:#183c4c}
@@ -90,7 +90,7 @@ html[data-th] body:has(.pm-home) > nav.app-nav .app-nav-track a.on svg{color:var
 html[data-th] body:has(.pm-home) > nav.app-nav .app-nav-track a.on svg [fill]:not([fill='none']){fill:currentColor!important}
 #app .pm-home .pm-greet{z-index:1}
 /* Four supplied homepage panels: use each real banner, without device chrome. */
-html[data-th=light] body:has(.pm-home){--pm-art:url('home-tiles/home-four-light.webp');--pm-ground:#f5e7ce;--pm-footer-edge:#d5ab69}
+html[data-th=light] body:has(.pm-home){--pm-art:url('home-tiles/home-four-light.webp?v=243');--pm-ground:#f5e7ce;--pm-footer-edge:#d5ab69}
 html[data-th=dark] body:has(.pm-home){--pm-art:url('home-tiles/home-four-dark.webp');--pm-ground:#103e2b;--pm-footer-edge:#0c3629}
 html[data-th=passion] body:has(.pm-home){--pm-art:url('home-tiles/home-four-passion.webp');--pm-ground:#6e211b;--pm-footer-edge:#6b1d18}
 html[data-th=resurrection] body:has(.pm-home){--pm-art:url('home-tiles/home-four-resurrection.webp');--pm-ground:#eee5b9;--pm-footer-edge:#9d9852}
