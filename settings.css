@@ -108,3 +108,11 @@ html[data-th] body:has(.yr-settings) #app .yr-settings .ntm :is(label,#vsh){colo
 html[data-th] body:has(.yr-settings) #app .yr-settings #g-sz button.on{background:var(--s-accent)!important;color:#fffef4!important}
 #app .yr-settings h3{font-size:14px}
 #app .yr-settings .th button{min-height:44px}
+
+/* Resurrection settings: porcelain and gold, with royal sapphire controls to distinguish Light. */
+html[data-th=resurrection] body:has(.yr-settings){--s-bg:#f8f5f8;--s-top:#fffaf0;--s-paper:#fff;--s-paper-2:#fdf9f0;--s-line:#b99a5a;--s-dark:#243968;--s-ink:#243968;--s-accent:#264a9f;--s-active:#264a9f;--s-active-ink:#fff1be;--s-soft:#4b6190;--s-mode-light:#fffaf0;--s-mode-passion:#78213a;--s-mode-rise:#f5dc96}
+html[data-th=resurrection] body:has(.yr-settings) > nav.app-nav{background:linear-gradient(155deg,#fff,#f8edf6)!important;--nav-ink:var(--s-ink);box-shadow:0 0 0 2px #fff9eb,0 2px 5px #3d253a50}
+html[data-th=resurrection] body:has(.yr-settings) nav.app-nav a:not(.on){color:var(--s-ink)}
+html[data-th=resurrection] body:has(.yr-settings) nav.app-nav a.on{background:linear-gradient(155deg,#365db7,#203d87);box-shadow:0 0 0 1px #c5a563 inset}
+html[data-th=resurrection] .yr-settings-hero .st-menu{background:#8e641c}
+html[data-th=resurrection] .yr-settings-hero .st-back{color:#4b3519}
