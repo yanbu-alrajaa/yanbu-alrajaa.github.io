@@ -244,7 +244,7 @@ function khRoute(rite){
  khRite=Object.hasOwn(KH_NAMES,rite)?rite:null;khRoot=null;khById=new Map();khByLine=new WeakMap();khSuppress=0;
  if(!khRite){
   if(nz(location.hash)==='#/lit'&&!$.querySelector('.kh-entry')){
-   const b=document.createElement('button');b.type='button';b.className='kh-entry';b.innerHTML=`${KH_BOOK}<span><b>خولاجيي الخاص</b><small>ملاحظاتي وعلاماتي في القداسات</small></span><span aria-hidden="true">‹</span>`;b.onclick=()=>khList('markers','',false);$.querySelector('.banner')?.after(b);
+   const b=document.createElement('button');b.type='button';b.className='kh-entry';b.innerHTML=`${KH_BOOK}<span><b>خولاجيي الخاص</b><small>ملاحظاتي وعلاماتي في القداسات</small></span><span aria-hidden="true">‹</span>`;b.onclick=()=>khList('markers','',false);const header=$.querySelector('.banner');if(header?.hasAttribute('data-lit-landing')){b.classList.add('lit-kh-quick');b.setAttribute('aria-label','خولاجيي الخاص');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4zM12 7v5m-2.5-2.5h5"/></svg>';header.append(b)}else header?.after(b);
   }
   return;
  }
