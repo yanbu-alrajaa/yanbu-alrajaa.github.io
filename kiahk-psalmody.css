@@ -42,3 +42,12 @@ html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) 
 @media(max-width:360px){.kiahk-psalmody .kp-ribbon{font-size:16px;white-space:nowrap;padding-inline:9px}.kiahk-psalmody .kp-hymn{font-size:14px;padding-inline:7px}}
 
 .kiahk-psalmody .kp-choice + .kp-choice{margin-block-start:4px}
+
+.kp-hymn{white-space:normal}
+.kp-stanza{margin:0;font:var(--kp-reader-weight,400) var(--kp-reader-font,19px)/1.6 KiahkNaskh,'Noto Naskh Arabic',serif}
+.kp-stanza:nth-child(odd){background:var(--kp-stripe)}
+.kp-stanza p{margin:0;padding:9px 14px 11px;color:var(--kp-ink);overflow-wrap:anywhere}
+.kp-stanza .kp-cop{font-family:CopticYR,'Noto Sans Coptic',serif;color:var(--kp-cp)}
+.kp-cop-opening{display:flex;flex-direction:row;align-items:flex-start;gap:7px}
+.kp-cop-opening .kp-cop{min-width:0;white-space:normal}
+.kp-stanza-cross{color:var(--kp-cp);font-size:.85em}
