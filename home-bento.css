@@ -171,3 +171,15 @@ html[data-th] #app .pm-home .pm-prayers{position:relative;background:radial-grad
 #app .pm-home .pm-tile[data-key=agpeya] img{right:5%;width:44%;height:79%;top:10%}
 /* The Verse of the Day uses the open, gold-edged Bible from Peter's app artwork. */
 #app .pm-home .pm-verse-art{left:3%;width:39%;object-fit:contain;filter:drop-shadow(0 3px 3px #001b2294)}
+
+/* Make the scene taller and use the available viewport height before the fixed nav. */
+html[data-th] #app .pm-home{--pm-nav-space:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 8px) / var(--z,1));display:flex;flex-direction:column;min-height:calc(100svh / var(--z,1) - var(--pm-nav-space));padding-bottom:0}
+#app .pm-home .pm-header{aspect-ratio:516/170;flex:none;background-size:100% 100%,cover;background-position:center,center top}
+#app .pm-home .pm-header .pm-iconlink{top:28%}
+#app .pm-home :is(.pm-greet,.pm-panes){flex:none}
+#app .pm-home .pm-arrange{flex:1;display:flex;flex-direction:column}
+#app .pm-home .pm-primary{flex:182 0 auto}
+#app .pm-home .pm-second{flex:157 0 auto;grid-auto-rows:1fr}
+#app .pm-home .pm-third{flex:77 0 auto;grid-auto-rows:1fr}
+#app .pm-home :is(.pm-second,.pm-third) a{align-self:stretch}
+html[data-th] body:has(.pm-home) #app{padding-bottom:var(--pm-nav-space,83px)}
