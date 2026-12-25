@@ -68,6 +68,61 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
     "موسى النبى. وكل الشعب. كانوا يسبحون الرب. لأنه بالمجد قد تمجد.",
     "بصلوات موسى رئيس الأنبياء. يارب انعم لنا بغفران خطايانا."
   ]
+},
+{
+  "title": "مديح قال الرب لموسى",
+  "hymn": "مديح قال الرب لموسى",
+  "rubric": "مديح آدام علي الهوس الأول",
+  "redRubric": true,
+  "inlineCoptic": true,
+  "marks": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44],
+  "stanzas": [
+    "قال الرب لموسى. قل لشعبك أن يرحل. واضرب البحر بالعصا. ينفتح لك فيه مدخل.",
+    "فقام موسى بالليل. وضرب البحر بسرعة. فانفتح فيه درب طويل. وطريقٌ متسعة.",
+    "فانشق البحر نصفين. وعبروا جملة سوية. وصاروا فيه ماشيين. على الأرض السفلية.",
+    "وعمود النار دليل. للطريق يدُلهم. قدام آل إسرائيل. وبنوره شاملهم.",
+    "داسوا على الأرض والصخور. فى وسط قاع البحار. والمياه كمثل السور. العالى يمين ويسار.",
+    "دخل فرعون وتجاسر. بخيوله فى إثرهم. ومعه كل جنوده. بعبيده يطاردهم.",
+    "فأتاهم عمود الغمام. وحجز بين الصفين. فبقى فرعون فى ظلام. وعبيده مطموسين.",
+    "قال المصريون. نحن نهرب منهم. قدام آل إسرائيل. الرب يحارب عنهم.",
+    "قال الرب لموسى. اضرب البحر رُده. فضرب البحر بالعصا. رجع الماء إلى أصله.",
+    "فانقلبت بكرات فرعون. وغطسوا فى وسط الماء. وعبيده انطمسوا. وعمتهم الظلمة.",
+    "فثار عاصف بعجاجه. فى وسط البحر أهاجه. وانطبقت أمواجه. ورجع الماء على باجه.",
+    "غطس فرعون وغاص. وعساكره الكل معه. وصاروا الجميع كالرصاص. ورسخوا فى قاع المياه.",
+    "أشرقت الشمس تلك الساعة. حين غرق ذاك الجبار. وإسرائيل صار فى شجاعة. عدى البحر وسار.",
+    "جازوا البحر بسرور. ماشيين على الباج والصخور. وطاروا كمثل النسور. ونزلوا على أعلى الطور.",
+    "حينئذ سبح موسى. وجماعة إسرائيل. ومعه كل الرؤساء. بالتسابيح والتهليل.",
+    "وكان موسى والشعب. يقولون بفم واحد. تعالوا نسبح للرب. لأنه بالمجد تمجد.",
+    "الخيل وركاب الخيل. طرحهم فى البحر الأحمر. وخلص إسرائيل. من الذلة والعار.",
+    "هذا هو إلهى. أمجد اسمه دائم. هذا هو إله آبائى. صانع كل عظائم.",
+    "حطم القتَّال بجبروته. الرب اسمه مكرم. فرعون وقواته. ⲁϥⲃⲉⲣⲃⲱⲣⲟⲩ ⲉ̀ⲫⲓⲟⲙ.",
+    "خيار فرسانه الثلاثية. فى وسط البحر غطست. وعساكره الحربية. فى قاع المياه رسخت.",
+    "وغطتهم المياه. وغطسوا فى الأعماق. كمثل حجر ورماه. والبحر عليهم ضاق.",
+    "يمينك ياربى. تمجدت بقواها. يمينك يا إلهى. أهلكت كل أعداها.",
+    "ياربى بكثرة مجدك. سحقتَ العدو الأثيم. وأرسلتَ روح غضبك. فأكلهم مثل الهشيم.",
+    "من قبل روح غضبك. وقف الماء وصار تخوم. وتجمدت الأمواج. خين إثميتى إم إفيوم.",
+    "قال العدو أُسرع وأُدرك. وأُقسم كل الغنائم. وأُشبع نفسى وسيفى. ويدى تملك دائم.",
+    "أرسلتَ روحك غطسوا. فى بحر ليس له قرار. فى أسفل قاعه رسخوا. كالرصاص فى مياه غزار.",
+    "من يشبهك فى الآلهة. ياربى من مثلك. ممجد فى قديسيك. يتعجبون منك.",
+    "بسطتَ يدك. والأرض ابتلعتهم. وبالعدل هديتَ شعبك. إلى موضع راحتهم.",
+    "الأمم سمعوا وغضبوا. وأخذهم رعب عظيم. وأهل فلسطين هربوا. وشملهم حزن جسيم.",
+    "فانصرعتْ رؤساء أدوم. وقلق موآب واحتار. وفزعت كل التخوم. لما سمعوا الأخبار.",
+    "انحلتْ سكان كنعان. والرعدة أخذتهم. ولحقهم خوف وأحزان. وبطلت حركتهم.",
+    "بقوة ذراعيك. صاروا كالأحجار. حتى جاز شعبك. جاز شعبك المختار.",
+    "أدخلهم جبل ميراثك. وأغرسهم فى ذاك الدار. فى مسكنك ومحلك. الذى أعددته للأطهار.",
+    "المُلك لك وحدك. والعظمة والسلطان. دخل فرعون ضدك. بالعسكر والفرسان.",
+    "لأنهم دخلوا فى البحر. ومشوا الكل فى وسطه. بمراكب وعساكر. ⲛⲉⲙ ⲛⲉϥϭⲁⲥⲓϩ̀ⲑⲟ.",
+    "الرب جاء بالماء. وجثم على الخيول والقوم. وإسرائيل مشى على اليابس. خين إثميتى إم إفيوم.",
+    "أخذت مريم أخت هرون. الدف بأيديها. والنسوة معها يغنون. بطبولهم حواليها.",
+    "فبدأت مريم النبية. تغنى قدام وتقول. والنسوة معها سوية. يدفون صنوج وطبول.",
+    "يغنون بغناء يطرب. ويقولون بفم واحد. تعالوا نسبح للرب. لأنه بالمجد تمجد.",
+    "الخيل وركاب الخيل. طرحهم فى البحر الأحمر. يا فرحة إسرائيل. بخلاصه من الأشرار.",
+    "بالقطع انقطع ماء البحر. والأعماق صارت مسلك. وموسى فيها خطر. والعدو سقط فى مهلك.",
+    "أرض غير منظورة. أشرقت الشمس عليها. وطريق مستورة. Ⲁⲩⲙⲟϣⲓ ϩⲓⲱⲧϥ.",
+    "الماء المحلول وقف. قدام موسى وهرون. بعجب لا يوصف. ⲟⲩⲟϩ ⲙ̀ⲡⲁⲣⲁⲇⲟⲝⲟⲛ.",
+    "فرعون ومراكبه. غطسوا أسفل فى عمق اليم. وبنى إسرائيل عدُّوا. ⲛⲁⲩϫⲓⲛⲓⲟⲣ ⲙ̀ⲫ̀ⲓⲟⲙ.",
+    "وكان موسى يسبح قدام. وطلعوا من الميناء. إلى حين وصلوا تمام. هى إبشافى إن سينا."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
 function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
@@ -96,11 +151,13 @@ function render(parent,back){const shell=document.createElement('main');shell.cl
  function select(index){const active=hymns[index];title.textContent=active.title;label.textContent=active.hymn;label.setAttribute('aria-label','اختيار اللحن: '+active.hymn);
   buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current')});
   const items=document.createDocumentFragment();
-  if(active.rubric)add(items,'p',active.arabicOnly?'kp-rubric kp-rubric-arabic':'kp-rubric',active.rubric);
+  if(active.rubric)add(items,'p',(active.arabicOnly||active.redRubric)?'kp-rubric kp-rubric-arabic':'kp-rubric',active.rubric);
   if(active.copticHeading){const sub=add(items,'p','kp-coptic-subtitle',active.copticHeading);sub.dir='ltr';sub.lang='cop';}
   if(active.rows){for(const [i,[ar,cp]] of active.rows.entries()){const row=add(items,'article','kp-pair');row.dataset.kpRow=i+1;const arabic=add(row,'p','kp-arabic');arabic.setAttribute('aria-label','العربي: '+ar);if(active.marks?.includes(i)){const mark=add(arabic,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');arabic.append(' ')}arabic.append(ar);add(row,'p','kp-coptic',cp).setAttribute('aria-label','القبطي المعرّب: '+cp);}}
   else{for(const [i,line] of active.stanzas.entries()){const row=add(items,'article','kp-stanza');row.dataset.kpStanza=i+1;const para=add(row,'p',i===0&&!active.marks?'kp-cop-opening':'');if(active.marks ? active.marks.includes(i) : i%2===0){const mark=add(para,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');para.append(' ');}
    if(active.arabicOnly){para.lang='ar';para.append(line);continue;}
+   if(active.inlineCoptic){para.lang='ar';const match=line.match(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f ]*)(\.)?$/u);if(!match){para.append(line);continue;}
+    para.append(line.slice(0,match.index));const cop=add(para,'bdi','kp-cop',match[1]);cop.dir='ltr';cop.lang='cop';if(match[2])para.append(match[2]);continue;}
    for(const part of line.split(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff .]*)/u)){if(!part)continue;if(/^[\u03e2-\u03ef\u2c80-\u2cff]/u.test(part)){const cop=add(para,'bdi','kp-cop',part.trimEnd());cop.dir='ltr';cop.lang='cop';para.append(part.slice(part.trimEnd().length));}else para.append(part);}}}
   reading.replaceChildren(items);}
  select(0);
