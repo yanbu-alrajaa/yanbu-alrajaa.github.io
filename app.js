@@ -118,7 +118,7 @@ const banner=(t,back,x,img,sub,options={})=>{
  const partLabel=page==='book'?'إصحاحات السفر':options.paschaParts?'أيام وساعات البصخة':options.readingsParts?'أقسام القراءات اليومية':'الأجزاء';
  const sectionArt=(page==='agpeya'&&art===IM.a)||(page==='lit'&&art===IM.l)||(page==='bible'&&options.bibleLanding&&art===IM.b)||(page==='rd'&&options.readingsParts&&art===IM.rd)?page:page==='book'&&art===IM.bb?'bible':'';
  const ornament=LIT_ORNAMENT.replace('lit-ornament','yb-ornament');
- return `<header class="banner yb-fusion"${sectionArt?` data-section-art="${sectionArt}"`:``}${options.bibleLanding?' data-bible-landing':''}${options.litLanding?' data-lit-landing':''} data-art="${art}">${art===IM.l?'<img class="yb-censer" src="lit-reader-assets/censer.png" alt="" decoding="async">':''}<div class="yb-image" aria-hidden="true" style="--yb-photo:url('${art}')"></div>${back?`<a class="back" href="${back}" onclick="return gb()" aria-label="رجوع">›</a>`:''}<button class="mb yr-sidebar-opener" onclick="od('m')" aria-label="${page==='book'?'أسفار الكتاب المقدس':'القائمة'}">☰</button>${(PARTS||partId)&&!options.skipParts?`<button class="mb pb yr-sidebar-opener" onclick="od('p')" aria-label="${partLabel}"${partId?` aria-controls="${partId}" aria-expanded="false"`:''}>☷</button>`:''}<div class="yb-words">${ornament}${sub?`<p>${sub}</p>`:''}<h1>${t}</h1>${ornament}</div></header>${x?`<div class="yb-tools">${x}</div>`:''}`;};
+ return `<header class="banner yb-fusion"${sectionArt?` data-section-art="${sectionArt}"`:``}${options.bibleLanding?' data-bible-landing':''}${options.litLanding?' data-lit-landing':''}${options.agLanding?' data-ag-landing':''} data-art="${art}">${art===IM.l?'<img class="yb-censer" src="lit-reader-assets/censer.png" alt="" decoding="async">':''}<div class="yb-image" aria-hidden="true" style="--yb-photo:url('${art}')"></div>${back?`<a class="back" href="${back}" onclick="return gb()" aria-label="رجوع">›</a>`:''}<button class="mb yr-sidebar-opener" onclick="od('m')" aria-label="${page==='book'?'أسفار الكتاب المقدس':'القائمة'}">☰</button>${(PARTS||partId)&&!options.skipParts?`<button class="mb pb yr-sidebar-opener" onclick="od('p')" aria-label="${partLabel}"${partId?` aria-controls="${partId}" aria-expanded="false"`:''}>☷</button>`:''}<div class="yb-words">${ornament}${sub?`<p>${sub}</p>`:''}<h1>${t}</h1>${options.agLanding?agLandingOrn:ornament}</div>${options.agLanding?agLandingQuick:''}</header>${x?`<div class="yb-tools">${x}</div>`:''}`;};
 const IM={h:'1-banner-holyweek-5c3f6e0a.jpg',p:'2-banner-passion-96cffc8e.jpg',l:'3-banner-liturgy-0956fca7.jpg',b:'4-banner-bible-9bbad506.jpg',a:'5-banner-agpeya-e59da5ca.jpg',s:'6-banner-synaxarium-9787aed1.jpg',o:'1-about-banner.jpg',t:'2-settings-banner.jpg',ms:'7-banner-stories.webp',mv:'8-banner-verses.webp',oc:'9-banner-occasions.webp',bp:'10-banner-baptism.webp',bq:'11-banner-baptism-order.webp',cr:'16-banner-crown.webp',lk:'17-banner-lakkan.webp',un:'19-banner-unction.webp',bb:'22-banner-bible-book.webp',cn:'21-banner-consecration.webp',mm:'12-banner-media.webp',sc:'13-banner-social.webp',rd:'14-banner-readings.webp',vd:'15-banner-votd.webp',fn:'18-banner-funeral.webp',vn:'20-banner-veneration.webp'};
 const OB={crown:[IM.cr,'سر الزيجة'],lakkan:[IM.lk,'غسل الأرجل'],unction:[IM.un,'سر مسحة المرضى'],consecrations:[IM.cn,'خدمة المسيح'],funeral:[IM.fn,'رجاء القيامة'],veneration:[IM.vn,'تماجيد']};
 const st=document.createElement('style');st.textContent=`.dr{position:fixed;top:0;bottom:0;width:78%;max-width:320px;background:#fffdf6;z-index:30;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 12px 20px;transition:transform .25s;box-shadow:0 0 30px #0005}.dl{left:0;transform:translateX(-110%)}.dr2{right:0;transform:translateX(110%)}.dr.on{transform:none}#ov{position:fixed;inset:0;background:#0006;z-index:29;display:none}#ov.on{display:block}.dr a{display:block;padding:13px 10px;border-bottom:1px solid #e0d4b0;color:#2b2418;text-decoration:none;font-size:18px;font-weight:700}.dr h4{color:#1f3a5f;margin:0 0 8px;font-size:19px}.mb{position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top));background:#0007;color:#fff;border:0;border-radius:12px;padding:2px 10px;font-size:24px;z-index:3}.pb{left:64px}.read>div{scroll-margin-top:190px}`;document.head.append(st);
@@ -663,6 +663,21 @@ function bibleLanding(books,t){
 
 
 const HRS=[['باكر','الساعة الأولى، ٦ صباحا','Prime'],['الثالثة','الساعة الثالثة، ٩ صباحا','Terce'],['السادسة','الساعة السادسة، ١٢ ظهرا','Sext'],['التاسعة','الساعة التاسعة، ٣ عصرا','None'],['الغروب','الساعة الحادية عشرة، ٥ مساء','Vespers'],['النوم','الساعة الثانية عشرة، ٩ مساء','Compline'],['نصف الليل ١','الخدمة الأولى','Midnight_1'],['نصف الليل ٢','الخدمة الثانية','Midnight_2'],['نصف الليل ٣','الخدمة الثالثة','Midnight_3'],['الستار','صلاة الستار','Viel']];
+const AG_LANDING_GLYPHS={
+ Prime:'<path fill="currentColor" stroke="none" d="M29 16c-4-1-6 1-8 6-5-6-11-8-15-4-4 4-3 11 1 15-2-6-1-9 2-11 2-1 5 0 7 3-4-2-7 0-7 4 0 3 1 6 4 8-1-4 0-7 2-8 1 5 2 8 6 10q6 2 11-2c5-4 3-11 3-15l5-2-4-3-1-4-3 1-2-3-2 3-2-1 1 4z"/><path d="M24 38v4m-4 2h9m1-7 2 4m-1 1h7M13 18C9 9 2 12 2 19"/><path d="M31 19h.01" stroke="var(--ag-chip)" stroke-width="1.5"/><path d="M21 29c1 5 8 6 10 0" stroke="var(--ag-chip)" stroke-width="1.35"/>',
+ Terce:'<path d="M6 39h36M10 36V20h5v16m6 0V15h6v21m6 0V20h5v16M12.5 17c-4-3 0-5 0-9 3 4 4 6 0 9ZM24 12c-4-3-1-6 0-10 3 4 5 7 0 10Zm11.5 5c-4-3 0-5 0-9 3 4 4 6 0 9Z"/><path d="M13 24v6m11-10v8m12-4v6" stroke-width="1.2"/>',
+ Sext:'<path d="M9 34h30c-5-5-5-9-5-15a10 10 0 0 0-20 0c0 6 0 10-5 15Zm12 5a3 3 0 0 0 6 0m-3-30V6m-2 0a2 2 0 1 1 4 0m-8 14c0-4 2-6 4-7"/><path d="M9 34q-1 4 2 4h26q3 0 2-4"/>',
+ None:'<path d="M5 39V25l9-7 10 7v14m0-10 9-7 10 7v10M14 18V9m-4 3h8m6 13V14l9-7 7 6v10M33 6V3m-3 1.5h6M4 39h41m-33 0v-7a3 3 0 0 1 6 0v7m12 0v-6a3 3 0 0 1 6 0v6"/>',
+ Vespers:'<path d="M12 34a12 12 0 0 1 24 0ZM5 37h38M24 12v4M10 17l3 4m22 0 3-4M5 27l5 1m28 0 5-1"/><path d="M16 33a8 8 0 0 1 16 0" stroke-width="1.35"/>',
+ Compline:'<path d="M4 14v21m40 0V23c0-3-2-5-5-5H17v11m-13 0h40M4 23h12m-8-6c0-2 6-2 6 1v5m8-2h14"/><path d="M4 31h40" stroke-width="1.2"/>',
+ Midnight_1:'<path fill="currentColor" stroke="none" d="M27 6c-11-2-21 8-19 19 2 12 16 16 25 8C20 33 16 17 27 6Zm8 7 1.1 3.1 3.2 1.2-3.2 1.1L35 22l-1.1-3.6-3.2-1.1 3.2-1.2Z"/>',
+ Viel:'<path d="M24 7v31M13 17h22m-15-7 4-4 4 4m3 3 4 4-4 4m-14-8-4 4 4 4m3 13 4 4 4-4"/>'
+};
+const agLandingGlyph=key=>`<svg class="ag-landing-glyph" viewBox="0 0 48 46" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round">${AG_LANDING_GLYPHS[key]||AG_LANDING_GLYPHS.Midnight_1}</svg>`;
+const agLandingOrn='<svg class="ag-landing-cross" viewBox="0 0 184 47" aria-hidden="true"><path fill="currentColor" d="M0 20.6 67 19l4-2 4 3-4 4-4-2L0 20.6Zm184 0L117 19l-4-2-4 3 4 4 4-2 67-1.4ZM92 2l4 4-2 2v10h10l2-2 4 4-4 4-2-2H94v17l2 2-4 5-4-5 2-2V22H80l-2 2-4-4 4-4 2 2h10V8l-2-2z"/></svg>';
+const agLandingQuick='<a class="ag-landing-quick" href="#/agpeya/prayers" aria-label="صلوات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4zM12 7v5m-2.5-2.5h5"/></svg></a>';
+const agLandingCard=(h,i)=>`<a class="t" href="#/agpeya/${i}">${agLandingGlyph(h[2])}<b>${i===2?'الساعة السادسة':h[0]}</b><i>${h[1].replace('، ','<br>')}</i></a>`;
+
 let AG=null;
 let AG_EXTRA=null;
 const agExtraLoad=async()=>AG_EXTRA??=(await (await fetch('agpeya-extra-prayers.json')).json());
@@ -823,7 +838,7 @@ async function route(renderId){
  if(p[0]==='soon'){nav(0);$.innerHTML=banner(p[1],'#/')+`<div class="soon">قسم ${p[1]} قيد الإعداد.<br>سيضاف قريبا.</div>`;return}
 
  if(p[0]==='agpeya'){nav(0);
-  if(p.length===1){$.innerHTML=banner('الأجبية','#/','',IM.a,'صلوات الساعات')+VT()+agExtraEntry()+`<div class="books ag ag-hours-light ${VW()}">${HRS.map((h,i)=>`<a class="t" href="#/agpeya/${i}">${agHourArt(h[2],i)}<b>${h[0]}</b><i>${h[1].replace('، ','<br>')}</i></a>`).join('')}</div>`+ACREDIT;return}
+  if(p.length===1){$.innerHTML=banner('الأجبية','','',IM.a,'',{agLanding:true})+`<div class="books ag ag-new-hours ${VW()}">${HRS.slice(0,9).map(agLandingCard).join('')}</div><div class="ag-landing-extras"><a href="#/agpeya/9">${agLandingGlyph('Viel')}<span>صلاة الستار</span></a><a href="#/agpeya/prayers">${svg('book',23)}<span>صلوات</span></a></div><div class="ag-landing-utils">${VT()}</div>`+ACREDIT;return}
   if(p[1]==='prayers'||p[1]==='prayer'){
    const routeHash=location.hash;let prayers;
    try{prayers=await agExtraLoad()}catch(e){if(location.hash===routeHash)$.innerHTML=banner('صلوات','#/agpeya','',IM.a,'الأجبية')+'<div class="soon">تعذّر تحميل الصلوات.</div>';return}
@@ -922,7 +937,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v225';
+const APPV='v226';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
