@@ -1380,3 +1380,93 @@ html[data-th=resurrection] body:has(#app > [data-feature-landing=media]){
 html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] h1{text-shadow:0 2px 3px #00152eaa}
 html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#ffe097;--game-rim-glow:#ffc850;--game-rim-shadow:#824d22}
 html[data-th=resurrection] body:has(#app > [data-feature-landing=media]) .media-arrow{color:#fffaf0}
+/* Lakkan: four themed headers and the three existing service cards. */
+html[data-th] body:has(#app > [data-feature-landing=lakkan]){
+ --oc-art:url('lakkan-landing-light.webp');--oc-base:#fcf5e7;--oc-card:linear-gradient(150deg,#fffefa,#f8eed9);--oc-title:#10302c;--oc-ink:#10302c;--oc-rim:#d3b47a;--oc-toggle:#073a33;--oc-shadow:#97754355;--lakkan-sub:#244539;--lakkan-gold:#ac7c29;min-height:100dvh;background:var(--oc-base);
+}
+html[data-th=dark] body:has(#app > [data-feature-landing=lakkan]){
+ --oc-art:url('lakkan-landing-dark.webp');--oc-base:#052417;--oc-card:linear-gradient(150deg,#fffefa,#f1dfb3);--oc-title:#fff4cc;--oc-ink:#092820;--oc-rim:#bbbd80;--oc-toggle:#0c3b26;--oc-shadow:#0007;--lakkan-sub:#efd68c;--lakkan-gold:#f5ce79;
+}
+html[data-th=passion] body:has(#app > [data-feature-landing=lakkan]){
+ --oc-art:url('lakkan-landing-passion.webp');--oc-base:#190506;--oc-card:linear-gradient(150deg,#292729,#080708);--oc-title:#fff2cc;--oc-ink:#fff9ea;--oc-rim:#b41c22;--oc-toggle:#78130f;--oc-shadow:#000c;--lakkan-sub:#f6d87c;--lakkan-gold:#f2bc61;
+}
+html[data-th=resurrection] body:has(#app > [data-feature-landing=lakkan]){
+ --oc-art:url('lakkan-landing-resurrection.webp');--oc-base:#fffaf0;--oc-card:linear-gradient(150deg,#fffefa,#f8ead1);--oc-title:#38271b;--oc-ink:#352818;--oc-rim:#ca9e52;--oc-toggle:#ebcd8c;--oc-shadow:#a7793955;--lakkan-sub:#493c2f;--lakkan-gold:#ae7e28;
+}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=lakkan]{min-height:clamp(152px,42vw,254px);box-sizing:border-box;background:var(--oc-base)}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-image{background:linear-gradient(180deg,transparent 86%,var(--oc-base)),var(--oc-art) center 48%/cover no-repeat}
+#app > .banner.yb-fusion[data-feature-landing=lakkan] :is(.syn-coptic-cross,.occ-title-frame){display:none}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words{width:auto;left:44%;right:12%;padding:0;gap:1px;text-align:center}
+html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words,html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words{left:29%;right:24%}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words p{display:grid;place-items:center;color:var(--lakkan-sub);font:800 clamp(12px,4.15vw,24px)/1.18 PeterCairo,sans-serif;margin:0;text-shadow:none;gap:2px;padding:0}
+.lakkan-rule{display:block;width:clamp(42px,16vw,104px);height:auto;color:var(--lakkan-gold);stroke:currentColor;stroke-width:1.45;fill:none;overflow:visible}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=lakkan] h1{color:var(--oc-title);font:900 clamp(28px,10vw,63px)/1.07 PeterCairo,sans-serif;margin:0;padding:0;max-width:100%;text-shadow:none;text-wrap:balance}
+#app:has(>.read) > .banner.yb-fusion[data-feature-landing=lakkan] h1{font-size:clamp(18px,5.4vw,32px)}
+#app > .banner.yb-fusion[data-feature-landing=lakkan] .back,#app > .banner.yb-fusion[data-feature-landing=lakkan] .mb.pb{isolation:isolate;position:absolute;top:calc(10px + var(--screen-top));left:auto;right:9px;width:44px;height:44px;display:grid;place-items:center;margin:0;color:#4b2c13}
+#app > .banner.yb-fusion[data-feature-landing=lakkan] .mb.pb{right:50px}
+#app > .banner.yb-fusion[data-feature-landing=lakkan] .back::before{content:'';background:linear-gradient(140deg,#fff5dd,#efd1a0);position:absolute;inset:4px;border:1px solid var(--oc-rim);border-radius:10px;z-index:-1}
+#app:has(>[data-feature-landing=lakkan]) > .lakkan-view{margin:-13px auto 0;z-index:9}
+#app > .lakkan-view::after{content:'';height:1px;background:linear-gradient(to right,#c59346,transparent);position:absolute;top:12px;left:90px;right:0;pointer-events:none;z-index:-1}
+html[data-th] #app > .lakkan-view .view-toggle{border-radius:12px;min-height:40px;border-color:var(--oc-rim)}
+html[data-th=resurrection] #app > .lakkan-view .view-toggle{color:#3b270e}
+html[data-th] #app:has(>[data-feature-landing=lakkan]) > .lakkan-grid.grid{margin:9px auto 0;gap:8px}
+html[data-th] #app:has(>[data-feature-landing=lakkan]) > .lakkan-grid.grid > a.t{min-height:clamp(121px,34vw,200px);padding:8px 4px;gap:7px}
+#app > .lakkan-grid .lakkan-medallion{width:clamp(52px,17.8vw,98px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #be984e}
+#app > .lakkan-grid.list .lakkan-medallion{width:40px;margin-inline:2px 6px}
+#app > .lakkan-grid a:focus-visible{outline:2px solid var(--lakkan-gold);outline-offset:2px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words{left:55px;right:100px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words p{display:none}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=lakkan] h1{font-size:clamp(13px,3.9vw,20px);text-shadow:0 1px 1px var(--oc-base)}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-image{bottom:auto;height:var(--pinned-height);background:linear-gradient(90deg,transparent,var(--oc-base) 62%,transparent),var(--oc-art) center 40%/cover no-repeat}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=lakkan] :is(.mb,.back){top:calc(2px + var(--screen-top))}
+html[data-th=light] body:has(#app >[data-feature-landing=lakkan]) > .app-nav{--nav-active:#3a230f;--rd-nav-active-fill:linear-gradient(155deg,#ffeaa4,#e8ad38);--rd-nav-active-rim:#be8b3a}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words{position:absolute;top:19%;bottom:19%;left:45%;right:10%;inset-inline:auto;inset-inline-start:unset;inset-inline-end:unset;left:45%;right:10%;height:auto;align-content:center}
+html[data-th=passion]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words,html[data-th=resurrection]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=lakkan] .yb-words{left:30%;right:24%}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=lakkan]::after{background:transparent}
+
+/* Funeral: four themed headers and all fourteen existing services. */
+html[data-th] body:has(#app > [data-feature-landing=funeral]){
+ --oc-art:url('funeral-landing-light.webp');--oc-base:#fcf5e7;--oc-card:linear-gradient(150deg,#fffefa,#f8eed9);--oc-title:#10302c;--oc-ink:#10302c;--oc-rim:#d3b47a;--oc-toggle:#073a33;--oc-shadow:#97754355;--funeral-sub:#244539;--funeral-gold:#ac7c29;min-height:100dvh;background:var(--oc-base);
+}
+html[data-th=dark] body:has(#app > [data-feature-landing=funeral]){
+ --oc-art:url('funeral-landing-dark.webp');--oc-base:#052417;--oc-card:linear-gradient(150deg,#fffefa,#f1dfb3);--oc-title:#fff4cc;--oc-ink:#092820;--oc-rim:#bbbd80;--oc-toggle:#0c3b26;--oc-shadow:#0007;--funeral-sub:#efd68c;--funeral-gold:#f5ce79;
+}
+html[data-th=passion] body:has(#app > [data-feature-landing=funeral]){
+ --oc-art:url('funeral-landing-passion.webp');--oc-base:#190506;--oc-card:linear-gradient(150deg,#292729,#080708);--oc-title:#fff2cc;--oc-ink:#fff9ea;--oc-rim:#b41c22;--oc-toggle:#78130f;--oc-shadow:#000c;--funeral-sub:#f6d87c;--funeral-gold:#f2bc61;
+}
+html[data-th=resurrection] body:has(#app > [data-feature-landing=funeral]){
+ --oc-art:url('funeral-landing-resurrection.webp');--oc-base:#fffaf0;--oc-card:linear-gradient(150deg,#fffefa,#f8ead1);--oc-title:#38271b;--oc-ink:#352818;--oc-rim:#ca9e52;--oc-toggle:#ebcd8c;--oc-shadow:#a7793955;--funeral-sub:#493c2f;--funeral-gold:#ae7e28;
+}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=funeral]{min-height:clamp(114px,34vw,205px);box-sizing:border-box;background:var(--oc-base)}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-image{background:linear-gradient(180deg,transparent 86%,var(--oc-base)),var(--oc-art) center 48%/cover no-repeat}
+#app > .banner.yb-fusion[data-feature-landing=funeral] :is(.syn-coptic-cross,.occ-title-frame){display:none}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words{width:auto;left:44%;right:12%;padding:0;gap:1px;text-align:center}
+html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words,html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words{left:29%;right:24%}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words p{display:grid;place-items:center;color:var(--funeral-sub);font:800 clamp(12px,4.15vw,24px)/1.18 PeterCairo,sans-serif;margin:0;text-shadow:none;gap:2px;padding:0}
+.funeral-rule{display:block;width:clamp(42px,16vw,104px);height:auto;color:var(--funeral-gold);stroke:currentColor;stroke-width:1.45;fill:none;overflow:visible}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=funeral] h1{color:var(--oc-title);font:900 clamp(25px,9vw,58px)/1.07 PeterCairo,sans-serif;margin:0;padding:0;max-width:100%;text-shadow:none;text-wrap:balance}
+#app:has(>.read) > .banner.yb-fusion[data-feature-landing=funeral] h1{font-size:clamp(18px,5.4vw,32px)}
+#app > .banner.yb-fusion[data-feature-landing=funeral] .back,#app > .banner.yb-fusion[data-feature-landing=funeral] .mb.pb{isolation:isolate;position:absolute;top:calc(10px + var(--screen-top));left:auto;right:9px;width:44px;height:44px;display:grid;place-items:center;margin:0;color:#4b2c13}
+#app > .banner.yb-fusion[data-feature-landing=funeral] .mb.pb{right:50px}
+#app > .banner.yb-fusion[data-feature-landing=funeral] .back::before{content:'';background:linear-gradient(140deg,#fff5dd,#efd1a0);position:absolute;inset:4px;border:1px solid var(--oc-rim);border-radius:10px;z-index:-1}
+#app:has(>[data-feature-landing=funeral]) > .funeral-view{margin:-13px auto 0;z-index:9}
+#app > .funeral-view::after{content:'';height:1px;background:linear-gradient(to right,#c59346,transparent);position:absolute;top:12px;left:90px;right:0;pointer-events:none;z-index:-1}
+html[data-th] #app > .funeral-view .view-toggle{border-radius:12px;min-height:40px;border-color:var(--oc-rim)}
+html[data-th=resurrection] #app > .funeral-view .view-toggle{color:#3b270e}
+html[data-th] #app:has(>[data-feature-landing=funeral]) > .funeral-grid.grid{margin:9px auto 0;gap:8px}
+html[data-th] #app:has(>[data-feature-landing=funeral]) > .funeral-grid.grid > a.t{min-height:clamp(66px,20vw,105px);padding:5px 4px;gap:2px}
+#app > .funeral-grid .funeral-medallion{width:clamp(33px,10.5vw,60px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #be984e}
+#app > .funeral-grid.list .funeral-medallion{width:40px;margin-inline:2px 6px}
+#app > .funeral-grid a:focus-visible{outline:2px solid var(--funeral-gold);outline-offset:2px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words{left:55px;right:100px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words p{display:none}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral] h1{font-size:clamp(13px,3.9vw,20px);text-shadow:0 1px 1px var(--oc-base)}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-image{bottom:auto;height:var(--pinned-height);background:linear-gradient(90deg,transparent,var(--oc-base) 62%,transparent),var(--oc-art) center 40%/cover no-repeat}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral] :is(.mb,.back){top:calc(2px + var(--screen-top))}
+html[data-th=light] body:has(#app >[data-feature-landing=funeral]) > .app-nav{--nav-active:#3a230f;--rd-nav-active-fill:linear-gradient(155deg,#ffeaa4,#e8ad38);--rd-nav-active-rim:#be8b3a}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words{position:absolute;top:19%;bottom:19%;left:45%;right:10%;inset-inline:auto;inset-inline-start:unset;inset-inline-end:unset;left:45%;right:10%;height:auto;align-content:center}
+html[data-th=passion]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words,html[data-th=resurrection]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=funeral] .yb-words{left:30%;right:24%}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral]::after{background:transparent}
+
+#app:has(>[data-feature-landing=funeral]) > .books.funeral-grid a.t b{font-size:clamp(10px,3.25vw,16px);line-height:1.18;text-wrap:balance}
+#app > .funeral-grid{padding-bottom:95px!important}
