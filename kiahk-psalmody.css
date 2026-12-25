@@ -1,24 +1,42 @@
 @font-face{font-family:KiahkCairo;src:url(home-tiles/cairo-arabic.woff2) format('woff2');font-weight:200 900;font-display:swap}
 @font-face{font-family:KiahkNaskh;src:url(kiahk-psalmody-assets/NotoNaskhArabic-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
-.kiahk-psalmody{--kp-bg:#f4dfb6;--kp-ink:#4d270f;--kp-sub:#674012;--kp-line:#b99456;--kp-cp:#1a5b51;--kp-ribbon:linear-gradient(150deg,#9c211a,#5d090a);--kp-ri:#fff5df;--kp-rim:#f1c26f;--kp-status:#fff6e4;--kp-art:url(kiahk-psalmody-assets/mary-apparition.webp);--kp-wash:#1d22362a;--kp-fit:cover;width:100%;min-width:0;margin:0 auto;background:var(--kp-bg);color:var(--kp-ink);font-family:KiahkCairo,system-ui,sans-serif;direction:rtl}
-html[data-th=dark] .kiahk-psalmody{--kp-bg:#071c12;--kp-ink:#fff3d8;--kp-sub:#e9cc92;--kp-line:#496650;--kp-cp:#9addcd;--kp-ribbon:linear-gradient(150deg,#154a31,#041811);--kp-ri:#ffe8ac;--kp-rim:#e5bd72;--kp-status:#102c20;--kp-art:url(occ-landing-dark.webp);--kp-wash:transparent;--kp-fit:100% 100%}
-html[data-th=passion] .kiahk-psalmody{--kp-bg:#190406;--kp-ink:#fff3e3;--kp-sub:#f4c6a6;--kp-line:#8d5355;--kp-cp:#ffc2c4;--kp-ribbon:linear-gradient(150deg,#8f100e,#490506);--kp-ri:#fff8ed;--kp-rim:#df9183;--kp-status:#291719;--kp-art:url(occ-landing-passion.webp);--kp-wash:transparent;--kp-fit:100% 100%}
-html[data-th=resurrection] .kiahk-psalmody{--kp-bg:#fff0ce;--kp-ink:#4f2d13;--kp-sub:#724616;--kp-line:#bc9555;--kp-cp:#104d61;--kp-ribbon:linear-gradient(150deg,#fff3d4,#ebc68b);--kp-ri:#542a10;--kp-rim:#ae7937;--kp-status:#fffcf3;--kp-wash:#ffe3a722}
+.kiahk-psalmody{--kp-hero-h:clamp(224px,60vw,326px);--kp-visible:68px;--kp-bg:#f4dfb6;--kp-stripe:#e7cda1;--kp-ink:#4d270f;--kp-sub:#674012;--kp-line:#b99456;--kp-cp:#1a5b51;--kp-ribbon:linear-gradient(150deg,#9c211a,#5d090a);--kp-ri:#fff5df;--kp-rim:#f1c26f;--kp-status:#fff6e4;--kp-art:url(kiahk-psalmody-assets/mary-apparition.webp);--kp-wash:#1d22362a;--kp-fit:cover;width:100%;min-width:0;margin:0 auto;background:var(--kp-bg);color:var(--kp-ink);font-family:KiahkCairo,system-ui,sans-serif;direction:rtl}
+html[data-th=dark] .kiahk-psalmody{--kp-bg:#071c12;--kp-stripe:#1c3527;--kp-ink:#fff3d8;--kp-sub:#e9cc92;--kp-line:#496650;--kp-cp:#9addcd;--kp-ribbon:linear-gradient(150deg,#154a31,#041811);--kp-ri:#ffe8ac;--kp-rim:#e5bd72;--kp-status:#102c20;--kp-art:url(occ-landing-dark.webp);--kp-wash:transparent;--kp-fit:100% 100%}
+html[data-th=passion] .kiahk-psalmody{--kp-bg:#190406;--kp-stripe:#3e191b;--kp-ink:#fff3e3;--kp-sub:#f4c6a6;--kp-line:#8d5355;--kp-cp:#ffc2c4;--kp-ribbon:linear-gradient(150deg,#8f100e,#490506);--kp-ri:#fff8ed;--kp-rim:#df9183;--kp-status:#291719;--kp-art:url(occ-landing-passion.webp);--kp-wash:transparent;--kp-fit:100% 100%}
+html[data-th=resurrection] .kiahk-psalmody{--kp-bg:#fff0ce;--kp-stripe:#ecd5a8;--kp-ink:#4f2d13;--kp-sub:#724616;--kp-line:#bc9555;--kp-cp:#104d61;--kp-ribbon:linear-gradient(150deg,#fff3d4,#ebc68b);--kp-ri:#542a10;--kp-rim:#ae7937;--kp-status:#fffcf3;--kp-wash:#ffe3a722}
 .kiahk-psalmody,.kiahk-psalmody *{box-sizing:border-box}
-.kiahk-psalmody .kp-hero{position:relative;height:clamp(224px,60vw,326px);display:grid;justify-items:center;align-content:end;gap:5px;padding:0 12px 16px;background-image:linear-gradient(180deg,transparent 68%,var(--kp-wash) 82%,var(--kp-bg)),var(--kp-art);background-repeat:no-repeat;background-size:100% 100%,var(--kp-fit);background-position:center}
-html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-hero{height:clamp(208px,57vw,304px);padding-bottom:15px}
+.kiahk-psalmody .kp-mast{position:sticky;top:calc(var(--kp-visible) - var(--kp-hero-h));z-index:4;background:var(--kp-bg)}
+.kiahk-psalmody .kp-hero{position:relative;height:var(--kp-hero-h);display:grid;justify-items:center;align-content:end;gap:5px;padding:0 12px 16px;background-image:linear-gradient(180deg,transparent 68%,var(--kp-wash) 82%,var(--kp-bg)),var(--kp-art);background-repeat:no-repeat;background-size:100% 100%,var(--kp-fit);background-position:center}
+html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody{--kp-hero-h:clamp(208px,57vw,304px)}
+html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-hero{padding-bottom:15px}
 .kiahk-psalmody .kp-mary{display:none;width:89px;height:134px;object-fit:cover;border-radius:48% 48% 46% 46% / 37% 37% 37% 37%;border:1.5px solid #bc8b42;filter:drop-shadow(0 3px 5px #4a2d1265)}
 html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-mary{display:block}
-.kiahk-psalmody .kp-ribbon{max-width:100%;margin:0;color:var(--kp-ri);background:var(--kp-ribbon);font:850 clamp(19px,5.2vw,30px)/1.36 KiahkCairo,system-ui,sans-serif;padding:4px 17px 6px;border:3px double var(--kp-rim);border-radius:18px;box-shadow:0 3px 8px #3c261e60;text-align:center}
+.kiahk-psalmody .kp-ribbon{max-width:calc(100% - 96px);margin:0;color:var(--kp-ri);background:var(--kp-ribbon);font:850 clamp(19px,5.2vw,30px)/1.36 KiahkCairo,system-ui,sans-serif;padding:4px 17px 6px;border:3px double var(--kp-rim);border-radius:18px;box-shadow:0 3px 8px #3c261e60;text-align:center}
 .kiahk-psalmody :is(.kp-mark,.kp-back){position:absolute;top:12px;color:var(--kp-ink);background:var(--kp-status);border:1px solid var(--kp-rim);border-radius:8px}
 .kiahk-psalmody .kp-mark{inset-inline-start:12px;font-size:11px;font-weight:800;line-height:1.8;padding:3px 7px}
-.kiahk-psalmody .kp-back{inset-inline-end:12px;min-width:44px;min-height:44px;display:grid;place-items:center;font:28px/1 system-ui,sans-serif;text-decoration:none}
-.kiahk-psalmody .kp-head{position:sticky;top:0;z-index:2;background:var(--kp-bg);padding:7px 12px 10px;text-align:center}
+.kiahk-psalmody .kp-back{top:auto;bottom:15px;inset-inline-end:10px;min-width:44px;min-height:44px;display:grid;place-items:center;font:28px/1 system-ui,sans-serif;text-decoration:none}
+.kiahk-psalmody .kp-head{background:var(--kp-bg);padding:5px 10px 5px;text-align:center;box-shadow:0 1px 0 var(--kp-line)}
+.kiahk-psalmody .kp-tools{direction:ltr;display:flex;gap:5px;justify-content:flex-start;flex:none}
+.kiahk-psalmody .kp-tool{min-width:44px;min-height:44px;padding:0 6px;display:grid;place-items:center;border:1px solid var(--kp-line);border-radius:9px;background:var(--kp-stripe);color:var(--kp-ink);font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.kiahk-psalmody .kp-tool[aria-pressed=true]{background:var(--kp-ink);color:var(--kp-bg)}
+.kiahk-psalmody .kp-tool:disabled{opacity:.5;cursor:default}
+.kiahk-psalmody .kp-tool:focus-visible{outline:2px solid var(--kp-cp);outline-offset:1px}
 .kiahk-psalmody .kp-title{margin:0;color:var(--kp-ink);font:800 clamp(15px,4.7vw,19px)/1.45 KiahkCairo,system-ui,sans-serif;text-wrap:balance}
-.kiahk-psalmody .kp-hymn{margin:5px 0 0;color:var(--kp-sub);font:800 15px/1.5 KiahkCairo,system-ui,sans-serif}
+.kiahk-psalmody .kp-controls{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:5px;direction:rtl}
+.kiahk-psalmody .kp-picker{position:relative;min-width:0}
+.kiahk-psalmody :is(.kp-hymn,.kp-choice){display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 9px;border:1px solid var(--kp-line);border-radius:9px;background:var(--kp-stripe);color:var(--kp-ink);font:800 15px/1.4 KiahkCairo,system-ui,sans-serif;cursor:pointer;text-align:start}
+.kiahk-psalmody .kp-hymn{list-style:none;white-space:nowrap}
+.kiahk-psalmody .kp-hymn::-webkit-details-marker{display:none}
+.kiahk-psalmody .kp-hymn::after{content:'';width:6px;height:6px;display:block;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.kiahk-psalmody .kp-picker[open] .kp-hymn::after{transform:translateY(2px) rotate(225deg)}
+.kiahk-psalmody .kp-choices{position:absolute;inset-block-start:calc(100% + 4px);inset-inline-start:0;min-width:100%;width:max-content;padding:4px;border:1px solid var(--kp-line);border-radius:10px;background:var(--kp-bg);box-shadow:0 6px 15px #0004}
+.kiahk-psalmody .kp-choice{width:100%;white-space:nowrap}
+.kiahk-psalmody .kp-choice[aria-current=true]::after{content:'✓';color:var(--kp-cp);margin-inline-start:auto}
+.kiahk-psalmody :is(.kp-hymn,.kp-choice):focus-visible{outline:2px solid var(--kp-cp);outline-offset:1px}
 .kiahk-psalmody .kp-passage{margin:0 10px}
-.kiahk-psalmody .kp-pair{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font:400 19px/1.54 KiahkNaskh,'Noto Naskh Arabic',serif}
+.kiahk-psalmody .kp-pair{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font:var(--kp-reader-weight,400) var(--kp-reader-font,19px)/1.54 KiahkNaskh,'Noto Naskh Arabic',serif}
+.kiahk-psalmody .kp-pair:nth-child(odd){background-color:var(--kp-stripe)}
 .kiahk-psalmody .kp-pair p{margin:0;padding:10px 12px 12px;min-width:0;overflow-wrap:anywhere;color:var(--kp-ink);font:inherit;text-align:start;white-space:pre-line}
 .kiahk-psalmody .kp-pair .kp-coptic{border-inline-start:1px solid var(--kp-line);color:var(--kp-cp)}
-.kiahk-psalmody .kp-end{margin:0;padding:14px 18px 20px;color:var(--kp-sub);text-align:center;font:700 13px/1.7 KiahkCairo,system-ui,sans-serif}
 html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) body:has(#app > .kiahk-psalmody){overflow-x:clip}
+@media(max-width:360px){.kiahk-psalmody .kp-ribbon{font-size:16px;white-space:nowrap;padding-inline:9px}.kiahk-psalmody .kp-hymn{font-size:14px;padding-inline:7px}}
