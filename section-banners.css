@@ -680,3 +680,41 @@ html[data-th=light] #app:has(> .ag-hours-light) > .banner.yb-fusion {--status-ti
 html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion {--status-tint:#fff6e36b;--ah-scrim:linear-gradient(180deg,transparent 5%,#fff8e545 30%,#fff8e598 57%,#fff8e541 100%)}
 html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion .yb-image{background-position:center top}
 html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion .yb-words{transform:translateY(8px)}
+
+/* Four appearance-specific illustrations and medallions on the liturgies landing page only. */
+#app:has(> .lit-entry-themed){--la-ink:#5a4125;--la-aux:#fff9ea;--la-rim:#d5c49f;--la-motif:#a8874c;--la-card:linear-gradient(140deg,#fffdfa,#f6edda);--la-art:url('liturgy-appearance-light.webp');--la-scrim:linear-gradient(180deg,transparent,#fff4dd26 30%,#fff3d8c5 70%,#fff5df42);--la-head:#523819;--la-shadow:#694e2924}
+html[data-th=dark] #app:has(> .lit-entry-themed){--la-ink:#ecf2e7;--la-aux:#10392d;--la-rim:#69967a;--la-motif:#c9ae72;--la-card:linear-gradient(145deg,#164137,#0b2d25);--la-art:url('liturgy-appearance-dark.webp');--la-scrim:linear-gradient(180deg,transparent,#061b1051 56%,#06191096);--la-head:#f8e6b3;--la-shadow:#0007}
+html[data-th=passion] #app:has(> .lit-entry-themed){--la-ink:#f9eee4;--la-aux:#200d10;--la-rim:#824047;--la-motif:#cd9e81;--la-card:radial-gradient(ellipse at top,#39171c,#150b0c 58%,#090607);--la-art:url('liturgy-appearance-passion.webp');--la-scrim:linear-gradient(180deg,transparent,#1d02023d 55%,#1203038c);--la-head:#f7e5ce;--la-shadow:#0007}
+html[data-th=resurrection] #app:has(> .lit-entry-themed){--la-ink:#6b5026;--la-aux:#fffdf3;--la-rim:#dfc994;--la-motif:#b59350;--la-card:radial-gradient(ellipse at top,#fff8df,#fffef9 66%,#fbf3df);--la-art:url('liturgy-appearance-resurrection.webp');--la-scrim:linear-gradient(180deg,transparent,#fff7e736 32%,#fff9ead0 69%,#fff7e747);--la-head:#513912;--la-shadow:#8d682d32}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion .yb-image {background:var(--la-scrim),var(--la-art) center top/cover no-repeat}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion::before{display:none}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion .yb-words {transform:translateY(11px)}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion :is(h1,p){color:var(--la-head);text-shadow:0 2px 5px #09060490}
+html:is([data-th=light],[data-th=resurrection]) #app:has(> .lit-entry-themed) > .banner.yb-fusion{--status-tint:#fff5dc4b}
+html:is([data-th=light],[data-th=resurrection]) #app:has(> .lit-entry-themed) > .banner.yb-fusion :is(h1,p){text-shadow:0 0 5px #fffae4,0 1px 2px #fffae4}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion :is(.back,.mb){isolation:isolate;color:var(--la-ink)}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion :is(.back,.mb)::before{content:'';position:absolute;top:50%;left:50%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:5px;z-index:-1;background:color-mix(in srgb,var(--la-aux) 92%,transparent);border:1px solid var(--la-rim);box-shadow:0 2px 5px var(--la-shadow);pointer-events:none}
+#app:has(> .lit-entry-themed) > .yr-section-rail .yr-section-strip{background:var(--la-aux);border-color:var(--la-rim);box-shadow:0 3px 7px var(--la-shadow)}
+html #app:has(> .lit-entry-themed) > .yr-section-rail .yr-section-strip :is(.view-toggle,.kh-entry){color:var(--la-ink)}
+#app > .books.lit-entry-themed.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#app > .books.lit-entry-themed.grid > .t{grid-column:span 2}
+#app > .books.lit-entry-themed.grid > .t:nth-child(n+4){grid-column:span 3}
+html[data-th] #app > .books.lit-entry-themed > .t{position:relative;isolation:isolate;background:var(--la-card);border-color:var(--la-rim);color:var(--la-ink);box-shadow:0 3px 6px var(--la-shadow);border-radius:15px}
+#app .books.lit-entry-themed.grid > .t{padding:13px 6px 12px;gap:7px;text-align:center;justify-content:center}
+#app .books.lit-entry-themed > .t::before{content:'';position:absolute;inset:4px;z-index:-1;border:1px solid color-mix(in srgb,var(--la-motif) 34%,transparent);border-radius:10px;pointer-events:none}
+#app .lit-entry-themed .lit-art-frame {position:absolute;inset:4px;z-index:-1;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;color:var(--la-motif);opacity:.67}
+#app .lit-entry-themed .lit-art-frame span{display:flex;justify-content:space-between}
+#app .lit-entry-themed .lit-art-frame svg{stroke:currentColor;fill:none;stroke-width:.8;width:17px;height:17px}
+#app .lit-entry-themed .lit-art-frame span:first-child svg:last-child{transform:scaleX(-1)}
+#app .lit-entry-themed .lit-art-frame span:last-child svg:first-child{transform:scaleY(-1)}
+#app .lit-entry-themed .lit-art-frame span:last-child svg:last-child{transform:scale(-1)}
+#app .books.lit-entry-themed .t .c.lit-art-medallion{background:none;border:0;box-shadow:none;overflow:visible}
+#app .books.lit-entry-themed .t .c.lit-art-medallion .lit-art-dial{width:100%!important;height:auto!important;display:block;filter:drop-shadow(0 2px 2px #29151649)}
+#app .books.lit-entry-themed.list .t .c.lit-art-medallion{width:47px;height:47px}
+#app .books.lit-entry-themed .t .c.lit-art-medallion .lit-art-dial *{fill:var(--lit-f,none)!important;stroke:var(--lit-s,none)!important;stroke-width:var(--lit-w,1)!important}
+#app .books.lit-entry-themed .t b{word-break:normal;overflow-wrap:normal;text-wrap:balance;max-width:100%}
+#app:has(> .lit-entry-themed) > .banner.yb-fusion .yb-censer{display:none}
+html:not([data-th=dark]):not([data-th=passion]) #app:has(> .lit-entry-themed) > .books.lit-entry-themed > .t{color:var(--la-ink)}
+#app .books.lit-entry-themed.grid > .t{padding-bottom:17px}
+#app .books.lit-entry-themed.grid > .t b{font-size:calc(clamp(14px,4.05vw,18px) * var(--z,1));line-height:1.36}
+#app .books.lit-entry-themed.grid > .t:nth-child(-n+3) b{max-width:calc(100% - 3px)}

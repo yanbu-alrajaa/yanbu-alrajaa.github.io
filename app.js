@@ -21,6 +21,37 @@ const litCardShapes=(i)=>{
  return `<path d="M3 3.5 7 9h6l3-4m-5-1.5 2 5.5M7 9v3m6-3v3"/><path d="M5 12h10v1.5a5 5 0 1 1-10 0z"/><path d="M8 20h4m-5 2h6"/>${time}`;
 };
 const litCardIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${litCardShapes(['basil','gregory','cyril','incense','vespers'].indexOf(k))}</svg>`;
+const litLandingArt=(()=>{
+ const sh=(tag,prop,f='none',s='none',w=1)=>`<${tag} ${prop} style="--lit-f:${f};--lit-s:${s};--lit-w:${w}"/>`;
+ const pa=(d,f,s,w)=>sh('path',`d="${d}"`,f,s,w);
+ const ci=(x,y,r,f,s,w)=>sh('circle',`cx="${x}" cy="${y}" r="${r}"`,f,s,w);
+ const el=(x,y,rx,ry,f,s,w)=>sh('ellipse',`cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`,f,s,w);
+ const metal='#e6ba64', highlight='#ffe8a1', shadow='#724417';
+ const cross=(x,y,d=1)=>`<g transform="translate(${x} ${y}) scale(${d})">${pa('M0 -7v14M-4 -2h8m-7 0-.8-1m8.6 1 .8-1','none',highlight,1.6)}</g>`;
+ const incense=(x,y,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${pa('M0 5-8 24M0 5l8 19M0 6v18','none','#e6b977',1.25)}${ci(0,3,2.5,'none',highlight,1.4)}${pa('M-8 21h16l3 5h-22Z',highlight,shadow,.8)}${pa('M-10 26H10c-1 5-4 8-8 8l1 2h-6l1-2c-4 0-7-3-8-8Z',metal,shadow,1)}${pa('M-6 27q6 4 12 0M-4 31h8','none',highlight,1.05)}${ci(-4,24,.55,shadow)}${ci(0,24,.55,shadow)}${ci(4,24,.55,shadow)}</g>`;
+ const artworks={
+ basil:`${pa('M18 22h23c-1 12-4 16-9 18v9l8 3v3H20v-3l8-3v-9c-6-2-9-7-10-18Z',metal,shadow,1.3)}${el(29.5,22,11.3,3.3,highlight,shadow,1.2)}${pa('M21 25c1 7 5 11 8.5 12m.5 4v9','none',highlight,1.3)}${el(48,47,10.5,4.4,'#e9bd70',shadow,1.15)}${el(48,44.5,6,3.2,'#fff1bd','#be8d43',.85)}${cross(47,27,.73)}`,
+ gregory:`${incense(36,18,1.06)}${cross(21,35,.73)}${cross(51,28,.65)}${pa('M29 54c4 2 10 2 14 0','none',highlight,1.2)}`,
+ cyril:`${pa('M36 27c-8-5-15-6-22-4v25c7-2 14-1 22 3 8-4 15-5 22-3V23c-7-2-14-1-22 4Z','#b88438',shadow,1.2)}${pa('M36 26c-7-6-13-6-19-5v23c7-1 13 1 19 5 6-4 12-6 19-5V21c-6-1-12-1-19 5Z','#fff0b9','#9d6a2a',.9)}${pa('M36 26v22M20 29q5 0 12 3m-12 2q5 0 12 3m-12 2q5 0 12 3m8-10q7-3 12-3m-12 8q7-3 12-3m-12 8q7-3 12-3','none','#9b6f3d',1.05)}${cross(36,17,.6)}`,
+ incense:`${pa('M14 46h44M19 45a17 17 0 0 1 34 0','#f2cf7a','#9d6226',1)}${pa('M36 18v7m-19-.5 6 5m32-5-6 5m-36 6 6 2m40-2-6 2','none','#fff0a0',1.45)}${pa('M15 50h18m-10 4h12m12-4h10','none','#f8de96',1.1)}${incense(48,30,.73)}`,
+ vespers:`${pa('M27 20c-7 6-5 13 2 16-11 2-17-13-2-16Z','#f9dfa3','#a77b46',.95)}${pa('M47 21v7m-3.5-3.5h7m-31 20v5m-2.5-2.5h5','none','#fff0be',1)}${incense(40,27,.81)}${pa('M49 43c9-3 0-5 6-10m-26 8c-5-3 5-5 0-10','none','#bcbae2',1.15)}`
+ };
+ const swirls=Array.from({length:24},(_,j)=>`<g transform="rotate(${j*15} 36 36)">${j%3===0?pa('M36 5.6l1.7 2-1.7 2-1.7-2Z','#ac8137','#e9ca88',.42):ci(36,7.7,.58,'#d4b777')}</g>`).join('');
+ const modes={
+ light:{face:['#fff9e6','#ead19a','#c59851'],edge:'#a47b43',back:'#faf0d4'},
+ dark:{face:['#316551','#153e31','#0b2620'],edge:'#e2c37f',back:'#173a29'},
+ passion:{face:['#842c32','#58141e','#310a12'],edge:'#e7af91',back:'#49121b'},
+ resurrection:{face:['#fffdf3','#f5e2ae','#cfa459'],edge:'#aa7836',back:'#fff6d8'}
+ };
+ const garnish=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 18V7.5c0-3.6 2.8-6 6-6H18M4 16.6V8c0-2.4 1.6-4.1 4.2-4.1C11.7 4 12 9.7 8.5 10.8c-2 .6-3.3-1.1-2.2-2.7 1-1.3 2.7-.2 2.2.9m3-4.6h4.4M3.5 12.2l3 2-2.4 2.5M12 3.9l2.1 2.5 2.3-2.7"/></svg>`;
+ const frame=`<span class="lit-art-frame" aria-hidden="true"><span>${garnish}${garnish}</span><span>${garnish}${garnish}</span></span>`;
+ return key=>{
+  const mode=document.documentElement.dataset.th||'light', spec=modes[mode]||modes.light;
+  const [one,two,three]=key==='vespers'?(mode==='resurrection'?['#946836','#705025','#402c1c']:['#495272','#2e3554','#181c35']):key==='incense'?(mode==='passion'?['#9d3529','#6a1d22','#370e15']:['#eec974','#b98744','#75461d']):spec.face;
+  const id='lit-dial-'+key;
+  return `${frame}<div class="c lit-art-medallion" aria-hidden="true"><svg class="lit-art-dial" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><defs><radialGradient id="${id}" cx="35%" cy="20%" r="80%"><stop stop-color="${one}"/><stop offset=".65" stop-color="${two}"/><stop offset="1" stop-color="${three}"/></radialGradient></defs>${ci(36,36,33.2,`url(#${id})`,spec.edge,1.4)}${ci(36,36,29.6,'none','#f9e3a1',.62)}${swirls}${ci(36,36,26.2,'none','#f6d8908c',.85)}${artworks[key]||''}</svg></div>`;
+ };
+})();
 const ybOccShapes={
  pascha:'<path d="M12 2v17m-5-12h10M8 21h8"/><path d="M9 3l3 2 3-2"/>',
  bap:'<path d="M12 2c2 4 5 6.2 5 9a5 5 0 0 1-10 0c0-2.8 3-5 5-9zM4 19c3 2 5 2 8 0 3 2 5 2 8 0"/>',
@@ -755,7 +786,7 @@ async function route(renderId){
  if(p[0]==='social'){nav(0);const S=[['YouTube','play','https://www.youtube.com/@yanbu.alrajaa'],['Facebook','fb','https://www.facebook.com/profile.php?id=61596842011158'],['TikTok','music','https://www.tiktok.com/@yanbu.alrajaa'],['Instagram','cam','https://www.instagram.com/yanbualrajaa/']];
   $.innerHTML=banner('سوشيال ميديا','#/','',IM.sc,'تابعنا')+`<div class="soc">${S.map(s=>s[2]?`<a href="${s[2]}" target="_blank" rel="noopener"><div class="c">${svg(s[1],30)}</div>${s[0]}<i>فتح ›</i></a>`:`<div class="n"><div class="c">${svg(s[1],30)}</div>${s[0]}<i>قريبا</i></div>`).join('')}</div>`;return}
  if(p[0]==='lit'){nav(0);
-  if(p.length===1){$.innerHTML=banner('القداسات','#/','',IM.l)+VT()+`<div class="books lit-entry-cards ${VW()}">${LITM.map(l=>l[2]?`<a class="t" href="#/lit/${l[0]}"><div class="c">${litCardIcon(l[0])}</div><b>${l[1]}</b></a>`:`<div class="t" style="opacity:.55"><div class="c">${litCardIcon(l[0])}</div><b>${l[1]}</b><i>قيد البحث عن مصدر نظيف</i></div>`).join('')}</div>`+LCREDIT;return}
+  if(p.length===1){$.innerHTML=banner('القداسات','#/','',IM.l,'القداسات الإلهية')+VT()+`<div class="books lit-entry-cards lit-entry-themed ${VW()}">${LITM.map(l=>l[2]?`<a class="t" href="#/lit/${l[0]}">${litLandingArt(l[0])}<b>${l[1]}</b></a>`:`<div class="t" style="opacity:.55">${litLandingArt(l[0])}<b>${l[1]}</b><i>قيد البحث عن مصدر نظيف</i></div>`).join('')}</div>`+LCREDIT;return}
   if(!LITM.find(x=>x[0]===p[1]&&x[2])){location.hash='#/lit';return}
   if(LIT_PAUSED.has(p[1])){const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
   if(Object.hasOwn(OFFICE_REPLACEMENTS,p[1])){await officeReplacementReview(p[1],OFFICE_REPLACEMENTS[p[1]],renderId);return}
@@ -876,7 +907,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v219';
+const APPV='v220';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
