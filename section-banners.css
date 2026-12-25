@@ -1132,3 +1132,13 @@ html[data-th] #app:has(>[data-occ-landing]) > .books.occ-landing-grid > a.t{back
 html[data-th=light] body:has(#app > [data-occ-landing]) > .app-nav{--nav-active:#fff5e4;--rd-nav-active-fill:linear-gradient(155deg,#b72c23,#7f1018);--rd-nav-active-rim:#9c3f27}
 html.yr-banner-compact #app > .banner.yb-fusion[data-occ-landing] .syn-coptic-cross{display:none}
 html.yr-banner-compact #app > .banner.yb-fusion[data-occ-landing] h1{font-size:18px;padding:5px 17px 6px}
+
+/* Fill the usable screen in grid mode while keeping the last row above the floating nav. */
+#app:has(>[data-occ-landing]):has(>.occ-landing-grid.grid){--occ-nav-space:calc(var(--nav-bottom,6px) + var(--nav-touch-row,44px) + var(--nav-pad-top,3px) + var(--nav-pad-bottom,4px) + 8px);display:flex;flex-direction:column;box-sizing:border-box;min-height:100dvh;padding-bottom:var(--occ-nav-space)}
+#app:has(>[data-occ-landing]) > :is([data-occ-landing],.occ-view){flex:none}
+#app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid{width:100%;flex:2 0 0;grid-auto-rows:1fr;row-gap:8px}
+#app:has(>[data-occ-landing]) > .books.occ-landing-extras.grid{flex:1 0 0;margin-top:8px}
+@media(min-height:620px){
+ #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid > a.t{gap:4px}
+ #app:has(>[data-occ-landing]) > .books.occ-landing-grid.grid > a.t .occ-glyph{height:clamp(30px,10vw,52px);width:clamp(30px,10vw,52px)}
+}
