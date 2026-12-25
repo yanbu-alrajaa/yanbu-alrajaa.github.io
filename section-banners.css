@@ -360,7 +360,8 @@ body > .dr .dsc a .ag-psalm-opening{min-width:0}
 #app .lit-reader-nav .yr-sidebar-opener{position:relative}
 #app .yr-sidebar-opener:active::before{background:#294139;box-shadow:inset 0 1px 3px #0006}
 #app .yr-sidebar-opener:focus-visible{outline:2px solid #edc979;outline-offset:-3px}
-#app .yb-fusion .yr-sidebar-opener::after{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+/* Center banner icons independently of each control's fallback text. */
+#app .yb-fusion :is(.back,.yr-sidebar-opener)::after{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
 
 /* The right sections drawer has its own opener on the right in every liturgy reader. */
 #app .basil-sticky .lit-reader-nav-right{inset-inline-end:auto;inset-inline-start:calc(2px + var(--screen-right))}
@@ -746,3 +747,111 @@ html #app:has(> .banner[data-section-art=agpeya]) > .yr-section-rail .yr-section
 #app:has(> .banner[data-section-art=agpeya]) > .yr-section-rail .yr-section-strip:has(> .yr-font-only:only-child){background:none;border-color:transparent;box-shadow:none}
 #app:has(> .banner[data-section-art=agpeya]) > .yr-section-rail .yr-section-strip:has(> .yr-font-only:only-child)::before{background:var(--ah-aux);border-color:var(--ah-rim);box-shadow:0 2px 6px var(--ah-halo)}
 html #app .basil-top[data-section-art=lit] .lit-rite-toolbar .kh-note-plus:not([aria-pressed=true]) svg{stroke:var(--la-ink);color:var(--la-ink)}
+
+/* Theme tokens and shared textures for the Bible section. */
+body:has(#app > [data-section-art=bible]){--bbl-base:#f6efe0;--bbl-ink:#412d19;--bbl-soft:#6e5437;--bbl-line:#cbb68d;--bbl-fine:#ddcba7;--bbl-gold:#a1773c;--bbl-panel:#fcf5e6;--bbl-card:linear-gradient(152deg,#fffdf8,#f5ebd7);--bbl-selected:linear-gradient(165deg,#ffedba,#e6c484);--bbl-active:#4e3215;--bbl-med:radial-gradient(circle at 35% 25%,#f7e3b6,#c0924e);--bbl-rim:#f9db9d;--bbl-med-ink:#68471e;--bbl-shadow:#55320a26;--bbl-art:url('bible-landing-light.webp');background:var(--bbl-base)}
+html[data-th=dark] body:has(#app > [data-section-art=bible]){--bbl-base:#0c211b;--bbl-ink:#f0eadb;--bbl-soft:#c4cfb7;--bbl-line:#5c816b;--bbl-fine:#405b49;--bbl-gold:#c8a96e;--bbl-panel:#142f26;--bbl-card:linear-gradient(148deg,#1a3c30,#102c24);--bbl-selected:linear-gradient(160deg,#e9d192,#bd9256);--bbl-active:#252617;--bbl-med:radial-gradient(circle at 35% 25%,#e7cc90,#98703b);--bbl-rim:#d6ba78;--bbl-med-ink:#443016;--bbl-shadow:#0008;--bbl-art:url('bible-landing-dark.webp')}
+html[data-th=passion] body:has(#app > [data-section-art=bible]){--bbl-base:#100c0c;--bbl-ink:#faebe3;--bbl-soft:#e4c7bd;--bbl-line:#84444a;--bbl-fine:#623036;--bbl-gold:#d0a878;--bbl-panel:#261316;--bbl-card:radial-gradient(ellipse at 45% 0,#421c22,#1b1011 73%);--bbl-selected:linear-gradient(165deg,#933744,#602029);--bbl-active:#fff4e9;--bbl-med:radial-gradient(circle at 35% 25%,#ab5e55,#532029);--bbl-rim:#cba16e;--bbl-med-ink:#ffdfa8;--bbl-shadow:#000b;--bbl-art:url('bible-landing-passion.webp')}
+html[data-th=resurrection] body:has(#app > [data-section-art=bible]){--bbl-base:#fffaf0;--bbl-ink:#4b3215;--bbl-soft:#71562d;--bbl-line:#d5be85;--bbl-fine:#eadabd;--bbl-gold:#af8231;--bbl-panel:#fffcf3;--bbl-card:radial-gradient(ellipse at 50% 0,#fff8e4,#fffffc 70%,#fbf2de);--bbl-selected:linear-gradient(165deg,#fff2c2,#ebcc7e);--bbl-active:#54360c;--bbl-med:radial-gradient(circle at 35% 24%,#fff0bf,#c89e55);--bbl-rim:#eed291;--bbl-med-ink:#694915;--bbl-shadow:#9d793226;--bbl-art:url('bible-landing-resurrection.webp')}
+#app > .banner.yb-fusion[data-section-art=bible]{--section-compact-wash:#1e160fc4;--status-tint:#22180f33;min-height:clamp(186px,54vw,273px);border-color:var(--bbl-line);box-shadow:0 4px 12px var(--bbl-shadow);background:#28180e;align-items:flex-end;padding-block-end:12px}
+#app > .banner.yb-fusion[data-section-art=bible] .yb-image{background:linear-gradient(180deg,#150f0c00 39%,#170d06ad 82%,#120a06b5),var(--bbl-art) center center/cover no-repeat}
+#app > .banner.yb-fusion[data-section-art=bible]::before{display:none}
+#app > .banner.yb-fusion[data-section-art=bible]::after{opacity:.18}
+#app > .banner.yb-fusion[data-section-art=bible] .yb-words > svg:first-child{display:none}
+#app > .banner.yb-fusion[data-section-art=bible] .yb-words h1{font-size:clamp(22px,7vw,31px);color:#fff2d6;text-shadow:0 2px 5px #120803,0 0 14px #1e0d06;margin-block:2px 3px}
+#app > .banner.yb-fusion[data-section-art=bible] .yb-words p{color:#ffe9bb;text-shadow:0 1px 3px #180e06;font-size:12px}
+#app > .banner.yb-fusion[data-section-art=bible] .yb-ornament{width:86px;height:12px;color:#dfc389}
+#app > .banner.yb-fusion[data-section-art=bible] :is(.back,.mb){color:#fff1d5;text-shadow:0 1px 4px #1b1008}
+#app > .banner.yb-fusion[data-section-art=bible] :is(.back,.mb)::before{content:'';position:absolute;z-index:-1;inset:7px;background:#261b107a;border:1px solid #ffefba80;border-radius:50%;transform:none;width:auto;height:auto;box-shadow:none;pointer-events:none}
+#app > .banner.yb-fusion[data-section-art=bible] .back{isolation:isolate}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible] .yb-words h1{font-size:clamp(15px,4.7vw,22px);margin:0}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible] .yb-image{background-position:center 37%}
+#app > .banner[data-section-art=bible] + .yr-section-rail{background:var(--bbl-base);padding:0 0 3px;margin-top:-6px}
+#app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip{border:1px solid var(--bbl-line);background:var(--bbl-panel);box-shadow:0 2px 5px var(--bbl-shadow);border-radius:18px;max-width:min(calc(100% - 12px),550px);width:max-content;overflow:visible}
+html #app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip :is(.bp-entry,.bp-bible-tabs a,.view-toggle){color:var(--bbl-ink);font-size:clamp(10.5px,3.13vw,14px);padding-inline:clamp(3px,1.55vw,9px);width:auto}
+#app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip .bp-entry b::before{font-size:clamp(10.5px,3.13vw,14px);content:'البحث'}
+#app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip .bp-entry{background:none;box-shadow:none;border:0}
+#app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip :is(a,.view-toggle) svg{width:13px;height:13px}
+#app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip .bp-bible-tabs a.on{background:var(--bbl-selected);color:var(--bbl-active);border:1px solid var(--bbl-line);border-radius:13px;margin-block:3px;min-height:38px}
+#app:has(> [data-section-art=bible]) :is(a,button):focus-visible{outline:2px solid var(--bbl-gold);outline-offset:-3px;z-index:2}
+body:has(#app > [data-section-art=bible]) > .app-nav{background:var(--bbl-panel);border-color:var(--bbl-line);--nav-ink:var(--bbl-ink);--nav-active:var(--bbl-active)}
+body:has(#app > [data-section-art=bible]) > .app-nav a.on::before{background:var(--bbl-selected);border-color:var(--bbl-line)}
+#app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp']{min-height:clamp(164px,47vw,245px)}
+#app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-image{background-position:center 46%}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-image{background-position:center 35%}
+html #app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip .bible-reader-tools > :is(a,button){color:var(--bbl-ink);background:none;border:0;box-shadow:none;min-width:44px}
+#app:has(> [data-section-art=bible]) .bbl-chapters{box-sizing:border-box;max-width:556px;margin:10px auto;padding:0 12px;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#app:has(> [data-section-art=bible]) .bbl-chapters.list{grid-template-columns:1fr}
+html #app:has(> [data-section-art=bible]) .bbl-chapters > a{display:grid;place-items:center;min-height:49px;padding:5px;color:var(--bbl-ink);background:var(--bbl-card);border:1px solid var(--bbl-line);border-radius:10px;box-shadow:inset 0 0 0 3px var(--bbl-panel),inset 0 0 0 4px var(--bbl-fine),0 2px 5px var(--bbl-shadow);font-size:16px}
+#app:has(> [data-section-art=bible]) .bible-chapter-text{box-sizing:border-box;margin:9px auto 8px;width:calc(100% - 24px);max-width:556px;padding:7px 14px;background:var(--bbl-card);border:1px solid var(--bbl-line);border-radius:12px;color:var(--bbl-ink);box-shadow:inset 0 0 0 3px var(--bbl-panel),0 2px 7px var(--bbl-shadow)}
+#app:has(> [data-section-art=bible]) .bible-chapter-text > p{color:inherit}
+#app:has(> [data-section-art=bible]) .bible-chapter-text > p > sup{color:var(--bbl-soft)}
+#app:has(> [data-section-art=bible]) .bible-chapter-footer{position:static;background:none}
+#app:has(> [data-section-art=bible]) .bible-chapter-footer a{color:var(--bbl-ink);background:var(--bbl-panel);border-color:var(--bbl-line)}
+#app > .banner.yb-fusion[data-section-art=bible] .mb:not(.pb){left:auto;right:5px}
+#app > .banner.yb-fusion[data-section-art=bible] .mb.pb{left:48px;right:auto}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible] .yb-image,
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-image{bottom:auto;height:var(--pinned-height);background-position:center 31%}
+html.yr-banner-compact #app > .banner[data-section-art=bible] + .yr-section-rail{top:calc(48px + env(safe-area-inset-top,0px) / var(--z,1))}
+#app > .banner[data-section-art=bible]:has(+ .yr-section-rail .bp-bible-tabs) + .yr-section-rail .yr-section-strip{margin-inline:auto;width:min(calc(100% - 20px),530px);justify-content:space-around}
+#app > .banner[data-section-art=bible]:has(+ .yr-section-rail .bp-bible-tabs) + .yr-section-rail .yr-section-strip .bp-bible-tabs{flex:0 1 auto}
+#app > .banner[data-section-art=bible] ~ .bbl-chapters.chs > a{color:var(--bbl-ink)}
+body:has(#app > [data-section-art=bible]) > .app-nav :is(a,a.on) svg{color:var(--bbl-ink)}
+#app:has(> .banner[data-section-art=bible]) .bbl-chapters.chs > a:not([hidden]){color:var(--bbl-ink)}
+html[data-th=dark] body:has(#app > .banner[data-section-art=bible]) > .app-nav{--nav-active:#f7db97}
+body:has(#app > .banner[data-section-art=bible]) > .app-nav .app-nav-track::before{background:var(--bbl-selected)}
+body:has(#app > .banner[data-section-art=bible]) > .app-nav a.on svg{color:var(--bbl-active);stroke:currentColor}
+
+/* Bible landing: tall artwork, search pill, testament switch and plain book tiles. */
+body:has(#app > .banner[data-section-art=bible]){--bl-art:url('bible-landing-light.webp');--bl-ground:#f5e8d1;--bl-surface:#fff9eb;--bl-ink:#3c2b16;--bl-muted:#665038;--bl-edge:#d4c3a4;--bl-tray:#f7ecda;--bl-pick:linear-gradient(155deg,#d5ad62,#ac7833);--bl-pick-ink:#21180e;--bl-icon:linear-gradient(145deg,#d5ae68,#b18441);--bl-icon-line:#b18240;--bl-page:#fff0c6;--bl-glyph:#805625;--bl-title:#fff6df;--bl-title-shadow:#4c2d14;--bl-shade:#62421f99;--bl-shadow:#63451d22;--bl-trim:#eee0b1}
+html[data-th=dark] body:has(#app > .banner[data-section-art=bible]){--bl-art:url('bible-landing-dark.webp');--bl-ground:#082620;--bl-surface:#113d33;--bl-ink:#f1eee0;--bl-muted:#c7d0bc;--bl-edge:#4f7865;--bl-tray:#10362b;--bl-pick:linear-gradient(155deg,#f2d898,#bd8d46);--bl-pick-ink:#231a0f;--bl-icon:#104433;--bl-icon-line:#c4a267;--bl-page:#e6bc6e;--bl-glyph:#735320;--bl-title:#fff3d3;--bl-title-shadow:#05231a;--bl-shade:#071e1a35;--bl-shadow:#0005;--bl-trim:#d4bc84}
+html[data-th=passion] body:has(#app > .banner[data-section-art=bible]){--bl-art:url('bible-landing-passion.webp');--bl-ground:#110c0c;--bl-surface:#26171a;--bl-ink:#fff0e9;--bl-muted:#e1c7ba;--bl-edge:#74363d;--bl-tray:#25171a;--bl-pick:linear-gradient(155deg,#a92f39,#711820);--bl-pick-ink:#fff4ed;--bl-icon:#6b2027;--bl-icon-line:#a15e52;--bl-page:#f1c781;--bl-glyph:#805028;--bl-title:#fff0df;--bl-title-shadow:#170806;--bl-shade:#16090955;--bl-shadow:#0006;--bl-trim:#d1a080}
+html[data-th=resurrection] body:has(#app > .banner[data-section-art=bible]){--bl-art:url('bible-landing-resurrection.webp');--bl-ground:#fdf7e9;--bl-surface:#fffdf6;--bl-ink:#40301b;--bl-muted:#6a5439;--bl-edge:#dfceb1;--bl-tray:#fffbf0;--bl-pick:linear-gradient(155deg,#e4c681,#b98b41);--bl-pick-ink:#281e10;--bl-icon:linear-gradient(145deg,#d9b16b,#b78a47);--bl-icon-line:#b88e4f;--bl-page:#fff1cc;--bl-glyph:#865a24;--bl-title:#442e18;--bl-title-shadow:#fff8e8;--bl-shade:#fff8e450;--bl-shadow:#60430d16;--bl-trim:#ac7c2f}
+body:has(#app > .banner[data-section-art=bible]),#app:has(> .banner[data-section-art=bible]){background:var(--bl-ground)}
+#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing]{min-height:clamp(251px,69vw,350px);margin-bottom:0;padding-block-end:9px;border:0;border-radius:0;background:var(--bl-ground);box-shadow:none}
+#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-image{background:linear-gradient(180deg,transparent 52%,var(--bl-shade) 74%,var(--bl-ground) 100%),var(--bl-art) center top/100% auto no-repeat}
+#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-words h1,#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-words p{color:var(--bl-title);text-shadow:0 1px 5px var(--bl-title-shadow),0 2px 13px var(--bl-title-shadow)}
+#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-words h1{font-size:clamp(27px,8.15vw,38px);line-height:1.25;margin:0 0 4px}
+#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-words p{font-size:clamp(13px,4vw,17px);margin:0 0 2px;line-height:1.3}
+#app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-ornament{color:var(--bl-trim);height:11px;width:112px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-words h1{font-size:clamp(15px,4.7vw,22px);margin:0}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-bible-landing] .yb-image{background:var(--bl-art) center 29%/100% auto no-repeat}
+#app .bbl-landing{box-sizing:border-box;background:var(--bl-ground);color:var(--bl-ink);font-family:PeterCairo,sans-serif;padding:3px 12px 16px}
+#app .bbl-landing :is(.bbl-search,.bbl-chooser,.bbl-collection){max-width:550px;margin-inline:auto}
+#app .bbl-search{display:flex;box-sizing:border-box;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;width:100%;border-radius:999px;border:1px solid var(--bl-edge);background:var(--bl-surface);box-shadow:inset 0 0 0 2px #fff2,0 2px 5px var(--bl-shadow);padding:0 13px;color:var(--bl-muted);text-decoration:none;font-size:clamp(12px,3.6vw,15px);font-weight:650}
+#app .bbl-search svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round}
+#app .bbl-chooser{display:flex;align-items:center;gap:7px;margin-block:9px 11px}
+#app .bbl-testaments{display:grid;flex:1;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px;border:1px solid var(--bl-edge);border-radius:999px;background:var(--bl-tray);box-shadow:0 1px 4px var(--bl-shadow)}
+#app .bbl-testaments a{display:grid;place-items:center;min-height:39px;color:var(--bl-ink);font-size:clamp(12px,3.65vw,16px);font-weight:750;text-align:center;text-decoration:none;border-radius:999px}
+#app .bbl-testaments a[aria-current=page]{color:var(--bl-pick-ink);background:var(--bl-pick);box-shadow:inset 0 1px 2px #fff4}
+#app .bbl-chooser > button.view-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0;width:44px;border:1px solid var(--bl-edge);border-radius:50%;color:var(--bl-ink);background:var(--bl-tray);box-shadow:0 1px 4px var(--bl-shadow)}
+#app .bbl-chooser .view-toggle span{display:none}
+#app .bbl-chooser .view-toggle svg{width:17px;height:17px}
+#app .bbl-collection .bbl-books{padding:0;margin:0;gap:9px;display:grid}
+#app .bbl-collection .bbl-books:not(.list){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#app .bbl-collection .bbl-books.list{grid-template-columns:minmax(0,1fr)}
+#app .bbl-card{box-sizing:border-box;display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:clamp(86px,25vw,111px);padding:7px 4px;color:var(--bl-ink);background:linear-gradient(155deg,#fff1,transparent 60%),var(--bl-surface);border:1px solid var(--bl-edge);border-radius:14px;box-shadow:inset 0 0 0 2px #fff1,0 2px 4px var(--bl-shadow);text-align:center;text-decoration:none}
+#app .bbl-medallion{display:grid;place-items:center;box-sizing:border-box;width:clamp(31px,9vw,38px);height:clamp(31px,9vw,38px);margin-block-end:2px;border-radius:50%;background:var(--bl-icon);border:1px solid var(--bl-icon-line)}
+#app .bbl-medallion svg{width:71%;height:71%;stroke-linecap:round;stroke-linejoin:round}
+#app .bbl-pages{fill:var(--bl-page);stroke:var(--bl-page);stroke-width:.6}
+#app .bbl-book-detail{fill:none;stroke:var(--bl-glyph);stroke-width:.86}
+#app .bbl-card strong{font-size:clamp(12px,3.65vw,16px);font-weight:750;color:var(--bl-ink);line-height:1.23;text-wrap:balance}
+#app .bbl-card small{font-size:clamp(11px,3.1vw,13px);color:var(--bl-muted);line-height:1.25}
+#app .bbl-books.list .bbl-card{grid-template-columns:38px minmax(0,1fr) auto;justify-items:start;align-items:center;gap:10px;padding:6px 11px;min-height:57px;text-align:start}
+#app .bbl-books.list .bbl-medallion{margin:0}
+@media(max-width:355px){#app .bbl-landing{padding-inline:9px}#app .bbl-collection .bbl-books{gap:7px 6px}}
+/* Carry the Bible cover and plain card surfaces through the chapter index and reader. */
+#app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp']{min-height:clamp(221px,64vw,328px);margin-bottom:0;border:0;border-radius:0;background:var(--bl-ground);box-shadow:none}
+#app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-image{background:linear-gradient(180deg,transparent 55%,var(--bl-shade) 72%,var(--bl-ground) 100%),var(--bl-art) center top/100% auto no-repeat}
+#app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-words :is(h1,p){color:var(--bl-title);text-shadow:0 1px 5px var(--bl-title-shadow),0 2px 13px var(--bl-title-shadow)}
+#app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-ornament{color:var(--bl-trim)}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-image{background:var(--bl-art) center 27%/100% auto no-repeat}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-art='22-banner-bible-book.webp'] .yb-words h1{color:#fff1d8;text-shadow:0 1px 4px #130a02,0 2px 9px #130a02}
+#app > .banner[data-section-art=bible]:not([data-bible-landing]) + .yr-section-rail{background:var(--bl-ground)}
+#app > .banner[data-section-art=bible]:not([data-bible-landing]) + .yr-section-rail .yr-section-strip{background:var(--bl-tray);border-color:var(--bl-edge);box-shadow:0 2px 5px var(--bl-shadow);border-radius:999px;padding-inline:8px}
+#app:has(> .banner[data-section-art=bible]) .bbl-chapters.chs > a:not([hidden]),#app:has(> .banner[data-section-art=bible]) .bible-chapter-text{color:var(--bl-ink);background:var(--bl-surface);border:1px solid var(--bl-edge);border-radius:14px;box-shadow:0 2px 4px var(--bl-shadow)}
+#app:has(> .banner[data-section-art=bible]) .bible-chapter-text > p > sup{color:var(--bl-muted)}
+
+#app > .banner[data-section-art=bible]:not([data-bible-landing]) + .yr-section-rail{margin-top:0}
+@media(min-width:550px){#app > .banner.yb-fusion[data-section-art=bible] .yb-image{background-size:auto, min(100%,660px) auto}}
+html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible] :is(.yb-image),html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible]::after{border-radius:0}
