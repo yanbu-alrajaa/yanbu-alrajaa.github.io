@@ -92,3 +92,17 @@ body > .app-nav a:focus-visible{outline:2px solid var(--nav-active);outline-offs
 html:is([data-th=dark],[data-th=passion]) body > .app-nav{--nav-ink:#f4e9d9;--nav-active:#f4deaa;--nav-rim:#d6c6b23d;--nav-sheen:#fff1;--nav-shadow:#0007}
 html:is([data-th=dark],[data-th=passion]) body > .app-nav a{color:var(--nav-ink)}
 html:is([data-th=dark],[data-th=passion]) body > .app-nav a.on{color:var(--nav-active)}
+
+/* Use the Settings appearance for the same navigation on every other page.
+   Keep the existing route heights and safe-area layout, including the home gap. */
+html[data-th] body > .app-nav{--yr-nav-bed:linear-gradient(155deg,#fffdf4,#eee5d1);--yr-nav-edge:#bfa16a;--yr-nav-ring:#f7edd9;--yr-nav-idle:#153d45;--yr-nav-active-ink:#23393a;--yr-nav-chip:radial-gradient(ellipse at 36% 10%,#fff8,transparent 68%),#e6b956;--yr-nav-chip-edge:var(--yr-nav-edge);--yr-nav-depth:#2c251f58}
+html[data-th=dark] body > .app-nav{--yr-nav-edge:#80915e;--yr-nav-ring:#1a4631;--yr-nav-chip:radial-gradient(ellipse at 36% 10%,#fff8,transparent 68%),#a9c771}
+html[data-th=passion] body > .app-nav{--yr-nav-edge:#b36b60;--yr-nav-ring:#63100c;--yr-nav-active-ink:#47201a;--yr-nav-chip:radial-gradient(ellipse at 36% 10%,#fff8,transparent 68%),#ed8576}
+html[data-th=resurrection] body > .app-nav{--yr-nav-bed:linear-gradient(155deg,#fff,#f8edf6);--yr-nav-edge:#b99a5a;--yr-nav-ring:#fff9eb;--yr-nav-idle:#243968;--yr-nav-active-ink:#fff1be;--yr-nav-chip:linear-gradient(155deg,#365db7,#203d87);--yr-nav-chip-edge:#c5a563;--yr-nav-depth:#3d253a50}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)){background:var(--yr-nav-bed)!important;border:1px solid var(--yr-nav-edge)!important;box-shadow:0 0 0 2px var(--yr-nav-ring),0 2px 5px var(--yr-nav-depth)!important;padding-inline:6px!important}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)) .app-nav-track::before{display:none!important}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)) .app-nav-track a{position:relative;color:var(--yr-nav-idle)!important;font:700 clamp(9px,2.9vw,13px)/1.2 PeterCairo,Tahoma,sans-serif!important;justify-content:center;gap:1px}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)) .app-nav-track a.on{color:var(--yr-nav-active-ink)!important;border-radius:999px!important;background:var(--yr-nav-chip)!important;box-shadow:0 0 0 1px var(--yr-nav-chip-edge) inset!important}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)) .app-nav-track a svg{width:calc(25px / var(--z,1))!important;height:calc(25px / var(--z,1))!important;color:inherit!important;stroke:currentColor!important}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)) .app-nav-track a svg [fill]:not([fill='none']){fill:currentColor!important}
+html[data-th] body:has(> #app) > nav.app-nav:not(:has(a[data-nav=settings].on)) .app-nav-track a:not(.on):not(:last-child)::after{display:block!important;content:'';position:absolute;inset:15% 0 15% auto!important;width:1px;background:#c5b896!important;pointer-events:none}
