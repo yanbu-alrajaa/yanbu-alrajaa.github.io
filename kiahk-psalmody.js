@@ -312,6 +312,59 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
     ["أنفس آبائنا نيحهم. أيها المخلص. أيها الثالوث القدوس. ارحمنا.", "بسيشى إن نين يوتى: ما إمتون نوؤو أو بى ريف سوتى: أجيا إترياس: إيليسون إيماس."],
     ["يا ملكنا اذكرنا. فى ملكوتك السمائية. أيها الثالوث القدوس. ارحمنا.", "أو بين نيب أرى بين ميفئى: خين تيك ميت أوورو إن نانيفيؤوى: أجيا إترياس: إيليسون إيماس."]
   ]
+},
+{
+  "title": "إبصالية أبدأ باسم الله القدوس",
+  "hymn": "إبصالية أبدأ باسم الله القدوس",
+  "rubric": "إبصالية آدام عربى أولى على الهوس الثانى",
+  "redRubric": true,
+  "inlineCoptic": "anywhere",
+  "marks": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26
+  ],
+  "stanzas": [
+    "أبدأ باسم الله القدوس. سيدنا Ⲡⲓⲭⲣⲓⲥⲧⲟⲥ. هو الملك القدوس. المولود من الآب.",
+    "باسم الله أبدى. واشرح فيه جهدى. عسى أبلغ قصدى. بمن هو محتجب.",
+    "توَّهنى فكرى. وعقلى مع فهمى. فهو يا ليت شعرى. يكون لى سبب.",
+    "جاءنا المولود. وبلغنا المقصود. والرب المعبود. عنا إتصلب.",
+    "حين جاء وتجسد. من مريم وتمجَّد. ونحن له نسجد. ساهرين فى الطلب.",
+    "خبَّر موسى وقال. إنه ذو الجلال. وهو الرب المتعال. فى عرشه محتجب.",
+    "داود قال فى المزمور. أنه نور من نور. ومن كان من أهل الشرور. يرميه فى العطب.",
+    "رب رحيم قدوس. يُحيى كل النفوس. سيدنا Ⲡⲓⲭⲣⲓⲥⲧⲟⲥ. يصنع العجب.",
+    "زادت أقوالى. فى نظم أشعارى. وسألت البارى. لا أنظر غضب.",
+    "سألنا أم النور. تكفينا كل شرور. وإبليس المغرور. فى النار يلتهب.",
+    "شوقى يا حُضَّار. أتملأ بالأنوار. ونسأل أم البار. تمنع عنا التعب.",
+    "صلوا باهتمام. إلى رب الأنام. ونزور كل عام. ساهرين فى الطلب.",
+    "رجائى لا يخيب. فى الأمر العجيب. الله هو الطبيب. وفاحص الألباب.",
+    "طيَّب إلى اللعين. كأس بارد حزين. فبقيت به مهين. قلبى فى تعب.",
+    "ظهور النور حقيق. كل سنة طريق. وأحتاج لى رفيق. ومن الله الطلب.",
+    "على الله الاتكال. وهو ذو الجلال. مغير حال بحال. وهو لا ينقلب.",
+    "أغرتنى الذنوب. وصرت كلى عيوب. وأنفقت ما فى الجيوب. أموالى بلا سبب.",
+    "فعملت كل الشرور. وأكملت الأمور. وطاوعت المغرور. أنا لك تائب يارب.",
+    "قرأت الكتاب. وفهمت الجواب. وفى يوم الحساب. أنا لكِ مُنتسب.",
+    "كل العالمين. شهدوا أجمعين. أن الرب المعين. صار فيكِ محتجب.",
+    "لولا ابنكِ يا بتول. لتاهت العقول. والرب المهول. صار لك مُنتسب.",
+    "مدحى على الدوام. فى ست الأنام. وأنا لا أنام. قلبى ملتهب.",
+    "نرجوا من ابنكِ الخلاص. فى يوم القصاص. يا أم ماسياس. شفاعتكِ لها العجب.",
+    "أهملت الصلوات. وتبعت السيئات. والنوم بالغفلات. وضاع منى السبب.",
+    "وسألت العالى. يصلح أحوالى. ومديح مريم غالى. أغلى من الذهب.",
+    "صرت لابنها عبداً. ورهن لخدمتها. توهبنى شفاعتها. كمن فيها احتسب.",
+    "يا ربى يا قدوس. احفظ شعب Ⲡⲓⲭⲣⲓⲥⲧⲟⲥ. قمامصة وقسوس. ساهرين فى الطلب.",
+    "وشمامسة ساجدين. أمامك مسبحين. ونُساك متعبدين. لرضاك بلا تعب."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
 function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
@@ -346,6 +399,7 @@ function render(parent,back){const shell=document.createElement('main');shell.cl
   if(active.rows){for(const [i,[ar,cp]] of active.rows.entries()){const row=add(items,'article','kp-pair');row.dataset.kpRow=i+1;const arabic=add(row,'p','kp-arabic');arabic.setAttribute('aria-label','العربي: '+ar);if(active.marks?.includes(i)){const mark=add(arabic,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');arabic.append(' ')}arabic.append(ar);add(row,'p','kp-coptic',cp).setAttribute('aria-label','القبطي المعرّب: '+cp);}}
   else{for(const [i,line] of active.stanzas.entries()){const row=add(items,'article','kp-stanza');row.dataset.kpStanza=i+1;const para=add(row,'p',i===0&&!active.marks?'kp-cop-opening':'');if(active.marks ? active.marks.includes(i) : i%2===0){const mark=add(para,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');para.append(' ');}
    if(active.arabicOnly){para.lang='ar';para.append(line);continue;}
+   if(active.inlineCoptic==='anywhere'){para.lang='ar';let cursor=0;for(const match of line.matchAll(/[\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*/gu)){para.append(line.slice(cursor,match.index));const cop=add(para,'bdi','kp-cop',match[0]);cop.dir='ltr';cop.lang='cop';cursor=match.index+match[0].length;}para.append(line.slice(cursor));continue;}
    if(active.inlineCoptic){para.lang='ar';const match=line.match(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f ]*)(\.)?$/u);if(!match){para.append(line);continue;}
     para.append(line.slice(0,match.index));const cop=add(para,'bdi','kp-cop',match[1]);cop.dir='ltr';cop.lang='cop';if(match[2])para.append(match[2]);continue;}
    for(const part of line.split(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff .]*)/u)){if(!part)continue;if(/^[\u03e2-\u03ef\u2c80-\u2cff]/u.test(part)){const cop=add(para,'bdi','kp-cop',part.trimEnd());cop.dir='ltr';cop.lang='cop';para.append(part.slice(part.trimEnd().length));}else para.append(part);}}}
