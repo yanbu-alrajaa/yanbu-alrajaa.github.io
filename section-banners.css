@@ -592,3 +592,91 @@ html[data-th] #app .vod-day-card:has(.vod-day-read){padding-bottom:14px}
 @keyframes vod-read-sheen{0%{transform:translateX(-112%) skewX(-13deg);opacity:0}18%{opacity:.28}49%{opacity:.44}72%,100%{transform:translateX(310%) skewX(-13deg);opacity:0}}
 @keyframes vod-read-cue{0%,17%,82%,100%{transform:translateX(0)}48%{transform:translateX(-3px)}}
 @media(prefers-reduced-motion:reduce){#app .vod-day-read,#app .vod-day-read::before,#app .vod-day-read .vod-read-arrow{animation:none;transition:none}#app .vod-day-read:active{transform:none}}
+
+/* The Agpeya hour cards use one medallion family in all four appearances. */
+#app .books.ag.ag-hours-light > .t {
+ position:relative; isolation:isolate;
+ background:linear-gradient(155deg,#fffefa 10%,#f9f4e7 100%);
+ border-color:#e1d7bf;
+ box-shadow:0 3px 7px #5c49232b,inset 0 0 0 1px #fffdfa;
+ color:#18363b;
+}
+#app .books.ag.ag-hours-light > .t i {color:#665a44}
+#app .books.ag.ag-hours-light > .t::before {
+ content:''; position:absolute; inset:4px; z-index:-1; pointer-events:none;
+ border:1px solid #bcab823e; border-radius:14px;
+}
+#app .ag-hours-light .ag-hour-frame {position:absolute;inset:4px;z-index:-1;pointer-events:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-content:space-between;color:#a98c53;opacity:.54}
+#app .ag-hours-light .ag-hour-frame svg {display:block;stroke:currentColor;stroke-width:.84;fill:none;width:17px;height:17px;flex:none}
+#app .ag-hours-light .ag-hour-frame div {display:flex;justify-content:space-between;width:100%}
+#app .ag-hours-light .ag-hour-frame .tr {transform:scaleX(-1)}
+#app .ag-hours-light .ag-hour-frame .bl {transform:scaleY(-1)}
+#app .ag-hours-light .ag-hour-frame .br {transform:scale(-1)}
+#app .books.ag.ag-hours-light .t .ag-hour-art {
+ background:none;border:0;box-shadow:none;overflow:visible;position:relative;
+}
+#app .books.ag.ag-hours-light .t .ag-hour-art svg.ag-hour-dial {
+ width:100%!important;height:auto!important;display:block;filter:drop-shadow(0 2px 2px #4f3e2852)
+}
+#app .books.ag.ag-hours-light .t .ag-hour-art svg.ag-hour-dial * {
+ fill:var(--face-fill,none)!important;stroke:var(--face-stroke,none)!important;
+ stroke-width:var(--face-width,1)!important;
+}
+#app .books.ag.ag-hours-light.grid .t b {position:relative}
+#app .books.ag.ag-hours-light.grid .t b::after {
+ content:'';display:block;height:6px;margin:4px auto -1px;width:45px;
+ background:center/45px 6px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 45 6'%3E%3Cpath d='M0 3h17m11 0h17M22.5 0.7l2.3 2.3-2.3 2.3-2.3-2.3Z' fill='none' stroke='%23b8a47c' stroke-width='.75'/%3E%3C/svg%3E")
+}
+html[data-th="dark"] #app .books.ag.ag-hours-light > .t {
+ background:radial-gradient(ellipse at 50% 10%,#285356 0%,#193d40 43%,#102d30 100%);border-color:#8f7f586b;
+ color:#f0d99d;box-shadow:0 3px 8px #0006,inset 0 0 0 1px #cbb07325;
+}
+html[data-th="dark"] #app .books.ag.ag-hours-light > .t::before {border-color:#c5aa6a33}
+html[data-th="dark"] #app .books.ag.ag-hours-light > .t i {color:#e1e9df}
+html[data-th="dark"] #app .ag-hours-light .ag-hour-frame {color:#d0b478}
+html[data-th="dark"] #app .books.ag.ag-hours-light .t .ag-hour-art svg.ag-hour-dial {filter:drop-shadow(0 2px 3px #0007) drop-shadow(0 0 3px #f2ce7429)}
+html[data-th="passion"] #app .books.ag.ag-hours-light > .t {
+ background:radial-gradient(ellipse at 50% 1%,#202020,#090909 60%,#040404);border-color:#bababa94;
+ color:#fff;box-shadow:0 3px 8px #0008;
+}
+html[data-th="passion"] #app .books.ag.ag-hours-light > .t::before {border-color:#bcbcbc41}
+html[data-th="passion"] #app .books.ag.ag-hours-light > .t i {color:#d6d6d6}
+html[data-th="passion"] #app .ag-hours-light .ag-hour-frame {color:#ddd}
+html[data-th="passion"] #app .books.ag.ag-hours-light .t b::after {filter:grayscale(1)}
+html[data-th="passion"] #app .books.ag.ag-hours-light .t .ag-hour-art svg.ag-hour-dial {filter:grayscale(1) drop-shadow(0 0 2px #ffffff2e)}
+html[data-th="resurrection"] #app .books.ag.ag-hours-light > .t {
+ background:radial-gradient(ellipse at 50% 18%,#fff7dd,#fffdf6 57%,#fbf5e5);border-color:#d8bf83;
+ color:#59401b;box-shadow:0 3px 8px #ac7c2f46,inset 0 0 0 1px #ffffff;
+}
+html[data-th="resurrection"] #app .books.ag.ag-hours-light > .t::before {border-color:#b8893a58}
+html[data-th="resurrection"] #app .books.ag.ag-hours-light > .t i {color:#6f5530}
+html[data-th="resurrection"] #app .ag-hours-light .ag-hour-frame {color:#ad8135;opacity:.65}
+
+/* Banner illustration and colors are scoped to the Agpeya landing screen. */
+#app:has(> .ag-hours-light){--ah-ink:#5d462a;--ah-mute:#70614b;--ah-rim:#d8c8a6;--ah-outline:#bda17b;--ah-card:linear-gradient(145deg,#fffdf7,#f7efdf);--ah-aux:#fff9ee;--ah-chip:#f9ecd1;--ah-halo:#6c4d2629;--ah-banner:url('agpeya-hours-light.webp');--ah-scrim:linear-gradient(90deg,#3e2b0d22,#3c210762 44%,#3c210762 58%,#3e2b0d22);--ah-head:#fff3d5}
+html[data-th=dark] #app:has(> .ag-hours-light){--ah-ink:#e9f3e6;--ah-mute:#d7e7db;--ah-rim:#6e9a77;--ah-outline:#c7ad74;--ah-card:linear-gradient(145deg,#114436,#0a2d24);--ah-aux:#0d3c31;--ah-chip:#103025;--ah-halo:#0008;--ah-banner:url('agpeya-hours-dark.webp');--ah-scrim:linear-gradient(90deg,#0618113a,#081d1266 45%,#081d1266 55%,#0618113a);--ah-head:#f5e9b9}
+html[data-th=passion] #app:has(> .ag-hours-light){--ah-ink:#fff0e9;--ah-mute:#e7cfc4;--ah-rim:#8c4141;--ah-outline:#c59976;--ah-card:radial-gradient(ellipse at top,#341319,#130909 61%,#080606);--ah-aux:#230c10;--ah-chip:#381416;--ah-halo:#000a;--ah-banner:url('agpeya-hours-passion.webp');--ah-scrim:linear-gradient(90deg,#1303042c,#17040565 45%,#17040565 55%,#1303042c);--ah-head:#f6e3cd}
+html[data-th=resurrection] #app:has(> .ag-hours-light){--ah-ink:#674e25;--ah-mute:#725b38;--ah-rim:#e0cb96;--ah-outline:#bd984f;--ah-card:radial-gradient(ellipse at top,#fff9e9,#fffef9 62%,#faf3e1);--ah-aux:#fffdf2;--ah-chip:#fbefce;--ah-halo:#916b3227;--ah-banner:url('agpeya-hours-resurrection.webp');--ah-scrim:linear-gradient(90deg,#fff7df09,#fff7e8bc 40%,#fff7e8bc 60%,#fff7df09);--ah-head:#513713}
+#app:has(> .ag-hours-light) > .banner.yb-fusion .yb-image{background:var(--ah-scrim),var(--ah-banner) center 48%/cover no-repeat}
+#app:has(> .ag-hours-light) > .banner.yb-fusion::before{display:none}
+#app:has(> .ag-hours-light) > .banner.yb-fusion :is(h1,p,.back,.mb){color:var(--ah-head)}
+#app:has(> .ag-hours-light) > .banner.yb-fusion :is(h1,p){text-shadow:0 2px 8px #180f06d1}
+html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion :is(h1,p){text-shadow:0 1px 3px #fff9e9,0 0 4px #fff9e9}
+html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion .yb-image{background-position:center 43%}
+#app:has(> .ag-hours-light) > :is(.view-toggle,.ag-extra-entry .t),#app:has(> .ag-hours-light) > .ag-extra-entry .t{background:var(--ah-aux);color:var(--ah-ink);border-color:var(--ah-rim);box-shadow:0 3px 6px var(--ah-halo)}
+#app:has(> .ag-hours-light) > .ag-extra-entry .c{background:var(--ah-chip);border:1.5px solid var(--ah-rim);color:var(--ah-ink);box-shadow:inset 0 0 0 3px var(--ah-aux)}
+#app:has(> .ag-hours-light) > .ag-extra-entry .c svg{color:inherit;stroke:currentColor}
+html:is([data-th=light],[data-th=dark],[data-th=passion],[data-th=resurrection]) #app .books.ag.ag-hours-light > .t {background:var(--ah-card);border-color:var(--ah-rim);color:var(--ah-ink);box-shadow:0 3px 7px var(--ah-halo),inset 0 0 0 1px color-mix(in srgb,var(--ah-outline) 23%,transparent)}
+html:is([data-th=light],[data-th=dark],[data-th=passion],[data-th=resurrection]) #app .books.ag.ag-hours-light > .t i{color:var(--ah-mute)}
+html:is([data-th=light],[data-th=dark],[data-th=passion],[data-th=resurrection]) #app .books.ag.ag-hours-light > .t::before{border-color:color-mix(in srgb,var(--ah-outline) 35%,transparent)}
+html:is([data-th=light],[data-th=dark],[data-th=passion],[data-th=resurrection]) #app .ag-hours-light .ag-hour-frame{color:var(--ah-outline);opacity:.69}
+html[data-th=passion] #app .books.ag.ag-hours-light .t .ag-hour-art svg.ag-hour-dial{filter:drop-shadow(0 2px 3px #0008) drop-shadow(0 0 3px #ca50544d)}
+html[data-th=passion] #app .books.ag.ag-hours-light .t b::after {filter:none}
+#app:has(> .ag-hours-light) > .yr-section-rail .yr-section-strip{background:var(--ah-aux);border-color:var(--ah-rim);box-shadow:0 3px 7px var(--ah-halo)}
+html #app:has(> .ag-hours-light) > .yr-section-rail .yr-section-strip .view-toggle{color:var(--ah-ink)}
+#app:has(> .ag-hours-light) > .banner.yb-fusion :is(.back,.mb)::before{content:'';position:absolute;top:50%;left:50%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:5px;z-index:-1;background:color-mix(in srgb,var(--ah-aux) 88%,transparent);border:1px solid var(--ah-rim);box-shadow:0 2px 5px var(--ah-halo);pointer-events:none}
+#app:has(> .ag-hours-light) > .banner.yb-fusion :is(.back,.mb){isolation:isolate;color:var(--ah-ink)}
+html[data-th=light] #app:has(> .ag-hours-light) > .banner.yb-fusion {--status-tint:#43281177}
+html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion {--status-tint:#fff6e36b;--ah-scrim:linear-gradient(180deg,transparent 5%,#fff8e545 30%,#fff8e598 57%,#fff8e541 100%)}
+html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion .yb-image{background-position:center top}
+html[data-th=resurrection] #app:has(> .ag-hours-light) > .banner.yb-fusion .yb-words{transform:translateY(8px)}

@@ -33,7 +33,39 @@ const ybOccShapes={
 };
 const ybOccIcon=k=>ybOccShapes[k]?`<svg viewBox="0 0 24 24" aria-hidden="true">${ybOccShapes[k]}</svg>`:svg('cal',26);
 const HCK={Prime:6,Terce:9,Sext:12,None:3,Vespers:5,Compline:9,Midnight_1:12,Midnight_2:12,Midnight_3:12};
-const hclk=k=>{const h=HCK[k];if(h===undefined)return svg('clock',26);const a=h*Math.PI/6,hx=(24+8*Math.sin(a)).toFixed(1),hy=(24-8*Math.cos(a)).toFixed(1);let t='';for(let i=0;i<12;i++){const b=i*Math.PI/6,r1=i%3?13.2:12,r2=14.2;t+=`M${(24+r1*Math.sin(b)).toFixed(1)} ${(24-r1*Math.cos(b)).toFixed(1)}L${(24+r2*Math.sin(b)).toFixed(1)} ${(24-r2*Math.cos(b)).toFixed(1)}`}return `<svg width="26" height="26" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><path d="${t}" stroke-width="1.4"/><path d="M24 24L${hx} ${hy}M24 24V12.5"/></svg>`};
+const agHourArt=(()=>{
+ const shape=(tag,attrs,fill='none',stroke='none',width=1)=>`<${tag} ${attrs} style="--face-fill:${fill};--face-stroke:${stroke};--face-width:${width}"/>`;
+ const path=(d,fill,stroke,width)=>shape('path',`d="${d}"`,fill,stroke,width);
+ const circle=(cx,cy,r,fill,stroke,width)=>shape('circle',`cx="${cx}" cy="${cy}" r="${r}"`,fill,stroke,width);
+ const fleuron=path('M36 7c2.4 4 3.8 5.2 6.3 5.8-2.2 2.2-3.7 5.2-4.1 10.7-1-.7-1.8-1.1-2.2-1.1s-1.2.4-2.2 1.1c-.4-5.5-1.9-8.5-4.1-10.7C32.2 12.2 33.6 11 36 7Z M36 10.8v10.1m-3.3-6.6 3.3 2.6 3.3-2.6m-4.9 5.2 1.6 1.7 1.6-1.7','none','#bfa978',.65)
+  +path('M36 12.5c-.2 1-.7 1.5-1.3 2.1.6.1 1 .5 1.3 1 .3-.5.7-.9 1.3-1-.6-.6-1.1-1.1-1.3-2.1Z','#d7bf85','none');
+ const flower=circle(36,14.8,4.1,'none','#ab9568',.45)+path('M36 11.4c.35 1.8.65 2.2 1.8 1.6-.6 1.2-.3 1.4 1.6 1.8-1.9.4-2.2.6-1.6 1.8-1.15-.6-1.45-.2-1.8 1.6-.35-1.8-.65-2.2-1.8-1.6.6-1.2.3-1.4-1.6-1.8 1.9-.4 2.2-.6 1.6-1.8 1.15.6 1.45.2 1.8-1.6Z','#a99563','#e6ce98',.25);
+ function medallion(h,i){
+  const id=`ag-hour-teal-${i}`;
+  const theme=document.documentElement.dataset.th, holy=theme==='passion', risen=theme==='resurrection', paper=theme==='light';
+  const stops=holy?['#812b31','#5b151d','#360a13']:risen?['#fffdfa','#fff3d2','#e6c58b']:paper?['#fff9e8','#f4dfb3','#d6ba83']:['#265e4a','#154534','#0e3124'];
+  const brass=holy?'#d2a184':risen?'#a77730':paper?'#ae8b51':'#c2af78';
+  const face=holy?'#4d1018':risen?'#fff9e5':paper?'#fcf1d7':'#153a2b';
+  const hand=holy?'#ffe9cc':risen?'#69451a':paper?'#674a27':'#fef0bb';
+  const minute=holy?'#ebba99':risen?'#a57637':paper?'#987346':'#deca90';
+  const roman=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  const indices=Array.from({length:12},(_,j)=>{const t=j*Math.PI/6;return `<text x="${36+18.5*Math.sin(t)}" y="${36-18.5*Math.cos(t)}" dy=".31em" text-anchor="middle" font-family="Georgia,serif" font-size="${j===0?4.2:3.65}" font-weight="700" style="--face-fill:#815b27;--face-stroke:none">${roman[j]}</text>`}).join('');
+  const goldRing=Array.from({length:36},(_,j)=>{const t=j*Math.PI/18;return j%3===0?`<g transform="rotate(${j*10} 36 36)">${path('M36 5.1l1.55 2-1.55 2-1.55-2Z','#bb8c42','#9c6b2c',.3)}</g>`:circle(36+29*Math.sin(t),36-29*Math.cos(t),.65,'#b7873f')}).join('');
+  const rays=Array.from({length:4},(_,j)=>`<g transform="rotate(${j*90} 36 36)">${fleuron}</g><g transform="rotate(${j*90+45} 36 36)">${flower}</g>`).join('');
+  const a=(h??0)*Math.PI/6,x=36+5.25*Math.sin(a),y=36-5.25*Math.cos(a);
+  const dial=h===null
+   ?path('M36 30v12m-4.2-8h8.4M35.1 30.5h1.8m-1.8 11h1.8m-5.1-8.4v1.8m8.4-1.8v1.8','none',hand,1.3)
+   :path('M36 36V28.95','none',minute,1.16)+path(`M36 36L${x.toFixed(2)} ${y.toFixed(2)}`,'none',hand,1.5)+circle(36,36,.8,hand);
+  return `<svg class="ag-hour-dial" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><defs><radialGradient id="${id}" cx="31%" cy="22%" r="78%"><stop stop-color="${stops[0]}"/><stop offset=".66" stop-color="${stops[1]}"/><stop offset="1" stop-color="${stops[2]}"/></radialGradient></defs>${circle(36,36,33.4,`url(#${id})`,brass,1.5)}${circle(36,36,30.4,'none',risen||paper?'#976725a0':holy?'#e4ac8f99':'#dfca9377',.6)}${circle(36,36,27,'none',risen||paper?'#a3722b99':holy?'#ce937d80':'#bda27166',.47)}${risen?indices+goldRing:paper?rays.replaceAll('#bfa978','#a6824c').replaceAll('#d7bf85','#d2b47b'):holy?rays.replaceAll('#bfa978','#d49d81').replaceAll('#ab9568','#c88c76').replaceAll('#a99563','#bd715f').replaceAll('#e6ce98','#f1b291').replaceAll('#d7bf85','#e5a784'):rays}${circle(36,36,10.2,face,risen||paper?'#b48239':holy?'#e8bb98':'#d9c894',1.1)}${circle(36,36,8,'none',risen||paper?'#b6874a88':holy?'#e8bb9877':'#cbaa6866',.55)}${dial}</svg>`;
+ }
+ const corner=`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 16C2 9 2.7 4.8 6 3.8c3.8-1.1 5.9 4 2.8 5.1C6.2 9.8 4.6 7 6.4 5.9c1.25-.78 2.4.65 1.6 1.4M7.5 2.6c2 .3 4-1.3 8.6-1.2M3.4 9.5c-1.5.3-2.4 1.6-1.9 3.3M11 3.2c1.2.7 2.1.45 3.1-.8M2.2 3.1l1.5-.9.8 1.6-1.4.9Z" /></svg>`;
+ const framed=`<span class="ag-hour-frame" aria-hidden="true"><div>${corner}${corner.replace('<svg ','<svg class="tr" ')}</div><div>${corner.replace('<svg ','<svg class="bl" ')}${corner.replace('<svg ','<svg class="br" ')}</div></span>`;
+ return (key,i)=>{
+  const theme=document.documentElement.dataset.th;
+  const frame=theme==='passion'?framed.replaceAll(corner.match(/d="([^"]+)/)[1],'M1.5 16v-6h3V6h5V3h7m-13 12v-4h3V7h5v-3h5M4 5.5h3v3H4Zm4-3h3v3H8Z'):framed;
+  return `${frame}<div class="c ag-hour-art" aria-hidden="true">${medallion(HCK[key]??null,i)}</div>`;
+ };
+})();
 
 
 const VODV={0:'mMZAghmJrVI',1:'WY0KrP6nbaM',2:'7ab-h9CRa7w',3:'NfKAjXMzPfc',4:'L875pk862nE'};
@@ -745,7 +777,7 @@ async function route(renderId){
  if(p[0]==='soon'){nav(0);$.innerHTML=banner(p[1],'#/')+`<div class="soon">قسم ${p[1]} قيد الإعداد.<br>سيضاف قريبا.</div>`;return}
 
  if(p[0]==='agpeya'){nav(0);
-  if(p.length===1){$.innerHTML=banner('الأجبية','#/','',IM.a,'صلوات الساعات')+VT()+agExtraEntry()+`<div class="books ag ${VW()}">${HRS.map((h,i)=>`<a class="t" href="#/agpeya/${i}"><div class="c">${hclk(h[2])}</div><b>${h[0]}</b><i>${h[1].replace('، ','<br>')}</i></a>`).join('')}</div>`+ACREDIT;return}
+  if(p.length===1){$.innerHTML=banner('الأجبية','#/','',IM.a,'صلوات الساعات')+VT()+agExtraEntry()+`<div class="books ag ag-hours-light ${VW()}">${HRS.map((h,i)=>`<a class="t" href="#/agpeya/${i}">${agHourArt(h[2],i)}<b>${h[0]}</b><i>${h[1].replace('، ','<br>')}</i></a>`).join('')}</div>`+ACREDIT;return}
   if(p[1]==='prayers'||p[1]==='prayer'){
    const routeHash=location.hash;let prayers;
    try{prayers=await agExtraLoad()}catch(e){if(location.hash===routeHash)$.innerHTML=banner('صلوات','#/agpeya','',IM.a,'الأجبية')+'<div class="soon">تعذّر تحميل الصلوات.</div>';return}
@@ -844,7 +876,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v218';
+const APPV='v219';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
