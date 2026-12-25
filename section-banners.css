@@ -1297,3 +1297,86 @@ html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=games] .game
 html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=games] .game-frame-studs{display:none}
 html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=games] .occ-title-frame{--game-rim-light:#f5ca66;--game-rim-glow:#ffedb6;--game-rim-shadow:#875018}
 html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=games] .occ-frame-edge{stroke:#a97124;stroke-width:2.5px}
+
+/* Media home and video categories share the cinematic appearance. */
+html[data-th] body:has(#app > [data-feature-landing=media]){--media-face-top:#c12415;--media-face-bottom:#570b09;--media-title:#fff8e6;--media-accent:#ffe376}
+html[data-th=dark] body:has(#app > [data-feature-landing=media]){--media-face-top:#276515;--media-face-bottom:#082d1c;--feature-row:linear-gradient(150deg,#fff8e4,#efd39b);--feature-ink:#281b0f}
+html[data-th=passion] body:has(#app > [data-feature-landing=media]){--media-face-top:#7b1111;--media-face-bottom:#2d0606;--feature-edge:#ee5340}
+html[data-th=resurrection] body:has(#app > [data-feature-landing=media]){--feature-ground:linear-gradient(165deg,#7bb9ed 0%,#d8edff 33%,#f7fbff 63%,#d7ebfc 100%);--feature-row:linear-gradient(158deg,#fffefa,#f4f4ed);--feature-edge:#bd9141;--feature-ink:#173759;--media-face-top:#185a9b;--media-face-bottom:#092449}
+#app > [data-feature-landing=media]{--feature-art:url('media-landing-light.webp')}
+html[data-th=dark] #app > [data-feature-landing=media]{--feature-art:url('media-landing-dark.webp')}
+html[data-th=passion] #app > [data-feature-landing=media]{--feature-art:url('media-landing-passion.webp')}
+html[data-th=resurrection] #app > [data-feature-landing=media]{--feature-art:url('media-landing-resurrection.webp')}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=media] .yb-image{background-position:50% 45%;background-size:cover;mask-image:linear-gradient(180deg,#000 0%,#000 57%,#000b 72%,#0005 87%,transparent 100%)}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=media] .yb-words{padding-top:0}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=media] .yb-words{transform:translateY(clamp(10px,5vw,28px))}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=media] h1{color:var(--media-title);font-size:clamp(19px,5.8vw,34px);text-shadow:0 2px 3px #0009;line-height:1.07;padding:.52em 1.15em .58em;margin:0;min-width:min(185px,63vw);text-wrap:balance}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--oc-frame-hi:var(--media-face-top);--oc-frame-lo:var(--media-face-bottom)}
+#app .media-title-tail{display:block;margin-top:.18em;color:var(--media-accent)}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=media] .yb-image{bottom:auto;height:var(--pinned-height);mask-image:none;background-image:linear-gradient(#0004,#0005),var(--feature-art);background-position:center 40%}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=media] .yb-words{inset-inline:51px;width:auto;transform:none}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=media] h1{font-size:clamp(13px,4vw,20px);min-width:0;max-width:100%;padding:.35em 1em .42em}
+html.yr-banner-compact #app .media-title-tail{display:inline;margin:0}
+#app > .media-list{display:grid;gap:9px;box-sizing:border-box;width:min(100%,650px);margin:4px auto 0;padding:0 clamp(10px,4vw,25px) 95px;direction:rtl}
+#app .media-list > a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(7px,2.45vw,14px);min-height:clamp(65px,20vw,89px);box-sizing:border-box;padding:4px clamp(6px,2.1vw,12px);border:1.7px solid var(--feature-edge);border-radius:19px;background:var(--feature-row);color:var(--feature-ink);box-shadow:0 3px 7px #0005,inset 0 0 0 1px #ffe4a35c;text-decoration:none}
+#app .media-copy{display:grid;gap:1px;min-width:0;text-align:center}
+#app .media-copy b{font:800 clamp(14.5px,4.48vw,23px)/1.33 PeterCairo,sans-serif}
+#app .media-copy small{font:650 clamp(10px,3.05vw,15px)/1.42 PeterCairo,sans-serif}
+#app .media-icon{display:grid;place-items:center;width:clamp(45px,15vw,68px);aspect-ratio:1;box-sizing:border-box;border:1.4px solid var(--feature-edge);border-radius:50%;box-shadow:0 2px 5px #0006;background:var(--media-icon,url('media-icon-a-light.webp')) center/cover no-repeat}
+#app .media-list a[href$='/b'] .media-icon{--media-icon:url('media-icon-b-light.webp')}
+html[data-th=dark] #app .media-list a[href$='/a'] .media-icon{--media-icon:url('media-icon-a-dark.webp')}
+html[data-th=dark] #app .media-list a[href$='/b'] .media-icon{--media-icon:url('media-icon-b-dark.webp')}
+html[data-th=passion] #app .media-list a[href$='/a'] .media-icon{--media-icon:url('media-icon-a-passion.webp')}
+html[data-th=passion] #app .media-list a[href$='/b'] .media-icon{--media-icon:url('media-icon-b-passion.webp')}
+html[data-th=resurrection] #app .media-list a[href$='/a'] .media-icon{--media-icon:url('media-icon-a-resurrection.webp')}
+html[data-th=resurrection] #app .media-list a[href$='/b'] .media-icon{--media-icon:url('media-icon-b-resurrection.webp')}
+#app .media-icon:has(svg){background:var(--feature-row)}
+#app .media-arrow{display:grid;place-items:center;justify-self:end;width:clamp(25px,7.6vw,40px);aspect-ratio:1;border-radius:50%;border:1px solid var(--feature-arrow-edge);box-shadow:0 2px 4px #0004,inset 0 1px 1px #fff9;background:var(--feature-arrow);color:#fff7db}
+#app .media-arrow svg{height:53%;width:53%;stroke:currentColor;fill:none;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+#app .media-list a:focus-visible{outline:3px solid var(--feature-action);outline-offset:3px}
+#app > [data-feature-landing=media]+.vg{padding-bottom:96px}
+#app .media-list > a::before,#app .media-list > a::after{display:none}
+#app .media-list > a > .media-icon{grid-area:1/1}
+#app .media-list > a > .media-copy{grid-area:1/2}
+#app .media-list > a > .media-arrow{grid-area:1/3}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=media] :is(.mb,.back){top:calc(2px + var(--screen-top))}
+
+#app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#ffe6a0;--game-rim-glow:#ffbe38;--game-rim-shadow:#4d2806;--game-bulb-fill:#fff8c7;filter:drop-shadow(0 2px 2px var(--game-rim-shadow));}
+#app > .banner.yb-fusion[data-feature-landing=media] :is(.game-frame-halo,.game-frame-rail,.game-frame-bulbs){fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+#app > .banner.yb-fusion[data-feature-landing=media] .game-frame-halo{stroke:var(--game-rim-glow);stroke-width:4px;filter:blur(2.8px);opacity:.9}
+#app > .banner.yb-fusion[data-feature-landing=media] .game-frame-rail{stroke:var(--game-rim-light);stroke-width:1.8px}
+#app > .banner.yb-fusion[data-feature-landing=media] .game-frame-bulbs{display:none;stroke:var(--game-bulb-fill);stroke-width:2.7px;stroke-dasharray:.1 4;stroke-linecap:round;filter:drop-shadow(0 0 2px var(--game-rim-glow))}
+html[data-th=dark] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-glow:#f1d057;--game-rim-shadow:#07200c}
+html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#fbac36;--game-rim-glow:#ff7929;--game-rim-shadow:#390a08;--game-bulb-fill:#fff4a6}
+html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=media] .occ-frame-edge{stroke-width:4px;stroke:#a54b17}
+html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=media] .game-frame-bulbs{display:block}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#f5ca66;--game-rim-glow:#ffedb6;--game-rim-shadow:#875018}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-frame-edge{stroke:#a97124;stroke-width:2.5px}
+#app > .banner.yb-fusion[data-feature-landing=media] .game-frame-studs{display:none}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#ffe29a;--game-rim-glow:#ffc44a;--game-rim-shadow:#092449}
+/* Continue the Resurrection sky behind the whole Media page and its galleries. */
+html[data-th=resurrection] body:has(#app > [data-feature-landing=media]){
+ --feature-ground:linear-gradient(180deg,#badcf8 0%,#e1effbab 23%,#f6faff29 43%,#fbfdff12 85%),url('media-sky-resurrection.webp') center center/cover no-repeat,#eaf5fc;
+ min-height:100vh;min-height:100dvh;background:var(--feature-ground);background-attachment:fixed;
+}
+/* White and light beige palette for Resurrection Media only. */
+html[data-th=resurrection] body:has(#app > [data-feature-landing=media]){
+ --feature-ground:linear-gradient(180deg,#f5efe4 0%,#fbf8f180 23%,#fffdf51c 45%,#fffdf50a 88%),url('media-sky-resurrection.webp') center center/cover no-repeat,#faf4e6;
+ --feature-row:linear-gradient(158deg,#fffffd,#f9f2e5);--feature-edge:#bf994e;--feature-ink:#3e2a16;
+ --feature-arrow:linear-gradient(160deg,#f6dfab,#d1a457);--feature-arrow-edge:#a37635;--feature-action:#bc9245;
+ --media-face-top:#fffefa;--media-face-bottom:#e8d5ae;--media-title:#432b16;--media-accent:#805016;
+}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] h1{text-shadow:0 1px 0 #fff8}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#fff2c5;--game-rim-glow:#f3be54;--game-rim-shadow:#865b28}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-frame-edge{stroke:#b99450}
+html[data-th=resurrection] body:has(#app > [data-feature-landing=media]) .media-arrow{color:#4f3617}
+
+/* Latest Media reference: ivory sky with a blue plaque and blue arrows. */
+html[data-th=resurrection] body:has(#app > [data-feature-landing=media]){
+ --feature-row:linear-gradient(158deg,#fffffd,#fcf0d3);--feature-edge:#c49a43;--feature-ink:#1b2345;
+ --feature-arrow:linear-gradient(155deg,#2089ef,#0743a0);--feature-arrow-edge:#06418a;--feature-action:#1467c0;
+ --media-face-top:#085eb2;--media-face-bottom:#042859;--media-title:#fffaf0;--media-accent:#ffe050;
+}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] h1{text-shadow:0 2px 3px #00152eaa}
+html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=media] .occ-title-frame{--game-rim-light:#ffe097;--game-rim-glow:#ffc850;--game-rim-shadow:#824d22}
+html[data-th=resurrection] body:has(#app > [data-feature-landing=media]) .media-arrow{color:#fffaf0}
