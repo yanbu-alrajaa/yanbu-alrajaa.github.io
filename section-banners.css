@@ -565,3 +565,12 @@ html[data-th=light] #app .vod-day-card .vod-day-footer .vod-footer-light,
 html[data-th=dark] #app .vod-day-card .vod-day-footer .vod-footer-dark,
 html[data-th=passion] #app .vod-day-card .vod-day-footer .vod-footer-passion,
 html[data-th=resurrection] #app .vod-day-card .vod-day-footer .vod-footer-resurrection{display:block}
+
+/* Illustrated prayer tile art and fine geometric corner ornaments. */
+#app .ag-prayer-grid .ag-prayer-art{height:40px;position:relative;z-index:1}
+#app .ag-prayer-grid .ag-prayer-art svg{width:41px;height:41px;stroke:none;fill:none;filter:none}
+#app .ag-prayer-grid .ag-prayer-card b{position:relative;z-index:1}
+#app .ag-prayer-grid .ag-prayer-card{position:relative;border-radius:11px;background:radial-gradient(ellipse at 45% 39%,#fff8,transparent 69%),linear-gradient(150deg,var(--pg-paper),color-mix(in srgb,var(--pg-paper) 55%,var(--pg-base)));box-shadow:none}
+#app .ag-prayer-grid .ag-prayer-card::before{content:'';position:absolute;inset:3px;pointer-events:none;border:1px solid color-mix(in srgb,var(--pg-icon) 24%,transparent);border-radius:7px;background:conic-gradient(from 90deg at 7px 7px,transparent 0 270deg,currentColor 270deg) left top,conic-gradient(from 180deg at calc(100% - 7px) 7px,transparent 0 270deg,currentColor 270deg) right top,conic-gradient(from 0deg at 7px calc(100% - 7px),transparent 0 270deg,currentColor 270deg) left bottom,conic-gradient(from 270deg at calc(100% - 7px) calc(100% - 7px),transparent 0 270deg,currentColor 270deg) right bottom;background-size:10px 10px;background-repeat:no-repeat;color:color-mix(in srgb,var(--pg-icon) 22%,transparent);opacity:.9}
+#app .ag-prayer-grid .ag-prayer-card::after{content:'◇';position:absolute;inset:4px auto auto 5px;color:var(--pg-icon);font:9px/1 serif;opacity:.42;pointer-events:none}
+#app .ag-prayer-grid .ag-prayer-art svg{filter:drop-shadow(0 1px .5px #64331d55)}
