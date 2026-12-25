@@ -174,6 +174,17 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
     "ضاربات على الدفوف. وبالفرح راقصات. خارجات صفوف صفوف. مرنمات مسبحات.",
     "متشبهات بالرجال. فى الترنيم والتسبيح. مرددات ذات الأقوال. بفهم ولسان فصيح."
   ]
+},
+{
+  "title": "مقدمة الطرح على الهوس الأول",
+  "hymn": "مقدمة الطرح على الهوس الأول",
+  "rubric": "مقدمة الطرح الآدام على الهوس الأول",
+  "arabicOnly": true,
+  "marks": [1],
+  "stanzas": [
+    "تعالوا نسجد. للثالوث القدوس. الآب والابن. والروح القدس.",
+    "نحن الشعوب. المسيحيين. لأن هذا هو إلهنا. الحقيقى."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
 function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
