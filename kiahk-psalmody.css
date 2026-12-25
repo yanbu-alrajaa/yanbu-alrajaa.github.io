@@ -40,3 +40,5 @@ html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-mary{display:block
 .kiahk-psalmody .kp-pair .kp-coptic{border-inline-start:1px solid var(--kp-line);color:var(--kp-cp)}
 html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) body:has(#app > .kiahk-psalmody){overflow-x:clip}
 @media(max-width:360px){.kiahk-psalmody .kp-ribbon{font-size:16px;white-space:nowrap;padding-inline:9px}.kiahk-psalmody .kp-hymn{font-size:14px;padding-inline:7px}}
+
+.kiahk-psalmody .kp-choice + .kp-choice{margin-block-start:4px}
