@@ -1470,3 +1470,62 @@ html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=funeral]::a
 
 #app:has(>[data-feature-landing=funeral]) > .books.funeral-grid a.t b{font-size:clamp(10px,3.25vw,16px);line-height:1.18;text-wrap:balance}
 #app > .funeral-grid{padding-bottom:95px!important}
+
+/* Unction: four themed headers and all seven existing prayers. */
+html[data-th] body:has(#app > [data-feature-landing=unction]){
+ --oc-art:url('unction-landing-light.webp');--oc-base:#fcf5e7;--oc-card:linear-gradient(150deg,#fffefa,#f8eed9);--oc-title:#10302c;--oc-ink:#10302c;--oc-rim:#d3b47a;--oc-toggle:#073a33;--oc-shadow:#97754355;--unction-sub:#244539;--unction-gold:#ac7c29;min-height:100dvh;background:var(--oc-base);
+}
+html[data-th=dark] body:has(#app > [data-feature-landing=unction]){
+ --oc-art:url('unction-landing-dark.webp');--oc-base:#052417;--oc-card:linear-gradient(150deg,#fffefa,#f1dfb3);--oc-title:#fff4cc;--oc-ink:#092820;--oc-rim:#bbbd80;--oc-toggle:#0c3b26;--oc-shadow:#0007;--unction-sub:#efd68c;--unction-gold:#f5ce79;
+}
+html[data-th=passion] body:has(#app > [data-feature-landing=unction]){
+ --oc-art:url('unction-landing-passion.webp');--oc-base:#190506;--oc-card:linear-gradient(150deg,#292729,#080708);--oc-title:#fff2cc;--oc-ink:#fff9ea;--oc-rim:#b41c22;--oc-toggle:#78130f;--oc-shadow:#000c;--unction-sub:#f6d87c;--unction-gold:#f2bc61;
+}
+html[data-th=resurrection] body:has(#app > [data-feature-landing=unction]){
+ --oc-art:url('unction-landing-resurrection.webp');--oc-base:#fffaf0;--oc-card:linear-gradient(150deg,#fffefa,#f8ead1);--oc-title:#38271b;--oc-ink:#352818;--oc-rim:#ca9e52;--oc-toggle:#ebcd8c;--oc-shadow:#a7793955;--unction-sub:#493c2f;--unction-gold:#ae7e28;
+}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=unction]{min-height:clamp(114px,34vw,205px);box-sizing:border-box;background:var(--oc-base)}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=unction] .yb-image{background:linear-gradient(180deg,transparent 86%,var(--oc-base)),var(--oc-art) center 48%/cover no-repeat}
+#app > .banner.yb-fusion[data-feature-landing=unction] :is(.syn-coptic-cross,.occ-title-frame){display:none}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{width:auto;left:44%;right:12%;padding:0;gap:1px;text-align:center}
+html[data-th=passion] #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words,html[data-th=resurrection] #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{left:29%;right:24%}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words p{display:grid;place-items:center;color:var(--unction-sub);font:800 clamp(12px,4.15vw,24px)/1.18 PeterCairo,sans-serif;margin:0;text-shadow:none;gap:2px;padding:0}
+.unction-rule{display:block;width:clamp(42px,16vw,104px);height:auto;color:var(--unction-gold);stroke:currentColor;stroke-width:1.45;fill:none;overflow:visible}
+html[data-th] #app > .banner.yb-fusion[data-feature-landing=unction] h1{color:var(--oc-title);font:900 clamp(25px,9vw,58px)/1.07 PeterCairo,sans-serif;margin:0;padding:0;max-width:100%;text-shadow:none;text-wrap:balance}
+#app:has(>.read) > .banner.yb-fusion[data-feature-landing=unction] h1{font-size:clamp(18px,5.4vw,32px)}
+#app > .banner.yb-fusion[data-feature-landing=unction] .back,#app > .banner.yb-fusion[data-feature-landing=unction] .mb.pb{isolation:isolate;position:absolute;top:calc(10px + var(--screen-top));left:auto;right:9px;width:44px;height:44px;display:grid;place-items:center;margin:0;color:#4b2c13}
+#app > .banner.yb-fusion[data-feature-landing=unction] .mb.pb{right:50px}
+#app > .banner.yb-fusion[data-feature-landing=unction] .back::before{content:'';background:linear-gradient(140deg,#fff5dd,#efd1a0);position:absolute;inset:4px;border:1px solid var(--oc-rim);border-radius:10px;z-index:-1}
+#app:has(>[data-feature-landing=unction]) > .unction-view{margin:-13px auto 0;z-index:9}
+html[data-th] #app > .unction-view .view-toggle{border-radius:12px;min-height:40px;border-color:var(--oc-rim)}
+html[data-th=resurrection] #app > .unction-view .view-toggle{color:#3b270e}
+html[data-th] #app:has(>[data-feature-landing=unction]) > .unction-grid.grid{margin:9px auto 0;gap:8px}
+html[data-th] #app:has(>[data-feature-landing=unction]) > .unction-grid.grid > a.t{min-height:clamp(66px,20vw,105px);padding:5px 4px;gap:2px}
+#app > .unction-grid .unction-medallion{width:clamp(33px,10.5vw,60px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid #be984e}
+#app > .unction-grid.list .unction-medallion{width:40px;margin-inline:2px 6px}
+#app > .unction-grid a:focus-visible{outline:2px solid var(--unction-gold);outline-offset:2px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{left:55px;right:100px}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words p{display:none}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=unction] h1{font-size:clamp(13px,3.9vw,20px);text-shadow:0 1px 1px var(--oc-base)}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=unction] .yb-image{bottom:auto;height:var(--pinned-height);background:linear-gradient(90deg,transparent,var(--oc-base) 62%,transparent),var(--oc-art) center 40%/cover no-repeat}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=unction] :is(.mb,.back){top:calc(2px + var(--screen-top))}
+html[data-th=light] body:has(#app >[data-feature-landing=unction]) > .app-nav{--nav-active:#3a230f;--rd-nav-active-fill:linear-gradient(155deg,#ffeaa4,#e8ad38);--rd-nav-active-rim:#be8b3a}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{position:absolute;top:19%;bottom:19%;left:45%;right:10%;inset-inline:auto;inset-inline-start:unset;inset-inline-end:unset;left:45%;right:10%;height:auto;align-content:center}
+html[data-th=passion]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words,html[data-th=resurrection]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{left:30%;right:24%}
+html.yr-banner-compact #app > .banner.yb-fusion[data-feature-landing=unction]::after{background:transparent}
+
+#app:has(>[data-feature-landing=unction]) > .books.unction-grid a.t b{font-size:clamp(10px,3.25vw,16px);line-height:1.18;text-wrap:balance}
+#app > .unction-grid{padding-bottom:95px!important}
+
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{top:28%;bottom:8%;left:29%;right:28%}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .unction-rule{display:none}
+#app > .unction-grid:not(.list) a.t{min-height:clamp(77px,24vw,121px)}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction]{min-height:clamp(132px,40vw,235px)}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .yb-image{background-position:center,center top}
+html[data-th]:not(.yr-banner-compact) #app > .banner.yb-fusion[data-feature-landing=unction] .yb-words{top:25%;bottom:17%}
+/* Low-contrast lilies sit in the empty corner behind the landing grid only. */
+html[data-th] body:has(#app > .unction-grid){--un-footer-art:url('unction-lilies-light.webp')}
+html[data-th=dark] body:has(#app > .unction-grid){--un-footer-art:url('unction-lilies-dark.webp')}
+html[data-th=passion] body:has(#app > .unction-grid){--un-footer-art:url('unction-lilies-passion.webp')}
+html[data-th=resurrection] body:has(#app > .unction-grid){--un-footer-art:url('unction-lilies-resurrection.webp')}
+html[data-th] body:has(#app > .unction-grid.grid){background:var(--un-footer-art) left bottom max(55px,calc(42px + env(safe-area-inset-bottom)))/clamp(115px,43vw,225px) auto no-repeat fixed,var(--oc-base)}
