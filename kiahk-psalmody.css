@@ -52,3 +52,4 @@ html:not(.yr-drawer-open):has(#app > .kiahk-psalmody),html:not(.yr-drawer-open) 
 .kp-cop-opening .kp-cop{min-width:0;white-space:normal}
 .kp-stanza-cross{color:var(--kp-cp);font-size:.85em}
 .kiahk-psalmody .kp-hymn{white-space:normal;overflow-wrap:anywhere}
+.kiahk-psalmody .kp-coptic-subtitle{margin:0;padding:8px 12px;color:var(--kp-cp);font:600 17px/1.5 CopticYR,serif;text-align:center}
