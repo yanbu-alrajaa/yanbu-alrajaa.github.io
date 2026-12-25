@@ -188,7 +188,7 @@ html[data-th] body:has(.pm-home) #app{padding-bottom:var(--pm-nav-space,83px)}
 @media (max-width:600px) and (orientation:portrait) and (pointer:coarse){
   html[data-th] #app .pm-home{
     --pm-viewport:calc(100dvh / var(--z,1));
-    --pm-nav-space:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 5px) / var(--z,1));
+    --pm-nav-space:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 17px) / var(--z,1));
     --pm-usable:calc(var(--pm-viewport) - var(--pm-nav-space));
     --pm-space:clamp(5px, calc((100dvh - 490px) / 33), 10px);
     --pm-pane:clamp(64px, calc(var(--pm-usable) * .125), 86px);
@@ -196,7 +196,7 @@ html[data-th] body:has(.pm-home) #app{padding-bottom:var(--pm-nav-space,83px)}
     --pm-hero-max:clamp(110px,34vw,160px);
     min-height:var(--pm-usable);
   }
-  html[data-th] body:has(.pm-home) #app{padding-bottom:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 5px) / var(--z,1))}
+  html[data-th] body:has(.pm-home) #app{padding-bottom:calc((var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) + 17px) / var(--z,1))}
   #app .pm-home .pm-header{flex:1 0 78px;max-height:var(--pm-hero-max);aspect-ratio:auto;background-size:100% 100%,cover;background-position:center,center center}
   #app .pm-home .pm-header .pm-iconlink{top:calc(50% - 17px)}
   html[data-th] #app .pm-home .pm-panes :is(.pm-prayers,.pm-verse){min-height:var(--pm-pane)}
@@ -213,6 +213,6 @@ html[data-th] body:has(.pm-home) #app{padding-bottom:var(--pm-nav-space,83px)}
     #app .pm-home :is(.pm-second,.pm-third){grid-auto-rows:var(--pm-fit-rows,var(--pm-rows))}
   }
 }
-@media (max-width:345px) and (orientation:portrait) and (pointer:coarse){
-  #app .pm-home .pm-second .pm-tile[data-key=rd] .pm-tile-label{left:3%;width:49%;font-size:clamp(10px,3.25vw,12px)}
-}
+/* Keep the Daily Readings words and book in separate columns at every width. */
+#app .pm-home .pm-tile[data-key=rd] .pm-tile-label{left:5%;width:45%;font-size:clamp(10px,3.5vw,16px);overflow-wrap:anywhere}
+#app .pm-home .pm-tile[data-key=rd] img{right:6%;width:35%}
