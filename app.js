@@ -205,7 +205,7 @@ function pinBannerControls(){
  }
  const firstContent=groups.length?groups.at(-1).el.nextElementSibling:anchor.nextElementSibling;
  const mode=firstContent?.matches('.bp-shell')&&firstContent.querySelector(':scope > .bp-modes');
- const pas=firstContent?.matches('.pas-bar')&&firstContent.querySelector(':scope > .view-toggle');
+ const pas=firstContent?.matches('.pas-bar')&&firstContent;
  if(mode)groups.push({el:mode,group:mode});
  if(pas)groups.push({el:pas,group:pas});
  if(!groups.length)return;
@@ -741,7 +741,7 @@ const OCC=[['bap','المعمودية',[["تحليل المرأة (بعد ولا
 const cpt=t=>/[\u2C80-\u2CFF]/.test(t)?`<span class="cp">${esc(t)}</span>`:esc(t);
 const PASCHA_NAMES={'الأحد':'أحد الشعانين','الإثنين':'الإثنين','الثلاثاء':'الثلاثاء','الأربعاء':'الأربعاء','الخميس':'الخميس الكبير','الجمعة':'الجمعة العظيمة','السبت':'سبت الفرح','القيامة':'أحد القيامة'};
 const PASCHA_CROSS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2 2-1 1v4h4l1-1 2 2-2 2-1-1h-4v7l1 1-2 3-2-3 1-1v-7H7l-1 1-2-2 2-2 1 1h4V5l-1-1z"/></svg>';
-function paschaHero(title,back,sub){return banner(esc(title),back,'',IM.h,esc(sub),{paschaParts:true})}
+function paschaHero(title,back,sub){return banner(esc(title),back,'',IM.h,esc(sub),{paschaParts:true,featureLanding:'pascha'})}
 function setPaschaParts(entries,current=-1){
  const days=new Map();
  entries.forEach(([title,,day],i)=>{if(!days.has(day))days.set(day,[]);days.get(day).push({title,i})});
@@ -980,7 +980,7 @@ const route0=route;route=async function(){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v237';
+const APPV='v238';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});

@@ -1608,3 +1608,92 @@ html[data-th=resurrection] body:has(#app > :is(.lakkan-grid,.funeral-grid)){--fa
 }
 
 #app > :is(.lakkan-grid,.funeral-grid){padding-bottom:clamp(85px,27vw,135px)!important}
+
+/* Holy Week: four illustrated appearances, with the existing day and reader structure. */
+html[data-th] body:has(#app > .pas-shell) {--pas-page:#fcf4e4;--pas-art:url('pascha-family-light.webp');--pas-footer:url('unction-lilies-light.webp');--pas-head:#522105;--pas-copy:#30241c;--pas-line:#d5af66;--pas-paper:linear-gradient(145deg,#fffefa,#f7e8c8);--pas-pill:#093d34;--pas-pill-ink:#fff6d8;--pas-badge:#f7dfac;--pas-rule:#a77a35;--pas-icon:#8a5222;background:var(--pas-page)}
+html[data-th=dark] body:has(#app > .pas-shell) {--pas-page:#062618;--pas-art:url('pascha-family-dark.webp');--pas-footer:url('unction-lilies-dark.webp');--pas-head:#fff3c4;--pas-copy:#f7edda;--pas-line:#bfa768;--pas-paper:linear-gradient(145deg,#fffdf4,#f3e6c5);--pas-pill:#0c3b2c;--pas-badge:#f2d797;--pas-rule:#e3bb5a}
+html[data-th=passion] body:has(#app > .pas-shell) {--pas-page:#1e0708;--pas-art:url('pascha-family-passion.webp');--pas-footer:url('unction-lilies-passion.webp');--pas-head:#fff2d5;--pas-copy:#fff0df;--pas-line:#b06742;--pas-paper:linear-gradient(145deg,#fffdf4,#f5e4c5);--pas-pill:#831b18;--pas-badge:#fae0a5;--pas-rule:#efb463}
+html[data-th=resurrection] body:has(#app > .pas-shell) {--pas-page:#fff9ee;--pas-art:url('pascha-family-resurrection.webp');--pas-footer:url('unction-lilies-resurrection.webp');--pas-head:#243752;--pas-copy:#243752;--pas-line:#d0a552;--pas-paper:linear-gradient(145deg,#fffefd,#faf0d8);--pas-pill:#efd28f;--pas-pill-ink:#25314a;--pas-badge:#f7e2aa;--pas-rule:#ae7d27}
+#app .pas-shell {--pas-ink:var(--pas-copy);--pas-muted:var(--pas-rule);--pas-border:var(--pas-line)}
+#app > .pas-shell:not(.pas-reader) {padding-bottom:clamp(113px,34vw,175px)}
+body:has(#app > .pas-shell:not(.pas-reader)) #app {
+ background-image:var(--pas-footer)!important;background-repeat:no-repeat!important;
+ background-size:clamp(115px,43vw,225px) auto!important;
+ background-position:left bottom calc(var(--nav-bottom) + var(--nav-touch-row) + var(--nav-pad-top) + var(--nav-pad-bottom) - 2px)!important;
+}
+#app > .pas-shell > .banner.yb-fusion[data-feature-landing=pascha]{border:0;border-radius:0;box-shadow:none;min-height:clamp(142px,40vw,212px);background:var(--pas-page);margin-bottom:0}
+#app > .pas-shell > .banner.yb-fusion[data-feature-landing=pascha]::before,#app > .pas-shell > .banner.yb-fusion[data-feature-landing=pascha]::after{background:transparent}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-image{background:linear-gradient(180deg,transparent 80%,var(--pas-page)),var(--pas-art) center top/cover no-repeat}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] :is(.yb-words h1,.yb-words p){color:var(--pas-head);text-shadow:0 1px 2px var(--pas-page)}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-ornament{color:var(--pas-rule);height:11px}
+html:not(.yr-banner-compact) #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-words{position:absolute;inset:auto 8% 22% 40%;width:auto;max-width:none;display:grid;align-content:center;min-height:51%;text-align:center}
+html[data-th=resurrection]:not(.yr-banner-compact) #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-words{inset-inline:26%;}
+html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] h1{font-size:clamp(22px,6.8vw,38px);line-height:1.17}
+html:not(.yr-banner-compact) #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-words p{font-size:clamp(12px,4vw,20px);line-height:1.24}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] :is(.back,.mb){min-width:40px;min-height:40px;display:grid;place-items:center;border:1px solid #b99555;border-radius:12px;background:linear-gradient(145deg,#ffefca,#e6cb94);color:#492b19;box-shadow:0 2px 4px #26150930}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] .mb:not(.pb){inset-inline:unset;left:calc(9px + var(--screen-left));right:auto}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] .back{inset-inline:unset;left:auto;right:calc(9px + var(--screen-right))}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] .mb.pb{inset-inline:unset;left:auto;right:calc(54px + var(--screen-right))}
+html.yr-banner-compact #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-image{height:var(--pinned-height);bottom:auto;background:linear-gradient(90deg,transparent,var(--pas-page) 43%,var(--pas-page) 65%,transparent),var(--pas-art) center 43%/cover no-repeat}
+html.yr-banner-compact #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-words{inset-inline:calc(98px + max(var(--screen-left),var(--screen-right)))}
+html.yr-banner-compact #app .pas-shell .yb-fusion[data-feature-landing=pascha] h1{font-size:clamp(12px,3.7vw,19px)}
+#app .pas-shell .pas-bar{margin-top:0;border:0}
+#app .pas-shell .pas-bar .view-toggle{background:var(--pas-pill);color:var(--pas-pill-ink);border:1px solid var(--pas-line);border-radius:13px}
+#app .pas-shell .pas-day h2::before{background:var(--pas-rule)}
+#app .pas-shell .pas-day h2::after{content:none}
+#app .pas-shell .pas-card{min-height:52px;border-color:var(--pas-line);background:var(--pas-paper);color:#292219;box-shadow:0 2px 5px #29201525}
+#app .pas-shell .pas-card b{line-height:1.27}
+#app .pas-shell .pas-mark{background:var(--pas-badge);border-radius:50%;height:26px;width:26px}
+#app .pas-shell .pas-mark svg path{stroke:var(--pas-icon)!important}
+#app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] h1{order:1}
+#app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] .yb-words p{order:2;margin-block:0 4px}
+#app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] .yb-words .yb-ornament:last-child{order:3}
+#app .pas-shell .yb-fusion[data-feature-landing=pascha] :is(.back,.mb)::before{content:none}
+#app .pas-shell:not(.pas-reader) > .yr-section-rail {margin-top:0;background:var(--pas-page);padding-bottom:0}
+#app .pas-shell:not(.pas-reader) > .yr-section-rail .yr-section-strip:has(>.pas-bar){width:100%;max-width:100%;border:0;box-shadow:none;background:transparent;margin:0;overflow:visible}
+#app .pas-shell:not(.pas-reader) > .yr-section-rail .yr-section-strip > .pas-bar{width:100%;align-items:center;justify-content:space-between;gap:6px;padding-block:1px 0}
+html #app .pas-shell:not(.pas-reader) > .yr-section-rail .pas-bar .view-toggle{background:var(--pas-pill);color:var(--pas-pill-ink);border:1px solid var(--pas-line);border-radius:13px}
+#app .pas-shell .pas-day:first-child h2{margin-top:5px}
+html[data-th] body:has(#app > .pas-shell) > .app-nav {--nav-active:#362711;--rd-nav-active-fill:linear-gradient(155deg,#ffeaa4,#e8ad38);--rd-nav-active-rim:#b48436}
+html[data-th=resurrection]:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] .yb-words{inset-inline:17%}
+html[data-th] #app .pas-shell .pas-mark svg path{stroke:var(--pas-icon)!important}
+html:is([data-th=dark],[data-th=passion]) body:has(#app > .pas-shell) > .app-nav{--nav-active:#ffe5a0}
+#app > .pas-shell > .banner.yb-fusion[data-feature-landing=pascha]{box-shadow:none!important;border-bottom:0!important}
+/* Full-width scenery from the four supplied Holy Week panels. UI lettering stays live. */
+html[data-th]:not(.yr-banner-compact) #app > .pas-shell > .yb-fusion[data-feature-landing=pascha]{min-height:clamp(132px,42vw,224px)}
+html[data-th]:not(.yr-banner-compact) #app > .pas-shell > .yb-fusion[data-feature-landing=pascha] .yb-image{background:linear-gradient(180deg,transparent 85%,var(--pas-page)),var(--pas-art) center top/100% 100% no-repeat}
+html[data-th]:not(.yr-banner-compact) #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-words{inset:17% 4% 13% 46%}
+html[data-th=resurrection]:not(.yr-banner-compact) #app .pas-shell .yb-fusion[data-feature-landing=pascha] .yb-words{inset:15% 19% 19% 31%}
+html[data-th]:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] h1{font-size:clamp(18px,6.3vw,36px);white-space:nowrap}
+html[data-th=resurrection]:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] h1{font-size:clamp(16px,5.6vw,34px)}
+html[data-th]:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) .yb-fusion[data-feature-landing=pascha] .yb-words p{font-size:clamp(12px,4vw,21px)}
+html[data-th=dark] body:has(#app > .pas-shell){--pas-page:#062617}
+html[data-th=passion] body:has(#app > .pas-shell){--pas-page:#1e0708}
+/* Match the beveled cards, illuminated gold crosses and compact day labels in the reference. */
+html[data-th] #app .pas-shell .pas-card{border:1px solid var(--pas-line);border-radius:15px;min-height:45px;padding:5px 7px;gap:5px;background:radial-gradient(ellipse at 48% 10%,#fffdf5 0%,#fff8e6 54%,#f0d89e 100%);box-shadow:0 3px 6px #56370a48,0 0 0 1px #fff4d995,inset 0 0 0 1px #fffdf1,inset 0 -3px 6px #d59e3b33}
+html:is([data-th=dark],[data-th=passion]) #app .pas-shell .pas-card{box-shadow:0 3px 6px #0008,0 0 0 2px #f6df98,0 0 0 3px var(--pas-card-halo,#bfa05380),inset 0 0 0 1px #fffdf1,inset 0 -3px 6px #d59e3b33}
+html[data-th=passion] body:has(#app > .pas-shell){--pas-card-halo:#e75240bb;--pas-rule:#f2c665}
+html[data-th] #app .pas-shell .pas-mark{width:25px;height:25px;border:1px solid #c98d3b62;background:radial-gradient(circle at 32% 26%,#fff6d9 0%,#fce2a4 62%,#efc46a 100%);box-shadow:inset 0 1px 1px #fffdf2,inset 0 -1px 1px #ad6c2733,0 1px 2px #ac772928}
+html[data-th] #app .pas-shell .pas-mark svg{filter:drop-shadow(0 1px 0 #ffe6a6) drop-shadow(0 1px 0 #78400d44);width:16px;height:16px}
+html[data-th] #app .pas-shell .pas-card b{font-size:clamp(11px,3.3vw,15px);line-height:1.18;font-weight:800}
+#app .pas-shell .pas-day h2{font-size:clamp(13px,3.9vw,18px);margin:10px 0 7px;gap:7px}
+#app .pas-shell .pas-day h2::before{width:5px;height:17px;background:linear-gradient(90deg,#996220,#f8d984,#b58129);box-shadow:0 0 3px #ffca7660}
+#app .pas-shell .pas-grid{gap:7px 10px}
+html[data-th] #app .pas-shell .pas-bar .view-toggle{border:1px solid #e2b65b;box-shadow:0 2px 5px #28130770,inset 0 0 0 1px #ffe9ab80,inset 0 -3px 5px #0005;background:linear-gradient(155deg,color-mix(in srgb,var(--pas-pill) 78%,#fff 22%),var(--pas-pill) 60%,color-mix(in srgb,var(--pas-pill) 80%,#000 20%));border-radius:14px;min-height:34px;padding:5px 10px;font-size:clamp(12px,3.6vw,16px)}
+html[data-th=passion] #app .pas-shell .pas-bar .view-toggle{border-color:#ed7664;box-shadow:0 2px 5px #25000088,inset 0 0 0 1px #ffc29f60,0 0 6px #f7513577}
+html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) > .yr-section-rail{margin-top:-18px;background:transparent}
+html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) > .yr-section-rail .pas-bar .pas-label{align-self:end}
+html[data-th]:not(.yr-banner-compact) #app .pas-shell .yb-fusion[data-feature-landing=pascha] .mb:not(.pb){top:clamp(15px,5.7vw,33px)}
+html[data-th] body:has(#app > .pas-shell) > .app-nav{background:linear-gradient(155deg,#fff8e8,#eedec2);--nav-ink:#34291b;--nav-active:#2f200a;--pas-nav-line:#9a6c304e;--nav-rim:#bfa477}
+html[data-th=dark] body:has(#app > .pas-shell) > .app-nav{background:linear-gradient(155deg,#173b24,#06180d);--nav-ink:#fff2d6;--pas-nav-line:#e6c57c75;--nav-rim:#c3a36a}
+html[data-th=passion] body:has(#app > .pas-shell) > .app-nav{background:linear-gradient(155deg,#2c1312,#160607);--nav-ink:#fff3dd;--nav-active:#fff8e9;--pas-nav-line:#e8a48075;--nav-rim:#cf382b;--rd-nav-active-fill:linear-gradient(151deg,#ee372b,#a50d0c);--rd-nav-active-rim:#f45f47}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track::before{display:none}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track a{position:relative;color:var(--nav-ink)}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track a.on{color:var(--nav-active);background:var(--rd-nav-active-fill);box-shadow:inset 0 0 0 1px var(--rd-nav-active-rim),0 1px 3px #17100a55;border-radius:999px}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track a.on :is(.app-nav-icon,svg){background:transparent;box-shadow:none;color:inherit}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track a:not(.on):not(:last-child)::after{content:'';position:absolute;inset:14% auto 14% 0;width:1px;background:var(--pas-nav-line);pointer-events:none}
+html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) > .yr-section-rail .pas-bar .view-toggle {position:relative;z-index:2;transform:translateY(calc(-1 * clamp(22px,9.3vw,44px)))}
+#app .pas-shell .pas-day:first-child h2{margin-top:8px}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track a:not(.on) svg{color:inherit;stroke:currentColor}
+html:not(.yr-banner-compact) #app .pas-shell:not(.pas-reader) > .yr-section-rail{z-index:9;overflow:visible}
+body:has(#app > .pas-shell) > .app-nav .app-nav-track a:not(.on):not(:last-child)::after{display:block!important}
