@@ -902,8 +902,8 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
   ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
-function render(parent,back,heading=text.name){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
- const mast=add(shell,'div','kp-mast');const hero=add(mast,'header','kp-hero');if(back){const link=add(hero,'a','kp-back','‹');link.href=back;link.setAttribute('aria-label','رجوع لقائمة أيام الإبصلمودية الكيهكية');}
+function render(parent,back,heading=text.name,sideMenus){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
+ const mast=add(shell,'div','kp-mast');const hero=add(mast,'header','kp-hero');if(back&&!sideMenus){const link=add(hero,'a','kp-back','‹');link.href=back;link.setAttribute('aria-label','رجوع لقائمة أيام الإبصلمودية الكيهكية');}
  const icon=add(hero,'img','kp-mary');icon.alt='أيقونة السيدة العذراء واقفة';icon.src=window.YBKiahkPreviewAsset||'kiahk-psalmody-assets/mary-standing.webp';
  add(hero,'h1','kp-ribbon',heading).id='kp-ribbon';const head=add(mast,'header','kp-head');const title=add(head,'h2','kp-title');
  const controls=add(head,'div','kp-controls');
@@ -911,11 +911,24 @@ function render(parent,back,heading=text.name){const shell=document.createElemen
  const label=add(picker,'summary','kp-hymn');
  const choices=add(picker,'div','kp-choices');
  picker.addEventListener('toggle',()=>{if(!picker.open)return;const nav=document.querySelector('body > .app-nav');const edge=Math.min(document.documentElement.clientHeight,nav?.getBoundingClientRect().top??Infinity);const bounds=label.getBoundingClientRect();const scale=bounds.height/label.offsetHeight||1;const available=Math.floor((edge-bounds.bottom-14)/scale);picker.style.setProperty('--kp-menu-space',`min(60dvh,${Math.max(48,available)}px)`)});
- const buttons=hymns.map(({hymn},index)=>{const button=add(choices,'button','kp-choice',hymn);button.type='button';
-  button.addEventListener('click',()=>{select(index);picker.open=false;label.focus({preventScroll:true});const pinned=parseFloat(getComputedStyle(shell).getPropertyValue('--kp-visible'));window.scrollTo({top:window.scrollY+reading.getBoundingClientRect().top-head.offsetHeight-pinned,behavior:'instant'})});return button});
  picker.addEventListener('keydown',e=>{if(e.key==='Escape'&&picker.open){e.preventDefault();picker.open=false;label.focus({preventScroll:true})}});
  picker.addEventListener('focusout',e=>{if(e.relatedTarget&&!picker.contains(e.relatedTarget))picker.open=false});
  shell.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false});
+ function bindChoices(container,close){return hymns.map(({hymn},index)=>{const button=add(container,'button','kp-choice',hymn);button.type='button';
+  button.addEventListener('click',()=>{select(index);close();const pinned=parseFloat(getComputedStyle(shell).getPropertyValue('--kp-visible'));window.scrollTo({top:window.scrollY+reading.getBoundingClientRect().top-head.offsetHeight-pinned,behavior:'instant'})});return button})}
+ const buttonGroups=[bindChoices(choices,()=>{picker.open=false;label.focus({preventScroll:true})})];
+ if(sideMenus){
+  const open=(name,icon,cls,side)=>{const b=add(hero,'button','kp-side-trigger '+cls);b.type='button';b.setAttribute('aria-label',name);b.setAttribute('aria-expanded','false');add(b,'span','kp-side-icon',icon).setAttribute('aria-hidden','true');b.onclick=()=>sideMenus.open(side);return b};
+  const days=open('قائمة الأيام','☰','kp-side-left','m');days.dataset.kpDays='';
+  const parts=open('قائمة ألحان الأحد','☰','kp-side-right','p');parts.setAttribute('aria-controls','kp-sunday-drawer');
+  const drawer=add(sideMenus.parts,'section','dsc rd-drawer kp-sunday-drawer');drawer.id='kp-sunday-drawer';drawer.inert=true;drawer.dir='rtl';drawer.setAttribute('aria-labelledby','kp-sunday-drawer-title');
+  const top=add(drawer,'div','rd-drawer-top');add(top,'h4',null,'ألحان إبصلمودية الأحد').id='kp-sunday-drawer-title';
+  const close=add(top,'button','rd-drawer-close','×');close.type='button';close.setAttribute('aria-label','إغلاق قائمة الألحان');close.onclick=sideMenus.close;
+  add(drawer,'p',null,'اختار اللحن للقراءة');
+  buttonGroups.push(bindChoices(add(drawer,'div','rd-drawer-links kp-sunday-hymns'),sideMenus.close));
+  const dismissDropdown=()=>{picker.open=false};
+  days.addEventListener('focus',dismissDropdown);parts.addEventListener('focus',dismissDropdown);
+ }
  const tools=add(controls,'div','kp-tools');tools.setAttribute('role','group');tools.setAttribute('aria-label','تنسيق خط القراءة');
  const ctrl=(label,caption,action)=>{const button=add(tools,'button','kp-tool',caption);button.type='button';button.setAttribute('aria-label',label);button.addEventListener('click',action);return button};
  let size=19,bold=false;
@@ -926,7 +939,7 @@ function render(parent,back,heading=text.name){const shell=document.createElemen
  apply(false);
  const reading=add(shell,'div','kp-passage');
  function select(index){const active=hymns[index];title.textContent=active.title;label.textContent=active.hymn;label.setAttribute('aria-label','اختيار اللحن: '+active.hymn);
-  buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current')});
+  for(const buttons of buttonGroups)buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current')});
   reading.classList.toggle('kp-compact-pairs',Boolean(active.compactPairs));
   const items=document.createDocumentFragment();
   if(active.rubric)add(items,'p',(active.arabicOnly||active.redRubric)?'kp-rubric kp-rubric-arabic':'kp-rubric',active.rubric);

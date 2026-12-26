@@ -64,3 +64,20 @@ html:is([data-th=dark],[data-th=passion]) .kiahk-psalmody .kp-compact-pairs .kp-
 .kiahk-psalmody .kp-compact-pairs .kp-pair p{padding:1px clamp(7px,2.5vw,12px) 2px}
 .kiahk-psalmody .kp-compact-pairs .kp-pair .kp-coptic{border-inline-start-color:var(--kp-ink)}
 @media(max-width:360px){.kiahk-psalmody .kp-compact-pairs .kp-pair{font-size:calc(var(--kp-reader-font,19px) - 2px)}}
+
+/* Sunday navigation shares the app's left and right drawer controls. */
+.kiahk-psalmody .kp-side-trigger{position:absolute;bottom:15px;z-index:1;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--kp-rim);border-radius:9px;background:var(--kp-status);color:var(--kp-ink);font:24px/1 system-ui,sans-serif;cursor:pointer}
+.kiahk-psalmody .kp-side-left{left:10px}.kiahk-psalmody .kp-side-right{right:10px}
+.dr .kp-day-links{direction:rtl;display:grid;gap:3px}
+.dr .kp-day-links :is(a,span){display:flex;align-items:center;min-height:48px;padding:8px 11px;border-bottom:1px solid var(--line);font:750 17px/1.5 KiahkCairo,system-ui,sans-serif}
+.dr .kp-day-links span{color:var(--soft)}
+body > .dr .kp-days-back{margin-block-start:14px;border:1px solid var(--line);border-radius:9px;font:700 15px/1.55 KiahkCairo,system-ui,sans-serif;color:var(--ink)}
+body > .dr .kp-day-links a.cur{display:grid;position:relative;direction:rtl;justify-items:start;text-align:right}
+.dr .kp-day-links a b{font:inherit}
+.dr .kp-day-links a i{position:absolute;left:11px;top:50%;transform:translateY(-50%);font:inherit;font-weight:850}
+body > .dr .kp-sunday-drawer,body > .dr .kp-sunday-drawer h4{font-family:KiahkCairo,system-ui,sans-serif;-webkit-text-stroke:0}
+body > .dr .kp-sunday-drawer h4{font-size:clamp(16px,4.7vw,20px);font-weight:850}
+.kp-sunday-drawer .rd-drawer-close{flex:none}
+.kp-sunday-hymns .kp-choice{display:flex;align-items:center;font:750 15px/1.55 KiahkCairo,system-ui,sans-serif}
+.kp-sunday-hymns .kp-choice[aria-current=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--card));box-shadow:inset -3px 0 var(--gold)}
+.kp-sunday-hymns .kp-choice[aria-current=true]::after{content:'✓';margin-inline-start:auto;color:inherit}

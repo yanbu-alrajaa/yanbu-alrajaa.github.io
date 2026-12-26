@@ -135,7 +135,13 @@ function hmTree(){const L=(h,t,c)=>`<a class="${c||''}" href="${h}" onclick="cd(
 const kids={'#/lit':LITM.filter(l=>l[2]).map(l=>['#/lit/'+l[0],l[1]]),'#/agpeya':HRS.map((h,i)=>['#/agpeya/'+i,'صلاة '+h[0]]),'#/occ':OCC_ENTRIES.map(o=>['#/occ/'+o[0],o[1]])};
 let n=0;const items=SEC.map(x=>{const k=kids[x[2]];if(!k)return '<div class="kr">'+L(x[2],x[0],'mn')+'</div>';const id='ck'+(n++);return `<div class="kr kp" onclick="tgx(this.querySelector('.pl'),'${id}')"><a class="mn" href="javascript:void 0">${x[0]}</a><button class="pl" aria-label="expand">+</button></div><div class="gx" id="${id}"><div class="gi">${L(x[2],x[0],'sb')+k.map(y=>L(y[0],y[1],'sb')).join('')}</div></div>`}).join('');
 return '<div class="gx" id="hmp"><div class="gi">'+L('#/','الصفحة الرئيسية','sb')+items+'</div></div>'}
+const KIAHK_SUNDAY='#/occ/kiahk-psalmody/sunday';
+function kiahkDayLinks(){
+ const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ return '<nav class="kp-day-links" aria-label="أيام الإبصلمودية الكيهكية">'+days.map((day,i)=>i===0?`<a href="${KIAHK_SUNDAY}" class="cur" aria-current="page"><b>${day}</b><i aria-hidden="true">✓</i></a>`:`<span aria-disabled="true">${day}</span>`).join('')+'</nav><a class="kp-days-back" href="#/occ/kiahk-psalmody">رجوع لقائمة الإبصلمودية الكيهكية</a>';
+}
 function ctx(){const p=nz(location.hash).replace(/^#/,'').split('/').filter(Boolean);const a=(h,l,on)=>`<a href="${h}"${on?' class="cur"':''}>${l}</a>`;let o='';
+ if(nz(location.hash)===KIAHK_SUNDAY)return kiahkDayLinks();
  if(p[0]==='lit'&&p[1]){
   const currentGroup=litGroup(p[1]);
   o='<h4>القداسات</h4>'+LITM.filter(l=>l[2]).map(([key,label])=>{
@@ -152,10 +158,10 @@ function ctx(){const p=nz(location.hash).replace(/^#/,'').split('/').filter(Bool
   o='<h4>أسفار الكتاب المقدس</h4>'+testaments.map(t=>'<h5 class="dg">'+(t==='NT'?'العهد الجديد':'العهد القديم')+'</h5>'+idx.map((x,j)=>x.t===t?'<a href="#/book/'+j+'"'+(j===i?' class="cur" aria-current="true"':'')+'>'+esc(x.n)+'</a>':'').join('')).join('');
  }
  return o}
-function cd(){DM.classList.remove('on');DP.classList.remove('on');OV.classList.remove('on');lockDrawerScroll(false);const drawer=DP.querySelector('#rd-drawer,#pascha-drawer'),trigger=drawer&&drawerTrigger(drawer);if(drawer?.contains(document.activeElement))trigger?.focus({preventScroll:true});if(drawer)drawer.inert=true;trigger?.setAttribute('aria-expanded','false')}
+function cd(){const kDays=document.querySelector('[data-kp-days]');if(kDays&&DM.classList.contains('on')){kDays.setAttribute('aria-expanded','false');if(DM.contains(document.activeElement))kDays.focus({preventScroll:true})}DM.classList.remove('on');DP.classList.remove('on');OV.classList.remove('on');lockDrawerScroll(false);const drawer=DP.querySelector('#rd-drawer,#pascha-drawer,#kp-sunday-drawer'),trigger=drawer&&drawerTrigger(drawer);if(drawer?.contains(document.activeElement))trigger?.focus({preventScroll:true});if(drawer)drawer.inert=true;trigger?.setAttribute('aria-expanded','false')}
 function hlp(sc){if(!PARTS)return;const hr=PARTS.some(x=>x.h);if(!hr&&!document.querySelector('.read>div[id^=s]'))return;const i=hr?-1:curPart(),L=DP.querySelectorAll('.dsc a'),H=nz(location.hash).replace(/^(#\/book\/\d+\/\d+)\/\d+$/, '$1');let el=null;L.forEach((x,k)=>{const on=hr?nz(x.getAttribute('href')||'')===H:k===i;x.classList.toggle('act',on);if(on)el=x});if(sc&&el){const d=DP.querySelector('.dsc');d.scrollTop=Math.max(0,el.offsetTop-d.clientHeight/2+el.offsetHeight/2)}}
 window.addEventListener('scroll',()=>hlp(0),{passive:true});
-function od(w){cd();const drawer=w==='p'&&customPartsDrawer();if(drawer){DP.classList.add('on');OV.classList.add('on');drawer.inert=false;drawerTrigger(drawer)?.setAttribute('aria-expanded','true');drawer.querySelector('.rd-drawer-close').focus({preventScroll:true});const current=drawer.querySelector('[aria-current="page"]');if(current?.getBoundingClientRect().bottom>drawer.getBoundingClientRect().bottom)drawer.scrollTop=current.offsetTop-Math.round(drawer.clientHeight/2);lockDrawerScroll(true);return}if(w==='p'&&!PARTS)return;if(w==='p')hlp(0);if(w==='m')DM.innerHTML=HM+'<div class="dsc">'+hmTree()+'<div id="dmb">'+(ctx()||DMB)+'</div>'+'<div class="ver">النسخة '+APPV+'</div></div>';(w==='p'?DP:DM).classList.add('on');if(w==='m'&&/#\/occ\/pascha/.test(location.hash))setTimeout(()=>{const c=DM.querySelector('a.cur');if(c)c.scrollIntoView({block:'center'})},60);OV.classList.add('on');if(w==='p')hlp(1);lockDrawerScroll(true)}
+function od(w){cd();const kpPicker=$.querySelector('.kiahk-psalmody details[open]');if(kpPicker&&nz(location.hash)===KIAHK_SUNDAY)kpPicker.open=false;const drawer=w==='p'&&customPartsDrawer();if(drawer){DP.classList.add('on');OV.classList.add('on');drawer.inert=false;drawerTrigger(drawer)?.setAttribute('aria-expanded','true');drawer.querySelector('.rd-drawer-close').focus({preventScroll:true});const current=drawer.querySelector('[aria-current="page"]');if(current?.getBoundingClientRect().bottom>drawer.getBoundingClientRect().bottom)drawer.scrollTop=current.offsetTop-Math.round(drawer.clientHeight/2);lockDrawerScroll(true);return}if(w==='p'&&!PARTS)return;if(w==='p')hlp(0);if(w==='m')DM.innerHTML=HM+'<div class="dsc">'+hmTree()+'<div id="dmb">'+(ctx()||DMB)+'</div>'+'<div class="ver">النسخة '+APPV+'</div></div>';(w==='p'?DP:DM).classList.add('on');if(w==='m'&&/#\/occ\/pascha/.test(location.hash))setTimeout(()=>{const c=DM.querySelector('a.cur');if(c)c.scrollIntoView({block:'center'})},60);OV.classList.add('on');if(w==='p')hlp(1);if(w==='m'&&nz(location.hash)===KIAHK_SUNDAY){const trigger=document.querySelector('[data-kp-days]');trigger?.setAttribute('aria-expanded','true');DM.querySelector('.cur')?.focus({preventScroll:true});const home=DM.querySelector('.hm'),plus=DM.querySelector('.hmr .pl');plus.setAttribute('aria-controls','hmp');plus.setAttribute('aria-expanded','false');plus.setAttribute('aria-label','أقسام الصفحة الرئيسية');const expand=()=>{tgx(plus,'hmp');plus.setAttribute('aria-expanded',String(document.getElementById('hmp').classList.contains('o')))};home.onclick=e=>{e.preventDefault();expand()};plus.onclick=expand}lockDrawerScroll(true)}
 function to(i,f){const e=document.getElementById('s'+i);if(!e)return;const b=e.querySelector('.ob');if(!b)return;const o=f===undefined?b.hidden:f;b.hidden=!o;e.querySelector('.pm').textContent=o?'−':'+'}
 function gp(i){const sect=document.getElementById('s'+i);if(sect?.dataset.sid){cd();litFallback=null;litPlace({sid:sect.dataset.sid,ratio:0});litSave(litCapture());return;}cd();to(i,true);smf();const e=document.getElementById('s'+i);if(e){const t=SEL={i,o:1,y:0};bannerJumpTo(e,matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth');const fin=()=>{if(SEL===t){t.o=0;t.y=scrollY;hlp(0)}};setTimeout(fin,1200);hlp(0)}}
 const LN=s=>s.replace(/[\u064b-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064a ]/g,' ').replace(/\s+/g,' ').trim();
@@ -325,8 +331,8 @@ function setReadingParts(items,date,k){
  DP.querySelectorAll('[data-rd-jump]').forEach(b=>b.onclick=()=>{const h=document.getElementById('rs'+b.dataset.rdJump);if(!h||!rdPartsReady())return;cd();h.tabIndex=-1;h.focus({preventScroll:true});rdJump(h.id)});
 }
 const drawerTrigger=drawer=>document.querySelector(`button[aria-controls="${drawer.id}"]`);
-function customPartsDrawer(){const pascha=DP.querySelector('#pascha-drawer');return rdPartsReady()?DP.querySelector('#rd-drawer'):pascha?.dataset.route===nz(location.hash)&&drawerTrigger(pascha)?pascha:null}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&DP.classList.contains('on')&&customPartsDrawer()){e.preventDefault();cd()}});
+function customPartsDrawer(){const kiahk=DP.querySelector('#kp-sunday-drawer');if(nz(location.hash)===KIAHK_SUNDAY&&kiahk&&drawerTrigger(kiahk))return kiahk;const pascha=DP.querySelector('#pascha-drawer');return rdPartsReady()?DP.querySelector('#rd-drawer'):pascha?.dataset.route===nz(location.hash)&&drawerTrigger(pascha)?pascha:null}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&((DP.classList.contains('on')&&customPartsDrawer())||(DM.classList.contains('on')&&nz(location.hash)===KIAHK_SUNDAY))){e.preventDefault();cd()}});
 let tx=0,ty=0,drawerTouchY=0;
 addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=drawerTouchY=e.touches[0].clientY},{passive:true});
 function drawerOwnsScroll(target,dy){
@@ -815,7 +821,7 @@ const consecrationsHero=(title,reading=false)=>{const subtitle='خدمة الم�
 function consecrationsIndex(o){const t=['light','dark','passion','resurrection'].includes(document.documentElement.dataset.th)?document.documentElement.dataset.th:'light';return consecrationsHero(o[1])+`<div class="occ-view consecrations-view">${VT()}</div><div class="books occ-landing-grid consecrations-grid ${VW()}">${o[2].map(([name],i)=>`<a class="t" href="#/occ/consecrations/${i}"><img class="consecrations-medallion" alt="" src="consecrations-icon-${t}.webp"><b>${esc(name)}</b></a>`).join('')}</div>`}
 async function occr(p){nav(0);PARTS=null;DP.innerHTML='';
  if(!p[1]){const v=VW();$.innerHTML=banner('الأعياد والمناسبات','','',IM.oc,'',{occLanding:true})+`<div class="occ-view">${VT()}</div><div class="books occ-landing-grid ${v}">${OCC_ENTRIES.slice(0,6).map(occLandingCard).join('')}</div><div class="books occ-landing-grid occ-landing-extras ${v}">${[...OCC_ENTRIES.slice(6),kpEntry].map(occLandingCard).join('')}</div>`;return}
- if(p[1]==='kiahk-psalmody'){if(p[2]==='sunday'){window.YBKiahkPsalmody.render($,'#/occ/kiahk-psalmody','إبصلمودية الأحد')}else{window.YBKiahkDayPreview.render($)}window.scrollTo(0,0);return}
+ if(p[1]==='kiahk-psalmody'){if(p[2]==='sunday'){window.YBKiahkPsalmody.render($,'#/occ/kiahk-psalmody','إبصلمودية الأحد',{parts:DP,open:od,close:cd})}else{window.YBKiahkDayPreview.render($)}window.scrollTo(0,0);return}
  const o=OCC.find(x=>x[0]===p[1]);if(!o){location.hash='#/occ';return}
  const one=o[2].length===1;
  if(o[0]==='pascha'&&p[2]===undefined){$.innerHTML=paschaIndex(o[2]);setPaschaParts(o[2]);return}
@@ -1043,7 +1049,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v285';
+const APPV='v286';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
