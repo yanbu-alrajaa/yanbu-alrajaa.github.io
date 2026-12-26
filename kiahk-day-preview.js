@@ -15,7 +15,7 @@ window.YBKiahkDayPreview=(()=>{
   const main=document.createElement('main');main.className='kpd';main.dir='rtl';main.setAttribute('aria-labelledby','kpd-title');
   const top=el(main,'div','kpd-top');const back=el(top,'a','kpd-back','رجوع');back.href='#/occ';back.setAttribute('aria-label','رجوع للأعياد والمناسبات');el(top,'span','kpd-path','الأعياد والمناسبات');
   const cover=el(main,'div','kpd-cover');const art=el(cover,'div','kpd-art');art.setAttribute('aria-hidden','true');
-  const head=el(cover,'header','kpd-head');const mark=el(head,'div','kpd-mark','✥');mark.setAttribute('aria-hidden','true');el(head,'h1',null,'الإبصلمودية الكيهكية').id='kpd-title';const lowerMark=el(head,'div','kpd-mark kpd-lower-mark','✥');lowerMark.setAttribute('aria-hidden','true');
+  const head=el(cover,'header','kpd-head');const mark=el(head,'div','kpd-mark','✥');mark.setAttribute('aria-hidden','true');el(head,'h1',null,'تسبحة كيهك').id='kpd-title';el(head,'p','kpd-cover-subtitle','الإبصلمودية الكيهكية');const lowerMark=el(head,'div','kpd-mark kpd-lower-mark','✥');lowerMark.setAttribute('aria-hidden','true');
   const list=el(cover,'ul','kpd-days');dayLabels.forEach((title,i)=>{const item=el(list,'li');const row=el(item,i===0?'a':'div','kpd-row');if(i===0)row.href=base+'/sunday';
     el(row,'span','kpd-name',title);const icon=el(row,'span','kpd-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=`<svg viewBox="0 0 24 24" focusable="false"><path d="${glyphs[i]}"/></svg>`;
     if(i===0){const arrow=el(row,'span','kpd-chevron','‹');arrow.setAttribute('aria-hidden','true');}else row.classList.add('kpd-inactive');
