@@ -902,10 +902,10 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
   ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
-function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
- const mast=add(shell,'div','kp-mast');const hero=add(mast,'header','kp-hero');if(back){const link=add(hero,'a','kp-back','‹');link.href=back;link.setAttribute('aria-label','رجوع للأعياد والمناسبات');}
+function render(parent,back,heading=text.name){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
+ const mast=add(shell,'div','kp-mast');const hero=add(mast,'header','kp-hero');if(back){const link=add(hero,'a','kp-back','‹');link.href=back;link.setAttribute('aria-label','رجوع لقائمة أيام الإبصلمودية الكيهكية');}
  const icon=add(hero,'img','kp-mary');icon.alt='أيقونة السيدة العذراء واقفة';icon.src=window.YBKiahkPreviewAsset||'kiahk-psalmody-assets/mary-standing.webp';
- add(hero,'h1','kp-ribbon',text.name).id='kp-ribbon';const head=add(mast,'header','kp-head');const title=add(head,'h2','kp-title');
+ add(hero,'h1','kp-ribbon',heading).id='kp-ribbon';const head=add(mast,'header','kp-head');const title=add(head,'h2','kp-title');
  const controls=add(head,'div','kp-controls');
  const picker=add(controls,'details','kp-picker');
  const label=add(picker,'summary','kp-hymn');
