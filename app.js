@@ -351,7 +351,7 @@ function lockDrawerScroll(on){
  else{document.removeEventListener('touchmove',drawerTouchMove);document.removeEventListener('wheel',drawerWheel)}
 }
 addEventListener('touchend',e=>{
- if(e.touches.length||e.changedTouches.length!==1||document.querySelector('#yr-swipe-hint[open]')||e.target?.closest?.('.lit-rite-toolbar,.yr-section-strip'))return;
+ if(e.touches.length||e.changedTouches.length!==1||document.querySelector('#yr-swipe-hint[open]')||e.target?.closest?.('.lit-rite-toolbar,.yr-section-strip,.maze-board,#yr-maze-root'))return;
  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)/1.5)return;
  const left=DM.classList.contains('on'),right=DP.classList.contains('on'),custom=customPartsDrawer();
@@ -882,9 +882,9 @@ const MEDIA_TAGLINE={a:'مقاطع قصيرة .. كلمات عظيمة',b:'قص�
 const mediaHero=(c)=>banner(c?esc(c.title):'فيديوهات <span class="media-title-tail">ميديا</span>',c?'#/media':'#/','',IM.mm,'',{occLanding:true,featureLanding:'media'});
 const mediaRow=c=>`<a href="#/media/${encodeURIComponent(c.id)}"><span class="media-icon" aria-hidden="true">${MEDIA_TAGLINE[c.id]?'':svg(c.icon,30)}</span><span class="media-copy"><b>${esc(c.title)}</b><small>${MEDIA_TAGLINE[c.id]||(c.videos.length?ar(c.videos.length)+' فيديو':'قريبا')}</small></span><span class="media-arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></span></a>`;
 let previousSection=null;
-let undoScrewGame=null,screwGameScript=null;
+let undoMazeGame=null,mazeGameScript=null;
 async function route(renderId){
- if(undoScrewGame){undoScrewGame();undoScrewGame=null;}
+ if(undoMazeGame){undoMazeGame();undoMazeGame=null;}
  hfix();nav();PARTS=null;cd();
  const h=decodeURIComponent(location.hash.slice(1))||'/';const p=h.split('/').filter(Boolean);
  const reopeningSyn=p[0]==='syn'&&p[1]&&previousSection!==null&&previousSection!=='syn';
@@ -899,19 +899,21 @@ async function route(renderId){
   if(!p[1]){$.innerHTML=mediaHero()+`<div class="media-list" role="navigation" aria-label="فيديوهات ميديا">${M.map(mediaRow).join('')}</div>`;return}
   const c=M.find(x=>x.id===p[1]);if(!c){location.hash='#/media';return}
   $.innerHTML=mediaHero(c)+`<div class="vg">${c.videos.length?c.videos.map(v=>`<div class="vk${v.s?' sh':''}" data-id="${v.id}" data-s="${v.s?1:0}"><div class="vth" onclick="vopen(this.parentNode)" style="background-image:url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)"><span>▶</span></div><div class="vtt">${esc(v.title)}</div></div>`).join(''):'<div class="ve" style="grid-column:1/-1"><div class="c">'+svg('play',30)+'</div>لسه مفيش فيديوهات في المجموعة دي.<br>هتتضاف قريب.</div>'}</div>`;return}
- if(p[0]==='games'&&p[1]==='screw'){
-  nav(0);$.innerHTML=banner('مسابقات وتسالي','#/games','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div class="ys-route" style="padding-bottom:28px"><a href="#/games" style="display:flex;min-height:44px;align-items:center;width:max-content;margin:8px auto 0;padding:0 14px;color:inherit">← كل الألعاب</a><div id="yr-screw-root"></div></div>';window.scrollTo(0,0);
-  const host=$.querySelector('#yr-screw-root');
+
+ if(p[0]==='games'&&p[1]==='maze'){
+  nav(0);$.innerHTML=banner('مسابقات وتسالي','#/games','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div style="padding:0 12px 36px"><a href="#/games" style="display:flex;min-height:44px;align-items:center;width:max-content;margin:8px auto;padding:0 14px;color:inherit">← كل الألعاب</a><div id="yr-maze-root"></div></div>';window.scrollTo(0,0);
+  const mazeHost=$.querySelector('#yr-maze-root');
   try{
-   if(!window.yrScrew){
-    if(!screwGameScript)screwGameScript=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='screw-game.js?v=293';script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('game load failed'));};document.head.append(script)}).catch(error=>{screwGameScript=null;throw error});
-    await screwGameScript;
+   if(!window.yrMaze){
+    if(!mazeGameScript)mazeGameScript=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='maze-game.js?v=294';script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('maze load failed'));};document.head.append(script);}).catch(error=>{mazeGameScript=null;throw error;});
+    await mazeGameScript;
    }
-   if(renderId===litRenderId&&host.isConnected)undoScrewGame=window.yrScrew(host);
-  }catch(_error){if(host.isConnected)host.textContent='مش قادر أفتح اللعبة دلوقتي. ارجع للقائمة وجرّب تاني.';}
+   if(renderId===litRenderId&&mazeHost.isConnected)undoMazeGame=window.yrMaze(mazeHost);
+  }catch(_error){if(mazeHost.isConnected)mazeHost.textContent='مش قادر أفتح المتاهة دلوقتي. ارجع للقائمة وجرّب تاني.';}
   return;
  }
- if(p[0]==='games'){nav(0);$.innerHTML=banner('مسابقات وتسالي','#/','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div id="qzh"></div>';window.scrollTo(0,0);try{if(!window.yrGames)await new Promise((r,j)=>{const s=document.createElement('script');s.src='quiz.js?v=293';s.onload=r;s.onerror=j;document.head.appendChild(s)});const h=document.getElementById('qzh');if(h)yrGames(h)}catch(e){const h=document.getElementById('qzh');if(h)h.innerHTML='<div class="ve"><div class="c">'+svg('h_game',30)+'</div>مش قادر أفتح اللعبة دلوقتي<br>جرّب تاني بعد شوية.</div>'}return}
+ if(p[0]==='games'&&p[1]==='screw'){location.replace('#/games');return;}
+ if(p[0]==='games'){nav(0);$.innerHTML=banner('مسابقات وتسالي','#/','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div id="qzh"></div>';window.scrollTo(0,0);try{if(!window.yrGames)await new Promise((r,j)=>{const s=document.createElement('script');s.src='quiz.js?v=294';s.onload=r;s.onerror=j;document.head.appendChild(s)});const h=document.getElementById('qzh');if(h)yrGames(h)}catch(e){const h=document.getElementById('qzh');if(h)h.innerHTML='<div class="ve"><div class="c">'+svg('h_game',30)+'</div>مش قادر أفتح اللعبة دلوقتي<br>جرّب تاني بعد شوية.</div>'}return}
  if(p[0]==='hymns'){nav(0);$.innerHTML=banner('تماجيد وترانيم','#/')+'<div class="ve"><div class="c">'+svg('h_music',30)+'</div>قريبا<br>هتتضاف قريب.</div>';window.scrollTo(0,0);return}
  if(p[0]==='social'){nav(0);const S=[['YouTube','play','https://www.youtube.com/@yanbu.alrajaa'],['Facebook','fb','https://www.facebook.com/profile.php?id=61596842011158'],['TikTok','music','https://www.tiktok.com/@yanbu.alrajaa'],['Instagram','cam','https://www.instagram.com/yanbualrajaa/']];
   $.innerHTML=banner('سوشيال ميديا','#/','',IM.sc,'',{occLanding:true,featureLanding:'social'})+`<div class="soc feature-social" aria-label="تابعنا">${S.map(socialRow).join('')}</div>`;return}
@@ -1063,7 +1065,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v293';
+const APPV='v294';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
