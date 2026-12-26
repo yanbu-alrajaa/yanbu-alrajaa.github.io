@@ -884,6 +884,8 @@ const mediaHero=(c)=>banner(c?esc(c.title):'فيديوهات <span class="media-
 const mediaRow=c=>`<a href="#/media/${encodeURIComponent(c.id)}"><span class="media-icon" aria-hidden="true">${MEDIA_TAGLINE[c.id]?'':svg(c.icon,30)}</span><span class="media-copy"><b>${esc(c.title)}</b><small>${MEDIA_TAGLINE[c.id]||(c.videos.length?ar(c.videos.length)+' فيديو':'قريبا')}</small></span><span class="media-arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></span></a>`;
 let previousSection=null;
 let undoMazeGame=null,mazeGameScript=null,coloringScripts=null;
+let treeGameScript;
+function loadGamePart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('game load failed'));};document.head.append(script);});}
 function loadColoringPart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('coloring load failed'))};document.head.append(script)})}
 async function route(renderId){
  if(undoMazeGame){undoMazeGame();undoMazeGame=null;}
@@ -902,6 +904,16 @@ async function route(renderId){
   const c=M.find(x=>x.id===p[1]);if(!c){location.hash='#/media';return}
   $.innerHTML=mediaHero(c)+`<div class="vg">${c.videos.length?c.videos.map(v=>`<div class="vk${v.s?' sh':''}" data-id="${v.id}" data-s="${v.s?1:0}"><div class="vth" onclick="vopen(this.parentNode)" style="background-image:url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)"><span>▶</span></div><div class="vtt">${esc(v.title)}</div></div>`).join(''):'<div class="ve" style="grid-column:1/-1"><div class="c">'+svg('play',30)+'</div>لسه مفيش فيديوهات في المجموعة دي.<br>هتتضاف قريب.</div>'}</div>`;return}
 
+ if(p[0]==='games'&&p[1]==='tree'){
+  nav(0);$.innerHTML='<div id="yr-tree-root" class="yr-tree" lang="ar" dir="rtl"><p role="status" class="yt-load">بنجهّز لعبة تزيين الشجرة…</p></div>';window.scrollTo(0,0);
+  const treeHost=$.querySelector('#yr-tree-root');
+  try{
+   if(!treeGameScript)treeGameScript=loadGamePart('tree-game.js?v=304').catch(error=>{treeGameScript=null;throw error;});
+   await treeGameScript;
+   if(renderId===litRenderId&&treeHost.isConnected)window.yrTreeGame(treeHost);
+  }catch(_error){if(treeHost.isConnected)treeHost.innerHTML='<p class="yt-load" role="alert">مش قادر أفتح لعبة تزيين الشجرة دلوقتي.</p><a class="yt-back" href="#/games">ارجع للألعاب وجرّب تاني</a>';}
+  return;
+ }
  if(p[0]==='games'&&p[1]==='coloring'){
   nav(0);$.innerHTML='<div id="yr-coloring-root" class="yr-game" lang="ar" dir="rtl"><div role="status" class="soon">بنجهّز لعبة التلوين…</div></div>';window.scrollTo(0,0);
   const coloringHost=$.querySelector('#yr-coloring-root');
@@ -924,7 +936,7 @@ async function route(renderId){
   return;
  }
  if(p[0]==='games'&&p[1]==='screw'){location.replace('#/games');return;}
- if(p[0]==='games'){nav(0);$.innerHTML=banner('مسابقات وتسالي','#/','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div id="qzh"></div>';window.scrollTo(0,0);try{if(!window.yrGames)await new Promise((r,j)=>{const s=document.createElement('script');s.src='quiz.js?v=301';s.onload=r;s.onerror=j;document.head.appendChild(s)});const h=document.getElementById('qzh');if(h)yrGames(h)}catch(e){const h=document.getElementById('qzh');if(h)h.innerHTML='<div class="ve"><div class="c">'+svg('h_game',30)+'</div>مش قادر أفتح اللعبة دلوقتي<br>جرّب تاني بعد شوية.</div>'}return}
+ if(p[0]==='games'){nav(0);$.innerHTML=banner('مسابقات وتسالي','#/','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div id="qzh"></div>';window.scrollTo(0,0);try{if(!window.yrGames)await new Promise((r,j)=>{const s=document.createElement('script');s.src='quiz.js?v=304';s.onload=r;s.onerror=j;document.head.appendChild(s)});const h=document.getElementById('qzh');if(h)yrGames(h)}catch(e){const h=document.getElementById('qzh');if(h)h.innerHTML='<div class="ve"><div class="c">'+svg('h_game',30)+'</div>مش قادر أفتح اللعبة دلوقتي<br>جرّب تاني بعد شوية.</div>'}return}
  if(p[0]==='hymns'){nav(0);$.innerHTML=banner('تماجيد وترانيم','#/')+'<div class="ve"><div class="c">'+svg('h_music',30)+'</div>قريبا<br>هتتضاف قريب.</div>';window.scrollTo(0,0);return}
  if(p[0]==='social'){nav(0);const S=[['YouTube','play','https://www.youtube.com/@yanbu.alrajaa'],['Facebook','fb','https://www.facebook.com/profile.php?id=61596842011158'],['TikTok','music','https://www.tiktok.com/@yanbu.alrajaa'],['Instagram','cam','https://www.instagram.com/yanbualrajaa/']];
   $.innerHTML=banner('سوشيال ميديا','#/','',IM.sc,'',{occLanding:true,featureLanding:'social'})+`<div class="soc feature-social" aria-label="تابعنا">${S.map(socialRow).join('')}</div>`;return}
@@ -1076,7 +1088,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v303';
+const APPV='v304';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
