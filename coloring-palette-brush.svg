@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="palette-name">
+  <title id="palette-name">باليتة ألوان وفرشة</title>
+  <defs>
+    <linearGradient id="wood" x2=".65" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff8d5"/><stop offset=".56" stop-color="#ffd68c"/><stop offset="1" stop-color="#e49a46"/></linearGradient>
+    <linearGradient id="rim" x2=".83" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a86129"/><stop offset="1" stop-color="#653717"/></linearGradient>
+    <linearGradient id="handle" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#5db5ff"/><stop offset="1" stop-color="#263990"/></linearGradient>
+    <linearGradient id="metal" x2="1" y2=".8" gradientUnits="objectBoundingBox"><stop stop-color="#fff5b1"/><stop offset=".4" stop-color="#ffce67"/><stop offset="1" stop-color="#ab651d"/></linearGradient>
+  </defs>
+  <path d="M53 12C33 7 14 17 8 36 1 57 12 77 31 83c11 4 22-2 22-10 1-6-5-9-3-14 3-6 14-2 20-8 13-12 6-33-17-39Zm-14 58c-4 2-9 0-10-3-2-4 2-8 6-9 5-2 9 0 10 3s-2 7-6 9Z" fill="url(#wood)" fill-rule="evenodd" stroke="url(#rim)" stroke-width="3"/>
+  <path d="M14 41c4-16 20-26 37-23m-37 31c0 9 5 17 12 22" fill="none" stroke="#fff3c8" stroke-width="2.5" stroke-linecap="round" opacity=".82"/>
+  <g stroke-width="1.5"><circle cx="23" cy="41" r="7.3" fill="#f77c79" stroke="#b54756"/><circle cx="35" cy="28" r="7.1" fill="#ffbe3f" stroke="#ba761e"/><circle cx="51" cy="28" r="7.1" fill="#52c997" stroke="#267e6e"/><circle cx="63" cy="39" r="7.2" fill="#56a1fa" stroke="#3b59a4"/><circle cx="20" cy="56" r="6.5" fill="#b38bef" stroke="#7347aa"/></g>
+  <path d="M20 39h.1m12.9-13h.1m15.9 0h.1m11.9 11h.1M18 54h.1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".69"/>
+  <g stroke-linecap="round" stroke-linejoin="round"><path d="M68 55c5-15 12-31 17-36 3-2 5 0 5 3-2 9-6 25-14 38Z" fill="url(#handle)" stroke="#253653" stroke-width="2.2"/><path d="M72 53c2-5 5-12 8-17" fill="none" stroke="#b5e9ff" stroke-width="1.7" opacity=".8"/><path d="m65 53 12 6-4 8-12-6Z" fill="url(#metal)" stroke="#874e22" stroke-width="2"/><path d="M62 61c-9 1-7 9-14 15 9 3 18 0 23-10Z" fill="#513b39" stroke="#59342d" stroke-width="2"/><path d="M48 76c5 2 12 2 16-1-1-4-5-5-8-6-2 3-5 5-8 7Z" fill="#63bbf9" stroke="#394687" stroke-width="1.4"/></g>
+  <path d="m78 8 1.6 4.6 4.5 1.6-4.5 1.5-1.6 4.4-1.5-4.4-4.5-1.5 4.5-1.6Z" fill="#ffe0a0" stroke="#b3752b" stroke-linejoin="round" stroke-width=".9"/>
+</svg>
