@@ -109,20 +109,63 @@ const ar=n=>n.toLocaleString('ar-EG');
 const boards=new Map(), finished=new Set();
 window.yrColoring=function(host){
   const items=window.yrColoringDrawings;
-  if(!Array.isArray(items)||items.length!==11) throw new Error('Missing coloring drawings');
+  if(!Array.isArray(items)||items.length!==23) throw new Error('Missing coloring drawings');
   const q=s=>host.querySelector(s);
   const top=()=>window.scrollTo(0,0);
   const heading=()=>q('h1')?.focus({preventScroll:true});
+  let current = 0;
   function gallery(move=false){
-    host.innerHTML=`<div class="yr-topline"><a class="yr-back" href="#/games">‹ كل الألعاب</a><span>${ar(items.length)} رسمة</span></div><div class="yr-hero"><div><small>ينبوع الرجاء · مسابقات وتسالي</small><h1 tabindex="-1">تلوين للأطفال</h1><p>اختار رسمة، ولونها بطريقتك!</p></div><img src="coloring-palette-brush.svg" alt="" class="yr-hero-icon"></div><h2 class="yr-gallery-label">اختار رسمة</h2><div class="yr-gallery">${items.map(([title,w,h,_,thumb],i)=>`<button type="button" data-drawing="${i}" class="yr-tile" aria-label="${title}${finished.has(i)?'، خلصت تلوينها':''}"><div class="yr-tile-photo"><img src="${thumb}" alt="" width="${w}" height="${h}" draggable="false"><span class="yr-no">${ar(i+1)}</span>${finished.has(i)?'<span class="yr-done-star" aria-hidden="true">★</span>':''}</div><span>${title}</span></button>`).join('')}</div>`;
-    host.querySelectorAll('[data-drawing]').forEach(b=>b.onclick=()=>play(Number(b.dataset.drawing)));
+    const chevron = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 1 ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7'}"/></svg>`;
+    const pageHTML = i => {
+      const [title,w,h,,thumb]=items[i];
+      return `<small>صفحة ${ar(i+1)}</small>${finished.has(i)?'<b class="yr-page-star" aria-label="تم التلوين">★</b>':''}<img src="${thumb}" width="${w}" height="${h}" draggable="false" alt=""><h2>${title}</h2>`;
+    };
+    host.innerHTML=`<div class="yr-book-shell"><div class="yr-topline"><a class="yr-back" href="#/games">‹ كل الألعاب</a><span>${ar(items.length)} رسمة</span></div><div class="yr-hero"><div><small>ينبوع الرجاء · مسابقات وتسالي</small><h1 tabindex="-1">كتاب التلوين</h1><p>قلّب الصفحات واختار رسمة تلوّنها</p></div><img src="coloring-palette-brush.svg" alt="" class="yr-hero-icon"></div><div class="yr-book" aria-label="كتاب الرسومات"><div class="yr-book-cover" aria-hidden="true"></div><div class="yr-book-stack" aria-hidden="true"></div><article class="yr-book-sheet" aria-live="polite" aria-atomic="true"></article><div class="yr-book-spine" aria-hidden="true"></div></div><div class="yr-book-nav"><button type="button" data-page="-1">${chevron(-1)} السابقة</button><span class="yr-book-count" aria-hidden="true"></span><button type="button" data-page="1">التالية ${chevron(1)}</button></div><button type="button" class="yr-book-start">${icon('brush')} لوّن الرسمة</button><div class="yr-book-gauge" aria-hidden="true"><span></span></div><p class="yr-book-guide">اسحب على الورقة أو استخدم الأسهم</p></div>`;
+    const book=q('.yr-book'),sheet=q('article'),buttons=[...host.querySelectorAll('[data-page]')],start=q('.yr-book-start');
+    const startTitle=start.innerHTML;
+    let startPoint=null, turning=false;
+    function fillPage(){
+      sheet.innerHTML=pageHTML(current);
+      buttons[0].disabled=current===0;
+      buttons[1].disabled=current===items.length-1;
+      q('.yr-book-count').textContent=`${ar(current+1)} من ${ar(items.length)}`;
+      q('.yr-book-gauge span').style.width=`${(current+1)/items.length*100}%`;
+      start.innerHTML=finished.has(current)?`${icon('brush')} كمّل التلوين`:startTitle;
+      for(const offset of [-1,1]) if(items[current+offset]) new Image().src=items[current+offset][4];
+    }
+    async function turn(step){
+      const target=current+step;
+      if(turning||!items[target])return;
+      if(typeof sheet.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){current=target;fillPage();return;}
+      turning=true;
+      const copy=document.createElement('div');copy.className='yr-book-sheet yr-sheet-copy';copy.setAttribute('aria-hidden','true');
+      copy.innerHTML=pageHTML(step>0?current:target);
+      book.append(copy);
+      if(step>0){current=target;fillPage();}
+      const flat={transform:'rotateY(0deg)',filter:'brightness(1)',boxShadow:'0 0 0 transparent'};
+      const curl={transform:'rotateY(44deg) skewY(-1deg)',filter:'brightness(.96)',boxShadow:'-11px 9px 15px #725b466b'};
+      const edge={transform:'rotateY(90deg) skewY(-3deg)',filter:'brightness(.83)',boxShadow:'0 0 0 transparent'};
+      const flip=copy.animate(step>0?[flat,curl,edge]:[edge,curl,flat],{duration:590,easing:'cubic-bezier(.26,.58,.35,1)',fill:'both'});
+      try{await flip.finished;}catch{}
+      if(!book.isConnected)return;
+      if(step<0){current=target;fillPage();}
+      copy.remove();turning=false;
+    }
+    buttons.forEach(b=>b.onclick=()=>turn(Number(b.dataset.page)));
+    start.onclick=()=>{if(!turning)play(current);};
+    book.onpointerdown=e=>{if(e.isPrimary&&e.button===0){startPoint={x:e.clientX,y:e.clientY,id:e.pointerId};try{book.setPointerCapture(e.pointerId);}catch{}}};
+    book.onpointercancel=()=>{startPoint=null;};
+    book.onpointerup=e=>{if(startPoint?.id!==e.pointerId)return;const dx=e.clientX-startPoint.x,dy=e.clientY-startPoint.y;startPoint=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.28) turn(dx>0?1:-1);};
+    q('.yr-book-shell').onkeydown=e=>{if(e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?1:-1);}};
+    fillPage();
     if(move){top();heading();}
   }
   function play(i){
+    current=i;
     const [title,w,h,art]=items[i];
     let color=0,mode='bucket',map=null,prior=null,painted=boards.get(i)?.painted??false;
     let history=[];
-    host.innerHTML=`<section class="yr-play"><div class="yr-topline"><button type="button" class="yr-back">‹ كل الرسومات</button><span>رسمة ${ar(i+1)} من ${ar(items.length)}</span></div><h1 tabindex="-1" class="yr-draw-title">${title}</h1><div class="yr-editor"><div class="yr-controls"><div class="yr-palette-title"><b>الألوان</b><span></span></div><div class="yr-colors" aria-label="اختار لون">${palette.map(([label,hex],j)=>`<button type="button" aria-label="${label}" title="${label}" data-color="${j}" aria-pressed="${j===0}" class="yr-swatch" style="--yr-swatch:${hex}"><span></span></button>`).join('')}</div><div class="yr-mode" aria-label="طريقة التلوين"><button type="button" data-mode="bucket" aria-pressed="true">${icon('bucket')} لوّن بلمسة</button><button type="button" data-mode="brush" aria-pressed="false">${icon('brush')} فرشة</button></div><p class="yr-hint" aria-live="polite">بنجهّز الرسمة…</p></div><div class="yr-paper" style="aspect-ratio:${w}/${h}"><canvas width="${w}" height="${h}" class="yr-canvas" aria-label="لوحة تلوين: ${title}"></canvas><img src="${art}" alt="" width="${w}" height="${h}" draggable="false"></div><div class="yr-actions"><button type="button" data-undo>${icon('undo')} تراجع</button><button type="button" data-reset>${icon('reset')} ابدأ من جديد</button></div><div class="yr-reset" hidden><b>تمسح الألوان وتبدأ من جديد؟</b><div><button type="button" class="yr-confirm">امسح الألوان</button><button type="button" class="yr-ghost">لأ، كمّل</button></div></div><div class="yr-finish"><button type="button">${finished.has(i)?'خلصت تلوين تاني!':'خلصت التلوين!'}</button><span>سيب اللي إنت عايز تسيبه أبيض. دي رسمتك!</span></div></div></section>`;
+    host.innerHTML=`<section class="yr-play"><div class="yr-topline"><button type="button" class="yr-back">‹ كتاب التلوين</button><span>رسمة ${ar(i+1)} من ${ar(items.length)}</span></div><h1 tabindex="-1" class="yr-draw-title">${title}</h1><div class="yr-editor"><div class="yr-controls"><div class="yr-palette-title"><b>الألوان</b><span></span></div><div class="yr-colors" aria-label="اختار لون">${palette.map(([label,hex],j)=>`<button type="button" aria-label="${label}" title="${label}" data-color="${j}" aria-pressed="${j===0}" class="yr-swatch" style="--yr-swatch:${hex}"><span></span></button>`).join('')}</div><div class="yr-mode" aria-label="طريقة التلوين"><button type="button" data-mode="bucket" aria-pressed="true">${icon('bucket')} لوّن بلمسة</button><button type="button" data-mode="brush" aria-pressed="false">${icon('brush')} فرشة</button></div><p class="yr-hint" aria-live="polite">بنجهّز الرسمة…</p></div><div class="yr-paper" style="aspect-ratio:${w}/${h}"><canvas width="${w}" height="${h}" class="yr-canvas" aria-label="لوحة تلوين: ${title}"></canvas><img src="${art}" alt="" width="${w}" height="${h}" draggable="false"></div><div class="yr-actions"><button type="button" data-undo>${icon('undo')} تراجع</button><button type="button" data-reset>${icon('reset')} ابدأ من جديد</button></div><div class="yr-reset" hidden><b>تمسح الألوان وتبدأ من جديد؟</b><div><button type="button" class="yr-confirm">امسح الألوان</button><button type="button" class="yr-ghost">لأ، كمّل</button></div></div><div class="yr-finish"><button type="button">${finished.has(i)?'خلصت تلوين تاني!':'خلصت التلوين!'}</button><span>سيب اللي إنت عايز تسيبه أبيض. دي رسمتك!</span></div></div></section>`;
     const cv=q('canvas'),layer=cv.getContext('2d',{willReadFrequently:true}),line=q('.yr-paper img'),undo=q('[data-undo]'),reset=q('[data-reset]'),finish=q('.yr-finish button'),resetBox=q('.yr-reset'),editor=q('.yr-play');
     const swatches=[...host.querySelectorAll('[data-color]')];
     const help=message=>q('.yr-hint').textContent=message||(mode==='bucket'?'اختار لون واضغط جوّه أي مساحة مقفولة.':'حرّك الفرشة بصباعك على الرسمة.');
@@ -159,7 +202,7 @@ window.yrColoring=function(host){
       finished.add(i);resetBox.hidden=true;editor.hidden=true;
       const win=document.createElement('section');win.className='yr-win';win.setAttribute('aria-label','احتفال بالرسمة');
       const confetti=Array.from({length:22},(_,k)=>`<i style="--yr-x:${(k*43+7)%100}%;--yr-delay:${(k%7)*65}ms;--yr-turn:${(k%2?1:-1)*(180+k*29)}deg;--yr-bit:${palette[k%10][1]};top:${(k*37)%86+8}%"></i>`).join('');
-      win.innerHTML=`<div class="yr-confetti" aria-hidden="true">${confetti}</div>${star}<h1 tabindex="-1">برافو، أحسنت!</h1><p>${praise[i%praise.length]}</p><div class="yr-win-picture" style="aspect-ratio:${w}/${h}"><img src="${cv.toDataURL()}" alt=""><img class="yr-win-ink" src="${art}" alt="رسمة ${title} بعد التلوين"></div><div class="yr-unlock"><span aria-hidden="true">★</span> ${finished.size===items.length?'لوّنت كل الرسومات!':`جمعت ${ar(finished.size)} من ${ar(items.length)} نجوم`}</div><div class="yr-win-actions"><button type="button" class="yr-primary">${i+1<items.length?'الرسمة اللي بعدها':'كل الرسومات'}</button><button type="button" data-continue>أكمّل في رسمتي</button>${i+1<items.length?'<button type="button" class="yr-back">كل الرسومات</button>':''}</div>`;
+      win.innerHTML=`<div class="yr-confetti" aria-hidden="true">${confetti}</div>${star}<h1 tabindex="-1">برافو، أحسنت!</h1><p>${praise[i%praise.length]}</p><div class="yr-win-picture" style="aspect-ratio:${w}/${h}"><img src="${cv.toDataURL()}" alt=""><img class="yr-win-ink" src="${art}" alt="رسمة ${title} بعد التلوين"></div><div class="yr-unlock"><span aria-hidden="true">★</span> ${finished.size===items.length?'لوّنت كل الرسومات!':`جمعت ${ar(finished.size)} من ${ar(items.length)} نجوم`}</div><div class="yr-win-actions"><button type="button" class="yr-primary">${i+1<items.length?'الرسمة اللي بعدها':'كتاب التلوين'}</button><button type="button" data-continue>أكمّل في رسمتي</button>${i+1<items.length?'<button type="button" class="yr-back">كتاب التلوين</button>':''}</div>`;
       host.append(win);win.querySelector('.yr-primary').onclick=()=>i+1<items.length?play(i+1):gallery(true);
       win.querySelector('[data-continue]').onclick=()=>{win.remove();editor.hidden=false;finish.textContent='خلصت تلوين تاني!';top();heading();};
       const back=win.querySelector('.yr-back');if(back)back.onclick=()=>gallery(true);
