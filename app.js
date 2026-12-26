@@ -377,6 +377,7 @@ const LIT_ANCHOR_FILE='lit-anchors-9e6cc652ceda.json';
 const LIT_REVIEW_FILE='lit-review-v146.json';
 // Keep the unselected portion of the Gregory 16 editorial note.
 const LIT_REVIEW_DISPLAY={
+  "cyril": {"reconciliation": ["صلاة الصلح المشتركة لا تُقال في الكيرلسي هنا؛ تُقرأ صلاة الصلح الكيرلسية. ترتيب الأواشي وقانون الإيمان قبل صلاة الصلح لسه محتاج مراجعة.", ""]},
   "gregory": {
     "reconciliation-shared": [
       "ملحوظة للمراجع: صلاة الصلح الخاصة بالقداس الغريغوري تأتي بعد صلاة الحجاب في القسم 20؛ هذا القسم هو صيغة الباسيلي المشتركة، فيُؤكَّد ما يُعرض للمستخدم حتى لا تتكرر صلاة الصلح. [؟]",
@@ -1075,7 +1076,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v302';
+const APPV='v303';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
