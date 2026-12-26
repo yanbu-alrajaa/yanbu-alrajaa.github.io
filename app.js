@@ -936,7 +936,7 @@ async function route(renderId){
   return;
  }
  if(p[0]==='games'&&p[1]==='screw'){location.replace('#/games');return;}
- if(p[0]==='games'){nav(0);$.innerHTML=banner('مسابقات وتسالي','#/','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div id="qzh"></div>';window.scrollTo(0,0);try{if(!window.yrGames)await new Promise((r,j)=>{const s=document.createElement('script');s.src='quiz.js?v=304';s.onload=r;s.onerror=j;document.head.appendChild(s)});const h=document.getElementById('qzh');if(h)yrGames(h)}catch(e){const h=document.getElementById('qzh');if(h)h.innerHTML='<div class="ve"><div class="c">'+svg('h_game',30)+'</div>مش قادر أفتح اللعبة دلوقتي<br>جرّب تاني بعد شوية.</div>'}return}
+ if(p[0]==='games'){nav(0);$.innerHTML=banner('مسابقات وتسالي','#/','','banner-games.svg','',{occLanding:true,featureLanding:'games'})+'<div id="qzh"></div>';window.scrollTo(0,0);try{if(!window.yrGames)await new Promise((r,j)=>{const s=document.createElement('script');s.src='quiz.js?v=307';s.onload=r;s.onerror=j;document.head.appendChild(s)});const h=document.getElementById('qzh');if(h)yrGames(h)}catch(e){const h=document.getElementById('qzh');if(h)h.innerHTML='<div class="ve"><div class="c">'+svg('h_game',30)+'</div>مش قادر أفتح اللعبة دلوقتي<br>جرّب تاني بعد شوية.</div>'}return}
  if(p[0]==='hymns'){nav(0);$.innerHTML=banner('تماجيد وترانيم','#/')+'<div class="ve"><div class="c">'+svg('h_music',30)+'</div>قريبا<br>هتتضاف قريب.</div>';window.scrollTo(0,0);return}
  if(p[0]==='social'){nav(0);const S=[['YouTube','play','https://www.youtube.com/@yanbu.alrajaa'],['Facebook','fb','https://www.facebook.com/profile.php?id=61596842011158'],['TikTok','music','https://www.tiktok.com/@yanbu.alrajaa'],['Instagram','cam','https://www.instagram.com/yanbualrajaa/']];
   $.innerHTML=banner('سوشيال ميديا','#/','',IM.sc,'',{occLanding:true,featureLanding:'social'})+`<div class="soc feature-social" aria-label="تابعنا">${S.map(socialRow).join('')}</div>`;return}
@@ -1088,7 +1088,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v306';
+const APPV='v307';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
