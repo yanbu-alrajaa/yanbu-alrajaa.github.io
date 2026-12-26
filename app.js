@@ -905,7 +905,7 @@ async function route(renderId){
   nav(0);$.innerHTML='<div id="yr-coloring-root" class="yr-game" lang="ar" dir="rtl"><div role="status" class="soon">بنجهّز لعبة التلوين…</div></div>';window.scrollTo(0,0);
   const coloringHost=$.querySelector('#yr-coloring-root');
   try{
-   if(!coloringScripts)coloringScripts=Promise.all([loadColoringPart('coloring-game.js?v=300'),loadColoringPart('coloring-drawings.js?v=300')]).catch(error=>{coloringScripts=null;throw error;});
+   if(!coloringScripts)coloringScripts=Promise.all([loadColoringPart('coloring-game.js?v=302'),loadColoringPart('coloring-drawings.js?v=300')]).catch(error=>{coloringScripts=null;throw error;});
    await coloringScripts;if(renderId===litRenderId&&coloringHost.isConnected)window.yrColoring(coloringHost);
   }catch(_error){if(coloringHost.isConnected)coloringHost.innerHTML='<p class="soon">مش قادر أفتح لعبة التلوين دلوقتي. ارجع للألعاب وجرّب تاني.</p><a class="yr-back" href="#/games">‹ كل الألعاب</a>';}
   return;
@@ -1075,7 +1075,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v301';
+const APPV='v302';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});

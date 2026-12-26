@@ -1,17 +1,72 @@
 /* Yanbu coloring game. No analytics, accounts, or network saving. */
 (function(){
 "use strict";
-function sections(image, width, height) {
+// Fill-mask corrections for visibly open, otherwise separate shapes in the Nativity art.
+// These strokes are never drawn on the visible illustration.
+const nativityCloudContours = [
+    [[141,181],[144,185],[143,188],[137,190],[126,191],[107,191],[98,190]],
+    [[586,160],[589,165],[590,168],[585,170],[551,172],[528,171],[519,170],[515,169]],
+    [[634,407],[637,410],[640,413],[641,416],[640,419],[637,420]],
+    [[61,433],[63,437],[65,441],[65,445],[62,446],[54,448],[43,448],[37,448]]
+];
+// Additional targeted repairs: image dimensions and sparse [start pixel, length] wall runs.
+// The artwork is not changed. These close selected, visually separate neighboring parts only.
+const otherContourRepairs = Object.freeze({
+    "هدايا العيد":[656,820,[375810,1,376466,2,377122,3,377778,4,378435,4,379092,3,379749,1,382377,1,383034,1,383691,1,384348,1,385003,1,385005,1,386277,1,386934,1,387590,2,387597,1,388246,3,388252,1,388901,5,388907,2,389550,3,389554,11,390206,15,390862,15,391517,17,392173,18,392828,20,393484,14,394139,11,394795,1,413510,2,414167,5,414824,7,415481,10,416138,10,416795,8,417452,6,418108,5,418765,3,419421,2,435153,1,435163,1,435808,2,435817,2,436463,3,436472,2,437118,4,437126,3,437773,5,437780,4,438428,11,439086,8,439745,6,440405,3,441064,1]],
+    "دانيال في جب الأسود":[656,820,[62598,1,63253,3,63908,5,64563,7,65218,9,65873,11,66530,11,67188,10,67848,6,68501,1,68504,5,69157,7,69814,5,70471,3,71128,1,399364,1,400019,1,400673,2,401329,3,401986,3,402643,3,403300,3,403957,2,404614,1]],
+    "يسوع الراعي الصالح":[656,820,[168177,1,168832,3,169489,3,170146,3,170803,3,170808,1,171460,6,172117,7,172774,7,173429,8,174084,9,174741,2,174744,6,175396,2,175400,6,176052,2,176056,5,176687,1,176707,3,176712,5,177342,1,177362,4,177368,4,177997,1,178018,3,178024,4,178652,1,178673,4,178680,4,179307,3,179328,5,179336,5,179962,5,179983,5,179992,6,180617,7,180638,6,180647,8,181272,9,181293,6,181303,8,181928,10,181947,8,181958,9,182583,12,182602,8,182614,9,183239,8,183256,10,183269,2,183272,7,183895,6,183910,11,183929,6,184551,5,184562,14,184586,5,185207,4,185214,17,185243,3,185863,4,185868,18,185900,2,186519,22,187176,19,187832,18,188490,13,189151,3]],
+    "يونان والحوت":[656,820,[287528,1,288184,2,288841,2,289498,2,290155,2,290812,2,291469,1]],
+    "القديسة رفقة":[656,820,[303189,2,303843,5,304497,8,305154,8,305809,8,306464,6,307119,5,307774,3,308429,1]],
+    "مارمرقس كاروز الديار المصرية":[656,820,[52863,10,53516,16,54170,8,54182,7,54825,5,54842,5,55480,4,55500,4,56135,4,56157,4,56790,4,56814,4,57445,4,57471,4,58101,3,58128,3,58756,3,58784,4,59412,3,59441,3,60068,2,60098,3,60723,3,60754,3,61379,2,61411,2,61565,8,62035,2,62067,2,62073,5,62217,7,62227,5,62691,2,62723,12,62871,4,62887,2,63338,7,63346,3,63379,14,63526,2,63546,1,63992,13,64035,5,64046,4,64180,3,64202,2,64646,10,64657,4,64691,2,64703,4,64835,3,64860,1,65301,4,65315,3,65360,3,65490,2,65516,2,65956,4,66017,3,66145,2,66173,2,66611,3,66674,2,66800,2,66830,2,67267,2,67330,2,67456,2,67487,2,67923,2,67986,3,68111,2,68143,2,68642,7,68766,2,68800,1,69299,8,69422,2,69456,2,69891,1,69893,1,69954,11,70078,1,70113,1,70611,1,70618,4,70733,2,70769,1,70773,8,71275,4,71389,2,71425,4,71436,3,71861,1,71932,3,72045,1,72081,2,72094,2,72518,1,72589,3,72701,1,72737,1,72751,2,73246,2,73357,1,73408,1,73902,2,74004,10,74064,2,74488,1,74557,3,74657,13,74720,2,75140,1,75212,4,75312,3,75325,1,75376,2,75797,1,75807,5,75856,15,75967,2,76032,9,76458,1,76461,64,76622,2,76688,2,76696,4,77110,1,77116,1,77119,59,77277,2,77354,3,77771,1,77791,12,77816,1,77933,1,78012,2,78419,1,78428,1,78430,1,78588,2,78669,2,79076,1,79080,1,79087,1,79244,1,79326,1,79741,1,79743,1,79899,2,79982,2,80389,1,80393,1,80555,2,80639,1,81043,1,81048,1,81054,1,81056,1,81211,1,81295,1,81702,1,81706,1,81866,2,81951,1,82522,3,82606,1,83179,8,83260,2,83838,14,83896,18,84504,18,84541,23,85169,1,85174,25,111446,10,112100,15,112755,6,112765,7,113410,4,113423,1,113425,5,114064,4,114082,4,114719,4,114739,4,115374,4,115396,4,116029,4,116053,3,116059,1,116685,3,116710,3,117341,3,117366,3,117370,1,117372,1,117996,3,118023,10,118652,3,118678,12,119302,9,119334,13,119956,11,119991,1,120000,4,120610,13,120657,4,121265,6,121275,4,121314,3,121921,4,121971,3,122576,3,122627,4,123231,3,123286,2,123887,3,123943,1,124542,3,124599,1,125198,3,125854,6,126511,22,126563,5,127168,54,127828,46,128503,1,128505,14]],
+});
+function sections(image, width, height, closeGaps = false, contours = null, extraRuns = null) {
     const raster = document.createElement('canvas');
     raster.width = width;
     raster.height = height;
     const c = raster.getContext('2d', { willReadFrequently: true });
     c.drawImage(image, 0, 0, width, height);
+    if (contours) {
+        c.strokeStyle = '#000'; c.lineWidth = 3; c.lineJoin = 'round'; c.lineCap = 'round';
+        for (const [first, ...rest] of contours) {
+            c.beginPath(); c.moveTo(...first);
+            for (const point of rest) c.lineTo(...point);
+            c.stroke();
+        }
+    }
     const raw = c.getImageData(0, 0, width, height).data;
     const length = width * height;
     const walls = new Uint8Array(length), wide = new Uint8Array(length);
     for (let i = 0; i < length; i++)
         walls[i] = raw[i * 4] < 175 ? 1 : 0;
+    if (contours) {
+        // These four outlines use pale gray, unlike the main illustration's black ink.
+        for (const [left, top, right, bottom] of [[45,145,153,202],[503,125,603,180],[578,384,649,428],[12,421,71,452]]) {
+            for (let y = top; y < bottom; y++) for (let x = left; x < right; x++) {
+                const i = y * width + x;
+                if (raw[i * 4] < 225) walls[i] = 1;
+            }
+        }
+    }
+    if (extraRuns) {
+        for (let j = 0; j < extraRuns.length; j += 2) walls.fill(1, extraRuns[j], extraRuns[j] + extraRuns[j + 1]);
+    }
+    if (closeGaps) {
+        // The outside is large: seal small breaks in its outlines before it can be painted.
+        // Close the raster mask, not the visible art. Leave the normal interior map unchanged.
+        const radius = 6;
+        function expand(src, dst) {
+            for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+                const i = y * width + x;
+                dst[i] = src[i] | (x > 0 ? src[i-1] : 0) | (x < width-1 ? src[i+1] : 0)
+                    | (y > 0 ? src[i-width] : 0) | (y < height-1 ? src[i+width] : 0);
+            }
+        }
+        let from = walls.slice(), to = new Uint8Array(length);
+        for (let r = 0; r < radius; r++) { expand(from, to); [from, to] = [to, from]; }
+        for (let i = 0; i < length; i++) from[i] ^= 1;
+        for (let r = 0; r < radius; r++) { expand(from, to); [from, to] = [to, from]; }
+        for (let i = 0; i < length; i++) walls[i] |= from[i] ^ 1;
+    }
     // A one-pixel buffer joins tiny contour gaps and helps keep taps inside the lines.
     for (let y = 0; y < height; y++)
         for (let x = 0; x < width; x++) {
@@ -59,23 +114,8 @@ function sections(image, width, height) {
     return { labels, pixels, offsets: Int32Array.from(offsets), outer: Uint8Array.from(outer), width, height };
 }
 function sectionAt(map, x, y) {
-    const { labels, outer, width, height } = map;
-    const direct = labels[y * width + x];
-    if (direct)
-        return outer[direct] ? 0 : direct;
-    let best = 0, bestDist = 25;
-    for (let dy = -4; dy <= 4; dy++)
-        for (let dx = -4; dx <= 4; dx++) {
-            const nx = x + dx, ny = y + dy, d = dx * dx + dy * dy;
-            if (d >= bestDist || nx < 0 || ny < 0 || nx >= width || ny >= height)
-                continue;
-            const id = labels[ny * width + nx];
-            if (id && !outer[id]) {
-                best = id;
-                bestDist = d;
-            }
-        }
-    return best;
+    // A tap on ink belongs to neither side. Never jump over a line to a different region.
+    return map.labels[y * map.width + x];
 }
 function fill(map, snapshot, id, color) {
     const data = snapshot.data;
@@ -163,33 +203,49 @@ window.yrColoring=function(host){
   function play(i){
     current=i;
     const [title,w,h,art]=items[i];
-    let color=0,mode='bucket',map=null,prior=null,painted=boards.get(i)?.painted??false;
+    const contours=title==='الميلاد في المغارة'&&w===657&&h===820?nativityCloudContours:null;
+    const repair=otherContourRepairs[title],extraRuns=repair?.[0]===w&&repair[1]===h?repair[2]:null;
+    let color=0,mode='bucket',map=null,outside=null,tap=null,prior=null,painted=boards.get(i)?.painted??false;
     let history=[];
     host.innerHTML=`<section class="yr-play"><div class="yr-topline"><button type="button" class="yr-back">‹ كتاب التلوين</button><span>رسمة ${ar(i+1)} من ${ar(items.length)}</span></div><h1 tabindex="-1" class="yr-draw-title">${title}</h1><div class="yr-editor"><div class="yr-controls"><div class="yr-palette-title"><b>الألوان</b><span></span></div><div class="yr-colors" aria-label="اختار لون">${palette.map(([label,hex],j)=>`<button type="button" aria-label="${label}" title="${label}" data-color="${j}" aria-pressed="${j===0}" class="yr-swatch" style="--yr-swatch:${hex}"><span></span></button>`).join('')}</div><div class="yr-mode" aria-label="طريقة التلوين"><button type="button" data-mode="bucket" aria-pressed="true">${icon('bucket')} لوّن بلمسة</button><button type="button" data-mode="brush" aria-pressed="false">${icon('brush')} فرشة</button></div><p class="yr-hint" aria-live="polite">بنجهّز الرسمة…</p></div><div class="yr-paper" style="aspect-ratio:${w}/${h}"><canvas width="${w}" height="${h}" class="yr-canvas" aria-label="لوحة تلوين: ${title}"></canvas><img src="${art}" alt="" width="${w}" height="${h}" draggable="false"></div><div class="yr-actions"><button type="button" data-undo>${icon('undo')} تراجع</button><button type="button" data-reset>${icon('reset')} ابدأ من جديد</button></div><div class="yr-reset" hidden><b>تمسح الألوان وتبدأ من جديد؟</b><div><button type="button" class="yr-confirm">امسح الألوان</button><button type="button" class="yr-ghost">لأ، كمّل</button></div></div><div class="yr-finish"><button type="button">${finished.has(i)?'خلصت تلوين تاني!':'خلصت التلوين!'}</button><span>سيب اللي إنت عايز تسيبه أبيض. دي رسمتك!</span></div></div></section>`;
     const cv=q('canvas'),layer=cv.getContext('2d',{willReadFrequently:true}),line=q('.yr-paper img'),undo=q('[data-undo]'),reset=q('[data-reset]'),finish=q('.yr-finish button'),resetBox=q('.yr-reset'),editor=q('.yr-play');
     const swatches=[...host.querySelectorAll('[data-color]')];
-    const help=message=>q('.yr-hint').textContent=message||(mode==='bucket'?'اختار لون واضغط جوّه أي مساحة مقفولة.':'حرّك الفرشة بصباعك على الرسمة.');
+    const help=message=>q('.yr-hint').textContent=message||(mode==='bucket'?'اختار لون والمس جزء من الرسمة أو الخلفية.':'حرّك الفرشة بصباعك على الرسمة.');
     function controls(){undo.disabled=!history.length;reset.disabled=!painted;finish.disabled=!painted;}
     function select(j){color=j;swatches.forEach((b,k)=>{b.setAttribute('aria-pressed',k===j?'true':'false');b.firstElementChild.textContent=k===j?'✓':'';});q('.yr-palette-title span').textContent=palette[j][0];}
-    function ready(){if(map||!line.isConnected||!line.naturalWidth)return;try{map=sections(line,w,h);const saved=boards.get(i);if(saved)layer.putImageData(saved.data,0,0);help();}catch{help('الرسمة ما فتحتش. ارجع للرسومات وجرب تاني.');}}
+    function ready(){if(map||!line.isConnected||!line.naturalWidth)return;try{map=sections(line,w,h,false,contours,extraRuns);const saved=boards.get(i);if(saved)layer.putImageData(saved.data,0,0);help();}catch{help('الرسمة ما فتحتش. ارجع للرسومات وجرب تاني.');}}
     line.onload=ready;line.onerror=()=>help('الرسمة ما فتحتش. ارجع للرسومات وجرب تاني.');if(line.complete)ready();
     const snap=()=>layer.getImageData(0,0,w,h);
     function record(){history.push({data:snap(),painted});if(history.length>10)history.shift();}
     function commit(value=true){painted=value;boards.set(i,{data:snap(),painted});controls();}
     function xy(e){const r=cv.getBoundingClientRect();return {x:Math.max(0,Math.min(w-1,Math.floor((e.clientX-r.left)*w/r.width))),y:Math.max(0,Math.min(h-1,Math.floor((e.clientY-r.top)*h/r.height)))};}
     const hex=()=>palette[color][1];
+    function bucket(x,y){
+      let target=map,region=sectionAt(target,x,y);
+      if(region&&target.outer[region]){
+        outside??=sections(line,w,h,true,contours,extraRuns);
+        target=outside;region=sectionAt(target,x,y);
+      }
+      if(!region){help('المس جوّه المساحة اللي عايز تلوّنها، بعيد عن الخط.');return;}
+      record();const frame=snap();fill(target,frame,region,hex());layer.putImageData(frame,0,0);commit();help();
+    }
     cv.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0||!map)return;
-      const p=xy(e);help();
+      const p=xy(e);
       if(mode==='bucket'){
-        const region=sectionAt(map,p.x,p.y);if(!region){help('جرّب الفرشة للمساحة المفتوحة أو التفاصيل الصغيرة.');return;}
-        record();const frame=snap();fill(map,frame,region,hex());layer.putImageData(frame,0,0);commit();
+        tap={...p,id:e.pointerId,clientX:e.clientX,clientY:e.clientY,scrollX:window.scrollX,scrollY:window.scrollY};
       }else{
-        cv.setPointerCapture(e.pointerId);record();prior={...p,id:e.pointerId};layer.beginPath();layer.fillStyle=hex();layer.arc(p.x,p.y,7,0,Math.PI*2);layer.fill();
+        try{cv.setPointerCapture(e.pointerId);}catch{}
+        record();prior={...p,id:e.pointerId};layer.beginPath();layer.fillStyle=hex();layer.arc(p.x,p.y,7,0,Math.PI*2);layer.fill();
       }
     };
-    cv.onpointermove=e=>{if(prior?.id!==e.pointerId)return;const p=xy(e);layer.lineWidth=14;layer.lineCap='round';layer.strokeStyle=hex();layer.beginPath();layer.moveTo(prior.x,prior.y);layer.lineTo(p.x,p.y);layer.stroke();prior={...p,id:e.pointerId};};
-    cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(prior?.id===e.pointerId){prior=null;commit();}};
+    const moved=(e,p)=>Math.hypot(e.clientX-p.clientX,e.clientY-p.clientY)>9||Math.abs(scrollX-p.scrollX)>3||Math.abs(scrollY-p.scrollY)>3;
+    cv.onpointermove=e=>{if(tap?.id===e.pointerId&&moved(e,tap))tap=null;if(prior?.id!==e.pointerId)return;const p=xy(e);layer.lineWidth=14;layer.lineCap='round';layer.strokeStyle=hex();layer.beginPath();layer.moveTo(prior.x,prior.y);layer.lineTo(p.x,p.y);layer.stroke();prior={...p,id:e.pointerId};};
+    cv.onpointerup=e=>{
+      if(tap?.id===e.pointerId){const p=tap;tap=null;if(mode==='bucket'&&!moved(e,p))bucket(p.x,p.y);}
+      if(prior?.id===e.pointerId){prior=null;commit();}
+    };
+    cv.onpointercancel=cv.onlostpointercapture=e=>{if(tap?.id===e.pointerId)tap=null;if(prior?.id===e.pointerId){prior=null;commit();}};
     undo.onclick=()=>{const last=history.pop();if(!last)return;layer.putImageData(last.data,0,0);painted=last.painted;boards.set(i,last);controls();help();};
     reset.onclick=()=>{resetBox.hidden=false;q('.yr-ghost').focus({preventScroll:true});};
     q('.yr-ghost').onclick=()=>{resetBox.hidden=true;reset.focus({preventScroll:true});};

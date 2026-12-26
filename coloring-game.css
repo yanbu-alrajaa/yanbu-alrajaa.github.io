@@ -30,7 +30,7 @@
 .yr-mode { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:5px 0 0; }
 .yr-mode button,.yr-actions button,.yr-win-actions button { display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 7px; min-height:44px; border:1px solid var(--yr-rule); border-radius:11px; color:var(--yr-navy); background:#fff; font-size:13px; font-weight:750; cursor:pointer; }
 .yr-mode button[aria-pressed="true"] { color:#fff; background:var(--yr-navy); border-color:var(--yr-navy); }
-.yr-hint { font-size:12px; color:var(--yr-quiet); min-height:19px; text-align:center; margin:4px 0 0; line-height:1.55; }
+.yr-hint { font-size:12px; color:var(--yr-quiet); min-height:38px; min-height:2lh; text-align:center; margin:4px 0 0; line-height:1.55; }
 .yr-paper { position:relative; width:100%; max-width:480px; margin-inline:auto; isolation:isolate; background:#fff; box-shadow:0 0 0 1px var(--yr-rule),0 3px 9px #142b4910; border-radius:10px; overflow:hidden; box-sizing:border-box; }
 .yr-paper canvas,.yr-paper img,.yr-win-picture img { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .yr-paper img,.yr-win-ink { pointer-events:none; mix-blend-mode:multiply; user-select:none; }
