@@ -486,6 +486,27 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
     ["بشفاعات. كل صفوف الملائكة. يارب إنعم لنا. بمغفرة خطايانا.", "هيتين نى إبريسفيا: إنتي إبخوروس تيرف إنتى نى أنجيلوس: إبتشويس آرى إهموت نان: إمبيكو إيفول إنتي نين نوفى."],
     ["مبارك أنت بالحقيقة. مع أبيك الصالح. والروح القدس. لأنك أتيت وخلصتنا", "كسماروؤوت آليثوس: نيم بيك يوت إن آغاثوس: نيم بى إبنفما إثؤواب: جي أكئى أكسوتى إممون."]
   ]
+},
+{
+  "title": "لبش آدام 2 على الهوس الثاني",
+  "hymn": "لبش آدام 2 على الهوس الثاني",
+  "rubric": "لبش آدام ثان على الهوس الثاني",
+  "copticHeading": "Ⲗⲱⲃϣ Ⲁⲇⲁⲙ ⲃ̅ ⲉϫⲉⲛ ⲡⲓϩⲱⲥ ⲙ̀ⲙⲁϩⲥ̀ⲛⲁⲩ",
+  "arabicOnly": true,
+  "redCopticHeading": true,
+  "marks": [0, 2, 4, 6, 8],
+  "stanzas": [
+    "الأرض والسماء. تفرح معى اليوم. من أجل كرسى. رب المجد العظيم.",
+    "مريم الحكيمة. ابنة يواقيم. تعال يا داود فى وسطنا. أيها الملك غير المتزعزع.",
+    "بعشرة أوتار. قيثارك. وبوق القرن. تكلم على هذه الصخرة.",
+    "صخرة الخلاص. التى رأيتها. بروح الله. هى والده الإله.",
+    "المذبح المقدس. الناطق. وموضع راحة. رب الدهور.",
+    "ميناء الخلاص. أكثر من الشاروبيم. للذى طار. على السارافيم.",
+    "ومن أجلكِ قد صرنا. أيضاً مسكناً للروح القدس. أيتها السحابة العظيمة. حاملة القدوس.",
+    "أنت هى فرحنا. أنت هى رجائنا. لأن عبوديتنا. صارت نعمة.",
+    "لأنه قد أشرق. لنا منكِ الخالق. المسيح إلهنا. ابن الله.",
+    "له التمجيد. يليق بذاته. مع أمه مريم. إلى الإنقضاء."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
 function render(parent,back){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
@@ -516,7 +537,7 @@ function render(parent,back){const shell=document.createElement('main');shell.cl
   reading.classList.toggle('kp-compact-pairs',Boolean(active.compactPairs));
   const items=document.createDocumentFragment();
   if(active.rubric)add(items,'p',(active.arabicOnly||active.redRubric)?'kp-rubric kp-rubric-arabic':'kp-rubric',active.rubric);
-  if(active.copticHeading){const sub=add(items,'p','kp-coptic-subtitle',active.copticHeading);sub.dir='ltr';sub.lang='cop';}
+  if(active.copticHeading){const sub=add(items,'p',active.redCopticHeading?'kp-coptic-subtitle kp-rubric-arabic':'kp-coptic-subtitle',active.copticHeading);sub.dir='ltr';sub.lang='cop';}
   if(active.rows){for(const [i,[ar,cp]] of active.rows.entries()){const row=add(items,'article','kp-pair');row.dataset.kpRow=i+1;const arabic=add(row,'p','kp-arabic');arabic.setAttribute('aria-label','العربي: '+ar);if(active.marks?.includes(i)){const mark=add(arabic,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');arabic.append(' ')}arabic.append(ar);add(row,'p','kp-coptic',cp).setAttribute('aria-label','القبطي المعرّب: '+cp);}}
   else{for(const [i,line] of active.stanzas.entries()){const row=add(items,'article','kp-stanza');row.dataset.kpStanza=i+1;const para=add(row,'p',i===0&&!active.marks?'kp-cop-opening':'');if(active.marks ? active.marks.includes(i) : i%2===0){const mark=add(para,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');para.append(' ');}
    if(active.arabicOnly){para.lang='ar';para.append(line);continue;}
