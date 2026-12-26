@@ -138,7 +138,7 @@ return '<div class="gx" id="hmp"><div class="gi">'+L('#/','الصفحة الرئ
 const KIAHK_SUNDAY='#/occ/kiahk-psalmody/sunday';
 function kiahkDayLinks(){
  const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
- return '<nav class="kp-day-links" aria-label="أيام الإبصلمودية الكيهكية">'+days.map((day,i)=>i===0?`<a href="${KIAHK_SUNDAY}" class="cur" aria-current="page"><b>${day}</b><i aria-hidden="true">✓</i></a>`:`<span aria-disabled="true">${day}</span>`).join('')+'</nav><a class="kp-days-back" href="#/occ/kiahk-psalmody">رجوع لقائمة الإبصلمودية الكيهكية</a>';
+ return '<nav class="kp-day-links" aria-label="أيام الإبصلمودية الكيهكية">'+days.map(day=>`إبصلمودية ${day}`).map((title,i)=>i===0?`<a href="${KIAHK_SUNDAY}" class="cur" aria-current="page"><b>${title}</b><i aria-hidden="true">✓</i></a>`:`<span aria-disabled="true">${title}</span>`).join('')+'</nav><a class="kp-days-back" href="#/occ/kiahk-psalmody">رجوع لقائمة الإبصلمودية الكيهكية</a>';
 }
 function ctx(){const p=nz(location.hash).replace(/^#/,'').split('/').filter(Boolean);const a=(h,l,on)=>`<a href="${h}"${on?' class="cur"':''}>${l}</a>`;let o='';
  if(nz(location.hash)===KIAHK_SUNDAY)return kiahkDayLinks();
@@ -1049,7 +1049,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v286';
+const APPV='v287';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
