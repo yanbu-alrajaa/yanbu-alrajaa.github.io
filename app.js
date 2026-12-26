@@ -861,6 +861,14 @@ function pgAnim(w,d0){if(_pg0){_pg0=0;return}if(!w||_rm.matches)return;const a=d
   A(w,[{transform:'translate3d(0,0,0)'},{transform:'translate3d('+(S*100)+'%,0,0)'}]);
   A(dim,[{opacity:PGC.dim},{opacity:0}])}
  afterAnimation()}
+function pgFade(){
+ if(_pg0||_rm.matches||typeof $.animate!=='function')return;
+ // Only the newly rendered screen fades; there is no outgoing overlay.
+ const fade=$.animate([{opacity:.58},{opacity:1}],{duration:180,easing:'ease-out',fill:'both'});
+ fade.id='pg-home-fade';
+ const end=()=>{if(pgFinish!==end)return;pgFinish=null;fade.cancel()};
+ pgFinish=end;fade.finished.then(end,end);
+}
 const SOCIAL_BRAND={play:'<rect x="3" y="6" width="26" height="20" rx="6" fill="#f70018"/><path d="M13 11l9 5-9 5z" fill="white"/>',fb:'<path d="M19 29V18h4l.7-5H19v-2.4c0-1.5.5-2.6 2.7-2.6h2.6V3.6c-.9-.1-2.3-.3-3.9-.3-4.1 0-6.9 2.5-6.9 7.2V13h-4v5h4v11z" fill="#fff"/>',music:'<path d="M17 5h4a7 7 0 0 0 6 6v4c-2.3 0-4.3-.7-6-2v9a7 7 0 1 1-7-7h1v4h-1a3 3 0 1 0 3 3V5z" fill="#fff" stroke="#36e5db" stroke-width=".8"/>',cam:'<rect x="5" y="5" width="22" height="22" rx="6" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="16" cy="16" r="5.2" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="22.4" cy="9.8" r="1.45" fill="#fff"/>'};
 const socialBrand=k=>`<span class="soc-brand soc-brand-${k}"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">${SOCIAL_BRAND[k]}</svg></span>`;
 const socialRow=([label,k,url])=>url?`<a href="${url}" target="_blank" rel="noopener"><span class="soc-action" aria-hidden="true">فتح <svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></span><b dir="ltr">${label}</b>${socialBrand(k)}</a>`:`<div class="n"><span>قريبا</span><b dir="ltr">${label}</b>${socialBrand(k)}</div>`;
@@ -878,6 +886,7 @@ async function route(renderId){
 
  if(p[0]==='settings'&&p[1]==='about'){nav(3);$.innerHTML=banner('من نحن','#/settings','',IM.o)+'<div class="ab"><div class="sg ai"><h3>من نحن؟</h3><p>نحن مجموعة من الشباب القبطي الأرثوذكسي، يجمعنا حب المسيح والانتماء لكنيستنا القبطية الأرثوذكسية، ونسعى بكل محبة أن نكون سبب بركة وخدمة لأبنائها.</p><p>ومن هنا جاءت فكرة هذا التطبيق، ليكون وسيلة لخدمة الكنيسة وأولادها، ونشر الإيمان والتعاليم الأرثوذكسية، وتقديم محتوى روحي هادف يساعد الجميع على النمو في الحياة الروحية والارتباط بكنيستنا.</p><p>هدفنا أن نخدم بمحبة، وننمو معًا في المسيح.</p></div></div>';window.scrollTo(0,0);return}if(p[0]==='settings'){nav(3);YRS.page($);return}
  if(p[0]==='media'){nav(0);let M=[];try{M=await (await fetch('media.json?x='+Date.now())).json()}catch(e){}
+  if(renderId!==litRenderId)return;
   if(!Array.isArray(M))M=[];if(!M.some(x=>x.id==='a'))M.unshift({id:'a',title:'آيات وكلمات منفعة',icon:'book',videos:[{id:'mMZAghmJrVI',title:'آية اليوم: إشعياء ٤١: ١٠',s:1}]});
   if(!p[1]){$.innerHTML=mediaHero()+`<div class="media-list" role="navigation" aria-label="فيديوهات ميديا">${M.map(mediaRow).join('')}</div>`;return}
   const c=M.find(x=>x.id===p[1]);if(!c){location.hash='#/media';return}
@@ -972,13 +981,23 @@ function gb(){const n=history.state&&history.state.n;if(n>0){history.back();retu
 (function(){const h=nz(location.hash);if(h==='#/'||history.state)return;const ch=[];let x=par(h);while(x){ch.unshift(x);x=par(x)}history.replaceState({n:0},'',ch[0]);ch.slice(1).forEach((u,i)=>history.pushState({n:i+1},'',u));history.pushState({n:ch.length},'',h)})();
 try{history.scrollRestoration='manual'}catch(e){}
 const gTop=()=>{scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;if($)$.scrollTop=0};
-const route0=route;route=async function(){
+let pgNavIntent;
+document.querySelector('body > nav.app-nav')?.addEventListener('click',event=>{
+ const link=event.target.closest?.('a[data-nav]');
+ if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.href===location.href)return;
+ pgNavIntent={from:location.href,to:link.href};
+});
+const route0=route;route=async function(event){
+ const fromMainNav=event?.type==='hashchange'&&pgNavIntent?.from===event.oldURL&&pgNavIntent?.to===event.newURL;
+ if(event?.type==='hashchange')pgNavIntent=null;
  const from=litRendered,to=litRite(),group=litGroup(to),request=++litRenderId;
  litSave(litCapture());litRendered='';litFallback=null;SEL=null;
  const previous=PGH,preserveCompact=!!group&&litGroup(from)===group&&bannerCondensed;PGH=location.hash;setBannerScroll(false);
  pgFinish?.();
- const fromHomeToPrayer=$.querySelector(':scope > .pm-home')&&/^#\/(?:lit|agpeya)(?:\/|$)/.test(location.hash);
- const _w=(from&&group)||fromHomeToPrayer?null:pgSnap(),_d0=pgDepth(previous);
+ const outgoing=$.firstElementChild, home=outgoing?.matches('.pm-home'), toHome=nz(location.hash)==='#/';
+ const fadeRoute=!!outgoing&&(fromMainNav||!!home!==toHome);
+ // Only internal navigation can retain an outgoing sliding snapshot.
+ const _w=(fromMainNav||home||toHome||(from&&group))?null:pgSnap(),_d0=pgDepth(previous);
  if(group){
   const saved=litSaved(group);
   litRestore=true;cd();PARTS=null;DP.replaceChildren();
@@ -1001,16 +1020,30 @@ const route0=route;route=async function(){
    if($.querySelector('.basil-draft'))litRendered=to;
   }finally{
    hideNew.disconnect();
-   if(request===litRenderId){$.style.removeProperty('visibility');khRoute(to);litRestore=false;_pg0=0;if(typeof bpPlace==='function')bpPlace();litSave(litCapture());yrSwipeHint();}
+   if(request===litRenderId){$.style.removeProperty('visibility');khRoute(to);litRestore=false;if(fadeRoute)pgFade();_pg0=0;if(typeof bpPlace==='function')bpPlace();litSave(litCapture());yrSwipeHint();}
   }
   return;
  }
- $.style.removeProperty('visibility');litRestore=false;gTop();try{await route0(request)}finally{
-  if(request===litRenderId&&nz(PGH)===nz(location.hash)){khRoute(null);yrSwipeHint();gTop();smf();requestAnimationFrame(()=>{if(request===litRenderId){gTop();if(typeof bpPlace==='function')bpPlace()}});swfin();pgAnim(_w,_d0);}
+ $.style.removeProperty('visibility');litRestore=false;gTop();
+ let waiting;
+ try{
+  const rendering=route0(request);
+  // Synchronous routes already replaced the old screen; data-backed routes may still be waiting.
+  if(fadeRoute&&outgoing.isConnected&&nz(location.hash)!=='#/'){
+   waiting=document.createElement('div');waiting.className='soon';waiting.setAttribute('role','status');
+   waiting.textContent='جاري التحميل…';$.replaceChildren(waiting);
+  }
+  await rendering;
+ }catch(error){
+  if(request!==litRenderId)return;
+  if(!waiting?.isConnected)throw error;
+  waiting.textContent='تعذّر تحميل القسم. ارجع للرئيسية وجرّب تاني.';
+ }finally{
+  if(request===litRenderId&&nz(PGH)===nz(location.hash)){khRoute(null);yrSwipeHint();gTop();smf();requestAnimationFrame(()=>{if(request===litRenderId){gTop();if(typeof bpPlace==='function')bpPlace()}});swfin();if(fadeRoute&&!_pg0)pgFade();else pgAnim(_w,_d0);}
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v283';
+const APPV='v284';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
