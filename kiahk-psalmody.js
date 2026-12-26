@@ -1336,8 +1336,73 @@ const hymns=[text,{"title": "لحن تين ناف", "hymn": "لحن تين نا�
       "أوصاف طوس بيك فوك بى إبتوخوس: صاركيس آريتف إفؤى إن إينوخوس: إي صاحجى نيم ناى هوس ميتوخوس: هوس إيروف آرى هوؤ تشاسف."
     ]
   ]
+}, {
+  "title": "مديح الله الأزلي",
+  "hymn": "مديح الله الأزلي – هوس إيروف أري هوؤو تشاسف",
+  "rubric": "مديح واطس عربى للثلاثة فتية القديسين تقال على Ⲁⲣⲓⲯⲁⲗⲓⲛ تأليف المتنيح القمص جرجس الشنراوى",
+  "redRubric": true,
+  "inlineCoptic": "anywhere",
+  "marks": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34
+  ],
+  "stanzas": [
+    "الله الأزلى قبل الأدهار. أظهر ابنه الوحيد البار. نجَّى الفتية من أتون النار. هوس إيروف أرى هوؤو تشاسف.",
+    "باركوا الرب إله إسرائيل. حنانيا وعزاريا وميصائيل. سبحوه بصوت التهليل. هوس إيروف أرى هوؤو تشاسف.",
+    "نبوخذ نصر الملك أقام صورة ذهب. وقال للوزراء وكل الشعب. إذا ما سمعتم آلات الطرب. هوس إيروف أرى هوؤو تشاسف.",
+    "تعالوا لوقتكم خارّين. ولتلك الصورة ساجدين. وإذا لم تسجدوا تلقون فى الأتون. هوس إيروف أرى هوؤو تشاسف.",
+    "تقدم الكلدانيون. لتلك الصورة خَرّوا ساجدين. ما خلا الثلاثة فتية القديسين. هوس إيروف أرى هوؤو تشاسف.",
+    "تعال إلينا يا أنانياس. رتل معنا بصوت الخلاص. وسبح لإلهك Ⲙⲁⲥⲓⲁⲥ. هوس إيروف أرى هوؤو تشاسف.",
+    "جاء قوم وأعلموا الملك قائلين. ها هنا ثلاثة رجال ساكنين. لم يسجدوا للصورة بل مهملين. هوس إيروف أرى هوؤو تشاسف.",
+    "جمع الملك رؤساء الشعب. وأرباب الدولة وكل الرتب. وقال أوقدوا الأتون بالحطب. هوس إيروف أرى هوؤو تشاسف.",
+    "جابوا الفتية موثوقين. ورموهم فى وسط الأتون. فصار كندى بغير تسخين. هوس إيروف أرى هوؤو تشاسف.",
+    "حينئذً ابن الله جاهم. داخل الأتون وقوّاهم. وفرحوا به لما أتاهم. هوس إيروف أرى هوؤو تشاسف.",
+    "حينئذ صلّى عزارياس. صلاة قوية بغير أدناس. تى أو أوو إى إتجوم إيّوس ثيؤس. هوس إيروف أرى هوؤو تشاسف.",
+    "خاصة بالأكثر ميصائيل. رفع صوته بالتهليل. سبحوا الله من جيل إلى جيل. هوس إيروف أرى هوؤو تشاسف.",
+    "دهش الملك أيضاً واحتار. أليس ثلاثة أُلقوا فى النار. هوذا أربعة يمشون أحرار. هوس إيروف أرى هوؤو تشاسف.",
+    "رأى الملك حقاً أجهار. أربعة رجال يمشون فى النار. ويسبحون ببهجة ووقار. هوس إيروف أرى هوؤو تشاسف.",
+    "زاد عجبه ونطق فاه. هوذا الرابع يشبه ابن الله. فى منظره وفى رؤياه. هوس إيروف أرى هوؤو تشاسف.",
+    "سبحوه أيها الطغمات. الملائكة الكراسى والقوات. وأرواح البشر ذو البركات. هوس إيروف أرى هوؤو تشاسف.",
+    "سبحوه ومجدوه. فى كنائس شعبه ارفعوه. على منابر الشيوخ باركوه. هوس إيروف أرى هوؤو تشاسف.",
+    "سبح إلهك يا سدراك. وأبدناغو والممدوح ميساك. لأنه نجاكم من الهلاك. هوس إيروف أرى هوؤو تشاسف.",
+    "سبحوه يا جميع الأمم. والأحرار والعبيد والخدم. لأنه خلقكم من العدم. هوس إيروف أرى هوؤو تشاسف.",
+    "سعير اللهيب يا أنانياس. أبطله إلهك ماسياس. إسموو إى بيفران تو ذيمياس. هوس إيروف أرى هوؤو تشاسف.",
+    "صاح الفتية بصوت عال. باركوا الرب أيها الفتيان. حنانيا وعزاريا وميصائيل. هوس إيروف أرى هوؤو تشاسف.",
+    "ضحية قُرِبت بغير أدناس. أيها الممدوح عزارياس. إسموو إى إفران تو ذيمياس. هوس إيروف أرى هوؤو تشاسف.",
+    "أبطل قوة اللهيب عمانوئيل. فسُرّ وسبح يا ميصائيل. ورتل لإلهك بالتهليل. هوس إيروف أرى هوؤو تشاسف.",
+    "ظهر الفتية بالتمجيد. ورتلوا بصوت لذيذ. إفؤواب إفنوتى إم مينزريت. هوس إيروف أرى هوؤو تشاسف.",
+    "ارتفع أيضاً لهيب الأتون. تسعة وأربعين ذراعاً كاملين. ولم يرهبه المجاهدون. هوس إيروف أرى هوؤو تشاسف.",
+    "غلبوا الفتية لهيب النار. وقهروا الأعداء الأشرار. فصار لهم مديح وتذكار. هوس إيروف أرى هوؤو تشاسف.",
+    "فصاح الملك بصوت عال. حنانيا وعزاريا وميصائيل. عبيد الله القوى المتعال. هوس إيروف أرى هوؤو تشاسف.",
+    "فتعالوا اخرجوا من النار. لأن إلهكم. ذو اقتدار. صانع العجائب الكبار. هوس إيروف أرى هوؤو تشاسف.",
+    "كرامة ومجداً يا إسرائيل. قدم لإلهك عمانوئيل. تسابيح البركة والتهليل. هوس إيروف أرى هوؤو تشاسف.",
+    "له تسجد كل الأسباط. وكل الألسن واللغات. تسبح رب القوات. هوس إيروف أرى هوؤو تشاسف.",
+    "من يشبهك يارب الأرباب. إله قوى عزيز مهاب. سلطانك فى كل الأحقاب. هوس إيروف أرى هوؤو تشاسف.",
+    "ندى بارد صار الأتون. فصاحوا الفتية بصوت حنون. إسموو إى إبتشويس طون كيريون. هوس إيروف أرى هوؤو تشاسف.",
+    "هللوا لإله يعقوب. وابتهجوا بالله القوى المرهوب. ورتلوا لاسمه المحبوب. هوس إيروف أرى هوؤو تشاسف.",
+    "وسبحوه أيضاً بالألحان. باركوا الرب أيها الفتيان. ⲉⲩϩⲱⲥ ⲉⲪⲛⲟⲩϯ ⲛ̀ⲥⲏⲟⲩ ⲛⲓⲃⲉⲛ. هوس إيروف أرى هوؤو تشاسف.",
+    "لأنه عظيم ومبارك جداً. ومخوف على كل الآلهة. بقدرته نجَّى الفتية. هوس إيروف أرى هوؤو تشاسف.",
+    "يليق كل مديح وأغانى. ويصيحون باسمه العالى. إفؤواب إبشيرى إنجورى. هوس إيروف أرى هوؤو تشاسف."
+  ]
 }];
 const add=(p,t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v)n.textContent=v;p.append(n);return n};
+function appendMixedCoptic(para,line){para.lang='ar';let cursor=0;for(const match of line.matchAll(/[\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*(?: [\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*)*/gu)){para.append(line.slice(cursor,match.index));const cop=add(para,'bdi','kp-cop',match[0]);cop.dir='ltr';cop.lang='cop';cursor=match.index+match[0].length;}para.append(line.slice(cursor));}
 function render(parent,back,heading=text.name,sideMenus){const shell=document.createElement('main');shell.className='kiahk-psalmody';shell.dir='rtl';shell.setAttribute('aria-labelledby','kp-ribbon');
  const mast=add(shell,'div','kp-mast');const hero=add(mast,'header','kp-hero');if(back&&!sideMenus){const link=add(hero,'a','kp-back','‹');link.href=back;link.setAttribute('aria-label','رجوع لقائمة أيام الإبصلمودية الكيهكية');}
  const icon=add(hero,'img','kp-mary');icon.alt='أيقونة السيدة العذراء واقفة';icon.src=window.YBKiahkPreviewAsset||'kiahk-psalmody-assets/mary-standing.webp';
@@ -1378,12 +1443,12 @@ function render(parent,back,heading=text.name,sideMenus){const shell=document.cr
   for(const buttons of buttonGroups)buttons.forEach((button,i)=>{if(i===index)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current')});
   reading.classList.toggle('kp-compact-pairs',Boolean(active.compactPairs));
   const items=document.createDocumentFragment();
-  if(active.rubric)add(items,'p',(active.arabicOnly||active.redRubric)?'kp-rubric kp-rubric-arabic':'kp-rubric',active.rubric);
+  if(active.rubric){const rubric=add(items,'p',(active.arabicOnly||active.redRubric)?'kp-rubric kp-rubric-arabic':'kp-rubric');if(active.inlineCoptic==='anywhere')appendMixedCoptic(rubric,active.rubric);else rubric.textContent=active.rubric;}
   if(active.copticHeading){const sub=add(items,'p',active.redCopticHeading?'kp-coptic-subtitle kp-rubric-arabic':'kp-coptic-subtitle',active.copticHeading);sub.dir='ltr';sub.lang='cop';}
   if(active.rows){for(const [i,[ar,cp]] of active.rows.entries()){const row=add(items,'article','kp-pair');row.dataset.kpRow=i+1;const arabic=add(row,'p','kp-arabic');arabic.setAttribute('aria-label','العربي: '+ar);if(active.marks?.includes(i)){const mark=add(arabic,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');arabic.append(' ')}arabic.append(ar);add(row,'p','kp-coptic',cp).setAttribute('aria-label','القبطي المعرّب: '+cp);}}
   else{for(const [i,line] of active.stanzas.entries()){const row=add(items,'article','kp-stanza');row.dataset.kpStanza=i+1;const para=add(row,'p',i===0&&!active.marks?'kp-cop-opening':'');if(active.marks ? active.marks.includes(i) : i%2===0){const mark=add(para,'span','kp-stanza-cross','✥');mark.setAttribute('aria-hidden','true');para.append(' ');}
    if(active.arabicOnly){para.lang='ar';para.append(line);continue;}
-   if(active.inlineCoptic==='anywhere'){para.lang='ar';let cursor=0;for(const match of line.matchAll(/[\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*(?: [\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f]*)*/gu)){para.append(line.slice(cursor,match.index));const cop=add(para,'bdi','kp-cop',match[0]);cop.dir='ltr';cop.lang='cop';cursor=match.index+match[0].length;}para.append(line.slice(cursor));continue;}
+   if(active.inlineCoptic==='anywhere'){appendMixedCoptic(para,line);continue;}
    if(active.inlineCoptic){para.lang='ar';const match=line.match(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff\u0300-\u036f ]*)(\.)?$/u);if(!match){para.append(line);continue;}
     para.append(line.slice(0,match.index));const cop=add(para,'bdi','kp-cop',match[1]);cop.dir='ltr';cop.lang='cop';if(match[2])para.append(match[2]);continue;}
    for(const part of line.split(/([\u03e2-\u03ef\u2c80-\u2cff][\u03e2-\u03ef\u2c80-\u2cff .]*)/u)){if(!part)continue;if(/^[\u03e2-\u03ef\u2c80-\u2cff]/u.test(part)){const cop=add(para,'bdi','kp-cop',part.trimEnd());cop.dir='ltr';cop.lang='cop';para.append(part.slice(part.trimEnd().length));}else para.append(part);}}}
