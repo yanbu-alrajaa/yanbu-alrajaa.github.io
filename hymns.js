@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='319';
+const V='320';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 let IDX=null;
@@ -26,7 +26,8 @@ async function praise(id){
 const T=s=>String(s).replace(/\s*-\s*/g,' — ').replace(/\s*—\s*$/,'').trim();
 function itemHTML(e){
  const sub=e.s?`<i>${E(e.s)}</i>`:'';
- return `<a class="hy-i" href="#/hymns/${E(e.i)}"><b>${E(T(e.t))}</b>${sub}</a>`;
+ const rv=e.rv?`<span class="hy-rv">يحتاج مراجعة</span>`:'';
+ return `<a class="hy-i" href="#/hymns/${E(e.i)}"><b>${E(T(e.t))}</b>${sub}${rv}</a>`;
 }
 function listHTML(items,grouped){
  if(!items.length)return `<div class="ve"><div class="c">${svg('h_music',30)}</div>مفيش نتيجة بالاسم ده<br>جرّب جزء من اسم القديس أو اختار حرف.</div>`;
@@ -60,7 +61,7 @@ async function landing($){
     <input id="hyq" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القديس أو الشهيد" aria-label="ابحث باسم القديس أو الشهيد">
    </label>
    <div class="hy-abc" role="group" aria-label="ترتيب أبجدي بالحرف">${chips}</div>
-   <div class="hy-meta"><span id="hyc">${num(idx.length)} مديحة</span><button type="button" class="hy-clear" id="hyclear" hidden>مسح البحث</button></div>
+   <div class="hy-meta"><span id="hyc">${num(idx.length)} مديحة</span><span class="hy-mr"><a class="hy-rvb" href="#/hymns/review">يحتاج مراجعة<span class="hy-rvn">${num(idx.filter(e=>e.rv).length)}</span></a><button type="button" class="hy-clear" id="hyclear" hidden>مسح البحث</button></span></div>
   </div>
   <div id="hyout"></div>`);
  const out=$.querySelector('#hyout');
@@ -115,13 +116,32 @@ async function reader($,id){
    ${full!==short?`<h2 class="hy-t">${E(full)}</h2>`:''}
    ${d.s?`<div class="hy-sub">${E(d.s)}</div>`:''}
    <div class="hy-n">${num(lines.length)} بيت</div>
+   ${d.rv?`<div class="hy-rvw"><b>يحتاج مراجعة</b> — النص ده منقول من موقع تكلا ولسه محتاج مراجعة.</div>`:''}
   </div>
   <div class="hy-read" dir="rtl">${body}</div>
   <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
  window.scrollTo(0,0);
 }
 
+async function review($){
+ let idx;
+ try{idx=await index()}catch(e){
+  $.innerHTML=shell(`<div class="ve"><div class="c">${svg('h_music',30)}</div>مش قادر أفتح التماجيد دلوقتي<br>جرّب تاني بعد شوية.</div>`);return;
+ }
+ const items=idx.filter(e=>e.rv);
+ $.innerHTML=banner('يحتاج مراجعة','#/hymns')+`
+  <div class="hy-head hy-rvh">
+   <h2 class="hy-t">مدائح محتاجة مراجعة</h2>
+   <div class="hy-sub">${num(items.length)} مديحة منقولة من موقع تكلا بنص مختلف عن اللي عندنا</div>
+   <div class="hy-n">اقرأها واحدة واحدة، ولو لقيت مديحة عندنا بالفعل قول لنا نحذفها.</div>
+  </div>
+  ${listHTML(items,true)}
+  <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
+ window.scrollTo(0,0);
+}
+
 async function render($,p){
+ if(p&&p[1]==='review')return review($);
  if(p&&p[1])return reader($,p[1]);
  return landing($);
 }
