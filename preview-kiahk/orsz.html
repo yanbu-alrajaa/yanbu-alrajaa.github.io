@@ -42,7 +42,8 @@ ol.list{list-style:none;margin:0;padding:8px 12px 0}
 .item{margin:0 0 7px}
 .row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px #0000000d}
 .num{flex:0 0 auto;min-width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--navy);color:#fff8e6;font-size:13px;font-weight:800}
-.name{flex:1 1 auto;font-size:15px;line-height:1.6;font-weight:700}
+.name{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.6;font-weight:700}
+.nul{flex:0 0 auto;white-space:nowrap;font-size:11px;font-weight:800;color:var(--soft);background:#c9a2271f;border:1px solid #c9a22755;border-radius:999px;padding:3px 8px}
 .rw{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 4px #0000000f}
 .rw .txt{flex:1 1 auto;min-width:0}
 .rw .t1{display:block;font-size:16px;font-weight:800;color:var(--navy);line-height:1.5}
@@ -184,7 +185,7 @@ article.kd-art2 p.line{font-size:calc(1.02rem * var(--fs,1));font-weight:var(--f
    var a=el(li,'a','row');a.href='#d/'+day.id+'/r/0/s/'+i;
    el(a,'span','num',ar(it.n));
    el(a,'span','name',it.t||'بدون عنوان');
-   if(!it.src)el(a,'span','cnt','بدون مصدر');
+   if(!it.src)el(a,'span','nul','بدون مصدر');
   });
   window.scrollTo(0,0);
  }
