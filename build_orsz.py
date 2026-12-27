@@ -104,8 +104,14 @@ def old_lines(i):
             out.append(str(r).strip())
     return out
 
-def section(n, title, src, lines, note=''):
-    return {'n': n, 't': title, 'src': src, 'l': lines, 'note': note}
+def section(n, title, src, lines, note='', on=None):
+    return {'n': n, 'on': on if on is not None else n, 't': title, 'src': src, 'l': lines, 'note': note}
+
+def clean_title(t):
+    t = re.sub(r'(?<=[0-9])(?=[\u0600-\u06FF])', ' ', t)
+    t = re.sub(r'(?<=[\u0600-\u06FF])(?=[0-9])', ' ', t)
+    t = re.sub(r'\s+', ' ', t).strip()
+    return t
 
 DAY_LABEL = {'mon': 'إبصلمودية الاثنين', 'tue': 'إبصلمودية الثلاثاء', 'wed': 'إبصلمودية الأربعاء',
              'thu': 'إبصلمودية الخميس', 'fri': 'إبصلمودية الجمعة', 'sat': 'إبصلمودية السبت',
@@ -116,20 +122,20 @@ out_days = []
 missing = []
 for d in DAY_ORDER:
     rows = []
-    for n in days[d]:
-        title = titles.get(n, str(n))
+    for pos, n in enumerate(days[d], start=1):
+        title = clean_title(titles.get(n, str(n)))
         m = MAP.get(n)
         if m and m[0] == 'file':
             s = ours.get(m[1])
             if s and any(x.strip() for x in s['l']):
-                rows.append(section(n, title, 'file', s['l'], 'ملف بيتر — قسم %d: %s' % (s['n'], s['t'][:70])))
+                rows.append(section(pos, title, 'file', s['l'], 'ملف بيتر — قسم %d: %s' % (s['n'], s['t'][:70]), on=n))
                 continue
         if m and m[0] == 'old':
             lines = old_lines(m[1])
             if lines:
-                rows.append(section(n, title, 'old', lines, 'التطبيق القديم (394ccc0): %s' % (old[m[1]].get('hymn') or '')))
+                rows.append(section(pos, title, 'old', lines, 'التطبيق القديم (394ccc0): %s' % (old[m[1]].get('hymn') or ''), on=n))
                 continue
-        rows.append(section(n, title, None, [], ''))
+        rows.append(section(pos, title, None, [], '', on=n))
         missing.append((n, title))
     out_days.append({'id': d, 'label': DAY_LABEL[d], 'rows': [{'title': DAY_LABEL[d], 'sections': rows}]})
 

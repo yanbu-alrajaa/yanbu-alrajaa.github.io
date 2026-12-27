@@ -91,7 +91,7 @@ article.kd-art2 p.line{font-size:calc(1.02rem * var(--fs,1));font-weight:var(--f
 </style>
 </head>
 <body>
-<div class="pvbar">معاينة خاصة — <b>الإبصلمودية بترتيب أيام السنة</b> — مش جزء من التطبيق <span id="bd" style="opacity:.6"></span></div>
+<div class="pvbar">معاينة خاصة — <b>الإبصلمودية الكيهكية</b> <span id="bd" style="opacity:.6"></span></div>
 <div class="wrap" id="app"></div>
 <script>
 (function(){
@@ -178,7 +178,7 @@ article.kd-art2 p.line{font-size:calc(1.02rem * var(--fs,1));font-weight:var(--f
   top(host,'#','‹ الأيام',null,day);
   var d=el(host,'div','dhead');el(d,'h2',null,day.label);
   var secs=(day.rows[0]||{sections:[]}).sections;
-  el(d,'p',null,secs.length+' بندًا بترتيب الخدمة');
+  el(d,'p',null,ar(secs.length)+' بندًا بترتيب الخدمة');
   var ol=el(host,'ol','list');
   secs.forEach(function(it,i){
    var li=el(ol,'li','item');
