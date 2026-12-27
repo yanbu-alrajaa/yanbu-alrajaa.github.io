@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='359';
+const V='360';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
@@ -120,6 +120,7 @@ async function landing($){
  const draw=()=>{
   let items=idx,grouped=false;
   if(mode==='recent'){items=store(RK).map(byId).filter(Boolean);grouped=false}
+  else if(mode==='all'){items=idx;grouped=true}
   else if(mode==='fav'){items=store(FK).map(byId).filter(Boolean);grouped=false}
   else if(letter){items=idx.filter(e=>e.l===letter);grouped=true}
   else if(term){const t=N(term);items=idx.filter(e=>N(e.t).includes(t)||N(e.n).includes(t)||N(e.s).includes(t));grouped=false}
@@ -130,6 +131,7 @@ async function landing($){
   else out.innerHTML=head+listHTML(items,grouped);
   const n=items.length;
   if(mode==='recent')meta.textContent=`${num(n)} مديحة أخيرة`;
+  else if(mode==='all')meta.textContent=`${num(n)} مديحة`;
   else if(mode==='fav')meta.textContent=`${num(n)} في المفضلة`;
   else if(term||letter)meta.textContent=`${num(n)} من ${num(idx.length)} مديحة`;
   else meta.textContent='';

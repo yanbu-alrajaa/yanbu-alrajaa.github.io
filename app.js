@@ -93,8 +93,9 @@ const agHourArt=(()=>{
 
 const VODV={0:'mMZAghmJrVI',1:'WY0KrP6nbaM',2:'7ab-h9CRa7w',3:'NfKAjXMzPfc',4:'L875pk862nE'};
 const VODL=[['إشعياء',41,10],['يوحنا',14,27],['فيلبي',4,6],['المزامير',23,1],['رومية',15,13],['يوحنا',3,16],['فيلبي',4,13],['المزامير',46,1]];
-async function getVOD(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([fetch('vodsched.json').then(x=>x.json()).catch(()=>({})),fetch('vod.json').then(x=>x.json()).catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}if(!ov)await load();
-const b=ov?null:BIBLE.books.find(x=>x.n===r[0]),ch=b&&b.ch[r[1]-1];let t=ov||'';if(!ov&&ch)for(let i=r[2];i<=v2;i++)if(ch[i-1])t+=(t?' ':'')+ch[i-1];
+async function getVOD(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([fetch('vodsched.json').then(x=>x.json()).catch(()=>({})),fetch('vod.json').then(x=>x.json()).catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}let b=null;
+if(!ov){try{await load();const bi=BIBLE.books.findIndex(x=>x.n===r[0]);if(bi>=0)b=await bookText(bi)}catch(e){}}
+const ch=b&&b.ch?b.ch[r[1]-1]:null;let t=ov||'';if(!ov&&ch)for(let i=r[2];i<=v2;i++)if(ch[i-1])t+=(t?' ':'')+ch[i-1];
 const ref=rf||(r[0]+' '+ar(r[1])+': '+ar(r[2])+(v2>r[2]?'-'+ar(v2):''));return {d,t,ref,vid,verseStart:r};}
 
 const VODSI='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3.6m0 0L7.9 7.7M12 3.6l4.1 4.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 12.6v6.2A1.6 1.6 0 0 0 6.2 20.4h11.6a1.6 1.6 0 0 0 1.6-1.6v-6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
@@ -245,7 +246,9 @@ async function vodr(){const hash=location.hash,{d,t,ref,vid,verseStart}=await ge
 const [bookName,chapter,verse]=verseStart;
 const bible=await load().catch(()=>null);if(location.hash!==hash)return;
 const book=bible?.books.findIndex(b=>b.n===bookName)??-1;
-const verseHref=book>=0&&bible.books[book].ch[chapter-1]?.[verse-1]?`#/book/${book}/${chapter}/${verse}`:'';
+let hasVerse=false;
+if(book>=0){try{const bb=await bookText(book);hasVerse=!!(bb&&bb.ch&&bb.ch[chapter-1]&&bb.ch[chapter-1][verse-1])}catch(e){}}
+const verseHref=hasVerse?`#/book/${book}/${chapter}/${verse}`:'';
 $.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+`<div style="padding:26px 22px"><div class="vod-day-card"><div class="vod-ref-overline" aria-hidden="true"><svg class="vod-ref-cross" viewBox="0 0 40 40"><path d="M20 2l4 5-1 8h3l5-3 6 8-6 8-5-3h-3l1 8-4 5-4-5 1-8h-3l-5 3-6-8 6-8 5 3h3l-1-8Z"/><path d="M20 10v20M10 20h20"/></svg><span>برنامج ينبوع الرجاء</span><span>آية اليوم</span></div><div class="vod-day-date">آية اليوم · ${ar(d.getDate())} / ${ar(d.getMonth()+1)}</div><div class="vod-day-panel"><div class="vod-day-text">${esc(t)}</div><div class="vod-day-ref">${ref}</div></div><div class="vod-day-footer" dir="rtl"><span aria-hidden="true">☩</span><span class="vod-footer-light">لِيَمْلَأْ كَلَامُ اللهِ يَوْمَكَ رَجَاءً وَسَلَامًا</span><span class="vod-footer-dark">لِيَكُنْ كَلَامُ اللهِ نُورًا لِطَرِيقِكَ وَسَلَامًا لِقَلْبِكَ</span><span class="vod-footer-passion">لِيَمْلَأْ صَلِيبُ الْمَسِيحِ قَلْبَكَ رَجَاءً وَثَبَاتًا</span><span class="vod-footer-resurrection">أَخِيرًا قَدْ قَامَ الرَّبُّ.. لِيَمْلَأَ حَيَاتَكَ بِالرَّجَاءِ وَالْفَرَحِ</span><span aria-hidden="true">☩</span></div><svg class="vod-frame-ornaments" viewBox="0 0 100 65" aria-hidden="true"><path d="M3 60C18 44 32 37 55 22M26 39C18 24 10 22 6 22c4 10 7 16 20 17Zm9-8c-4-12-9-17-18-20 2 8 9 16 18 20Zm10-6c0-11-4-17-11-22-1 9 3 17 11 22ZM22 44c11-1 18 1 22 6-10 3-18 1-22-6ZM34 35c10-2 19-1 25 5-12 4-19 1-25-5Zm12-8c11-5 21-5 29 0-11 6-21 6-29 0Zm8-5C67 9 80 8 84 9c-5 9-16 14-30 13Z"/></svg><svg class="vod-resurrection-lilies" viewBox="0 0 64 43" aria-hidden="true"><path fill="none" stroke="#687341" stroke-width="1.7" stroke-linecap="round" d="M3 36c19 1 33-8 51-22m-31 17C28 23 29 16 28 7m8 18c10 0 17 0 24-5"/><path fill="#829254" d="M9 35c-2-6-6-9-9-9 1 4 5 9 9 9Zm11-3c-4-7-10-11-17-10 2 5 9 10 17 10Zm4-2c7 2 13 1 19-3-9-2-14-1-19 3Zm16-8c-2-8-1-13 4-19 3 8 1 15-4 19Z"/><path fill="#fff9df" stroke="#a99150" stroke-width=".8" d="M29 12c-5 1-9-2-11-7 4 2 7 3 8 2-1-3 0-5 3-7 1 3 2 5 1 7 3-2 6-3 10-2-2 4-6 8-11 7Zm25 4c-4 0-7-1-8-5l6 2c-1-3 1-6 3-8 2 3 2 6 1 8 3-2 5-2 8-2-2 4-5 5-10 5Z"/><path fill="#cb9a3c" d="M27 9h4v2h-4zm25 4h4v2h-4z"/></svg><div class="vod-day-bottom" dir="ltr"><svg class="vod-day-book" viewBox="0 0 104 65" aria-hidden="true" focusable="false"><ellipse cx="52" cy="58" rx="41" ry="4.5" class="vod-book-shadow"/><path class="vod-book-cover" d="M7 21c16-8 33-6 45 2 12-8 29-10 45-2l4 32c-18-7-35-6-49 3-14-9-31-10-49-3z"/><path class="vod-book-leaf" d="M11 16c16-8 31-7 41 2 10-9 25-10 41-2l3 31c-15-6-31-5-44 4-13-9-29-10-44-4z"/><path class="vod-book-binding" d="M52 19v31M19 39c8-3 17-2 25 1m15-13c7-5 16-6 25-4m-25 10c7-5 16-6 25-4m-25 10c7-5 16-6 25-4"/><path class="vod-book-cross" d="M31 19v16m-6-11h12"/></svg><div class="vod-day-acts">${verseHref?`<a class="vod-day-read" href="${verseHref}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14M6 9l3 .5m-3 3 3 .5m6-3.5 3-.5m-3 4 3-.5"/></svg><span>شاهد الآية</span><span aria-hidden="true" class="vod-read-arrow">‹</span></a>`:''}<button type="button" class="vod-day-share" id="vodshare" aria-label="مشاركة الآية كصورة">${VODSI}</button></div></div>${vid?`<div style="margin:20px auto 0;width:270px;max-width:100%;border:3px solid var(--gold);border-radius:22px;overflow:hidden;background:#000"><div class="vt sh" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" onclick="ytp(this,'${vid}',1)"><span>▶</span></div></div>`:''}</div>`;const host=document.createElement('div');$.querySelector('.vod-day-card').parentElement.appendChild(host);vodAsk({card:host});const vsb=$.querySelector('#vodshare');if(vsb)vsb.addEventListener('click',()=>vodShare(vsb))}
 
 async function vodfill(){try{const V=await (await fetch('vod.json')).json(),d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=V[n%V.length],e=document.getElementById('vodc');if(e&&r&&r.t){e.href='#/book/'+r.i+'/'+r.c+'/'+r.v;e.innerHTML='<small>✦ آية اليوم</small><span>'+esc(r.t)+'</span><small>'+r.n+' '+ar(r.c)+': '+ar(r.v)+'</small>'}}catch(x){}}
@@ -253,7 +256,33 @@ const SEC=[['الكتاب المقدس','book','#/bible'],['القداسات','c
 const CREDIT='<div class="credit">نص الكتاب المقدس: ترجمة سميث-فان دايك (١٨٦٥)، ملك عام.<br>المصدر: eBible.org (arb-vd)</div>';
 let idx=null;
 let BIBLE=null;
-async function load(){if(!BIBLE)BIBLE=await (await fetch('38-bible.json')).json();idx=BIBLE.books.map(b=>({n:b.n,t:b.t,c:b.ch.length}));return BIBLE}
+const BIBLE_V=()=>{try{return typeof APPV!=='undefined'?APPV:''}catch(e){return ''}};
+async function load(){
+ if(!BIBLE){
+  const r=await fetch('bible/idx.json?v='+BIBLE_V(),{cache:'no-store'});
+  if(!r.ok)throw new Error('bible');
+  const ix=await r.json();
+  BIBLE={books:ix.map(b=>({n:b.n,t:b.t,c:b.c,ch:null}))};
+ }
+ idx=BIBLE.books.map(b=>({n:b.n,t:b.t,c:b.c}));
+ return BIBLE;
+}
+const BOOK_JOBS=new Map();
+async function bookText(i){
+ const b=(await load()).books[i];
+ if(!b)return null;
+ if(b.ch)return b;
+ let j=BOOK_JOBS.get(i);
+ if(!j){
+  j=fetch('bible/'+i+'.json?v='+BIBLE_V()).then(r=>{if(!r.ok)throw new Error('book');return r.json()})
+   .then(d=>{b.ch=d.ch||[];if(d.n)b.n=d.n;if(d.t)b.t=d.t;return b})
+   .finally(()=>BOOK_JOBS.delete(i));
+  BOOK_JOBS.set(i,j);
+ }
+ return j;
+}
+async function bookTexts(ids){const u=[...new Set((ids||[]).filter(i=>Number.isInteger(i)&&i>=0))];await Promise.all(u.map(i=>bookText(i).catch(()=>null)));}
+async function bibleAll(){const B=await load();await bookTexts(B.books.map((_,i)=>i));return B;}
 async function index(){await load();return idx}
 let PARTS=null;
 const banner=(t,back,x,img,sub,options={})=>{
@@ -444,6 +473,7 @@ async function rdr(p){const routeHash=location.hash;nav(0);PARTS=null;DP.innerHT
  try{if(!RD[f])RD[f]=await (await fetch(f+'.json')).json()}catch(x){}
  if(location.hash!==routeHash)return;
  const dt=new Date(k+'T12:00:00'),sh=n=>{const q=new Date(dt);q.setDate(q.getDate()+n);return iso(q)},e=(RD.rd1&&RD.rd1[k])||(RD.rd2&&RD.rd2[k]);const c=g2c(dt);
+ if(e){try{await bookTexts(e.flatMap(s=>s[1].flatMap(u=>u[1].map(q=>q[0]))))}catch(x){}}
  let body='';if(e)body=e.map((s,i0)=>`<h2 id="rs${i0}"><span class="rd-section-name">${esc(s[0])}${rdCross}</span>${rdControls()}</h2>`+s[1].map(u=>(u[0]?`<h3>${esc(u[0])}</h3>`:'')+u[1].map(q=>{const bk=BIBLE.books[q[0]];const nm=bk?bk.n:'';const t=rdv(q[2],q[3],q[0]);return t?`<div class="rp"><b>${esc(nm)} ${ar(q[1])}</b><p>${t}</p></div>`:''}).join('')).join('')).join('');
  else body='<div class="soon">مفيش قراءات متاحة لليوم ده.</div>';
  const rbt=e?e.map((s,i0)=>[s[0]==='العشية'?'عشية':s[0]==='باكر'?'باكر':s[0]==='قداس'?'قداس':'',i0]).filter(x=>x[0]).map(x=>`<button data-rd-strip-section="rs${x[1]}" onclick="rdJump('rs${x[1]}')">${x[0]}</button>`).join(''):'';
@@ -665,6 +695,7 @@ async function litFillReading(card){
   const office=OFFICE_READERS[card.dataset.office], service=office?.service||'قداس';
   const group=office?'المزمور والإنجيل':LIT_INLINE_READING[k];
   const selections=(calendar[day]||[]).filter(s=>s[0]===service).flatMap(s=>s[1].filter(u=>u[0]===group).flatMap(u=>u[1])).filter(q=>k==='office-psalm'?q[0]===18:k==='gospel'||k==='office-gospel'?[39,40,41,42].includes(q[0]):true);
+  await bookTexts(selections.map(q=>q[0])).catch(()=>{});
   const passages=selections.map(q=>{const book=BIBLE.books[q[0]];const verses=book&&rdv(q[2],q[3],q[0]);return verses?`<b class="lit-reading-ref">${esc(book.n)} <bdo dir="ltr">${ar(q[1])}</bdo></b><p class="lit-reading-verses">${verses}</p>`:'';}).join('');
   const date=new Date(day+'T12:00:00');
   if(!card.isConnected||card.dataset.loading!==day)return;
@@ -1156,7 +1187,7 @@ async function route(renderId){
  if(p[0]==='book'){nav(2);const routeHash=location.hash,I=await index(),i=+p[1],b=I[i];if(location.hash!==routeHash)return;if(!b||p.length>2&&(!Number.isInteger(+p[2])||+p[2]<1||+p[2]>b.c)){location.replace('#/bible');return;}
   if(p.length===2){$.innerHTML=banner(b.n,'#/bible/'+b.t,'',IM.bb,'الكتاب المقدس')+`${VT()}<div class="chs bbl-chapters ${VW()}">${Array.from({length:b.c},(_,k)=>`<a href="#/book/${i}/${k+1}">${ar(k+1)}</a>`).join('')}</div>`+CREDIT;return}
   const c=+p[2];setParts('الإصحاحات: '+b.n,Array.from({length:b.c},(_,k)=>({l:b.n+' '+ar(k+1),h:'#/book/'+i+'/'+(k+1)})));$.innerHTML=banner(`${b.n} ${ar(c)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+'<div class="soon">...</div>';
-  const d=BIBLE.books[i].ch;
+  await bookText(i);if(location.hash!==routeHash)return;const d=BIBLE.books[i].ch||[];
   const nx=c<b.c?`<a data-bible-chapter="next" href="#/book/${i}/${c+1}"><bdi dir="ltr" aria-hidden="true">→</bdi> التالي</a>`:'',pv=c>1?`<a data-bible-chapter="previous" href="#/book/${i}/${c-1}">السابق <bdi dir="ltr" aria-hidden="true">←</bdi></a>`:'';
   $.innerHTML=banner(`${b.n} ${ar(c)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+`<div class="ctl bible-reader-tools${pv||nx?'':' yr-font-only'}">${nx}<button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button>${pv}</div><div class="read bible-chapter-text">${d[c-1].map((v,k)=>`<p id="v${k+1}"${+p[3]===k+1?' style="background:#e8c56640;border-radius:10px;padding:4px 6px"':''}><sup>${ar(k+1)}</sup>${v}</p>`).join('')}</div><div class="ctl bible-chapter-footer">${nx}${pv}</div>`+CREDIT;window.scrollTo(0,0);if(p[3]){const e=document.getElementById('v'+p[3]);if(e)setTimeout(()=>{if(e.isConnected)bannerJumpTo(e)},50)}return}
  location.hash='#/'}
@@ -1233,7 +1264,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v359';
+const APPV='v360';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
