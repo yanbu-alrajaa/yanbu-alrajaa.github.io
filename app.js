@@ -863,9 +863,9 @@ const VT=()=>{const next=VW()==='list'?'grid':'list',label=next==='grid'?'عرض
 function tv(){localStorage.setItem(VIEW_PREF,VW()==='list'?'grid':'list');route()}
 const bibleOpenBookIcon=`<svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path class="bbl-pages" d="M14 8c-3-2-6-2-10-1v13c4-1 7-1 10 1 3-2 6-2 10-1V7c-4-1-7-1-10 1Z"/><path class="bbl-book-detail" d="M14 8v13M6.8 10.5c1.7-.3 3.2-.1 4.9.5m-4.9 2.1c1.7-.3 3.2-.1 4.9.5m-4.9 2.1c1.7-.3 3.2-.1 4.9.5m4.6-5.2c1.7-.6 3.2-.8 4.9-.5m-4.9 3.1c1.7-.6 3.2-.8 4.9-.5m-4.9 3.1c1.7-.6 3.2-.8 4.9-.5"/></svg>`;
 function bibleLanding(books,t){
- const tabs=[['OT','العهد القديم'],['NT','العهد الجديد']].map(([id,label])=>`<a href="#/bible/${id}"${t===id?' aria-current="page"':''}>${label}</a>`).join('');
+ const tabs=[['OT','العهد القديم'],['NT','العهد الجديد'],['DC','الأسفار القانونية الثانية']].map(([id,label])=>`<a href="#/bible/${id}"${t===id?' aria-current="page"':''}>${label}</a>`).join('');
  const cards=books.map((b,i)=>b.t===t?`<a class="bbl-card" href="#/book/${i}"><span class="bbl-medallion" aria-hidden="true">${bibleOpenBookIcon}</span><strong>${esc(b.n)}</strong><small>${ar(b.c)} إصحاحًا</small></a>`:'').join('');
- return `<div class="bbl-landing" dir="rtl"><a class="bbl-search" href="#/bible/search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.5 15.5 5 5"/></svg><span>ابحث في الكتاب المقدس...</span></a><div class="bbl-chooser"><nav class="bbl-testaments" aria-label="أسفار الكتاب المقدس">${tabs}</nav>${VT()}</div><div class="bbl-collection"><div class="books bible-books bbl-books ${VW()}">${cards}</div></div></div>`;
+ return `<div class="bbl-landing" dir="rtl"><a class="bbl-search" href="#/bible/search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.4"/><path d="m15.5 15.5 5 5"/></svg><span>ابحث في الكتاب المقدس...</span></a><div class="bbl-chooser"><nav class="bbl-testaments" aria-label="أسفار الكتاب المقدس">${tabs}</nav>${VT()}</div>${t==='DC'?'<div class="credit" style="margin:10px 18px 0">نص الأسفار القانونية الثانية: الترجمة اليسوعية القديمة (١٨٧٧)، ملك عام.</div>':''}<div class="bbl-collection"><div class="books bible-books bbl-books ${VW()}">${cards}</div></div></div>`;
 }
 
 
@@ -1182,7 +1182,7 @@ async function route(renderId){
   $.innerHTML=banner('صلاة '+h[0],'#/agpeya','',IM.a,'الأجبية')+`<div class="ctl yr-font-only"><button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button></div><div class="read">${body}</div>`+ACREDIT;window.scrollTo(0,0);swd();return}
  if(p[0]==='bible'){nav(2);const routeHash=location.hash;const I=await index();if(location.hash!==routeHash)return;
   if(p[1]==='search'&&typeof bpShow==='function'){bpShow(p[2],bpLast[p[2]||'verse']);return;}
-  const t=p[1]==='NT'?'NT':'OT';
+  const t=p[1]==='NT'?'NT':p[1]==='DC'?'DC':'OT';
   $.innerHTML=banner('الكتاب المقدس','#/','',IM.b,'اقرأ وابحث في',{bibleLanding:true})+bibleLanding(I,t)+CREDIT;return}
  if(p[0]==='book'){nav(2);const routeHash=location.hash,I=await index(),i=+p[1],b=I[i];if(location.hash!==routeHash)return;if(!b||p.length>2&&(!Number.isInteger(+p[2])||+p[2]<1||+p[2]>b.c)){location.replace('#/bible');return;}
   if(p.length===2){$.innerHTML=banner(b.n,'#/bible/'+b.t,'',IM.bb,'الكتاب المقدس')+`${VT()}<div class="chs bbl-chapters ${VW()}">${Array.from({length:b.c},(_,k)=>`<a href="#/book/${i}/${k+1}">${ar(k+1)}</a>`).join('')}</div>`+CREDIT;return}
