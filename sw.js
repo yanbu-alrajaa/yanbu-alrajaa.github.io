@@ -1,12 +1,50 @@
 // Offline core: only the app shell is precached. Everything else (images, section data,
-// games, Bible books) is cached the first time it is opened, in the runtime cache.
-// Bump C and R together with the app version; keep CORE in step with index.html.
-const C='yr-v361',R='yr-rt-v361';
-const CORE=['./','index.html','settings.css?v=247','lit-reader.css?v=198','swipe-hint.css','app-nav.css?v=248','pascha.css?v=198','section-banners.css?v=307','kiahk-psalmody.css?v=286','coloring-game.css?v=302','tree-game.css?v=312','bible-search.css','kholagi-private.css?v=198','home-bento.css?v=247','kiahk-day-preview.css?v=291','hymns.css?v=360','settings.js?v=245','bible-search.js?v=198','kholagi-private.js?v=225','home-bento.js?v=247','kiahk-psalmody.js?v=314','kiahk-day-preview.js?v=291','hymns.js?v=360','app.js?v=360','coptic.css','manifest.webmanifest','icon-border-v240-180.png','icon-border-v240-192.png','33-logo.jpg','34-banner.jpg','home-tiles/cairo-arabic.woff2','lit-reader-assets/amiri-regular.woff2','lit-reader-assets/amiri-bold.woff2','kiahk-psalmody-assets/NotoNaskhArabic-Regular.ttf'];
+// games, Bible books) is cached the first time it is opened, in the runtime cache, and the
+// app prefetches the rest in the background after first paint.
+// Cache names are deliberately NOT versioned: a version bump must never wipe what the
+// device already has, nor re-download files that did not change. On install we copy every
+// entry from the previous version's caches into these two (local copy, no network), then
+// refresh only the shell, with conditional requests so unchanged files cost a 304.
+// Bump V together with the app version; keep CORE in step with index.html.
+const V='v361';
+const C='yr-shell',R='yr-rt';
+const CORE=['./','index.html','settings.css?v=247','lit-reader.css?v=198','swipe-hint.css','app-nav.css?v=248','pascha.css?v=198','section-banners.css?v=307','kiahk-psalmody.css?v=286','coloring-game.css?v=302','tree-game.css?v=312','bible-search.css','kholagi-private.css?v=198','home-bento.css?v=247','kiahk-day-preview.css?v=291','hymns.css?v=361','settings.js?v=245','bible-search.js?v=198','kholagi-private.js?v=225','home-bento.js?v=247','kiahk-psalmody.js?v=314','kiahk-day-preview.js?v=291','hymns.js?v=361','app.js?v=361','coptic.css','manifest.webmanifest','icon-border-v240-180.png','icon-border-v240-192.png','33-logo.jpg','34-banner.jpg','home-tiles/cairo-arabic.woff2','lit-reader-assets/amiri-regular.woff2','lit-reader-assets/amiri-bold.woff2','kiahk-psalmody-assets/NotoNaskhArabic-Regular.ttf'];
 const CORE_SET=new Set(CORE.map(x=>new URL(x,location).href));
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>null)))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==R).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
-self.addEventListener('message',e=>{if(e.data==='yr-cache-version')e.ports[0]?.postMessage(C)});
+const CORE_PATH=new Set(CORE.map(x=>new URL(x,location).pathname));
+let migrated=false;
+async function migrate(){
+ const cs=await caches.open(C),rs=await caches.open(R);
+ for(const name of await caches.keys()){
+  if(name===C||name===R)continue;
+  const old=await caches.open(name),rt=/-rt/.test(name)?rs:cs;
+  for(const req of await old.keys()){
+   if(await rt.match(req))continue;
+   const res=await old.match(req);if(res)await rt.put(req,res);
+  }
+ }
+ migrated=true;
+}
+async function refreshCore(){
+ const cs=await caches.open(C);
+ await Promise.all(CORE.map(async u=>{
+  const prev=await cs.match(u),et=prev&&prev.headers.get('ETag');
+  try{
+   const res=await fetch(new Request(u,{cache:'no-store',headers:et?{'If-None-Match':et}:{}}));
+   if(res.status===304)return;
+   if(res&&res.ok)return cs.put(u,res);
+  }catch(_){}
+  if(prev)await cs.put(u,prev);
+ }));
+ for(const req of await cs.keys()){if(CORE_PATH.has(new URL(req.url).pathname)&&!CORE_SET.has(req.url))await cs.delete(req)}
+}
+self.addEventListener('install',e=>{e.waitUntil((async()=>{try{await migrate()}catch(_){}await refreshCore();await self.skipWaiting()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+ try{await clients.claim()}catch(_){}
+ await new Promise(r=>setTimeout(r,3000));
+ try{await migrate()}catch(_){}
+ if(migrated){const keep=new Set([C,R]);for(const k of await caches.keys())if(!keep.has(k))await caches.delete(k)}
+})())});
+self.addEventListener('message',e=>{if(e.data==='yr-cache-version')e.ports[0]?.postMessage(V)});
 const isJSON=u=>/\.json$/.test(u.pathname);
 self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;
@@ -20,12 +58,18 @@ self.addEventListener('fetch',e=>{
   return;
  }
  if(isJSON(u)){
-  e.respondWith(caches.match(r,{cacheName:R}).then(m=>{
-   const net=fetch(r,{cache:'no-store'}).then(x=>{if(x.ok){const cp=x.clone();caches.open(R).then(c=>c.put(r,cp))}return x}).catch(()=>null);
-   if(m){net.catch(()=>{});return m}
-   return net.then(x=>x||Response.error());
+  e.respondWith(caches.match(r,{cacheName:R}).then(async m=>{
+   if(m){
+    const d=Date.parse(m.headers.get('date')||'')||0;
+    if(Date.now()-d>43200000)fetch(r).then(async x=>{if(x.ok)await (await caches.open(R)).put(r,x.clone())}).catch(()=>{});
+    return m;
+   }
+   try{const x=await fetch(r);if(x.ok)await (await caches.open(R)).put(r,x.clone());return x}catch(_){return Response.error()}
   }));
   return;
  }
- e.respondWith(caches.match(r,{cacheName:R}).then(m=>m||fetch(r).then(x=>{if(x.ok){const cp=x.clone();caches.open(R).then(c=>c.put(r,cp))}return x})));
+ e.respondWith(caches.match(r,{cacheName:R}).then(async m=>{
+  if(m)return m;
+  try{const x=await fetch(r);if(x.ok)await (await caches.open(R)).put(r,x.clone());return x}catch(_){return Response.error()}
+ }));
 });

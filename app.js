@@ -256,10 +256,10 @@ const SEC=[['الكتاب المقدس','book','#/bible'],['القداسات','c
 const CREDIT='<div class="credit">نص الكتاب المقدس: ترجمة سميث-فان دايك (١٨٦٥)، ملك عام.<br>المصدر: eBible.org (arb-vd)</div>';
 let idx=null;
 let BIBLE=null;
-const BIBLE_V=()=>{try{return typeof APPV!=='undefined'?APPV:''}catch(e){return ''}};
+const BIBLE_V=()=>'1';/* stable on purpose: the service worker serves cached JSON and refreshes it in the background, so a version bump must not re-download every book */
 async function load(){
  if(!BIBLE){
-  const r=await fetch('bible/idx.json?v='+BIBLE_V(),{cache:'no-store'});
+  const r=await fetch('bible/idx.json?v='+BIBLE_V());
   if(!r.ok)throw new Error('bible');
   const ix=await r.json();
   BIBLE={books:ix.map(b=>({n:b.n,t:b.t,c:b.c,ch:null}))};
@@ -1265,23 +1265,34 @@ const route0=route;route=async function(event){
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
 const APPV='v361';
-async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
+async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
+ if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
+ if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
+async function yrSwCurrent(){
+ try{
+  if(!('serviceWorker'in navigator)||!navigator.serviceWorker.controller)return;
+  const v=await new Promise(res=>{const mc=new MessageChannel();mc.port1.onmessage=e=>res(e.data);navigator.serviceWorker.controller.postMessage('yr-cache-version',[mc.port2]);setTimeout(()=>res(null),2000)});
+  if(v&&v!==APPV)await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,8000)});
+ }catch(e){}
+}
 async function yrPrefetchAll(){
  try{
   if(!('caches'in window))return;
   if(navigator.connection&&navigator.connection.saveData)return;
   if(window.__yrPF)return;
+  await yrSwCurrent();
   let list;
   try{const r=await fetch('prefetch.json?v='+APPV);if(!r.ok)return;list=await r.json()}catch(e){return}
   if(!Array.isArray(list)||!list.length)return;
-  const st=window.__yrPF={done:0,total:list.length,bytes:0,t0:Date.now(),finished:false};
+  const st=window.__yrPF={done:0,total:list.length,bytes:0,skipped:0,t0:Date.now(),finished:false};
   const waitHidden=()=>new Promise(res=>{const h=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',h);res()};document.addEventListener('visibilitychange',h)});
   for(const u of list){
    if(document.hidden)await waitHidden();
    try{
-    const hit=await caches.match(u);
-    if(!hit){
+    const hit=await caches.match(u,{ignoreSearch:true});
+    if(hit)st.skipped++;
+    else{
      const r=await fetch(u,{cache:'default'});
      st.bytes+=Number(r.headers.get('Content-Length')||0);
     }
@@ -1296,7 +1307,10 @@ addEventListener('load',()=>{setTimeout(()=>{
  if(document.hidden)addEventListener('visibilitychange',function h(){if(!document.hidden){removeEventListener('visibilitychange',h);yrPrefetchAll()}});
  else yrPrefetchAll();
 },1800)});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{
+ if(!r.active||!('caches'in window))return;
+ try{const v=await new Promise(res=>{const mc=new MessageChannel();mc.port1.onmessage=e=>res(e.data);r.active.postMessage('yr-cache-version',[mc.port2]);setTimeout(()=>res(null),2500)});if(v&&v!==APPV)await r.update()}catch(e){}
+}).catch(()=>{});
 
 {const _zf=document.createElement('style');_zf.textContent='html,body{overflow-x:hidden}.grid6{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding-left:calc(14px/var(--z,1))!important;padding-right:calc(14px/var(--z,1))!important;gap:14px calc(8px/var(--z,1))!important}.grid6 .s{min-width:0;overflow-wrap:anywhere}.grid6 .s .c{width:min(80px,100%)!important;height:auto!important;aspect-ratio:1/1;box-sizing:border-box}.grid6 .s .c svg{width:56%!important;height:auto!important}';document.head.append(_zf)}
 

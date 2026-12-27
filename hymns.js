@@ -21,13 +21,13 @@ function pushRecent(id){const a=store(RK).filter(x=>x!==id);a.unshift(id);save(R
 
 async function index(){
  if(IDX)return IDX;
- const r=await fetch('hymns-data/idx.json?v='+V,{cache:'force-cache'});
+ const r=await fetch('hymns-data/idx.json',{cache:'force-cache'});
  if(!r.ok)throw new Error('idx');
  IDX=await r.json();return IDX;
 }
 async function praise(id){
  if(CACHE.has(id))return CACHE.get(id);
- const r=await fetch('hymns-data/p/'+encodeURIComponent(id)+'.json?v='+V,{cache:'force-cache'});
+ const r=await fetch('hymns-data/p/'+encodeURIComponent(id)+'.json',{cache:'force-cache'});
  if(!r.ok)throw new Error('praise');
  const d=await r.json();CACHE.set(id,d);return d;
 }
@@ -52,7 +52,7 @@ function listHTML(items,grouped){
  }
  return `<div class="hy-groups">${out}</div>`.replace('<div class="hy-groups"></div>','');
 }
-const ART={light:'hymns-art-gold.webp?v='+V,dark:'hymns-art-green.webp?v='+V,passion:'hymns-art-red.webp?v='+V,resurrection:'hymns-art-light.webp?v='+V};
+const ART={light:'hymns-art-gold.webp',dark:'hymns-art-green.webp',passion:'hymns-art-red.webp',resurrection:'hymns-art-light.webp'};
 const TH=()=>{const t=document.documentElement.dataset.th;return ART[t]?t:'light'};
 function shell(body){return banner('تماجيد وترانيم','#/',undefined,ART[TH()])+body}
 const HCROSS='<svg class="hy-cross" viewBox="0 0 24 30" aria-hidden="true" focusable="false"><path d="M10.4 1h3.2v7.2H20v3.2h-6.4V29h-3.2V11.4H4V8.2h6.4z"/></svg>';
