@@ -61,7 +61,7 @@ nav.pn a[aria-disabled=true]{opacity:.4}
 </style>
 </head>
 <body>
-<div class="pvbar">معاينة خاصة — <b>الإبصلمودية لأيام الأسبوع</b> — مش جزء من التطبيق المنشور</div>
+<div class="pvbar">معاينة خاصة — <b>الإبصلمودية لأيام الأسبوع</b> — مش جزء من التطبيق المنشور <span id="bd" style="opacity:.6"></span></div>
 <div class="wrap" id="app"></div>
 <script>
 (function(){
@@ -168,8 +168,24 @@ nav.pn a[aria-disabled=true]{opacity:.4}
   window.scrollTo(0,0);
  }
  window.addEventListener('hashchange',draw);
- fetch('kiahk-days.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){
-  document.getElementById('app').textContent='تعذر تحميل النص.';
+ var BUILD='p3';
+ var bd=document.getElementById('bd'); if(bd) bd.textContent='· نسخة '+BUILD;
+ function shape(d){
+  if(!d) return d;
+  if(!d.common) d.common={label:'المشترك بين كل الأيام',description:'',sections:[]};
+  (d.days||[]).forEach(function(day){
+   if(!day.rows){
+    var secs=(day.items||[]).filter(function(x){return x&&x.type==='sec'}).map(function(x){return {n:x.n,t:x.t,l:x.l||[]}});
+    day.rows=[{kind:'day',title:day.label,placement:'',sections:secs}];
+   }
+  });
+  return d;
+ }
+ fetch('kiahk-days.json?b='+BUILD,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){D=shape(d);draw()}).catch(function(){
+  var a=document.getElementById('app');a.textContent='';
+  var m=document.createElement('div');m.style.padding='24px';m.style.fontSize='15px';
+  m.textContent='تعذر تحميل النص (نسخة '+BUILD+'). اقفل الصفحة وافتحها تاني.';
+  a.appendChild(m);
  });
 })();
 </script>
