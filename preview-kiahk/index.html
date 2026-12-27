@@ -20,32 +20,37 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:PeterCairo,"Cair
 .themes button{font:inherit;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--navy);cursor:pointer}
 .themes button.on{background:var(--navy);color:#fff8e6}
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 2px}
-.top a{color:var(--navy);font-weight:800;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card)}
+.top a,.rbar a{color:var(--navy);font-weight:800;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card)}
 .top span{font-size:12.5px;color:var(--soft);font-weight:700}
-.cover{text-align:center;padding:8px 18px 12px}
+.cover{text-align:center;padding:8px 18px 10px}
 .mark{color:var(--gold);font-size:20px;line-height:1}
 h1{margin:6px 0 4px;font-size:26px;font-weight:800;color:var(--navy)}
 .sub{margin:0;font-size:14px;color:var(--soft)}
-.search{padding:4px 16px 6px}
-.search input{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:right}
-.note{margin:2px 18px 10px;font-size:12.5px;line-height:1.7;color:var(--soft)}
-ol.list{list-style:none;margin:0;padding:0 12px}
+.note{margin:8px 16px 12px;font-size:13px;line-height:1.8;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+ul.days{list-style:none;margin:0;padding:0 12px}
+ul.days li{margin:0 0 8px}
+.dayrow{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px #0000000d}
+.dayrow .nm{flex:1 1 auto;font-size:16px;font-weight:800;line-height:1.5}
+.dayrow .ct{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--soft);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.dayrow .chev{flex:0 0 auto;color:var(--gold);font-size:20px;line-height:1}
+.dayrow .desc{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-top:3px}
+.rbar{position:sticky;top:33px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rnum{font-size:13px;font-weight:800;color:var(--soft)}
+.dhead{padding:14px 18px 6px}
+.dhead h2{margin:0 0 4px;font-size:21px;font-weight:800;color:var(--navy)}
+.dhead p{margin:0;font-size:13px;line-height:1.7;color:var(--soft)}
+ol.list{list-style:none;margin:0;padding:8px 12px 0}
 .item{margin:0 0 7px}
 .row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px #0000000d}
 .num{flex:0 0 auto;min-width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--navy);color:#fff8e6;font-size:13px;font-weight:800}
 .name{flex:1 1 auto;font-size:15px;line-height:1.6;font-weight:700}
-.chev{flex:0 0 auto;color:var(--gold);font-size:20px;line-height:1}
-.rbar{position:sticky;top:33px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
-.rbar a{color:var(--navy);font-weight:800;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card)}
-.rnum{font-size:13px;font-weight:800;color:var(--soft)}
 article{padding:16px 18px 8px}
-h2{margin:0 0 14px;font-size:20px;line-height:1.6;font-weight:800;color:var(--navy)}
+article h2{margin:0 0 14px;font-size:20px;line-height:1.6;font-weight:800;color:var(--navy)}
 p.line{margin:0 0 12px;font-size:17px;line-height:1.95}
 p.empty{margin:0 0 12px;font-size:15px;color:var(--soft)}
 nav.pn{display:flex;gap:10px;padding:10px 16px 0}
 nav.pn a{flex:1 1 0;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-weight:800;text-decoration:none}
 nav.pn a[aria-disabled=true]{opacity:.4}
-.hide{display:none}
 </style>
 </head>
 <body>
@@ -54,7 +59,7 @@ nav.pn a[aria-disabled=true]{opacity:.4}
 <script>
 (function(){
  var ar=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
- var DATA=null, THEME='light';
+ var D=null, THEME='light';
  function el(p,t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;p.appendChild(n);return n}
  function themes(host){
   var box=el(host,'div','themes');
@@ -68,56 +73,65 @@ nav.pn a[aria-disabled=true]{opacity:.4}
   var host=document.getElementById('app');host.textContent='';
   themes(host);
   var h=location.hash.replace('#','');
-  if(/^s\/\d+$/.test(h)) reader(host,parseInt(h.slice(2),10)||0); else index(host);
-  window.scrollTo(0,0);
+  var m=h.match(/^d\/([a-z_]+)(?:\/s\/(\d+))?$/);
+  if(m){var day=D.days.filter(function(x){return x.id===m[1]})[0];
+    if(day&&m[2]!==undefined)return reader(host,day,+m[2]);
+    if(day)return dayPage(host,day);}
+  landing(host);
  }
  function top(host,backHref,backLabel,right){
   var t=el(host,'div','top');
   var a=el(t,'a',null,backLabel);a.href=backHref;
   el(t,'span',null,right||'الأعياد والمناسبات');
  }
- function index(host){
+ function landing(host){
   top(host,'#','رجوع');
   var c=el(host,'header','cover');
   el(c,'div','mark','✥');
   el(c,'h1',null,'الإبصلمودية الكيهكية');
-  el(c,'p','sub',ar(DATA.length)+' قسمًا — تسبحة كيهك');
-  var s=el(host,'div','search');
-  var inp=el(s,'input');inp.type='search';inp.placeholder='ابحث في العناوين والنصوص…';
-  var note=el(host,'p','note','معاينة: النصوص من ملفك كما وصلت. الفهرس والقارئ شغالين.');
-  var ol=el(host,'ol','list');
-  var rows=DATA.map(function(sec,i){
-   var li=el(ol,'li','item');
-   var a=el(li,'a','row');a.href='#s/'+i;
-   el(a,'span','num',ar(sec.n));
-   el(a,'span','name',sec.t||'بدون عنوان');
+  el(c,'p','sub','مرتبة بالأيام — تسبحة كيهك');
+  el(host,'p','note',D.note);
+  var ul=el(host,'ul','days');
+  D.days.forEach(function(day){
+   var li=el(ul,'li');
+   var a=el(li,'a','dayrow');a.href='#d/'+day.id;
+   var nm=el(a,'span','nm',day.day);
+   if(day.desc)el(nm,'span','desc',day.desc);
+   el(a,'span','ct',ar(day.sections.length)+' قسمًا');
    el(a,'span','chev','‹');
-   return {li:li,sec:sec};
   });
-  inp.oninput=function(){
-   var q=inp.value.trim(),n=0;
-   rows.forEach(function(r){
-    var hit=!q||r.sec.t.indexOf(q)>-1||r.sec.l.some(function(l){return l.indexOf(q)>-1});
-    r.li.className=hit?'item':'item hide';if(hit)n++;
-   });
-   note.textContent=q?(n+' نتيجة'):'معاينة: النصوص من ملفك كما وصلت. الفهرس والقارئ شغالين.';
-  };
+  window.scrollTo(0,0);
  }
- function reader(host,i){
-  var sec=DATA[i]||DATA[0];
+ function dayPage(host,day){
+  top(host,'#','‹ الأيام');
+  var d=el(host,'div','dhead');
+  el(d,'h2',null,day.day);
+  if(day.desc)el(d,'p',null,day.desc);
+  var ol=el(host,'ol','list');
+  day.sections.forEach(function(s,i){
+   var li=el(ol,'li','item');
+   var a=el(li,'a','row');a.href='#d/'+day.id+'/s/'+i;
+   el(a,'span','num',ar(s.n));
+   el(a,'span','name',s.t||'بدون عنوان');
+  });
+  window.scrollTo(0,0);
+ }
+ function reader(host,day,i){
+  var s=day.sections[i]||day.sections[0];
   var bar=el(host,'div','rbar');
-  var b=el(bar,'a',null,'‹ الفهرس');b.href='#';
-  el(bar,'span','rnum',ar(sec.n)+' من '+ar(DATA.length));
+  var b=el(bar,'a',null,'‹ '+day.day);b.href='#d/'+day.id;
+  el(bar,'span','rnum',ar(s.n)+' · '+ar(i+1)+' من '+ar(day.sections.length));
   var art=el(host,'article');
-  el(art,'h2',null,sec.t||'بدون عنوان');
-  if(!sec.l.length)el(art,'p','empty','لا يوجد نص لهذا القسم في الملف المصدر.');
-  sec.l.forEach(function(line){el(art,'p','line',line)});
+  el(art,'h2',null,s.t||'بدون عنوان');
+  if(!s.l.length)el(art,'p','empty','لا يوجد نص لهذا القسم في الملف المصدر.');
+  s.l.forEach(function(line){el(art,'p','line',line)});
   var nav=el(host,'nav','pn');
-  var prev=el(nav,'a',null,i>0?'‹ السابق':'');if(i>0)prev.href='#s/'+(i-1);else prev.setAttribute('aria-disabled','true');
-  var next=el(nav,'a',null,i<DATA.length-1?'التالي ›':'');if(i<DATA.length-1)next.href='#s/'+(i+1);else next.setAttribute('aria-disabled','true');
+  var prev=el(nav,'a',null,i>0?'‹ السابق':'');if(i>0)prev.href='#d/'+day.id+'/s/'+(i-1);else prev.setAttribute('aria-disabled','true');
+  var next=el(nav,'a',null,i<day.sections.length-1?'التالي ›':'');if(i<day.sections.length-1)next.href='#d/'+day.id+'/s/'+(i+1);else next.setAttribute('aria-disabled','true');
+  window.scrollTo(0,0);
  }
  window.addEventListener('hashchange',draw);
- fetch('kiahk-psalmody-full.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){DATA=d;draw()}).catch(function(){
+ fetch('kiahk-by-day.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){
   document.getElementById('app').textContent='تعذر تحميل النص.';
  });
 })();
