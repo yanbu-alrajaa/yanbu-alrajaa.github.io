@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='332';
+const V='334';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
@@ -174,7 +174,7 @@ async function reader($,id){
    ${full!==short?`<h2 class="hy-t">${E(full)}</h2>`:''}
    ${d.s?`<div class="hy-sub">${E(d.s)}</div>`:''}
    <div class="hy-n">${num(lines.length)} بيت</div>
-   ${d.rv?`<div class="hy-rvw"><b>يحتاج مراجعة</b> — النص ده منقول من موقع تكلا ولسه محتاج مراجعة.</div>`:''}
+   ${d.rv?`<div class="hy-rvw"><b>يحتاج مراجعة</b> — النص ده محتاج مراجعة قبل الاعتماد عليه.</div>`:''}
   </div>
   <div class="hy-read" dir="rtl">${body}</div>
   <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
@@ -193,11 +193,12 @@ async function review($){
  $.innerHTML=banner('يحتاج مراجعة','#/hymns',undefined,ART[TH()])+`
   <div class="hy-head hy-rvh">
    <h2 class="hy-t">مدائح محتاجة مراجعة</h2>
-   <div class="hy-sub">${num(items.length)} مديحة منقولة من موقع تكلا بنص مختلف عن اللي عندنا</div>
-   <div class="hy-n">اقرأها واحدة واحدة، ولو لقيت مديحة عندنا بالفعل قول لنا نحذفها.</div>
+   <div class="hy-sub">${num(items.length)} مديحة محتاجة مراجعة</div>
+   <div class="hy-n">اقرأها واحدة واحدة، ولو لقيت مديحة مكررة قول لنا نحذفها.</div>
   </div>
   ${listHTML(items,true)}
   <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
+ gold($);
  window.scrollTo(0,0);
 }
 
