@@ -69,10 +69,10 @@ html[data-th=passion] .hy-thx .hy-xr{display:block}
 .hy-t{margin:0 0 4px;font-size:19px;line-height:1.55;font-weight:800;color:var(--hy-pink)}
 .hy-sub{font-size:15px;font-weight:800;color:var(--hy-gold)}
 .hy-n{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--hy-pink);opacity:.85}
-.hy-bk{position:absolute;top:10px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;border:1.6px solid var(--hy-gold);background:var(--hy-card);display:grid;place-items:center;color:var(--hy-strong);text-decoration:none;box-shadow:0 2px 0 #d9c39133}
+.hy-bk{position:absolute;top:10px;inset-inline-start:14px;width:40px;height:40px;border-radius:50%;border:1.6px solid var(--hy-gold);background:var(--hy-card);display:grid;place-items:center;color:var(--hy-strong);text-decoration:none;box-shadow:0 2px 0 #d9c39133}
 .hy-bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hy-bk:active{transform:translateY(1px);box-shadow:0 1px 0 #d9c39133}
-.hy-favb{position:absolute;top:10px;inset-inline-start:14px;width:40px;height:40px;border-radius:50%;border:1.6px solid var(--hy-gold);background:var(--hy-card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 #d9c39133}
+.hy-favb{position:absolute;top:10px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;border:1.6px solid var(--hy-gold);background:var(--hy-card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 #d9c39133}
 .hy-favb svg{width:20px;height:20px;fill:none;stroke:var(--hy-gold);stroke-width:1.9;stroke-linejoin:round}
 .hy-favb.on{background:var(--hy-strong)}
 .hy-favb.on svg{fill:var(--hy-gold);stroke:var(--hy-gold)}
