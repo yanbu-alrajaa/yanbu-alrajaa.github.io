@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='341';
+const V='344';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
@@ -36,8 +36,7 @@ const SANT={a1:'abaskhiroun',a2:'abaskhiroun',a3:'abakragoun',r5:'george',r18:'m
 function monogram(e){
  const f=SANT[e.i];
  if(f)return `<img class="hy-th" src="hy-saints/${f}.webp?v=${V}" alt="" loading="lazy" decoding="async">`;
- const ch=(N(e.n||e.t).match(/[\u0621-\u064A]/)||['ا'])[0];
- return `<span class="hy-th hy-thl" aria-hidden="true">${E(LT[ch]||ch)}</span>`;
+ return `<span class="hy-th hy-thx" aria-hidden="true"><img class="hy-xi hy-xl" src="hy-saints/cross-gold.webp?v=${V}" alt="" loading="lazy" decoding="async"><img class="hy-xi hy-xd" src="hy-saints/cross-cream.webp?v=${V}" alt="" loading="lazy" decoding="async"></span>`;
 }
 function itemHTML(e){
  const sub=e.s?`<i>${E(e.s)}</i>`:'';
