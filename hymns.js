@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='334';
+const V='339';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
@@ -32,9 +32,12 @@ async function praise(id){
  const d=await r.json();CACHE.set(id,d);return d;
 }
 
+const SANT={a1:'abaskhiroun',a2:'abaskhiroun',a3:'abakragoun',r5:'george',r18:'mina',a20:'macarius',r41:'virgin',r16:'mark'};
 function monogram(e){
+ const f=SANT[e.i];
+ if(f)return `<img class="hy-th" src="hy-saints/${f}.webp?v=${V}" alt="" loading="lazy" decoding="async">`;
  const ch=(N(e.n||e.t).match(/[\u0621-\u064A]/)||['ا'])[0];
- return `<span class="hy-th" aria-hidden="true">${E(LT[ch]||ch)}</span>`;
+ return `<span class="hy-th hy-thl" aria-hidden="true">${E(LT[ch]||ch)}</span>`;
 }
 function itemHTML(e){
  const sub=e.s?`<i>${E(e.s)}</i>`:'';
@@ -51,15 +54,26 @@ function listHTML(items,grouped){
  }
  return `<div class="hy-groups">${out}</div>`.replace('<div class="hy-groups"></div>','');
 }
-const ART={light:'banner-hymns-gold.svg',dark:'banner-hymns-green.svg',passion:'banner-hymns-red.svg',resurrection:'banner-hymns-light.svg'};
+const ART={light:'hymns-art-gold.webp?v='+V,dark:'hymns-art-green.webp?v='+V,passion:'hymns-art-red.webp?v='+V,resurrection:'hymns-art-light.webp?v='+V};
 const TH=()=>{const t=document.documentElement.dataset.th;return ART[t]?t:'light'};
 function shell(body){return banner('تماجيد وترانيم','#/',undefined,ART[TH()])+body}
-function gold($){const b=$.querySelector('.banner');if(b)b.classList.add('hy-hd')}
+const HCROSS='<svg class="hy-cross" viewBox="0 0 24 30" aria-hidden="true" focusable="false"><path d="M10.4 1h3.2v7.2H20v3.2h-6.4V29h-3.2V11.4H4V8.2h6.4z"/></svg>';
+function markNav(){
+ const on=!!document.querySelector('#app .hy-bar,#app .hy-read,#app .hy-rvh');
+ document.body.classList.toggle('hy-sec',on);
+}
+function gold($){
+ markNav();
+ const b=$.querySelector('.banner');if(!b)return;
+ b.classList.add('hy-hd');
+ const w=b.querySelector('.yb-words');
+ if(w&&!w.querySelector('.hy-cross'))w.insertAdjacentHTML('afterbegin',HCROSS);
+}
 
 const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>';
-const IC={all:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
- rec:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
- fav:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>'};
+const IC={all:'<svg class="hy-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V6.2l11-2.2v3l-9 1.8v9.7Z"/><path d="M20 16.5a3 3 0 1 1-2-2.8V4l2-.4Z"/></svg>',
+ rec:'<svg class="hy-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8Zm.9 4.2v4.7l3.5 2.1-1 1.6-4.3-2.6V6.8Z"/></svg>',
+ fav:'<svg class="hy-fi" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 3 6.1 6.7 1-4.8 4.7 1.1 6.6-6-3.1-6 3.1 1.1-6.6L2.3 9.9l6.7-1Z"/></svg>'};
 
 async function landing($){
  let idx;
@@ -69,9 +83,8 @@ async function landing($){
  const counts={};
  idx.forEach(e=>counts[e.l]=(counts[e.l]||0)+1);
  const revN=idx.filter(e=>e.rv).length;
- const chips=L.map(l=>counts[l]
-  ?`<button type="button" class="hy-c" data-l="${l}" aria-pressed="false">${LT[l]||l}<span class="hy-cn">${num(counts[l])}</span></button>`
-  :`<button type="button" class="hy-c hy-off" disabled aria-disabled="true">${LT[l]||l}</button>`).join('');
+ const chips=L.filter(l=>counts[l]).map(l=>
+  `<button type="button" class="hy-c" data-l="${l}" aria-pressed="false">${LT[l]||l}</button>`).join('');
  $.innerHTML=shell(`
   <div class="hy-bar">
    <label class="hy-q">
@@ -79,13 +92,17 @@ async function landing($){
     <input id="hyq" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القديس أو الشهيد ..." aria-label="ابحث باسم القديس أو الشهيد">
     <button type="button" class="hy-mic" id="hymic" aria-label="ابحث بالصوت">${MIC}</button>
    </label>
-   <div class="hy-abc" role="group" aria-label="ترتيب أبجدي بالحرف">${chips}</div>
+   <div class="hy-strip">
+    <button type="button" class="hy-ar" data-step="1" aria-label="حروف سابقة">›</button>
+    <div class="hy-abc" id="hyabc" role="group" aria-label="ترتيب أبجدي بالحرف">${chips}</div>
+    <button type="button" class="hy-ar" data-step="-1" aria-label="حروف تالية">‹</button>
+   </div>
    <div class="hy-quick" role="group" aria-label="قوايم التماجيد">
     <button type="button" class="hy-qb" data-m="all">${IC.all}<span>جميع التماجيد</span></button>
     <button type="button" class="hy-qb" data-m="recent">${IC.rec}<span>الأخيرة</span></button>
     <button type="button" class="hy-qb" data-m="fav">${IC.fav}<span>المفضلة</span></button>
    </div>
-   <div class="hy-meta"><span id="hyc">${num(idx.length)} مديحة</span><span class="hy-mr"><a class="hy-rvb" href="#/hymns/review">يحتاج مراجعة<span class="hy-rvn">${num(revN)}</span></a><button type="button" class="hy-clear" id="hyclear" hidden>مسح البحث</button></span></div>
+   <div class="hy-meta"><span id="hyc"></span><span class="hy-mr"><a class="hy-rvb" href="#/hymns/review">يحتاج مراجعة<span class="hy-rvn">${num(revN)}</span></a><button type="button" class="hy-clear" id="hyclear" hidden>مسح البحث</button></span></div>
   </div>
   <div id="hyout"></div>`);
  gold($);
@@ -112,9 +129,13 @@ async function landing($){
   if(mode==='recent')meta.textContent=`${num(n)} مديحة أخيرة`;
   else if(mode==='fav')meta.textContent=`${num(n)} في المفضلة`;
   else if(term||letter)meta.textContent=`${num(n)} من ${num(idx.length)} مديحة`;
-  else meta.textContent=`${num(idx.length)} مديحة`;
+  else meta.textContent='';
   clear.hidden=!(term||letter||mode);
-  chipsEls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===letter&&!mode)));
+  chipsEls.forEach(b=>{
+   const on=b.dataset.l===letter&&!mode;
+   b.setAttribute('aria-pressed',String(on));
+   if(on)b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  });
   qbs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));
  };
  q.addEventListener('input',()=>{term=q.value.trim();if(term){letter='';mode=''}draw()});
@@ -125,6 +146,10 @@ async function landing($){
   draw();
   if(letter){const h=out.querySelector('.hy-l');if(h)h.scrollIntoView({block:'nearest'})}
   else window.scrollTo({top:0,behavior:'smooth'});
+ }));
+ const strip=$.querySelector('#hyabc');
+ [...$.querySelectorAll('.hy-ar')].forEach(b=>b.addEventListener('click',()=>{
+  strip.scrollBy({left:Number(b.dataset.step)*160,behavior:'smooth'});
  }));
  qbs.forEach(b=>b.addEventListener('click',()=>{
   mode=mode===b.dataset.m?'':b.dataset.m;
@@ -207,5 +232,7 @@ async function render($,p){
  if(p&&p[1])return reader($,p[1]);
  return landing($);
 }
+const _ap=document.getElementById('app');
+if(_ap)new MutationObserver(markNav).observe(_ap,{childList:true,subtree:true});
 return {render};
 })();
