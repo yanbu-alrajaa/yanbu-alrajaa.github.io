@@ -1,7 +1,9 @@
 window.YBHymns=(()=>{
-const V='320';
+const V='332';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
+const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
+const FK='hy-fav',RK='hy-rec';
 let IDX=null;
 const CACHE=new Map();
 const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -9,6 +11,13 @@ const num=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const N=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'')
  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه')
  .replace(/\s+/g,' ').trim();
+const T=s=>String(s).replace(/\s*-\s*/g,' — ').replace(/\s*—\s*$/g,'').trim();
+
+function store(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function isFav(id){return store(FK).includes(id)}
+function toggleFav(id){const a=store(FK);const i=a.indexOf(id);if(i<0)a.unshift(id);else a.splice(i,1);save(FK,a);return i<0}
+function pushRecent(id){const a=store(RK).filter(x=>x!==id);a.unshift(id);save(RK,a.slice(0,30))}
 
 async function index(){
  if(IDX)return IDX;
@@ -23,11 +32,14 @@ async function praise(id){
  const d=await r.json();CACHE.set(id,d);return d;
 }
 
-const T=s=>String(s).replace(/\s*-\s*/g,' — ').replace(/\s*—\s*$/,'').trim();
+function monogram(e){
+ const ch=(N(e.n||e.t).match(/[\u0621-\u064A]/)||['ا'])[0];
+ return `<span class="hy-th" aria-hidden="true">${E(LT[ch]||ch)}</span>`;
+}
 function itemHTML(e){
  const sub=e.s?`<i>${E(e.s)}</i>`:'';
  const rv=e.rv?`<span class="hy-rv">يحتاج مراجعة</span>`:'';
- return `<a class="hy-i" href="#/hymns/${E(e.i)}"><b>${E(T(e.t))}</b>${sub}${rv}</a>`;
+ return `<a class="hy-i" href="#/hymns/${E(e.i)}">${monogram(e)}<span class="hy-ib"><b>${E(T(e.t))}</b>${sub}${rv}</span><span class="hy-ch" aria-hidden="true">›</span></a>`;
 }
 function listHTML(items,grouped){
  if(!items.length)return `<div class="ve"><div class="c">${svg('h_music',30)}</div>مفيش نتيجة بالاسم ده<br>جرّب جزء من اسم القديس أو اختار حرف.</div>`;
@@ -39,10 +51,15 @@ function listHTML(items,grouped){
  }
  return `<div class="hy-groups">${out}</div>`.replace('<div class="hy-groups"></div>','');
 }
+const ART={light:'banner-hymns-gold.svg',dark:'banner-hymns-green.svg',passion:'banner-hymns-red.svg',resurrection:'banner-hymns-light.svg'};
+const TH=()=>{const t=document.documentElement.dataset.th;return ART[t]?t:'light'};
+function shell(body){return banner('تماجيد وترانيم','#/',undefined,ART[TH()])+body}
+function gold($){const b=$.querySelector('.banner');if(b)b.classList.add('hy-hd')}
 
-function shell(body){
- return banner('تماجيد وترانيم','#/')+body;
-}
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>';
+const IC={all:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+ rec:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ fav:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>'};
 
 async function landing($){
  let idx;
@@ -51,6 +68,7 @@ async function landing($){
  }
  const counts={};
  idx.forEach(e=>counts[e.l]=(counts[e.l]||0)+1);
+ const revN=idx.filter(e=>e.rv).length;
  const chips=L.map(l=>counts[l]
   ?`<button type="button" class="hy-c" data-l="${l}" aria-pressed="false">${LT[l]||l}<span class="hy-cn">${num(counts[l])}</span></button>`
   :`<button type="button" class="hy-c hy-off" disabled aria-disabled="true">${LT[l]||l}</button>`).join('');
@@ -58,35 +76,74 @@ async function landing($){
   <div class="hy-bar">
    <label class="hy-q">
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
-    <input id="hyq" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القديس أو الشهيد" aria-label="ابحث باسم القديس أو الشهيد">
+    <input id="hyq" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="ابحث باسم القديس أو الشهيد ..." aria-label="ابحث باسم القديس أو الشهيد">
+    <button type="button" class="hy-mic" id="hymic" aria-label="ابحث بالصوت">${MIC}</button>
    </label>
    <div class="hy-abc" role="group" aria-label="ترتيب أبجدي بالحرف">${chips}</div>
-   <div class="hy-meta"><span id="hyc">${num(idx.length)} مديحة</span><span class="hy-mr"><a class="hy-rvb" href="#/hymns/review">يحتاج مراجعة<span class="hy-rvn">${num(idx.filter(e=>e.rv).length)}</span></a><button type="button" class="hy-clear" id="hyclear" hidden>مسح البحث</button></span></div>
+   <div class="hy-quick" role="group" aria-label="قوايم التماجيد">
+    <button type="button" class="hy-qb" data-m="all">${IC.all}<span>جميع التماجيد</span></button>
+    <button type="button" class="hy-qb" data-m="recent">${IC.rec}<span>الأخيرة</span></button>
+    <button type="button" class="hy-qb" data-m="fav">${IC.fav}<span>المفضلة</span></button>
+   </div>
+   <div class="hy-meta"><span id="hyc">${num(idx.length)} مديحة</span><span class="hy-mr"><a class="hy-rvb" href="#/hymns/review">يحتاج مراجعة<span class="hy-rvn">${num(revN)}</span></a><button type="button" class="hy-clear" id="hyclear" hidden>مسح البحث</button></span></div>
   </div>
   <div id="hyout"></div>`);
+ gold($);
  const out=$.querySelector('#hyout');
  const q=$.querySelector('#hyq');
  const clear=$.querySelector('#hyclear');
  const meta=$.querySelector('#hyc');
  const chipsEls=[...$.querySelectorAll('.hy-c')];
- let letter='',term='';
+ const qbs=[...$.querySelectorAll('.hy-qb')];
+ let letter='',term='',mode='';
+ const byId=id=>idx.find(e=>e.i===id);
  const draw=()=>{
-  let items=idx;
-  if(letter)items=items.filter(e=>e.l===letter);
-  if(term){const t=N(term);items=items.filter(e=>N(e.t).includes(t)||N(e.n).includes(t)||N(e.s).includes(t));}
-  out.innerHTML=listHTML(items,!letter&&!term);
-  meta.textContent=term||letter?`${num(items.length)} من ${num(idx.length)} مديحة`:`${num(idx.length)} مديحة`;
-  clear.hidden=!(term||letter);
-  chipsEls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===letter)));
+  let items=idx,grouped=false;
+  if(mode==='recent'){items=store(RK).map(byId).filter(Boolean);grouped=false}
+  else if(mode==='fav'){items=store(FK).map(byId).filter(Boolean);grouped=false}
+  else if(letter){items=idx.filter(e=>e.l===letter);grouped=true}
+  else if(term){const t=N(term);items=idx.filter(e=>N(e.t).includes(t)||N(e.n).includes(t)||N(e.s).includes(t));grouped=false}
+  else{items=SUG.map(byId).filter(Boolean)}
+  const head=!letter&&!term&&!mode?`<div class="hy-sh"><span>${svg('h_music',18)} التماجيد المقترحة</span></div>`:'';
+  if(mode==='recent'&&!items.length)out.innerHTML=head+`<div class="ve"><div class="c">${svg('h_music',30)}</div>لسه مفتحتش أي مديحة</div>`;
+  else if(mode==='fav'&&!items.length)out.innerHTML=head+`<div class="ve"><div class="c">${svg('h_music',30)}</div>لسه مضفتش مدايح للمفضلة<br>افتح أي مديحة ودوس النجمة</div>`;
+  else out.innerHTML=head+listHTML(items,grouped);
+  const n=items.length;
+  if(mode==='recent')meta.textContent=`${num(n)} مديحة أخيرة`;
+  else if(mode==='fav')meta.textContent=`${num(n)} في المفضلة`;
+  else if(term||letter)meta.textContent=`${num(n)} من ${num(idx.length)} مديحة`;
+  else meta.textContent=`${num(idx.length)} مديحة`;
+  clear.hidden=!(term||letter||mode);
+  chipsEls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===letter&&!mode)));
+  qbs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));
  };
- q.addEventListener('input',()=>{term=q.value.trim();if(term)letter='';draw()});
- clear.addEventListener('click',()=>{term='';letter='';q.value='';draw();q.focus()});
+ q.addEventListener('input',()=>{term=q.value.trim();if(term){letter='';mode=''}draw()});
+ clear.addEventListener('click',()=>{term='';letter='';mode='';q.value='';draw();q.focus()});
  chipsEls.forEach(b=>b.addEventListener('click',()=>{
+  mode='';
   letter=letter===b.dataset.l?'':b.dataset.l;
   draw();
   if(letter){const h=out.querySelector('.hy-l');if(h)h.scrollIntoView({block:'nearest'})}
   else window.scrollTo({top:0,behavior:'smooth'});
  }));
+ qbs.forEach(b=>b.addEventListener('click',()=>{
+  mode=mode===b.dataset.m?'':b.dataset.m;
+  if(mode){letter='';term='';q.value=''}
+  draw();
+ }));
+ const mic=$.querySelector('#hymic');
+ mic.addEventListener('click',()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){mic.classList.add('hy-micno');setTimeout(()=>mic.classList.remove('hy-micno'),1200);return}
+  try{
+   const r=new SR();r.lang='ar-EG';r.interimResults=false;r.maxAlternatives=1;
+   mic.classList.add('hy-micon');
+   r.onresult=ev=>{const t=(ev.results[0][0].transcript||'').trim();if(t){q.value=t;term=t;letter='';mode='';draw()}};
+   r.onend=()=>mic.classList.remove('hy-micon');
+   r.onerror=()=>mic.classList.remove('hy-micon');
+   r.start();
+  }catch(e){mic.classList.remove('hy-micon')}
+ });
  draw();
  window.scrollTo(0,0);
 }
@@ -103,16 +160,17 @@ function verseLine(row){
 
 async function reader($,id){
  let d;
- try{d=await praise(id)}catch(e){
-  location.replace('#/hymns');return;
- }
+ try{d=await praise(id)}catch(e){location.replace('#/hymns');return}
+ pushRecent(id);
  const lines=d.rows.map(verseLine).filter(x=>x.t);
  const body=lines.map(x=>x.ref
   ?`<p class="hy-v hy-r"><span class="hy-m" aria-hidden="true">❧</span>${E(x.t)}</p>`
   :`<p class="hy-v">${E(x.t)}</p>`).join('');
  const full=T(d.t), short=(full.split('—')[0]||full).trim();
- $.innerHTML=banner(short,'#/hymns')+`
+ const fav=isFav(id);
+ $.innerHTML=banner(short,'#/hymns',undefined,ART[TH()])+`
   <div class="hy-head">
+   <button type="button" class="hy-favb${fav?' on':''}" id="hyfav" aria-pressed="${fav?'true':'false'}" aria-label="أضف للمفضلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg></button>
    ${full!==short?`<h2 class="hy-t">${E(full)}</h2>`:''}
    ${d.s?`<div class="hy-sub">${E(d.s)}</div>`:''}
    <div class="hy-n">${num(lines.length)} بيت</div>
@@ -120,6 +178,9 @@ async function reader($,id){
   </div>
   <div class="hy-read" dir="rtl">${body}</div>
   <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
+ gold($);
+ const fb=$.querySelector('#hyfav');
+ fb.addEventListener('click',()=>{const on=toggleFav(id);fb.classList.toggle('on',on);fb.setAttribute('aria-pressed',String(on))});
  window.scrollTo(0,0);
 }
 
@@ -129,7 +190,7 @@ async function review($){
   $.innerHTML=shell(`<div class="ve"><div class="c">${svg('h_music',30)}</div>مش قادر أفتح التماجيد دلوقتي<br>جرّب تاني بعد شوية.</div>`);return;
  }
  const items=idx.filter(e=>e.rv);
- $.innerHTML=banner('يحتاج مراجعة','#/hymns')+`
+ $.innerHTML=banner('يحتاج مراجعة','#/hymns',undefined,ART[TH()])+`
   <div class="hy-head hy-rvh">
    <h2 class="hy-t">مدائح محتاجة مراجعة</h2>
    <div class="hy-sub">${num(items.length)} مديحة منقولة من موقع تكلا بنص مختلف عن اللي عندنا</div>
