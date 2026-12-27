@@ -264,9 +264,9 @@ async function load(){
   const r=await fetch('bible/idx.json?v='+BIBLE_V());
   if(!r.ok)throw new Error('bible');
   const ix=await r.json();
-  BIBLE={books:ix.map(b=>({n:b.n,t:b.t,c:b.c,nums:b.nums||null,ch:null}))};
+  BIBLE={books:ix.map(b=>({n:b.n,t:b.t,c:b.c,nums:b.nums||null,nonum:!!b.nonum,ch:null}))};
  }
- idx=BIBLE.books.map(b=>({n:b.n,t:b.t,c:b.c,nums:b.nums}));
+ idx=BIBLE.books.map(b=>({n:b.n,t:b.t,c:b.c,nums:b.nums,nonum:b.nonum}));
  return BIBLE;
 }
 const BOOK_JOBS=new Map();
@@ -859,6 +859,7 @@ const LC=()=>{try{return JSON.parse(localStorage.lc||'')}catch(e){return {a:1,c:
 function lt(k){const c=LC();c[k]=c[k]?0:1;if(!c.a&&!c.c&&!c.t)c.a=1;localStorage.lc=JSON.stringify(c);route()}
 // Start the new layout default on grid; remember choices made from this release onward.
 {const _zt=document.createElement('style');_zt.textContent='#app .bbl-testaments[data-tabs="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}#app .bbl-testaments[data-tabs="3"] a{font-size:clamp(10.5px,3.1vw,14px);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.append(_zt)}
+{const _zb=document.createElement('style');_zb.textContent='html #app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip:has(> .yr-font-only:only-child)::before{background:linear-gradient(180deg,#fff8e7,#efe2c0);border-color:#d3ae69}html #app > .banner[data-section-art=bible] + .yr-section-rail .yr-section-strip .yr-font-only button{color:var(--bbl-ink,#1d3f66)}';document.head.append(_zb)}
 const VIEW_PREF='yr-view-layout-v2';
 const VW=()=>localStorage.getItem(VIEW_PREF)==='list'?'list':'grid';
 const VIEW_ICONS={grid:'<rect x="4" y="4" width="6" height="6" rx=".9"/><rect x="14" y="4" width="6" height="6" rx=".9"/><rect x="4" y="14" width="6" height="6" rx=".9"/><rect x="14" y="14" width="6" height="6" rx=".9"/>',list:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>'};
@@ -1188,11 +1189,11 @@ async function route(renderId){
   const t=p[1]==='NT'?'NT':p[1]==='DC'?'DC':'OT';
   $.innerHTML=banner('الكتاب المقدس','#/','',IM.b,'اقرأ وابحث في',{bibleLanding:true})+bibleLanding(I,t)+(t==='DC'?'':CREDIT);return}
  if(p[0]==='book'){nav(2);const routeHash=location.hash,I=await index(),i=+p[1],b=I[i];if(location.hash!==routeHash)return;if(!b||p.length>2&&(!Number.isInteger(+p[2])||+p[2]<1||+p[2]>b.c)){location.replace('#/bible');return;}
-  if(p.length===2){$.innerHTML=banner(b.n,'#/bible/'+b.t,'',IM.bb,'الكتاب المقدس')+`${VT()}<div class="chs bbl-chapters ${VW()}">${Array.from({length:b.c},(_,k)=>`<a href="#/book/${i}/${k+1}">${ar(b.nums?b.nums[k]:k+1)}</a>`).join('')}</div>`+(b.t==='DC'?CREDIT_DC:CREDIT);return}
-  const c=+p[2];setParts('الإصحاحات: '+b.n,Array.from({length:b.c},(_,k)=>({l:b.n+' '+ar(b.nums?b.nums[k]:k+1),h:'#/book/'+i+'/'+(k+1)})));const cno=b.nums?b.nums[c-1]:c;$.innerHTML=banner(`${b.n} ${ar(cno)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+'<div class="soon">...</div>';
+  if(p.length===2){$.innerHTML=banner(b.n,'#/bible/'+b.t,'',IM.bb,'الكتاب المقدس')+`${VT()}<div class="chs bbl-chapters ${VW()}">${Array.from({length:b.c},(_,k)=>`<a href="#/book/${i}/${k+1}">${b.nonum?'الإصحاح':ar(b.nums?b.nums[k]:k+1)}</a>`).join('')}</div>`+(b.t==='DC'?CREDIT_DC:CREDIT);return}
+  const c=+p[2];setParts('الإصحاحات: '+b.n,Array.from({length:b.c},(_,k)=>({l:b.n+(b.nonum?'':' '+ar(b.nums?b.nums[k]:k+1)),h:'#/book/'+i+'/'+(k+1)})));const cno=b.nums?b.nums[c-1]:c;const btitle=b.nonum?b.n:`${b.n} ${ar(cno)}`;$.innerHTML=banner(btitle,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+'<div class="soon">...</div>';
   await bookText(i);if(location.hash!==routeHash)return;const d=BIBLE.books[i].ch||[];
   const nx=c<b.c?`<a data-bible-chapter="next" href="#/book/${i}/${c+1}"><bdi dir="ltr" aria-hidden="true">→</bdi> التالي</a>`:'',pv=c>1?`<a data-bible-chapter="previous" href="#/book/${i}/${c-1}">السابق <bdi dir="ltr" aria-hidden="true">←</bdi></a>`:'';
-  $.innerHTML=banner(`${b.n} ${ar(cno)}`,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+`<div class="ctl bible-reader-tools${pv||nx?'':' yr-font-only'}">${nx}<button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button>${pv}</div><div class="read bible-chapter-text">${d[c-1].map((v,k)=>`<p id="v${k+1}"${+p[3]===k+1?' style="background:#e8c56640;border-radius:10px;padding:4px 6px"':''}><sup>${ar(k+1)}</sup>${v}</p>`).join('')}</div><div class="ctl bible-chapter-footer">${nx}${pv}</div>`+(b.t==='DC'?CREDIT_DC:CREDIT);window.scrollTo(0,0);if(p[3]){const e=document.getElementById('v'+p[3]);if(e)setTimeout(()=>{if(e.isConnected)bannerJumpTo(e)},50)}return}
+  $.innerHTML=banner(btitle,'#/book/'+i,'',IM.bb,'الكتاب المقدس')+`<div class="ctl bible-reader-tools${pv||nx?'':' yr-font-only'}">${nx}<button onclick="fs(-2)">A-</button><button onclick="fs(2)">A+</button><button onclick="fb()" style="font-weight:900">B</button>${pv}</div><div class="read bible-chapter-text">${d[c-1].map((v,k)=>`<p id="v${k+1}"${+p[3]===k+1?' style="background:#e8c56640;border-radius:10px;padding:4px 6px"':''}><sup>${ar(k+1)}</sup>${v}</p>`).join('')}</div><div class="ctl bible-chapter-footer">${nx}${pv}</div>`+(b.t==='DC'?CREDIT_DC:CREDIT);window.scrollTo(0,0);if(p[3]){const e=document.getElementById('v'+p[3]);if(e)setTimeout(()=>{if(e.isConnected)bannerJumpTo(e)},50)}return}
  location.hash='#/'}
 function fs(d){const v=Math.max(18,Math.min(40,(+localStorage.fs||24)+d));localStorage.fs=v;document.documentElement.style.setProperty('--fs',v+'px')}
 document.documentElement.style.setProperty('--fs',(localStorage.fs||24)+'px');
