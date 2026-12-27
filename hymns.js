@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='347';
+const V='350';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
@@ -18,6 +18,9 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function isFav(id){return store(FK).includes(id)}
 function toggleFav(id){const a=store(FK);const i=a.indexOf(id);if(i<0)a.unshift(id);else a.splice(i,1);save(FK,a);return i<0}
 function pushRecent(id){const a=store(RK).filter(x=>x!==id);a.unshift(id);save(RK,a.slice(0,30))}
+const DK='yh_rv_done';
+const isRvDone=id=>store(DK).includes(id);
+function setRvDone(id,on){const a=store(DK).filter(x=>x!==id);if(on)a.unshift(id);save(DK,a);return on}
 
 async function index(){
  if(IDX)return IDX;
@@ -40,7 +43,7 @@ function monogram(e){
 }
 function itemHTML(e){
  const sub=e.s?`<i>${E(e.s)}</i>`:'';
- const rv=e.rv?`<span class="hy-rv">يحتاج مراجعة</span>`:'';
+ const rv=(e.rv&&!isRvDone(e.i))?`<span class="hy-rv">يحتاج مراجعة</span>`:'';
  return `<a class="hy-i" href="#/hymns/${E(e.i)}">${monogram(e)}<span class="hy-ib"><b>${E(T(e.t))}</b>${sub}${rv}</span><span class="hy-ch" aria-hidden="true">›</span></a>`;
 }
 function listHTML(items,grouped){
@@ -81,7 +84,7 @@ async function landing($){
  }
  const counts={};
  idx.forEach(e=>counts[e.l]=(counts[e.l]||0)+1);
- const revN=idx.filter(e=>e.rv).length;
+ const revN=idx.filter(e=>e.rv&&!isRvDone(e.i)).length;
  const chips=L.filter(l=>counts[l]).map(l=>
   `<button type="button" class="hy-c" data-l="${l}" aria-pressed="false">${LT[l]||l}</button>`).join('');
  $.innerHTML=shell(`
@@ -194,11 +197,12 @@ async function reader($,id){
  const fav=isFav(id);
  $.innerHTML=banner(short,'#/hymns',undefined,ART[TH()])+`
   <div class="hy-head">
+   <a class="hy-bk" href="#/hymns" aria-label="رجوع للتماجيد"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></a>
    <button type="button" class="hy-favb${fav?' on':''}" id="hyfav" aria-pressed="${fav?'true':'false'}" aria-label="أضف للمفضلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg></button>
    ${full!==short?`<h2 class="hy-t">${E(full)}</h2>`:''}
    ${d.s?`<div class="hy-sub">${E(d.s)}</div>`:''}
    <div class="hy-n">${num(lines.length)} بيت</div>
-   ${d.rv?`<div class="hy-rvw"><b>يحتاج مراجعة</b> — النص ده محتاج مراجعة قبل الاعتماد عليه.</div>`:''}
+   ${(d.rv&&!isRvDone(id))?`<div class="hy-rvw"><b>يحتاج مراجعة</b> — النص ده محتاج مراجعة قبل الاعتماد عليه.</div>`:''}
   </div>
   <div class="hy-read" dir="rtl">${body}</div>
   <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
@@ -213,16 +217,49 @@ async function review($){
  try{idx=await index()}catch(e){
   $.innerHTML=shell(`<div class="ve"><div class="c">${svg('h_music',30)}</div>مش قادر أفتح التماجيد دلوقتي<br>جرّب تاني بعد شوية.</div>`);return;
  }
- const items=idx.filter(e=>e.rv);
- $.innerHTML=banner('يحتاج مراجعة','#/hymns',undefined,ART[TH()])+`
+ const all=idx.filter(e=>e.rv);
+ let showDone=false;
+ const CHK='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+ const row=(e,done)=>{
+  const sub=e.s?`<i>${E(e.s)}</i>`:'';
+  return `<div class="hy-iw"><a class="hy-i" href="#/hymns/${E(e.i)}">${monogram(e)}<span class="hy-ib"><b>${E(T(e.t))}</b>${sub}</span><span class="hy-ch" aria-hidden="true">›</span></a><button type="button" class="hy-ok${done?' on':''}" data-ok="${E(e.i)}" data-on="${done?0:1}" aria-pressed="${done}" aria-label="${done?'إرجاع للمراجعة':'تمت المراجعة'}">${CHK}</button></div>`;
+ };
+ const grouped=(list,done)=>{
+  if(!list.length)return '';
+  let out='',cur='';
+  for(const e of list){
+   if(e.l!==cur){cur=e.l;out+=`</div><h4 class="hy-l" id="hy-l-${cur}">${LT[cur]||cur}</h4><div class="hy-list">`;}
+   out+=row(e,done);
+  }
+  return `<div class="hy-groups">${out}</div>`.replace('<div class="hy-groups"></div>','');
+ };
+ const draw=()=>{
+  const left=all.filter(e=>!isRvDone(e.i));
+  const done=all.filter(e=>isRvDone(e.i));
+  const body=showDone
+   ? (done.length?grouped(done,true):`<div class="ve"><div class="c">${svg('h_music',30)}</div>لسه مفيش مديحة اتعلّمت إنها اتمراجعت</div>`)
+   : (left.length?grouped(left,false):`<div class="ve"><div class="c">${svg('h_music',30)}</div>خلصت مراجعة كل المدائح هنا<br>ابعتلنا اللي لقيته وأحنا نظبطه</div>`);
+  $.innerHTML=banner('يحتاج مراجعة','#/hymns',undefined,ART[TH()])+`
   <div class="hy-head hy-rvh">
    <h2 class="hy-t">مدائح محتاجة مراجعة</h2>
-   <div class="hy-sub">${num(items.length)} مديحة محتاجة مراجعة</div>
+   <div class="hy-sub">${num(left.length)} مديحة محتاجة مراجعة</div>
    <div class="hy-n">اقرأها واحدة واحدة، ولو لقيت مديحة مكررة قول لنا نحذفها.</div>
+   ${done.length?`<button type="button" class="hy-rvt" id="hyrvt" aria-pressed="${showDone}">${showDone?'رجوع لقايمة المراجعة':'تمت مراجعتها'} <span>${num(done.length)}</span></button>`:''}
   </div>
-  ${listHTML(items,true)}
+  ${body}
   <div class="hy-foot"><a class="hy-back" href="#/hymns">كل التماجيد</a></div>`;
- gold($);
+  gold($);
+  const t=$.querySelector('#hyrvt');
+  if(t)t.addEventListener('click',()=>{showDone=!showDone;draw();window.scrollTo(0,0)});
+  $.querySelectorAll('[data-ok]').forEach(b=>b.addEventListener('click',ev=>{
+   ev.preventDefault();ev.stopPropagation();
+   const id=b.getAttribute('data-ok'),on=b.getAttribute('data-on')==='1';
+   setRvDone(id,on);
+   if(on)showDone=false;
+   draw();
+  }));
+ };
+ draw();
  window.scrollTo(0,0);
 }
 
