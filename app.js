@@ -1288,7 +1288,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v364';
+const APPV='v365';
 async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
  if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
  if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
@@ -1338,13 +1338,17 @@ async function yrWarmLiturgy(){
    try{const [url]=LIT_READERS[k];if(!BReview[k])BReview[k]=await dvJson(url)}catch(e){}
   }
   try{litLoadMap()}catch(e){}
+  try{litReviewData||=await litRead(LIT_REVIEW_FILE)}catch(e){}
+  try{litSeasonLoad()}catch(e){}
  }catch(e){}
 }
-addEventListener('load',()=>{setTimeout(yrWarmLiturgy,2500)});
-addEventListener('load',()=>{setTimeout(()=>{
+addEventListener('load',()=>{setTimeout(async()=>{
+ /* warm the three liturgies into memory before the background prefetch, so the first tap on
+    القداسات renders from memory instead of fetching and parsing the text */
+ try{await yrWarmLiturgy()}catch(e){}
  if(document.hidden)addEventListener('visibilitychange',function h(){if(!document.hidden){removeEventListener('visibilitychange',h);yrPrefetchAll()}});
  else yrPrefetchAll();
-},1800)});
+},300)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{
  if(!r.active||!('caches'in window))return;
  try{const v=await new Promise(res=>{const mc=new MessageChannel();mc.port1.onmessage=e=>res(e.data);r.active.postMessage('yr-cache-version',[mc.port2]);setTimeout(()=>res(null),2500)});if(v&&v!==APPV)await r.update()}catch(e){}

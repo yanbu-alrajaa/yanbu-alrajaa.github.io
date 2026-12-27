@@ -6,9 +6,9 @@
 // entry from the previous version's caches into these two (local copy, no network), then
 // refresh only the shell, with conditional requests so unchanged files cost a 304.
 // Bump V together with the app version; keep CORE in step with index.html.
-const V='v364';
+const V='v365';
 const C='yr-shell',R='yr-rt';
-const CORE=['./','index.html','settings.css?v=247','lit-reader.css?v=198','swipe-hint.css','app-nav.css?v=248','pascha.css?v=198','section-banners.css?v=308','kiahk-psalmody.css?v=286','coloring-game.css?v=302','tree-game.css?v=312','bible-search.css','kholagi-private.css?v=198','home-bento.css?v=247','kiahk-day-preview.css?v=291','hymns.css?v=361','settings.js?v=245','bible-search.js?v=198','kholagi-private.js?v=225','home-bento.js?v=247','kiahk-psalmody.js?v=314','kiahk-day-preview.js?v=291','hymns.js?v=361','app.js?v=364','coptic.css','manifest.webmanifest','icon-border-v240-180.png','icon-border-v240-192.png','33-logo.jpg','34-banner.jpg','home-tiles/cairo-arabic.woff2','lit-reader-assets/amiri-regular.woff2','lit-reader-assets/amiri-bold.woff2','kiahk-psalmody-assets/NotoNaskhArabic-Regular.ttf'];
+const CORE=['./','index.html','settings.css?v=247','lit-reader.css?v=198','swipe-hint.css','app-nav.css?v=248','pascha.css?v=198','section-banners.css?v=308','kiahk-psalmody.css?v=286','coloring-game.css?v=302','tree-game.css?v=312','bible-search.css','kholagi-private.css?v=198','home-bento.css?v=247','kiahk-day-preview.css?v=291','hymns.css?v=361','settings.js?v=245','bible-search.js?v=198','kholagi-private.js?v=225','home-bento.js?v=247','kiahk-psalmody.js?v=314','kiahk-day-preview.js?v=291','hymns.js?v=361','app.js?v=365','coptic.css','manifest.webmanifest','icon-border-v240-180.png','icon-border-v240-192.png','33-logo.jpg','34-banner.jpg','home-tiles/cairo-arabic.woff2','lit-reader-assets/amiri-regular.woff2','lit-reader-assets/amiri-bold.woff2','kiahk-psalmody-assets/NotoNaskhArabic-Regular.ttf'];
 const CORE_SET=new Set(CORE.map(x=>new URL(x,location).href));
 const CORE_PATH=new Set(CORE.map(x=>new URL(x,location).pathname));
 let migrated=false;
