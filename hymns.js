@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='351';
+const V='353';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 const SUG=['a1','a2','a3','r5','r18','a20','r41','r16'];
@@ -95,9 +95,9 @@ async function landing($){
     <button type="button" class="hy-mic" id="hymic" aria-label="ابحث بالصوت">${MIC}</button>
    </label>
    <div class="hy-strip">
-    <button type="button" class="hy-ar" data-step="1" aria-label="حروف سابقة">›</button>
+    <button type="button" class="hy-ar" data-step="-1" aria-label="حروف تالية">›</button>
     <div class="hy-abc" id="hyabc" role="group" aria-label="ترتيب أبجدي بالحرف">${chips}</div>
-    <button type="button" class="hy-ar" data-step="-1" aria-label="حروف تالية">‹</button>
+    <button type="button" class="hy-ar" data-step="1" aria-label="حروف سابقة">‹</button>
    </div>
    <div class="hy-quick" role="group" aria-label="قوايم التماجيد">
     <button type="button" class="hy-qb" data-m="all">${IC.all}<span>جميع التماجيد</span></button>
