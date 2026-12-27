@@ -332,8 +332,9 @@ let n=0;const items=SEC.map(x=>{const k=kids[x[2]];if(!k)return '<div class="kr"
 return '<div class="gx" id="hmp"><div class="gi">'+L('#/','الصفحة الرئيسية','sb')+items+'</div></div>'}
 const KIAHK_SUNDAY='#/occ/kiahk-psalmody/sunday';
 function kiahkDayLinks(){
- const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
- return '<nav class="kp-day-links" aria-label="أيام الإبصلمودية الكيهكية">'+days.map(day=>`إبصلمودية ${day}`).map((title,i)=>i===0?`<a href="${KIAHK_SUNDAY}" class="cur" aria-current="page"><b>${title}</b><i aria-hidden="true">✓</i></a>`:`<span aria-disabled="true">${title}</span>`).join('')+'</nav><a class="kp-days-back" href="#/occ/kiahk-psalmody">رجوع لقائمة الإبصلمودية الكيهكية</a>';
+ const days=[['الأحد','sunday'],['الاثنين','monday'],['الثلاثاء','tuesday'],['الأربعاء','wednesday'],['الخميس','thursday'],['الجمعة','friday'],['السبت','saturday']];
+ const cur=nz(location.hash);
+ return '<nav class="kp-day-links" aria-label="أيام الإبصلمودية الكيهكية">'+days.map(([day,id])=>{const href=KIAHK_SUNDAY.replace('/sunday','/'+id);const on=cur===href;return `<a href="${href}"${on?' class="cur" aria-current="page"':''}><b>إبصلمودية ${day}</b>${on?'<i aria-hidden="true">✓</i>':''}</a>`}).join('')+'</nav><a class="kp-days-back" href="#/occ/kiahk-psalmody">رجوع لقائمة الإبصلمودية الكيهكية</a>';
 }
 function ctx(){const p=nz(location.hash).replace(/^#/,'').split('/').filter(Boolean);const a=(h,l,on)=>`<a href="${h}"${on?' class="cur"':''}>${l}</a>`;let o='';
  if(nz(location.hash)===KIAHK_SUNDAY)return kiahkDayLinks();
@@ -1021,7 +1022,7 @@ const consecrationsHero=(title,reading=false)=>{const subtitle='خدمة الم�
 function consecrationsIndex(o){const t=['light','dark','passion','resurrection'].includes(document.documentElement.dataset.th)?document.documentElement.dataset.th:'light';return consecrationsHero(o[1])+`<div class="occ-view consecrations-view">${VT()}</div><div class="books occ-landing-grid consecrations-grid ${VW()}">${o[2].map(([name],i)=>`<a class="t" href="#/occ/consecrations/${i}"><img class="consecrations-medallion" alt="" src="consecrations-icon-${t}.webp"><b>${esc(name)}</b></a>`).join('')}</div>`}
 async function occr(p){nav(0);PARTS=null;DP.innerHTML='';
  if(!p[1]){const v=VW();$.innerHTML=banner('الأعياد والمناسبات','','',IM.oc,'',{occLanding:true})+`<div class="occ-view">${VT()}</div><div class="books occ-landing-grid ${v}">${OCC_ENTRIES.slice(0,6).map(occLandingCard).join('')}</div><div class="books occ-landing-grid occ-landing-extras ${v}">${[...OCC_ENTRIES.slice(6),kpEntry].map(occLandingCard).join('')}</div>`;return}
- if(p[1]==='kiahk-psalmody'){if(p[2]==='sunday'){window.YBKiahkPsalmody.render($,'#/occ/kiahk-psalmody','إبصلمودية الأحد',{parts:DP,open:od,close:cd})}else{window.YBKiahkDayPreview.render($)}window.scrollTo(0,0);return}
+ if(p[1]==='kiahk-psalmody'){if(window.YBKiahkDays){window.YBKiahkDays.route($,p.slice(2))}else{window.YBKiahkDayPreview.render($)}window.scrollTo(0,0);return}
  const o=OCC.find(x=>x[0]===p[1]);if(!o){location.hash='#/occ';return}
  const one=o[2].length===1;
  if(o[0]==='pascha'&&p[2]===undefined){$.innerHTML=paschaIndex(o[2]);setPaschaParts(o[2]);return}
@@ -1288,7 +1289,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v365';
+const APPV='v366';
 async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
  if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
  if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
