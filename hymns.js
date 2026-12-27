@@ -1,5 +1,5 @@
 window.YBHymns=(()=>{
-const V='318';
+const V='319';
 const L=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
 const LT={ا:'أ',ه:'هـ',و:'و',ي:'ي'};
 let IDX=null;
@@ -78,7 +78,7 @@ async function landing($){
   clear.hidden=!(term||letter);
   chipsEls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===letter)));
  };
- q.addEventListener('input',()=>{term=q.value.trim();draw()});
+ q.addEventListener('input',()=>{term=q.value.trim();if(term)letter='';draw()});
  clear.addEventListener('click',()=>{term='';letter='';q.value='';draw();q.focus()});
  chipsEls.forEach(b=>b.addEventListener('click',()=>{
   letter=letter===b.dataset.l?'':b.dataset.l;
