@@ -93,7 +93,7 @@ const agHourArt=(()=>{
 
 const VODV={0:'mMZAghmJrVI',1:'WY0KrP6nbaM',2:'7ab-h9CRa7w',3:'NfKAjXMzPfc',4:'L875pk862nE'};
 const VODL=[['إشعياء',41,10],['يوحنا',14,27],['فيلبي',4,6],['المزامير',23,1],['رومية',15,13],['يوحنا',3,16],['فيلبي',4,13],['المزامير',46,1]];
-async function getVOD(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([fetch('vodsched.json').then(x=>x.json()).catch(()=>({})),fetch('vod.json').then(x=>x.json()).catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}let b=null;
+async function getVOD(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([dvJson('vodsched.json').catch(()=>({})),dvJson('vod.json').catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}let b=null;
 if(!ov){try{await load();const bi=BIBLE.books.findIndex(x=>x.n===r[0]);if(bi>=0)b=await bookText(bi)}catch(e){}}
 const ch=b&&b.ch?b.ch[r[1]-1]:null;let t=ov||'';if(!ov&&ch)for(let i=r[2];i<=v2;i++)if(ch[i-1])t+=(t?' ':'')+ch[i-1];
 const ref=rf||(r[0]+' '+ar(r[1])+': '+ar(r[2])+(v2>r[2]?'-'+ar(v2):''));return {d,t,ref,vid,verseStart:r};}
@@ -251,16 +251,36 @@ const verseHref=canLink?`#/book/${book}/${chapter}/${verse}`:'';
 $.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+`<div style="padding:26px 22px"><div class="vod-day-card"><div class="vod-ref-overline" aria-hidden="true"><svg class="vod-ref-cross" viewBox="0 0 40 40"><path d="M20 2l4 5-1 8h3l5-3 6 8-6 8-5-3h-3l1 8-4 5-4-5 1-8h-3l-5 3-6-8 6-8 5 3h3l-1-8Z"/><path d="M20 10v20M10 20h20"/></svg><span>برنامج ينبوع الرجاء</span><span>آية اليوم</span></div><div class="vod-day-date">آية اليوم · ${ar(d.getDate())} / ${ar(d.getMonth()+1)}</div><div class="vod-day-panel"><div class="vod-day-text">${esc(t)}</div><div class="vod-day-ref">${ref}</div></div><div class="vod-day-footer" dir="rtl"><span aria-hidden="true">☩</span><span class="vod-footer-light">لِيَمْلَأْ كَلَامُ اللهِ يَوْمَكَ رَجَاءً وَسَلَامًا</span><span class="vod-footer-dark">لِيَكُنْ كَلَامُ اللهِ نُورًا لِطَرِيقِكَ وَسَلَامًا لِقَلْبِكَ</span><span class="vod-footer-passion">لِيَمْلَأْ صَلِيبُ الْمَسِيحِ قَلْبَكَ رَجَاءً وَثَبَاتًا</span><span class="vod-footer-resurrection">أَخِيرًا قَدْ قَامَ الرَّبُّ.. لِيَمْلَأَ حَيَاتَكَ بِالرَّجَاءِ وَالْفَرَحِ</span><span aria-hidden="true">☩</span></div><svg class="vod-frame-ornaments" viewBox="0 0 100 65" aria-hidden="true"><path d="M3 60C18 44 32 37 55 22M26 39C18 24 10 22 6 22c4 10 7 16 20 17Zm9-8c-4-12-9-17-18-20 2 8 9 16 18 20Zm10-6c0-11-4-17-11-22-1 9 3 17 11 22ZM22 44c11-1 18 1 22 6-10 3-18 1-22-6ZM34 35c10-2 19-1 25 5-12 4-19 1-25-5Zm12-8c11-5 21-5 29 0-11 6-21 6-29 0Zm8-5C67 9 80 8 84 9c-5 9-16 14-30 13Z"/></svg><svg class="vod-resurrection-lilies" viewBox="0 0 64 43" aria-hidden="true"><path fill="none" stroke="#687341" stroke-width="1.7" stroke-linecap="round" d="M3 36c19 1 33-8 51-22m-31 17C28 23 29 16 28 7m8 18c10 0 17 0 24-5"/><path fill="#829254" d="M9 35c-2-6-6-9-9-9 1 4 5 9 9 9Zm11-3c-4-7-10-11-17-10 2 5 9 10 17 10Zm4-2c7 2 13 1 19-3-9-2-14-1-19 3Zm16-8c-2-8-1-13 4-19 3 8 1 15-4 19Z"/><path fill="#fff9df" stroke="#a99150" stroke-width=".8" d="M29 12c-5 1-9-2-11-7 4 2 7 3 8 2-1-3 0-5 3-7 1 3 2 5 1 7 3-2 6-3 10-2-2 4-6 8-11 7Zm25 4c-4 0-7-1-8-5l6 2c-1-3 1-6 3-8 2 3 2 6 1 8 3-2 5-2 8-2-2 4-5 5-10 5Z"/><path fill="#cb9a3c" d="M27 9h4v2h-4zm25 4h4v2h-4z"/></svg><div class="vod-day-bottom" dir="ltr"><svg class="vod-day-book" viewBox="0 0 104 65" aria-hidden="true" focusable="false"><ellipse cx="52" cy="58" rx="41" ry="4.5" class="vod-book-shadow"/><path class="vod-book-cover" d="M7 21c16-8 33-6 45 2 12-8 29-10 45-2l4 32c-18-7-35-6-49 3-14-9-31-10-49-3z"/><path class="vod-book-leaf" d="M11 16c16-8 31-7 41 2 10-9 25-10 41-2l3 31c-15-6-31-5-44 4-13-9-29-10-44-4z"/><path class="vod-book-binding" d="M52 19v31M19 39c8-3 17-2 25 1m15-13c7-5 16-6 25-4m-25 10c7-5 16-6 25-4m-25 10c7-5 16-6 25-4"/><path class="vod-book-cross" d="M31 19v16m-6-11h12"/></svg><div class="vod-day-acts">${verseHref?`<a class="vod-day-read" href="${verseHref}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14M6 9l3 .5m-3 3 3 .5m6-3.5 3-.5m-3 4 3-.5"/></svg><span>شاهد الآية</span><span aria-hidden="true" class="vod-read-arrow">‹</span></a>`:''}<button type="button" class="vod-day-share" id="vodshare" aria-label="مشاركة الآية كصورة">${VODSI}</button></div></div>${vid?`<div style="margin:20px auto 0;width:270px;max-width:100%;border:3px solid var(--gold);border-radius:22px;overflow:hidden;background:#000"><div class="vt sh" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" onclick="ytp(this,'${vid}',1)"><span>▶</span></div></div>`:''}</div>`;const host=document.createElement('div');$.querySelector('.vod-day-card').parentElement.appendChild(host);vodAsk({card:host});const vsb=$.querySelector('#vodshare');if(vsb)vsb.addEventListener('click',()=>vodShare(vsb));
 if(canLink){bookText(book).then(bb=>{const ok=!!(bb&&bb.ch&&bb.ch[chapter-1]&&bb.ch[chapter-1][verse-1]);if(!ok){const a=$.querySelector('.vod-day-read');if(a)a.remove()}}).catch(()=>{})}}
 
-async function vodfill(){try{const V=await (await fetch('vod.json')).json(),d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=V[n%V.length],e=document.getElementById('vodc');if(e&&r&&r.t){e.href='#/book/'+r.i+'/'+r.c+'/'+r.v;e.innerHTML='<small>✦ آية اليوم</small><span>'+esc(r.t)+'</span><small>'+r.n+' '+ar(r.c)+': '+ar(r.v)+'</small>'}}catch(x){}}
+async function vodfill(){try{const V=await dvJson('vod.json'),d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=V[n%V.length],e=document.getElementById('vodc');if(e&&r&&r.t){e.href='#/book/'+r.i+'/'+r.c+'/'+r.v;e.innerHTML='<small>✦ آية اليوم</small><span>'+esc(r.t)+'</span><small>'+r.n+' '+ar(r.c)+': '+ar(r.v)+'</small>'}}catch(x){}}
 const SEC=[['الكتاب المقدس','book','#/bible'],['القداسات','chalice','#/lit'],['الأجبية','clock','#/agpeya'],['السنكسار','saint','#/syn'],['القراءات اليومية','rd','#/rd'],['الأعياد والمناسبات','cal','#/occ'],['آية اليوم','vd','#/vod'],['ميديا','play','#/media'],['تماجيد وترانيم','music','#/hymns'],['مسابقات وتسالي','game','#/games'],['سوشيال ميديا','share','#/social']];
 const chapWord=n=>n===1?'إصحاح واحد':n===2?'إصحاحان':(n>=3&&n<=10)?ar(n)+' إصحاحات':ar(n)+' إصحاحًا';
 const CREDIT='<div class="credit">نص الكتاب المقدس: ترجمة سميث-فان دايك (١٨٦٥)، ملك عام.<br>المصدر: eBible.org (arb-vd)</div>';
 let idx=null;
 let BIBLE=null;
-const BIBLE_V=()=>'1';/* stable on purpose: the service worker serves cached JSON and refreshes it in the background, so a version bump must not re-download every book */
+/* Per-file data versions (data-ver.json): a data file whose content changed gets a new
+   ?v= hash, so the service worker refreshes exactly the files that changed and every other
+   cached file keeps its old URL. Without this, returning users keep stale data for 12h. */
+let DV_MAP=null,DV_JOB=null;
+function dvLoad(){
+ if(DV_MAP)return Promise.resolve(DV_MAP);
+ if(DV_JOB)return DV_JOB;
+ DV_JOB=fetch('data-ver.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{
+  if(m&&typeof m==='object'){DV_MAP=m;try{localStorage.yrdv=JSON.stringify(m)}catch(e){}}
+  else{try{DV_MAP=JSON.parse(localStorage.yrdv||'null')}catch(e){}}
+  return DV_MAP;
+ }).catch(()=>{try{DV_MAP=JSON.parse(localStorage.yrdv||'null')}catch(e){}return DV_MAP})
+ .finally(()=>{DV_JOB=null});
+ return DV_JOB;
+}
+async function dvUrl(path){
+ let m=null;try{m=await dvLoad()}catch(e){}
+ const v=m&&m[path]&&m[path].v;
+ return path+'?v='+(v||'1');
+}
+async function dvJson(path){const r=await fetch(await dvUrl(path));if(!r.ok)throw new Error(path);return r.json()}
 async function load(){
  if(!BIBLE){
-  const r=await fetch('bible/idx.json?v='+BIBLE_V());
+  const r=await fetch(await dvUrl('bible/idx.json'));
   if(!r.ok)throw new Error('bible');
   const ix=await r.json();
   BIBLE={books:ix.map(b=>({n:b.n,t:b.t,c:b.c,nums:b.nums||null,nonum:!!b.nonum,ch:null}))};
@@ -275,7 +295,7 @@ async function bookText(i){
  if(b.ch)return b;
  let j=BOOK_JOBS.get(i);
  if(!j){
-  j=fetch('bible/'+i+'.json?v='+BIBLE_V()).then(r=>{if(!r.ok)throw new Error('book');return r.json()})
+  j=dvUrl('bible/'+i+'.json').then(u=>fetch(u)).then(r=>{if(!r.ok)throw new Error('book');return r.json()})
    .then(d=>{b.ch=d.ch||[];if(d.n)b.n=d.n;if(d.t)b.t=d.t;return b})
    .finally(()=>BOOK_JOBS.delete(i));
   BOOK_JOBS.set(i,j);
@@ -417,11 +437,11 @@ function smf(){
 }
 let SEL=null;
 function curPart(){if(SEL){if(SEL.o||Math.abs(scrollY-SEL.y)<140)return SEL.i;SEL=null}let b=0;const h=hbot(),P=h+(innerHeight-h)*.6;document.querySelectorAll('.read>div[id^=s]').forEach(e=>{if(e.getBoundingClientRect().top<=P)b=+e.id.slice(1)});return b}
-async function sw(to){const from=location.hash.split('/')[2];if(litGroup(from)&&litGroup(from)===litGroup(to)){litSwap(to);return}if(LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await (await fetch('lit-'+to+'.json')).json())).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
+async function sw(to){const from=location.hash.split('/')[2];if(litGroup(from)&&litGroup(from)===litGroup(to)){litSwap(to);return}if(LIT_PAUSED.has(from)||LIT_PAUSED.has(to)){history.replaceState({n:N},'','#/lit/'+to);route();return}const S=LITC[from].parts,i=curPart();const T=(LITC[to]||(LITC[to]=await dvJson('lit-'+to+'.json'))).parts;const r=swmap(S,T,i),nm=LITM.find(x=>x[0]===to)[1];sessionStorage.swp=r.j;sessionStorage.swm=r.exact?'':'ما فيش الجزء ده («'+S[i].t+'») في '+nm+'، فوصلت لأقرب جزء: «'+T[r.j].t+'»';history.replaceState({n:N},'','#/lit/'+to);route()}
 const SWB=cur=>'<div class="sw">'+[['basil','باسيلي'],['gregory','غريغوري'],['cyril','كيرلسي']].map(([k,t])=>{const on=LITM.find(x=>x[0]===k);return k===cur?`<b class="on">${t}</b>`:on&&on[2]?`<button onclick="sw('${k}')">${t}</button>`:`<button disabled>${t}</button>`}).join('')+'</div>';
 
 function hk(s){const n=(s.t||s.c.slice(0,30)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْ]/g,'').trim();if(/^(من )?المزمور الخمسون/.test(n))return 'p50';if(/^(من )?المزمور/.test(n))return 'psalm';if(/^(ال)?انجيل/.test(n))return 'gospel';if(/^(ال)?قطع/.test(n))return 'qata';if(/^تسبحة/.test(n))return 'tasbeha';if(/^بسم الاب/.test(n))return 'open';if(/^التحليل|^تحليل/.test(n))return 'absol';return n.split(/\s+/).slice(0,3).join(' ')}
-async function swh(to){cd();const from=+location.hash.split('/')[2];AG=AG||await (await fetch('39-agpeya.json')).json();const S=AG[HRS[from][2]],T=AG[HRS[to][2]],i=curPart(),K=S.map(hk),TK=T.map(hk);let j=-1,ex=0;for(let k=i;k>=0&&j<0;k--){j=TK.indexOf(K[k]);if(j>=0&&k===i)ex=1}if(j<0)j=0;const lb=s=>s.t||(s.c.split(/\s+/).slice(0,4).join(' ')+'…');sessionStorage.swp=j;sessionStorage.swm=ex?'':'ما فيش «'+lb(S[i])+'» في صلاة '+HRS[to][0]+'، فوصلت لأقرب جزء: «'+lb(T[j])+'»';history.replaceState({n:N},'','#/agpeya/'+to);route()}
+async function swh(to){cd();const from=+location.hash.split('/')[2];AG=AG||await dvJson('39-agpeya.json');const S=AG[HRS[from][2]],T=AG[HRS[to][2]],i=curPart(),K=S.map(hk),TK=T.map(hk);let j=-1,ex=0;for(let k=i;k>=0&&j<0;k--){j=TK.indexOf(K[k]);if(j>=0&&k===i)ex=1}if(j<0)j=0;const lb=s=>s.t||(s.c.split(/\s+/).slice(0,4).join(' ')+'…');sessionStorage.swp=j;sessionStorage.swm=ex?'':'ما فيش «'+lb(S[i])+'» في صلاة '+HRS[to][0]+'، فوصلت لأقرب جزء: «'+lb(T[j])+'»';history.replaceState({n:N},'','#/agpeya/'+to);route()}
 function g2c(dt){const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate();const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;const jdn=d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;const n=jdn-1825030,st=k=>365*(k-1)+Math.floor(k/4);let cy=Math.floor(n/365.25)+1;while(st(cy+1)<=n)cy++;while(st(cy)>n)cy--;const z=n-st(cy);return {y:cy,m:Math.floor(z/30)+1,d:z%30+1}}
 
 const synCross=`<svg class="syn-coptic-cross" viewBox="0 0 72 76" aria-hidden="true"><path d="M30 19c-9-3-5-13 1-11 0-8 10-8 10 0 7-2 10 8 1 11v12h12c2-9 12-6 11 0 8 0 8 10 0 10 1 6-9 9-11 0H42v14c8 2 7 12 0 12-1 9-11 9-12 0-7 0-8-10 0-12V41H18c-2 9-12 6-11 0-8 0-8-10 0-10-1-6 9-9 11 0h12Z"/><path d="M36 10v55M9 36h54m-27-7 7 7-7 7-7-7Z" class="syn-metal"/></svg>`;
@@ -442,7 +462,7 @@ async function synr(p){
  const legacy=/^(\d{1,2})-(\d{1,2})$/.exec(p[1]||'');
  if(legacy){const [,mm,dd]=legacy,m=+mm,d=+dd;if(m>=1&&m<=13&&d>=1&&d<=(m<13?30:6)){let y=t.y;while(d>cdn(y,m))y++;dt=synGregorian(y,m,d)}}
  const {y,m,d}=g2c(dt),mx=cdn(y,m),k=iso(dt),isT=k===iso(now);
- try{if(!SYN?.[m+'-1'])SYN=Object.assign(SYN||{},await (await fetch('syn-'+m+'.json')).json())}catch(x){}
+ try{if(!SYN?.[m+'-1'])SYN=Object.assign(SYN||{},await dvJson('syn-'+m+'.json'))}catch(x){}
  if(location.hash!==routeHash)return;
  const step=n=>{const shifted=new Date(dt);shifted.setDate(dt.getDate()+n);return synRouteDate(shifted)};
  const e=SYN?.[m+'-'+d]||[];
@@ -471,7 +491,7 @@ function rdJump(id){const h=document.getElementById(id);if(!h)return;setBannerSc
 const rdControls=()=>`<span class="rbs"><button type="button" class="rd-mark" role="switch" aria-checked="true" onclick="rdt()"><span class="rd-switch" aria-hidden="true"></span><span>إظهار التشكيل</span></button>${rdSize(1)}${rdSize(-1)}</span>`;
 
 async function rdr(p){const routeHash=location.hash;nav(0);PARTS=null;DP.innerHTML='';await load();const td=currentReadingDay();let k=/^\d{4}-\d\d-\d\d$/.test(p[1]||'')?p[1]:td;const f=k<'2027-05-01'?'rd1':'rd2';
- try{if(!RD[f])RD[f]=await (await fetch(f+'.json')).json()}catch(x){}
+ try{if(!RD[f])RD[f]=await dvJson(f+'.json')}catch(x){}
  if(location.hash!==routeHash)return;
  const dt=new Date(k+'T12:00:00'),sh=n=>{const q=new Date(dt);q.setDate(q.getDate()+n);return iso(q)},e=(RD.rd1&&RD.rd1[k])||(RD.rd2&&RD.rd2[k]);const c=g2c(dt);
  if(e){try{await bookTexts(e.flatMap(s=>s[1].flatMap(u=>u[1].map(q=>q[0]))))}catch(x){}}
@@ -576,7 +596,7 @@ const litOfficeOrder={
 const litOfficePrefix={incense:'matins-',vespers:'vespers-'};
 const litPositionKeys={liturgy:'yrLiturgyPosition',office:'yrIncensePosition'};
 const litMemory=new Map();
-const litRead=(url)=>fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const litRead=async(url)=>fetch(await dvUrl(url)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 const litLoadMap=()=>litAnchorData?Promise.resolve(litAnchorData):litAnchorLoading||=(litRead(LIT_ANCHOR_FILE).then(map=>litAnchorData=map).catch(()=>null).finally(()=>litAnchorLoading=null));
 const litSection=(sid)=>Array.from($.querySelectorAll('.basil-sect')).find(s=>s.dataset.sid===sid);
 function litOffset(){return Math.max(0,Math.ceil($.querySelector('.basil-sticky')?.getBoundingClientRect().bottom||0));}
@@ -792,7 +812,7 @@ async function officeReplacementReview(rite,replacement,renderId){
 async function basilReview(rite,renderId){
  const seasonal=litSeasonLoad();
  const [url,count,title]=LIT_READERS[rite];let d;
- try{d=BReview[rite]||(BReview[rite]=await fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));if(d.id!==rite||d.sections.length!==count)throw new Error('Liturgy source mismatch');litReviewData||=await litRead(LIT_REVIEW_FILE);}
+ try{d=BReview[rite]||(BReview[rite]=await fetch(await dvUrl(url)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));if(d.id!==rite||d.sections.length!==count)throw new Error('Liturgy source mismatch');litReviewData||=await litRead(LIT_REVIEW_FILE);}
  catch(e){if(renderId===litRenderId&&litRite()===rite)$.innerHTML=banner(title,'#/lit',SWB(rite),IM.l,'القداسات')+'<div class="soon">لم نتمكن من تحميل نص القداس.</div>';return;}
  if(renderId!==litRenderId||litRite()!==rite)return;
  const text=x=>esc(x||'');
@@ -890,7 +910,7 @@ const agLandingCard=(h,i)=>`<a class="t" href="#/agpeya/${i}">${agLandingGlyph(h
 
 let AG=null;
 let AG_EXTRA=null;
-const agExtraLoad=async()=>AG_EXTRA??=(await (await fetch('agpeya-extra-prayers.json')).json());
+const agExtraLoad=async()=>AG_EXTRA??=await dvJson('agpeya-extra-prayers.json');
 const agExtraEntry=()=>`<div class="ag-extra-entry"><a href="#/agpeya/prayers" class="t"><span class="c" aria-hidden="true">${svg('book',25)}</span><b>صلوات</b><span class="ag-extra-arrow" aria-hidden="true">‹</span></a></div>`;
 const AG_PRAYER_GRID_ART={
  "before-communion": "<g transform=\"translate(-1 4) scale(0.83)\"><circle cx=\"24\" cy=\"11\" r=\"7\" fill=\"#f8e7b2\" stroke=\"#976126\"></circle><path d=\"M24 7v8m-4-4h8\" stroke=\"#ac562c\"></path><path d=\"M12 20h24c0 10-5 15-10 16v5l7 2v2H15v-2l7-2v-5c-6-1-10-7-10-16Z\" fill=\"#c47829\" stroke=\"#633a1d\"></path><path d=\"M15 22h18c-1 4-3 7-5 8l-4-2-4 2c-3-2-4-5-5-8Z\" fill=\"#edb84a\"></path><path d=\"M24 22v9m-4-5h8\" stroke=\"#fff0ae\"></path></g><ellipse cx=\"35\" cy=\"36\" rx=\"11\" ry=\"6\" fill=\"#e9aa61\" stroke=\"#98572d\"></ellipse><path d=\"m31 33 2 3m2-4 2 3m2-4 2 3\" stroke=\"#fff1c6\" stroke-width=\"1.2\"></path>",
@@ -1013,7 +1033,7 @@ async function occr(p){nav(0);PARTS=null;DP.innerHTML='';
  if(!one&&p[2]===undefined){$.innerHTML=(OB[o[0]]?banner(o[1],'#/occ','',OB[o[0]][0],OB[o[0]][1]):banner(o[1],'#/occ'))+VT()+`<div class="books ${VW()}">${o[2].map((d,i)=>`<a class="t" href="#/occ/${o[0]}/${i}"><div class="c">${ybOccIcon(o[0])}</div><b>${esc(d[0])}</b></a>`).join('')}</div>`;return}
  const di=one?0:+p[2],dd=o[2][di];if(!dd){location.hash='#/occ/'+o[0];return}
  const back=one?'#/occ':'#/occ/'+o[0],ttl=one?o[1]:dd[0],PI=o[0]==='pascha'?(dd[2]==='الجمعة'?IM.p:IM.h):(o[0]==='bap'?(di===2?IM.bq:IM.bp):OB[o[0]]?OB[o[0]][0]:''),PS=PI?(o[0]==='bap'?'سر العماد':OB[o[0]]?OB[o[0]][1]:dd[2]):'';
- if(!OD[dd[1]])try{OD[dd[1]]=await (await fetch(dd[1])).json()}catch(e){}
+ if(!OD[dd[1]])try{OD[dd[1]]=await dvJson(dd[1])}catch(e){}
  if(o[0]==='pascha'){if(nz(location.hash)!=='#/occ/pascha/'+di)return;setPaschaParts(o[2],di)}
  const d=OD[dd[1]];if(!d){$.innerHTML=(o[0]==='pascha'?paschaHero(ttl,back,PASCHA_NAMES[dd[2]]||dd[2]):o[0]==='bap'?bapHero(esc(ttl),true):o[0]==='lakkan'?lakkanHero(ttl,true):o[0]==='funeral'?funeralHero(ttl,true):o[0]==='unction'?unctionHero(ttl,true):o[0]==='consecrations'?consecrationsHero(ttl,true):banner(ttl,back,'',PI,PS))+'<div class="soon">تعذر تحميل النص. جرب تاني.</div>';return}
  if(o[0]!=='pascha') setParts('أجزاء: '+ttl,d.map(x=>({l:x.t?cpt(x.t):'المقدمة'})));
@@ -1066,28 +1086,10 @@ let undoMazeGame=null,mazeGameScript=null,coloringScripts=null;
 let treeGameScript;
 function loadGamePart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('game load failed'));};document.head.append(script);});}
 function loadColoringPart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('coloring load failed'))};document.head.append(script)})}
-const SNAPS=new Map();let snapPainted=false,lastRouteKey=null;
-function snapSave(){
- try{
-  if(!lastRouteKey||lastRouteKey==='/'||!$||!$.children.length)return;
-  if(SNAPS.has(lastRouteKey))SNAPS.delete(lastRouteKey);
-  SNAPS.set(lastRouteKey,{html:$.innerHTML,y:window.scrollY||0,v:(typeof APPV!=='undefined'?APPV:'')});
-  while(SNAPS.size>10){const k=SNAPS.keys().next().value;SNAPS.delete(k)}
- }catch(e){}
-}
-function snapPaint(key){
- const s=SNAPS.get(key);
- if(!s)return false;
- try{$.innerHTML=s.html;$.style.visibility='visible';window.scrollTo(0,s.y||0);return true}catch(e){return false}
-}
 async function route(renderId){
  if(undoMazeGame){undoMazeGame();undoMazeGame=null;}
- const _key=decodeURIComponent(location.hash.slice(1))||'/';
- if(_key!==lastRouteKey){snapSave();lastRouteKey=_key}
  hfix();nav();PARTS=null;cd();
- const h=_key;const p=h.split('/').filter(Boolean);
- snapPainted=snapPaint(h);
- if(snapPainted&&/^\/?(lit|book)\//.test(h)&&SNAPS.get(h)&&SNAPS.get(h).v===(typeof APPV!=='undefined'?APPV:'')){nav();window.scrollTo(0,SNAPS.get(h).y||0);return}
+ const h=decodeURIComponent(location.hash.slice(1))||'/';const p=h.split('/').filter(Boolean);
  const reopeningSyn=p[0]==='syn'&&p[1]&&previousSection!==null&&previousSection!=='syn';
  previousSection=p[0]||'';
  if(reopeningSyn){history.replaceState(history.state,'','#/syn');p.length=1}
@@ -1143,7 +1145,7 @@ async function route(renderId){
   if(LIT_PAUSED.has(p[1])){const title=LITM.find(x=>x[0]===p[1])[1];$.innerHTML=banner(title,'#/lit',SWB(p[1]),IM.l,'القداسات')+'<div class="soon">محتوى القداس قيد التجهيز.</div>';window.scrollTo(0,0);return}
   if(Object.hasOwn(OFFICE_REPLACEMENTS,p[1])){await officeReplacementReview(p[1],OFFICE_REPLACEMENTS[p[1]],renderId);return}
   if(Object.hasOwn(LIT_READERS,p[1])){await basilReview(p[1],renderId);return}
-  const l=LITC[p[1]]||(LITC[p[1]]=await (await fetch('lit-'+p[1]+'.json')).json());
+  const l=LITC[p[1]]||(LITC[p[1]]=await dvJson('lit-'+p[1]+'.json'));
   setParts('أجزاء '+l.title,l.parts.map(x=>({l:esc(x.t)})));
   const hc=l.parts.some(s=>s.r.some(r=>r[2])),ht=l.parts.some(s=>s.r.some(r=>r[3]));
   const cols=ht?['a','t']:['a'];
@@ -1196,7 +1198,7 @@ async function route(renderId){
    window.scrollTo(0,0);return
   }
   const h=HRS[+p[1]];if(!h){location.hash='#/agpeya';return}
-  if(!AG)AG=await (await fetch('39-agpeya.json')).json();
+  if(!AG)AG=await dvJson('39-agpeya.json');
   const secs=AG[h[2]];
   setParts('أجزاء صلاة '+h[0],secs.map(s=>({l:agpeyaPartLabel(s)})));
   const body=secs.map((s,k)=>`<div id="s${k}">`+(s.t?`<h3>${esc(s.t)}</h3>`:'')+s.c.split(/\n\n+/).map(q=>`<p>${esc(q).replace(/\n/g,'<br>')}</p>`).join('')+'</div>').join('');
@@ -1244,9 +1246,9 @@ const route0=route;route=async function(event){
   const saved=litSaved(group);
   litRestore=true;cd();PARTS=null;DP.replaceChildren();
   document.querySelectorAll('.pgs').forEach(el=>el.remove());
-  if(!snapPainted){$.replaceChildren();gTop()}
+  $.replaceChildren();gTop();
   const waiting=document.createElement('div');waiting.className='soon';waiting.setAttribute('role','status');waiting.textContent='جاري تحميل الصلاة…';
-  if(!snapPainted){setTimeout(()=>{if(waiting.isConnected===false&&request===litRenderId&&!$.querySelector('.banner')){try{$.append(waiting)}catch(e){}}},260)}
+  setTimeout(()=>{if(request===litRenderId&&!$.querySelector('.banner')&&!$.querySelector('.basil-sect'))try{$.append(waiting)}catch(e){}},260);
   $.style.visibility='visible';
   // Render below a hidden app until the destination and its reading position are ready.
   const hideNew=new MutationObserver(()=>{if(waiting.isConnected)return;if(request===litRenderId)$.style.visibility='hidden';hideNew.disconnect();});
@@ -1286,7 +1288,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v362';
+const APPV='v363';
 async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
  if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
  if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
@@ -1306,7 +1308,7 @@ async function yrPrefetchAll(){
   try{if(localStorage.yrpf===APPV)return}catch(e){}
   await yrSwCurrent();
   let list;
-  try{const r=await fetch('prefetch.json?v='+APPV);if(!r.ok)return;list=await r.json()}catch(e){return}
+  try{const r=await fetch(await dvUrl('prefetch.json'));if(!r.ok)return;list=await r.json()}catch(e){return}
   if(!Array.isArray(list)||!list.length)return;
   const st=window.__yrPF={done:0,total:list.length,bytes:0,skipped:0,t0:Date.now(),finished:false};
   const waitHidden=()=>new Promise(res=>{const h=()=>{if(document.hidden)return;document.removeEventListener('visibilitychange',h);res()};document.addEventListener('visibilitychange',h)});
@@ -1316,7 +1318,8 @@ async function yrPrefetchAll(){
     const hit=await caches.match(u,{ignoreSearch:true});
     if(hit)st.skipped++;
     else{
-     const r=await fetch(u,{cache:'default'});
+     const vm=DV_MAP&&DV_MAP[u]&&DV_MAP[u].v;const ru=vm&&vm!=='1'?u+'?v='+vm:u;
+     const r=await fetch(ru,{cache:'default'});
      st.bytes+=Number(r.headers.get('Content-Length')||0);
     }
    }catch(e){}
@@ -1325,8 +1328,19 @@ async function yrPrefetchAll(){
   }
   st.finished=true;
   try{localStorage.yrpf=APPV}catch(e){}
+  try{yrWarmLiturgy()}catch(e){}
  }catch(e){}
 }
+async function yrWarmLiturgy(){
+ try{
+  if(window.__yrWarm)return;window.__yrWarm=1;
+  for(const k of ['basil','gregory','cyril']){
+   try{const [url]=LIT_READERS[k];if(!BReview[k])BReview[k]=await dvJson(url)}catch(e){}
+  }
+  try{litLoadMap()}catch(e){}
+ }catch(e){}
+}
+addEventListener('load',()=>{setTimeout(yrWarmLiturgy,2500)});
 addEventListener('load',()=>{setTimeout(()=>{
  if(document.hidden)addEventListener('visibilitychange',function h(){if(!document.hidden){removeEventListener('visibilitychange',h);yrPrefetchAll()}});
  else yrPrefetchAll();

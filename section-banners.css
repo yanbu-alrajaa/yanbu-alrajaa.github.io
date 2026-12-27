@@ -822,7 +822,7 @@ html.yr-banner-compact #app > .banner.yb-fusion[data-section-art=bible][data-bib
 #app .bbl-search svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round}
 #app .bbl-chooser{display:flex;align-items:center;gap:7px;margin-block:9px 11px}
 #app .bbl-testaments{display:grid;flex:1;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px;border:1px solid var(--bl-edge);border-radius:999px;background:var(--bl-tray);box-shadow:0 1px 4px var(--bl-shadow)}
-#app .bbl-testaments a{display:grid;place-items:center;min-height:39px;color:var(--bl-ink);font-size:clamp(12px,3.65vw,16px);font-weight:750;text-align:center;text-decoration:none;border-radius:999px}
+#app .bbl-testaments a{display:flex;align-items:center;justify-content:center;line-height:1;padding-block:0;min-height:39px;color:var(--bl-ink);font-size:clamp(12px,3.65vw,16px);font-weight:750;text-align:center;text-decoration:none;border-radius:999px}
 #app .bbl-testaments a[aria-current=page]{color:var(--bl-pick-ink);background:var(--bl-pick);box-shadow:inset 0 1px 2px #fff4}
 #app .bbl-chooser > button.view-toggle{display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0;width:44px;border:1px solid var(--bl-edge);border-radius:50%;color:var(--bl-ink);background:var(--bl-tray);box-shadow:0 1px 4px var(--bl-shadow)}
 #app .bbl-chooser .view-toggle span{display:none}
