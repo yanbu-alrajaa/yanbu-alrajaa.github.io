@@ -43,11 +43,12 @@ html[data-th=resurrection]{--hy-bg:#fffdf6;--hy-card:#ffffff;--hy-line:#ecd48a;-
 .hy-thx svg{width:15px;height:19px;fill:currentColor;display:block;margin:0 auto}
 .hy-thx{position:relative;overflow:hidden;background:radial-gradient(circle at 30% 25%,#f7e6b8,#d9b978 70%,#b98f42)}
 .hy-xi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
-.hy-thx .hy-xd{display:none}
+.hy-thx .hy-xg,.hy-thx .hy-xr{display:none}
 html[data-th=dark] .hy-thx{background:radial-gradient(circle at 30% 25%,#1d5c3c,#0f3524 72%,#0a2419)}
 html[data-th=passion] .hy-thx{background:radial-gradient(circle at 30% 25%,#7a1c24,#4a0d13 72%,#2b060a)}
 html[data-th=dark] .hy-thx .hy-xl,html[data-th=passion] .hy-thx .hy-xl{display:none}
-html[data-th=dark] .hy-thx .hy-xd,html[data-th=passion] .hy-thx .hy-xd{display:block}
+html[data-th=dark] .hy-thx .hy-xg{display:block}
+html[data-th=passion] .hy-thx .hy-xr{display:block}
 .hy-thl{display:grid;place-items:center;font:800 18px/1 inherit;color:#5a3f08}
 .hy-ib{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
 .hy-ib b{font-size:15.5px;line-height:1.45;font-weight:800}
