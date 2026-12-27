@@ -820,25 +820,9 @@ function unctionIndex(o){const t=['light','dark','passion','resurrection'].inclu
 const CONSECRATION_RULE=`<svg class="consecrations-rule" viewBox="0 0 160 20" aria-hidden="true"><path d="M2 10h61m34 0h61M80 2c-9 9-12 13-17 8s8-8 17 8c9-16 22-13 17-8s-8 1-17-8Zm-24 8 5-4 4 4-4 4zm39 0 4-4 5 4-5 4z"/></svg>`;
 const consecrationsHero=(title,reading=false)=>{const subtitle='خدمة المسيح';return banner(esc(title),reading?'#/occ/consecrations':'#/occ','',IM.cn,CONSECRATION_RULE+esc(subtitle),{occLanding:true,featureLanding:'consecrations'})};
 function consecrationsIndex(o){const t=['light','dark','passion','resurrection'].includes(document.documentElement.dataset.th)?document.documentElement.dataset.th:'light';return consecrationsHero(o[1])+`<div class="occ-view consecrations-view">${VT()}</div><div class="books occ-landing-grid consecrations-grid ${VW()}">${o[2].map(([name],i)=>`<a class="t" href="#/occ/consecrations/${i}"><img class="consecrations-medallion" alt="" src="consecrations-icon-${t}.webp"><b>${esc(name)}</b></a>`).join('')}</div>`}
-const kiahkAssets=Object.create(null);
-async function occr(p,renderId){nav(0);PARTS=null;DP.innerHTML='';
+async function occr(p){nav(0);PARTS=null;DP.innerHTML='';
  if(!p[1]){const v=VW();$.innerHTML=banner('الأعياد والمناسبات','','',IM.oc,'',{occLanding:true})+`<div class="occ-view">${VT()}</div><div class="books occ-landing-grid ${v}">${OCC_ENTRIES.slice(0,6).map(occLandingCard).join('')}</div><div class="books occ-landing-grid occ-landing-extras ${v}">${[...OCC_ENTRIES.slice(6),kpEntry].map(occLandingCard).join('')}</div>`;return}
- if(p[1]==='kiahk-psalmody'){
-  const sunday=p[2]==='sunday',key=sunday?'sunday':'cover';
-  const loading=document.createElement('p');loading.className='soon';loading.setAttribute('role','status');loading.textContent='جاري تحميل تسبحة كيهك…';$.replaceChildren(loading);
-  try{
-   if(!kiahkAssets[key]){
-    const css=sunday?'kiahk-psalmody.css?v=286':'kiahk-day-preview.css?v=315';
-    const script=sunday?'kiahk-psalmody.js?v=314':'kiahk-day-preview.js?v=291';
-    kiahkAssets[key]=Promise.all([loadRouteStyle(css),loadRouteScript(script)]).catch(error=>{delete kiahkAssets[key];throw error;});
-   }
-   await kiahkAssets[key];
-   if(renderId!==litRenderId)return;
-   if(sunday)window.YBKiahkPsalmody.render($,'#/occ/kiahk-psalmody','إبصلمودية الأحد',{parts:DP,open:od,close:cd});else window.YBKiahkDayPreview.render($);
-   window.scrollTo(0,0);
-  }catch(error){if(renderId===litRenderId)$.innerHTML=banner('تسبحة كيهك','#/occ')+'<p class="soon" role="status">تعذّر تحميل تسبحة كيهك. ارجع للأعياد والمناسبات وجرّب تاني.</p>';}
-  return;
- }
+ if(p[1]==='kiahk-psalmody'){if(p[2]==='sunday'){window.YBKiahkPsalmody.render($,'#/occ/kiahk-psalmody','إبصلمودية الأحد',{parts:DP,open:od,close:cd})}else{window.YBKiahkDayPreview.render($)}window.scrollTo(0,0);return}
  const o=OCC.find(x=>x[0]===p[1]);if(!o){location.hash='#/occ';return}
  const one=o[2].length===1;
  if(o[0]==='pascha'&&p[2]===undefined){$.innerHTML=paschaIndex(o[2]);setPaschaParts(o[2]);return}
@@ -901,18 +885,8 @@ const mediaRow=c=>`<a href="#/media/${encodeURIComponent(c.id)}"><span class="me
 let previousSection=null;
 let undoMazeGame=null,mazeGameScript=null,coloringScripts=null;
 let treeGameScript;
-// Keep section-specific code and styles off the home page. Remember successes and allow a failed request to retry.
-const routeAssets=new Map();
-function loadRouteAsset(src,style){
- if(routeAssets.has(src))return routeAssets.get(src);
- const pending=new Promise((resolve,reject)=>{
-  const node=document.createElement(style?'link':'script');
-  if(style){node.rel='stylesheet';node.href=src;}else node.src=src;
-  node.onload=resolve;node.onerror=()=>{node.remove();reject(new Error('Could not load '+src));};document.head.append(node);
- }).catch(error=>{routeAssets.delete(src);throw error;});
- routeAssets.set(src,pending);return pending;
-}
-const loadRouteScript=src=>loadRouteAsset(src,false),loadRouteStyle=src=>loadRouteAsset(src,true);
+function loadGamePart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('game load failed'));};document.head.append(script);});}
+function loadColoringPart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('coloring load failed'))};document.head.append(script)})}
 async function route(renderId){
  if(undoMazeGame){undoMazeGame();undoMazeGame=null;}
  hfix();nav();PARTS=null;cd();
@@ -934,7 +908,7 @@ async function route(renderId){
   nav(0);$.innerHTML='<div id="yr-tree-root" class="yr-tree" lang="ar" dir="rtl"><p role="status" class="yt-load">بنجهّز لعبة تزيين الشجرة…</p></div>';window.scrollTo(0,0);
   const treeHost=$.querySelector('#yr-tree-root');
   try{
-   if(!treeGameScript)treeGameScript=Promise.all([loadRouteStyle('tree-game.css?v=312'),loadRouteScript('tree-game.js?v=312')]).catch(error=>{treeGameScript=null;throw error;});
+   if(!treeGameScript)treeGameScript=loadGamePart('tree-game.js?v=312').catch(error=>{treeGameScript=null;throw error;});
    await treeGameScript;
    if(renderId===litRenderId&&treeHost.isConnected)window.yrTreeGame(treeHost);
   }catch(_error){if(treeHost.isConnected)treeHost.innerHTML='<p class="yt-load" role="alert">مش قادر أفتح لعبة تزيين الشجرة دلوقتي.</p><a class="yt-back" href="#/games">ارجع للألعاب وجرّب تاني</a>';}
@@ -944,7 +918,7 @@ async function route(renderId){
   nav(0);$.innerHTML='<div id="yr-coloring-root" class="yr-game" lang="ar" dir="rtl"><div role="status" class="soon">بنجهّز لعبة التلوين…</div></div>';window.scrollTo(0,0);
   const coloringHost=$.querySelector('#yr-coloring-root');
   try{
-   if(!coloringScripts)coloringScripts=Promise.all([loadRouteStyle('coloring-game.css?v=302'),loadRouteScript('coloring-game.js?v=302'),loadRouteScript('coloring-drawings.js?v=300')]).catch(error=>{coloringScripts=null;throw error;});
+   if(!coloringScripts)coloringScripts=Promise.all([loadColoringPart('coloring-game.js?v=302'),loadColoringPart('coloring-drawings.js?v=300')]).catch(error=>{coloringScripts=null;throw error;});
    await coloringScripts;if(renderId===litRenderId&&coloringHost.isConnected)window.yrColoring(coloringHost);
   }catch(_error){if(coloringHost.isConnected)coloringHost.innerHTML='<p class="soon">مش قادر أفتح لعبة التلوين دلوقتي. ارجع للألعاب وجرّب تاني.</p><a class="yr-back" href="#/games">‹ كل الألعاب</a>';}
   return;
@@ -985,7 +959,7 @@ async function route(renderId){
  if(p[0]==='vod'){await vodr();return}
  if(p[0]==='syn'){await synr(p);return}
  if(p[0]==='rd'){await rdr(p);return}
- if(p[0]==='occ'){await occr(p,renderId);return}
+ if(p[0]==='occ'){await occr(p);return}
  if(p[0]==='soon'){nav(0);$.innerHTML=banner(p[1],'#/')+`<div class="soon">قسم ${p[1]} قيد الإعداد.<br>سيضاف قريبا.</div>`;return}
 
  if(p[0]==='agpeya'){nav(0);
@@ -1114,35 +1088,10 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v315';
-let versionCheck;
-function chk(){
- if(versionCheck)return versionCheck;
- versionCheck=(async()=>{try{
-  const response=await fetch('version.txt',{cache:'no-store'});
-  if(!response.ok)return;
-  const next=(await response.text()).trim();
-  if(!/^v[0-9]+$/.test(next)||next===APPV)return;
-  const previous=+sessionStorage.rl||0;
-  if(Date.now()-previous<60000)return;
-  sessionStorage.rl=Date.now();
-  try{
-   await fetch('index.html',{cache:'reload'});
-   const registration=await navigator.serviceWorker?.getRegistration();
-   if(registration)await registration.update();
-  }catch(e){}
-  location.reload();
- }catch(e){}})().finally(()=>{versionCheck=null;});
- return versionCheck;
-}
-function startOfflineAndUpdates(){
- if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
- addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
- addEventListener('pageshow',e=>{if(e.persisted)chk()});
- chk();
-}
-// Do not race the first view against the service worker's full offline download.
-if(document.readyState==='complete')startOfflineAndUpdates();else addEventListener('load',startOfflineAndUpdates,{once:true});
+const APPV='v314';
+async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()}}catch(e){}}
+addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
 
 {const _zf=document.createElement('style');_zf.textContent='html,body{overflow-x:hidden}.grid6{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding-left:calc(14px/var(--z,1))!important;padding-right:calc(14px/var(--z,1))!important;gap:14px calc(8px/var(--z,1))!important}.grid6 .s{min-width:0;overflow-wrap:anywhere}.grid6 .s .c{width:min(80px,100%)!important;height:auto!important;aspect-ratio:1/1;box-sizing:border-box}.grid6 .s .c svg{width:56%!important;height:auto!important}';document.head.append(_zf)}
 
