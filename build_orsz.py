@@ -107,11 +107,13 @@ def old_lines(i):
 def section(n, title, src, lines, note='', on=None):
     return {'n': n, 'on': on if on is not None else n, 't': title, 'src': src, 'l': lines, 'note': note}
 
+AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
 def clean_title(t):
     t = re.sub(r'(?<=[0-9])(?=[\u0600-\u06FF])', ' ', t)
     t = re.sub(r'(?<=[\u0600-\u06FF])(?=[0-9])', ' ', t)
     t = re.sub(r'\s+', ' ', t).strip()
-    return t
+    return t.translate(AR_DIGITS)
 
 DAY_LABEL = {'mon': 'إبصلمودية الاثنين', 'tue': 'إبصلمودية الثلاثاء', 'wed': 'إبصلمودية الأربعاء',
              'thu': 'إبصلمودية الخميس', 'fri': 'إبصلمودية الجمعة', 'sat': 'إبصلمودية السبت',
