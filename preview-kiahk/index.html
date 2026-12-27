@@ -35,13 +35,22 @@ h1{margin:14px 18px 10px;font-size:24px;font-weight:800;color:var(--navy);text-a
 .rnum{font-size:13px;font-weight:800;color:var(--soft)}
 .dhead{padding:14px 18px 4px}
 .dhead h2{margin:0;font-size:21px;font-weight:800;color:var(--navy)}
+.dhead p{margin:4px 0 0;font-size:12.5px;color:var(--soft);font-weight:700}
 ol.list{list-style:none;margin:0;padding:8px 12px 0}
 .item{margin:0 0 7px}
 .row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px #0000000d}
 .num{flex:0 0 auto;min-width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--navy);color:#fff8e6;font-size:13px;font-weight:800}
 .name{flex:1 1 auto;font-size:15px;line-height:1.6;font-weight:700}
+.rw{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 4px #0000000f}
+.rw .txt{flex:1 1 auto;min-width:0}
+.rw .t1{display:block;font-size:16px;font-weight:800;color:var(--navy);line-height:1.5}
+.rw .t2{display:block;font-size:12.5px;font-weight:700;color:var(--soft);margin-top:3px;line-height:1.5}
+.rw .cnt{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--soft);background:#c9a2271f;border:1px solid #c9a22755;border-radius:999px;padding:4px 9px}
+.rw .chev{flex:0 0 auto;display:flex;align-items:center;color:var(--soft);opacity:.7}
+.rw .chev svg{width:16px;height:16px;display:block}
 .marker{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px dashed var(--gold);border-radius:14px;background:#c9a22714;color:var(--navy);text-decoration:none;font-size:14.5px;font-weight:800}
 .marker .cnt{font-size:12.5px;font-weight:800;color:var(--soft)}
+.commonlink{margin:12px 12px 0}
 article{padding:16px 18px 8px}
 article h2{margin:0 0 14px;font-size:20px;line-height:1.6;font-weight:800;color:var(--navy)}
 p.line{margin:0 0 12px;font-size:17px;line-height:1.95}
@@ -57,6 +66,7 @@ nav.pn a[aria-disabled=true]{opacity:.4}
 <script>
 (function(){
  var BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="#e8c98a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.2c-1.6-1.1-3.6-1.6-5.6-1.5-.7 0-1.4.1-2 .3v12.6c.6-.2 1.3-.3 2-.3 2-.1 4 .4 5.6 1.5"/><path d="M12 6.2c1.6-1.1 3.6-1.6 5.6-1.5.7 0 1.4.1 2 .3v12.6c-.6-.2-1.3-.3-2-.3-2-.1-4 .4-5.6 1.5"/><path d="M12 6.2v12.6" stroke="#c9a227"/><path d="M12 2.4v1.6M10.9 3.2h2.2" stroke="#e8c98a" stroke-width="1.1"/></svg>';
+ var CHEV='<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg></span>';
  var ar=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
  var D=null, THEME='light';
  function el(p,t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;p.appendChild(n);return n}
@@ -68,17 +78,24 @@ nav.pn a[aria-disabled=true]{opacity:.4}
     [].forEach.call(box.children,function(x){x.className=x===b?'on':''})};
   });
  }
+ function dayById(id){return D.days.filter(function(x){return x.id===id})[0]}
  function draw(){
   var host=document.getElementById('app');host.textContent='';
   themes(host);
   var h=location.hash.replace('#','');
-  var m=h.match(/^(d\/([a-z]+)(?:\/s\/(\d+))?|v(?:\/s\/(\d+))?)$/);
+  var m=h.match(/^(?:(d\/([a-z]+)(?:\/r\/(\d+))?(?:\/s\/(\d+))?)|(?:c(?:\/s\/(\d+))?))$/);
   if(m){
-   if(m[2]){var day=D.days.filter(function(x){return x.id===m[2]})[0];
-     if(day&&m[3]!==undefined)return reader(host,day.items,+m[3],day,'#d/'+day.id);
-     if(day)return dayPage(host,day);}
-   else if(m[1]==='v'){ if(m[4]!==undefined)return reader(host,D.vespers,+m[4],{label:'عشية آحاد كيهك',id:'v'},'#v');
-     return dayPage(host,{label:'عشية آحاد كيهك',id:'v',items:D.vespers}); }
+   if(m[2]){
+    var day=dayById(m[2]);
+    if(day){
+     if(m[4]!==undefined){var row=day.rows[+m[3]];return reader(host,row.sections,+m[4],{label:row.title,back:'#d/'+day.id+'/r/'+m[3]});}
+     if(m[3]!==undefined){var row2=day.rows[+m[3]];return sectionsPage(host,row2.sections,{label:row2.title,placement:row2.placement,back:'#d/'+day.id});}
+     return dayPage(host,day);
+    }
+   }else if(m[5]!==undefined||h==='c'){
+    if(m[5]!==undefined)return reader(host,D.common.sections,+m[5],{label:D.common.label,back:'#c'});
+    return sectionsPage(host,D.common.sections,{label:D.common.label,placement:D.common.description,back:'#'});
+   }
   }
   landing(host);
  }
@@ -93,47 +110,61 @@ nav.pn a[aria-disabled=true]{opacity:.4}
   var card=el(host,'div','card');
   D.days.forEach(function(day){
    var a=el(card,'a','dayrow');a.href='#d/'+day.id;
-   var nm=el(a,'span','nm',day.label);
+   el(a,'span','nm',day.label);
    var ic=el(a,'span','ic');ic.innerHTML=BOOK;
-   a.insertAdjacentHTML('beforeend','<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg></span>');
+   a.insertAdjacentHTML('beforeend',CHEV);
   });
+  var wrap=el(host,'div','commonlink');
+  var g=el(wrap,'a','marker');g.href='#c';
+  el(g,'span',null,D.common.label);
+  el(g,'span','cnt',ar(D.common.sections.length)+' قسمًا');
   window.scrollTo(0,0);
  }
  function dayPage(host,day){
   top(host,'#','‹ الأيام');
   var d=el(host,'div','dhead');el(d,'h2',null,day.label);
+  if(day.placement_summary)el(d,'p',null,day.placement_summary);
   var ol=el(host,'ol','list');
-  day.items.forEach(function(it,i){
+  day.rows.forEach(function(row,i){
    var li=el(ol,'li','item');
-   if(it.type==='sec'){
-    var a=el(li,'a','row');a.href=(day.id==='v'?'#v/s/':'#d/'+day.id+'/s/')+i;
-    el(a,'span','num',ar(it.n));
-    el(a,'span','name',it.t||'بدون عنوان');
-   }else{
-    var g=el(li,'a','marker');g.href=(it.day==='vespers')?'#v':'#d/'+it.day;
-    el(g,'span',null,it.label);
-    el(g,'span','cnt',ar(it.n)+' قسمًا');
-   }
+   var a=el(li,'a','rw');a.href='#d/'+day.id+'/r/'+i;
+   var t=el(a,'span','txt');
+   el(t,'span','t1',row.title);
+   if(row.placement)el(t,'span','t2',row.placement);
+   el(a,'span','cnt',ar(row.sections.length)+' قسمًا');
+   a.insertAdjacentHTML('beforeend',CHEV);
   });
   window.scrollTo(0,0);
  }
- function reader(host,items,i,day,backHref){
+ function sectionsPage(host,items,o){
+  top(host,o.back,'‹ رجوع');
+  var d=el(host,'div','dhead');el(d,'h2',null,o.label);
+  if(o.placement)el(d,'p',null,o.placement);
+  var ol=el(host,'ol','list');
+  items.forEach(function(it,i){
+   var li=el(ol,'li','item');
+   var base=o.back==='#'?'#c/s/':o.back+'/s/';
+   var a=el(li,'a','row');a.href=base+i;
+   el(a,'span','num',ar(it.n));
+   el(a,'span','name',it.t||'بدون عنوان');
+  });
+  window.scrollTo(0,0);
+ }
+ function reader(host,items,i,o){
   var it=items[i]||items[0];
-  if(it.type!=='sec'){location.hash=backHref;return;}
   var bar=el(host,'div','rbar');
-  var b=el(bar,'a',null,'‹ '+day.label);b.href=backHref;
+  var b=el(bar,'a',null,'‹ '+o.label);b.href=o.back;
   el(bar,'span','rnum',ar(it.n));
   var art=el(host,'article');
   el(art,'h2',null,it.t||'بدون عنوان');
   if(!it.l.length)el(art,'p','empty','لا يوجد نص لهذا القسم في الملف المصدر.');
   it.l.forEach(function(line){el(art,'p','line',line)});
-  var prevI=-1,nextI=-1;
-  for(var k=i-1;k>=0;k--){if(items[k].type==='sec'){prevI=k;break}}
-  for(var k2=i+1;k2<items.length;k2++){if(items[k2].type==='sec'){nextI=k2;break}}
-  var base=(day.id==='v')?'#v/s/':'#d/'+day.id+'/s/';
+  var base=o.back+'/s/';
   var nav=el(host,'nav','pn');
-  var prev=el(nav,'a',null,prevI>=0?'‹ السابق':'');if(prevI>=0)prev.href=base+prevI;else prev.setAttribute('aria-disabled','true');
-  var next=el(nav,'a',null,nextI>=0?'التالي ›':'');if(nextI>=0)next.href=base+nextI;else next.setAttribute('aria-disabled','true');
+  var prev=el(nav,'a',null,i>0?'‹ السابق':'');
+  if(i>0)prev.href=base+(i-1);else prev.setAttribute('aria-disabled','true');
+  var next=el(nav,'a',null,i<items.length-1?'التالي ›':'');
+  if(i<items.length-1)next.href=base+(i+1);else next.setAttribute('aria-disabled','true');
   window.scrollTo(0,0);
  }
  window.addEventListener('hashchange',draw);
