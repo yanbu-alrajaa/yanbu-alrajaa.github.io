@@ -1,7 +1,7 @@
 name: Daily verse push
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
     inputs:
       dry:
@@ -24,3 +24,4 @@ jobs:
           HOURLY: '1'
           DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry == 'true' && '1' || '' }}
         run: node scripts/daily-verse.mjs
+

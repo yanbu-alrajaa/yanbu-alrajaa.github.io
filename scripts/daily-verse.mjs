@@ -25,6 +25,14 @@ function defaultKey(day) {
   const hex = b.toString('hex');
   return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
 }
+function cohortKey(day, hour) {
+  const namespace = Buffer.from(APP_ID.replaceAll('-', ''), 'hex');
+  const b = createHash('sha1').update(namespace).update(`daily-verse/custom-vu/${day}/${hour}`).digest().subarray(0, 16);
+  b[6] = (b[6] & 0x0f) | 0x50;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const hex = b.toString('hex');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
 const n = Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(Y, 0, 0)) / 864e5);
 const app = fs.readFileSync('app.js', 'utf8');
 const VODL = JSON.parse(app.match(/const VODL=(\[.*?\]);/)[1].replace(/'/g, '"'));
@@ -40,11 +48,11 @@ const U = now.getUTCHours();
 // Default 9:00 Rome goes to everyone without a chosen hour; chosen-hour users get it when vu equals the current UTC hour.
 const payloads = [];
 if (sendDefault) payloads.push({ ...base, idempotency_key: defaultKey(romeDate), filters: [{ field: 'tag', key: 'vu', relation: 'not_exists' }] });
-if (HOURLY || H === 9) payloads.push({ ...base, filters: [{ field: 'tag', key: 'vu', relation: '=', value: String(U) }] });
+if (HOURLY || H === 9) payloads.push({ ...base, idempotency_key: cohortKey(romeDate, U), filters: [{ field: 'tag', key: 'vu', relation: '=', value: String(U) }] });
 if (process.env.DRY) { console.log(JSON.stringify(payloads, null, 1)); process.exit(0); }
 let bad = 0;
 for (const p of payloads) {
-  const isDefault = !!p.idempotency_key;
+  const isDefault = p.idempotency_key === defaultKey(romeDate);
   const cohort = isDefault ? 'default-rome' : `custom-vu-${U}`;
   // A postponed request must not start outside the approved window, even within a slow job.
   if (isDefault && Date.now() - now.getTime() >= (10 * 60 + 30 - romeMinute) * 60_000 - now.getUTCSeconds() * 1_000 - now.getUTCMilliseconds()) {
@@ -62,3 +70,4 @@ for (const p of payloads) {
   }
 }
 if (bad) process.exit(1);
+
