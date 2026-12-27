@@ -1066,10 +1066,28 @@ let undoMazeGame=null,mazeGameScript=null,coloringScripts=null;
 let treeGameScript;
 function loadGamePart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('game load failed'));};document.head.append(script);});}
 function loadColoringPart(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('coloring load failed'))};document.head.append(script)})}
+const SNAPS=new Map();let snapPainted=false,lastRouteKey=null;
+function snapSave(){
+ try{
+  if(!lastRouteKey||lastRouteKey==='/'||!$||!$.children.length)return;
+  if(SNAPS.has(lastRouteKey))SNAPS.delete(lastRouteKey);
+  SNAPS.set(lastRouteKey,{html:$.innerHTML,y:window.scrollY||0,v:(typeof APPV!=='undefined'?APPV:'')});
+  while(SNAPS.size>10){const k=SNAPS.keys().next().value;SNAPS.delete(k)}
+ }catch(e){}
+}
+function snapPaint(key){
+ const s=SNAPS.get(key);
+ if(!s)return false;
+ try{$.innerHTML=s.html;$.style.visibility='visible';window.scrollTo(0,s.y||0);return true}catch(e){return false}
+}
 async function route(renderId){
  if(undoMazeGame){undoMazeGame();undoMazeGame=null;}
+ const _key=decodeURIComponent(location.hash.slice(1))||'/';
+ if(_key!==lastRouteKey){snapSave();lastRouteKey=_key}
  hfix();nav();PARTS=null;cd();
- const h=decodeURIComponent(location.hash.slice(1))||'/';const p=h.split('/').filter(Boolean);
+ const h=_key;const p=h.split('/').filter(Boolean);
+ snapPainted=snapPaint(h);
+ if(snapPainted&&/^\/?(lit|book)\//.test(h)&&SNAPS.get(h)&&SNAPS.get(h).v===(typeof APPV!=='undefined'?APPV:'')){nav();window.scrollTo(0,SNAPS.get(h).y||0);return}
  const reopeningSyn=p[0]==='syn'&&p[1]&&previousSection!==null&&previousSection!=='syn';
  previousSection=p[0]||'';
  if(reopeningSyn){history.replaceState(history.state,'','#/syn');p.length=1}
@@ -1226,8 +1244,9 @@ const route0=route;route=async function(event){
   const saved=litSaved(group);
   litRestore=true;cd();PARTS=null;DP.replaceChildren();
   document.querySelectorAll('.pgs').forEach(el=>el.remove());
-  $.replaceChildren();gTop();
-  const waiting=document.createElement('div');waiting.className='soon';waiting.setAttribute('role','status');waiting.textContent='جاري تحميل الصلاة…';$.append(waiting);
+  if(!snapPainted){$.replaceChildren();gTop()}
+  const waiting=document.createElement('div');waiting.className='soon';waiting.setAttribute('role','status');waiting.textContent='جاري تحميل الصلاة…';
+  if(!snapPainted){setTimeout(()=>{if(waiting.isConnected===false&&request===litRenderId&&!$.querySelector('.banner')){try{$.append(waiting)}catch(e){}}},260)}
   $.style.visibility='visible';
   // Render below a hidden app until the destination and its reading position are ready.
   const hideNew=new MutationObserver(()=>{if(waiting.isConnected)return;if(request===litRenderId)$.style.visibility='hidden';hideNew.disconnect();});
@@ -1284,6 +1303,7 @@ async function yrPrefetchAll(){
   if(!('caches'in window))return;
   if(navigator.connection&&navigator.connection.saveData)return;
   if(window.__yrPF)return;
+  try{if(localStorage.yrpf===APPV)return}catch(e){}
   await yrSwCurrent();
   let list;
   try{const r=await fetch('prefetch.json?v='+APPV);if(!r.ok)return;list=await r.json()}catch(e){return}
@@ -1304,6 +1324,7 @@ async function yrPrefetchAll(){
    await new Promise(r=>setTimeout(r,st.done%6===0?0:32));
   }
   st.finished=true;
+  try{localStorage.yrpf=APPV}catch(e){}
  }catch(e){}
 }
 addEventListener('load',()=>{setTimeout(()=>{
