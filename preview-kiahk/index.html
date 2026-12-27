@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-th="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>معاينة — الإبصلمودية الكيهكية</title>
+<style>
+:root{--bg:#fffaf0;--card:#fffdf6;--ink:#2b2118;--soft:#7a6a4a;--line:#e3d3b0;--gold:#c9a227;--navy:#1d3f66}
+html[data-th=dark]{--bg:#14171c;--card:#1d2229;--ink:#ece4d0;--soft:#b8afa2;--line:#3a4350;--gold:#e3c77a;--navy:#8db7e0}
+html[data-th=passion]{--bg:#1a0f12;--card:#271519;--ink:#f0e2e0;--soft:#c5aeb0;--line:#5a2a33;--gold:#efb2ba;--navy:#e8909b}
+html[data-th=resurrection]{--bg:#fffaf0;--card:#fff;--ink:#3b2a0a;--soft:#6c5838;--line:#ecd48a;--gold:#80590c;--navy:#80590c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:42rem;margin-inline:auto;padding-bottom:40px}
+.pvbar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff8e6;font-size:12.5px;font-weight:800;text-align:center;padding:8px 12px;line-height:1.5}
+.pvbar b{color:var(--gold)}
+.themes{display:flex;gap:6px;justify-content:center;padding:10px 12px 0;flex-wrap:wrap}
+.themes button{font:inherit;font-size:12.5px;font-weight:800;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--navy);cursor:pointer}
+.themes button.on{background:var(--navy);color:#fff8e6}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 2px}
+.top a{color:var(--navy);font-weight:800;font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--card)}
+.top span{font-size:12.5px;color:var(--soft);font-weight:700}
+.cover{text-align:center;padding:8px 18px 12px}
+.mark{color:var(--gold);font-size:20px;line-height:1}
+h1{margin:6px 0 4px;font-size:26px;font-weight:800;color:var(--navy)}
+.sub{margin:0;font-size:14px;color:var(--soft)}
+.search{padding:4px 16px 6px}
+.search input{width:100%;font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-align:right}
+.note{margin:2px 18px 10px;font-size:12.5px;line-height:1.7;color:var(--soft)}
+ol.list{list-style:none;margin:0;padding:0 12px}
+.item{margin:0 0 7px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px #0000000d}
+.num{flex:0 0 auto;min-width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--navy);color:#fff8e6;font-size:13px;font-weight:800}
+.name{flex:1 1 auto;font-size:15px;line-height:1.6;font-weight:700}
+.chev{flex:0 0 auto;color:var(--gold);font-size:20px;line-height:1}
+.rbar{position:sticky;top:33px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rnum{font-size:13px;font-weight:800;color:var(--soft)}
+article{padding:16px 18px 8px}
+h2{margin:0 0 14px;font-size:20px;line-height:1.6;font-weight:800;color:var(--navy)}
+p.line{margin:0 0 12px;font-size:17px;line-height:1.95}
+p.empty{margin:0 0 12px;font-size:15px;color:var(--soft)}
+nav.pn{display:flex;gap:10px;padding:10px 16px 0}
+nav.pn a{flex:1 1 0;text-align:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-weight:800;text-decoration:none}
+nav.pn a[aria-disabled=true]{opacity:.4}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="pvbar">معاينة خاصة — <b>الإبصلمودية الكيهكية</b> — مش جزء من التطبيق المنشور</div>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+ var ar=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
+ var DATA=null, THEME='light';
+ function el(p,t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;p.appendChild(n);return n}
+ function themes(host){
+  var box=el(host,'div','themes');
+  [['light','فاتح'],['dark','داكن'],['passion','آلام'],['resurrection','قيامة']].forEach(function(t){
+   var b=el(box,'button',t[0]===THEME?'on':'',t[1]);b.type='button';
+   b.onclick=function(){THEME=t[0];document.documentElement.setAttribute('data-th',t[0]);
+    [].forEach.call(box.children,function(x){x.className=x===b?'on':''})};
+  });
+ }
+ function draw(){
+  var host=document.getElementById('app');host.textContent='';
+  themes(host);
+  var h=location.hash.replace('#','');
+  if(/^s\/\d+$/.test(h)) reader(host,parseInt(h.slice(2),10)||0); else index(host);
+  window.scrollTo(0,0);
+ }
+ function top(host,backHref,backLabel,right){
+  var t=el(host,'div','top');
+  var a=el(t,'a',null,backLabel);a.href=backHref;
+  el(t,'span',null,right||'الأعياد والمناسبات');
+ }
+ function index(host){
+  top(host,'#','رجوع');
+  var c=el(host,'header','cover');
+  el(c,'div','mark','✥');
+  el(c,'h1',null,'الإبصلمودية الكيهكية');
+  el(c,'p','sub',ar(DATA.length)+' قسمًا — تسبحة كيهك');
+  var s=el(host,'div','search');
+  var inp=el(s,'input');inp.type='search';inp.placeholder='ابحث في العناوين والنصوص…';
+  var note=el(host,'p','note','معاينة: النصوص من ملفك كما وصلت. الفهرس والقارئ شغالين.');
+  var ol=el(host,'ol','list');
+  var rows=DATA.map(function(sec,i){
+   var li=el(ol,'li','item');
+   var a=el(li,'a','row');a.href='#s/'+i;
+   el(a,'span','num',ar(sec.n));
+   el(a,'span','name',sec.t||'بدون عنوان');
+   el(a,'span','chev','‹');
+   return {li:li,sec:sec};
+  });
+  inp.oninput=function(){
+   var q=inp.value.trim(),n=0;
+   rows.forEach(function(r){
+    var hit=!q||r.sec.t.indexOf(q)>-1||r.sec.l.some(function(l){return l.indexOf(q)>-1});
+    r.li.className=hit?'item':'item hide';if(hit)n++;
+   });
+   note.textContent=q?(n+' نتيجة'):'معاينة: النصوص من ملفك كما وصلت. الفهرس والقارئ شغالين.';
+  };
+ }
+ function reader(host,i){
+  var sec=DATA[i]||DATA[0];
+  top(host,'#','‹ الفهرس',ar(sec.n)+' / '+ar(DATA.length));
+  var bar=el(host,'div','rbar');
+  var b=el(bar,'a',null,'‹ الفهرس');b.href='#';
+  el(bar,'span','rnum',ar(sec.n)+' من '+ar(DATA.length));
+  var art=el(host,'article');
+  el(art,'h2',null,sec.t||'بدون عنوان');
+  if(!sec.l.length)el(art,'p','empty','لا يوجد نص لهذا القسم في الملف المصدر.');
+  sec.l.forEach(function(line){el(art,'p','line',line)});
+  var nav=el(host,'nav','pn');
+  var prev=el(nav,'a',null,i>0?'‹ السابق':'');if(i>0)prev.href='#s/'+(i-1);else prev.setAttribute('aria-disabled','true');
+  var next=el(nav,'a',null,i<DATA.length-1?'التالي ›':'');if(i<DATA.length-1)next.href='#s/'+(i+1);else next.setAttribute('aria-disabled','true');
+ }
+ window.addEventListener('hashchange',draw);
+ fetch('kiahk-psalmody-full.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){DATA=d;draw()}).catch(function(){
+  document.getElementById('app').textContent='تعذر تحميل النص.';
+ });
+})();
+</script>
+</body>
+</html>
