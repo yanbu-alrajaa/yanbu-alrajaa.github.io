@@ -96,12 +96,157 @@ const VODL=[['إشعياء',41,10],['يوحنا',14,27],['فيلبي',4,6],['ا�
 async function getVOD(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),i=n%VODL.length;let r=VODL[i],v2=r[2],vid=VODV[i],ov='',rf='';const[S,V]=await Promise.all([fetch('vodsched.json').then(x=>x.json()).catch(()=>({})),fetch('vod.json').then(x=>x.json()).catch(()=>[])]);if(V[i]&&V[i].t)ov=V[i].t;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),s=S[k];if(s){r=[s[0],s[1],s[2]];v2=s[3];vid=s[4];ov=s[5];rf=s[6]}if(!ov)await load();
 const b=ov?null:BIBLE.books.find(x=>x.n===r[0]),ch=b&&b.ch[r[1]-1];let t=ov||'';if(!ov&&ch)for(let i=r[2];i<=v2;i++)if(ch[i-1])t+=(t?' ':'')+ch[i-1];
 const ref=rf||(r[0]+' '+ar(r[1])+': '+ar(r[2])+(v2>r[2]?'-'+ar(v2):''));return {d,t,ref,vid,verseStart:r};}
+
+const VODSI='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V3.6m0 0L7.9 7.7M12 3.6l4.1 4.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 12.6v6.2A1.6 1.6 0 0 0 6.2 20.4h11.6a1.6 1.6 0 0 0 1.6-1.6v-6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+function vodPal(){
+ const card=document.querySelector('.vod-day-card');
+ const cs=card?getComputedStyle(card):null;
+ const g=k=>cs?cs.getPropertyValue(k).trim():'';
+ const col=sel=>{const e=card?card.querySelector(sel):null;return e?getComputedStyle(e).color:''};
+ const bsel=card?card.querySelector('.vod-ref-overline span:first-child'):null;
+ const bg=bsel?getComputedStyle(bsel).backgroundColor:'';
+ const bgv=g('--vod-bg')||'';
+ const cols=bgv.match(/#[0-9a-fA-F]{6}/g)||[];
+ return {gold:g('--vod-card-gold')||'#c4a366',
+  glint:g('--vod-card-glint')||'#efd599',
+  dim:g('--vod-card-dim')||'#b18e4f',
+  ink:col('.vod-day-text')||g('--vod-card-ink')||g('--vod-ink')||'#28363a',
+  panel:g('--vod-card-panel')||'#fffbef',
+  panel2:g('--vod-card-panel-end')||'#f5e5c9',
+  ref:col('.vod-day-ref')||g('--vod-card-ref')||g('--vod-accent')||'#654927',
+  title:col('.vod-ref-overline span:last-child')||g('--vod-card-title')||g('--vod-accent')||'#654927',
+  band:bg||g('--vod-card-band')||'#f0d7a8',
+  bandInk:col('.vod-ref-overline span:first-child')||g('--vod-card-title')||'#654927',
+  date:col('.vod-day-date')||g('--vod-card-glint')||'#654927',
+  foot:col('.vod-day-footer')||g('--vod-card-ref')||'#654927',
+  bgA:cols[0]||'#fff9e9',bgB:cols[cols.length-1]||'#edd6b8'};
+}
+function vodLum(col){
+ const s=String(col||'').trim();let r=0,g=0,b=0;
+ if(s.charAt(0)==='#'){
+  let h=s.slice(1);if(h.length===3)h=h.split('').map(x=>x+x).join('');
+  if(h.length<6)return .5;
+  r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16);
+ }else{
+  const m=s.match(/[0-9]+(\.[0-9]+)?/g);if(!m||m.length<3)return .5;
+  r=Number(m[0]);g=Number(m[1]);b=Number(m[2]);
+ }
+ const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+ return .2126*f(r)+.7152*f(g)+.0722*f(b);
+}
+function vodContrast(a,b){const l1=vodLum(a),l2=vodLum(b);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+function vodRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath()}
+function vodWrap(c,txt,maxW){
+ const words=String(txt||'').split(/\s+/).filter(Boolean),lines=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}
+ if(cur)lines.push(cur);return lines;
+}
+const VODCR1=new Path2D('M20 2l4 5-1 8h3l5-3 6 8-6 8-5-3h-3l1 8-4 5-4-5 1-8h-3l-5 3-6-8 6-8 5 3h3l-1-8Z');
+const VODCR2=new Path2D('M20 10v20M10 20h20');
+function vodCross(c,x,y,s,color){
+ c.save();c.translate(x-s/2,y-s/2);c.scale(s/40,s/40);
+ c.fillStyle=color;c.fill(VODCR1);
+ c.strokeStyle=color;c.lineWidth=1.5;c.stroke(VODCR2);
+ c.restore();
+}
+function vodCardCanvas(){
+ const card=document.querySelector('.vod-day-card');
+ if(!card)throw new Error('noc');
+ const P=vodPal();
+ const txt=(card.querySelector('.vod-day-text')||{}).textContent||'';
+ const ref=(card.querySelector('.vod-day-ref')||{}).textContent||'';
+ const dt=(card.querySelector('.vod-day-date')||{}).textContent||'';
+ let foot='';card.querySelectorAll('.vod-day-footer span:not([aria-hidden])').forEach(sp=>{if(!foot&&sp.offsetParent!==null)foot=sp.textContent||''});
+ const W=1080,H=1350;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const c=cv.getContext('2d');
+ const FONT='"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI",system-ui,sans-serif';
+ c.direction='rtl';c.textAlign='center';c.textBaseline='middle';
+ const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,P.bgA);bg.addColorStop(1,P.bgB);
+ c.fillStyle=bg;c.fillRect(0,0,W,H);
+ const vg=c.createRadialGradient(W/2,-H*.08,0,W/2,-H*.08,W*1.1);vg.addColorStop(0,'#ffffff2e');vg.addColorStop(1,'#0000002e');
+ c.fillStyle=vg;c.fillRect(0,0,W,H);
+ vodRR(c,50,50,W-100,H-100,40);c.strokeStyle=P.gold;c.lineWidth=5;c.stroke();
+ vodRR(c,68,68,W-136,H-136,30);c.strokeStyle=P.gold;c.lineWidth=1.6;c.globalAlpha=.8;c.stroke();c.globalAlpha=1;
+ [[50,50],[W-50,50],[50,H-50],[W-50,H-50]].forEach(([x,y])=>{c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=P.gold;c.fillRect(-7,-7,14,14);c.restore()});
+ vodCross(c,W/2,142,62,P.gold);
+ c.font='700 29px '+FONT;
+ const bandTxt='برنامج ينبوع الرجاء', bw=c.measureText(bandTxt).width+66;
+ vodRR(c,W/2-bw/2,190,bw,52,26);c.fillStyle=P.band;c.fill();c.strokeStyle=P.dim;c.lineWidth=1.4;c.stroke();
+ const bInk=vodContrast(P.bandInk,P.band)>=3?P.bandInk:(vodLum(P.band)>.45?'#3a2a10':'#fff4d8');
+ c.fillStyle=bInk;c.fillText(bandTxt,W/2,217);
+ c.font='800 64px '+FONT;c.fillStyle=P.title;c.fillText('آية اليوم',W/2,296);
+ if(dt){c.font='700 25px '+FONT;c.fillStyle=P.date;c.fillText(dt,W/2,350)}
+ const px=100,py=396,pw=W-200,ph=626;
+ vodRR(c,px,py,pw,ph,22);
+ const pg=c.createRadialGradient(W/2,py+ph*.2,0,W/2,py+ph*.2,pw*.9);
+ pg.addColorStop(0,P.panel);pg.addColorStop(1,P.panel2);
+ c.fillStyle=pg;c.fill();
+ c.strokeStyle=P.gold;c.lineWidth=4;c.stroke();
+ vodRR(c,px+13,py+13,pw-26,ph-26,14);c.strokeStyle=P.gold;c.lineWidth=1.3;c.globalAlpha=.72;c.stroke();c.globalAlpha=1;
+ const vmax=pw-160;
+ c.font='700 50px '+FONT;
+ let lines=vodWrap(c,txt,vmax), lh=102;
+ while(lines.length*lh>ph-210){lh-=6;if(lh<70){c.font='700 44px '+FONT;lines=vodWrap(c,txt,vmax+30);break}}
+ const refZone=ref?118:0;
+ const areaTop=py+34, areaBot=py+ph-34-refZone;
+ const blockH=lines.length*lh;
+ let ty=areaTop+(areaBot-areaTop)/2-blockH/2+lh/2;
+ c.fillStyle=P.ink;
+ for(const ln of lines){c.fillText(ln,W/2,ty);ty+=lh}
+ if(ref){
+  const ry=py+ph-70;
+  c.strokeStyle=P.gold;c.lineWidth=1.4;c.globalAlpha=.8;
+  c.beginPath();c.moveTo(W/2-150,ry-52);c.lineTo(W/2-22,ry-52);c.moveTo(W/2+22,ry-52);c.lineTo(W/2+150,ry-52);c.stroke();c.globalAlpha=1;
+  c.save();c.translate(W/2,ry-52);c.rotate(Math.PI/4);c.fillStyle=P.gold;c.fillRect(-5,-5,10,10);c.restore();
+  c.font='800 36px '+FONT;c.fillStyle=P.ref;c.fillText(ref,W/2,ry);
+ }
+ if(foot){
+  c.font='700 24px '+FONT;
+  let ft=foot;while(c.measureText(ft).width>pw-300&&ft.length>12)ft=ft.slice(0,-2);
+  const fy=1102, tw=c.measureText(ft).width, cg=tw/2+50, bh=78;
+  vodRR(c,px,fy-bh/2,pw,bh,12);
+  c.fillStyle=P.panel;c.globalAlpha=.94;c.fill();c.globalAlpha=1;
+  c.strokeStyle=P.gold;c.lineWidth=1.6;c.stroke();
+  c.fillStyle=P.foot;c.fillText(ft,W/2,fy);
+  vodCross(c,W/2-cg,fy,26,P.gold);vodCross(c,W/2+cg,fy,26,P.gold);
+ }
+ c.font='800 26px '+FONT;
+ const wm='ينبوع الرجاء', ww=c.measureText(wm).width;
+ c.fillStyle=vodContrast(P.ref,P.bgB)>=2.6?P.ref:(vodLum(P.bgB)>.45?P.ink:P.gold);c.globalAlpha=.9;c.fillText(wm,W/2,1216);c.globalAlpha=1;
+ c.strokeStyle=P.gold;c.lineWidth=1.2;c.globalAlpha=.7;
+ c.beginPath();c.moveTo(px+50,1216);c.lineTo(W/2-ww/2-36,1216);c.moveTo(W/2+ww/2+36,1216);c.lineTo(px+pw-50,1216);c.stroke();c.globalAlpha=1;
+ return cv;
+}
+function vodShareFallback(url,name){
+ const ov=document.createElement('div');ov.className='vod-sh-fb';
+ ov.innerHTML=`<div class="vod-sh-in" role="dialog" aria-label="مشاركة آية اليوم"><img src="${url}" alt="آية اليوم"><p>اضغط مطوّلًا على الصورة لحفظها أو مشاركتها</p><div class="vod-sh-b"><a href="${url}" download="${name}">حفظ الصورة</a><button type="button" data-x="1">إغلاق</button></div></div>`;
+ document.body.appendChild(ov);
+ ov.addEventListener('click',ev=>{if(ev.target===ov||ev.target.dataset.x){ov.remove();URL.revokeObjectURL(url)}});
+}
+async function vodShare(btn){
+ if(btn&&btn.dataset.busy)return;
+ if(btn){btn.dataset.busy='1';btn.classList.add('on')}
+ try{
+  const cv=vodCardCanvas();
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(!blob)throw new Error('blob');
+  const file=new File([blob],'ayah-'+Date.now()+'.png',{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:'آية اليوم'})}catch(e){if(!e||e.name!=='AbortError')throw e}
+   return;
+  }
+  vodShareFallback(URL.createObjectURL(blob),file.name);
+ }catch(e){try{if(btn){btn.classList.add('err');setTimeout(()=>btn.classList.remove('err'),1600)}}catch(x){}}
+ finally{if(btn){delete btn.dataset.busy;btn.classList.remove('on')}}
+}
+
 async function vodr(){const hash=location.hash,{d,t,ref,vid,verseStart}=await getVOD();if(location.hash!==hash)return;if(!t){$.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+'<p style="padding:20px">—</p>';return}
 const [bookName,chapter,verse]=verseStart;
 const bible=await load().catch(()=>null);if(location.hash!==hash)return;
 const book=bible?.books.findIndex(b=>b.n===bookName)??-1;
 const verseHref=book>=0&&bible.books[book].ch[chapter-1]?.[verse-1]?`#/book/${book}/${chapter}/${verse}`:'';
-$.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+`<div style="padding:26px 22px"><div class="vod-day-card"><div class="vod-ref-overline" aria-hidden="true"><svg class="vod-ref-cross" viewBox="0 0 40 40"><path d="M20 2l4 5-1 8h3l5-3 6 8-6 8-5-3h-3l1 8-4 5-4-5 1-8h-3l-5 3-6-8 6-8 5 3h3l-1-8Z"/><path d="M20 10v20M10 20h20"/></svg><span>برنامج ينبوع الرجاء</span><span>آية اليوم</span></div><div class="vod-day-date">آية اليوم · ${ar(d.getDate())} / ${ar(d.getMonth()+1)}</div><div class="vod-day-panel"><div class="vod-day-text">${esc(t)}</div><div class="vod-day-ref">${ref}</div></div><div class="vod-day-footer" dir="rtl"><span aria-hidden="true">☩</span><span class="vod-footer-light">لِيَمْلَأْ كَلَامُ اللهِ يَوْمَكَ رَجَاءً وَسَلَامًا</span><span class="vod-footer-dark">لِيَكُنْ كَلَامُ اللهِ نُورًا لِطَرِيقِكَ وَسَلَامًا لِقَلْبِكَ</span><span class="vod-footer-passion">لِيَمْلَأْ صَلِيبُ الْمَسِيحِ قَلْبَكَ رَجَاءً وَثَبَاتًا</span><span class="vod-footer-resurrection">أَخِيرًا قَدْ قَامَ الرَّبُّ.. لِيَمْلَأَ حَيَاتَكَ بِالرَّجَاءِ وَالْفَرَحِ</span><span aria-hidden="true">☩</span></div><svg class="vod-frame-ornaments" viewBox="0 0 100 65" aria-hidden="true"><path d="M3 60C18 44 32 37 55 22M26 39C18 24 10 22 6 22c4 10 7 16 20 17Zm9-8c-4-12-9-17-18-20 2 8 9 16 18 20Zm10-6c0-11-4-17-11-22-1 9 3 17 11 22ZM22 44c11-1 18 1 22 6-10 3-18 1-22-6ZM34 35c10-2 19-1 25 5-12 4-19 1-25-5Zm12-8c11-5 21-5 29 0-11 6-21 6-29 0Zm8-5C67 9 80 8 84 9c-5 9-16 14-30 13Z"/></svg><svg class="vod-resurrection-lilies" viewBox="0 0 64 43" aria-hidden="true"><path fill="none" stroke="#687341" stroke-width="1.7" stroke-linecap="round" d="M3 36c19 1 33-8 51-22m-31 17C28 23 29 16 28 7m8 18c10 0 17 0 24-5"/><path fill="#829254" d="M9 35c-2-6-6-9-9-9 1 4 5 9 9 9Zm11-3c-4-7-10-11-17-10 2 5 9 10 17 10Zm4-2c7 2 13 1 19-3-9-2-14-1-19 3Zm16-8c-2-8-1-13 4-19 3 8 1 15-4 19Z"/><path fill="#fff9df" stroke="#a99150" stroke-width=".8" d="M29 12c-5 1-9-2-11-7 4 2 7 3 8 2-1-3 0-5 3-7 1 3 2 5 1 7 3-2 6-3 10-2-2 4-6 8-11 7Zm25 4c-4 0-7-1-8-5l6 2c-1-3 1-6 3-8 2 3 2 6 1 8 3-2 5-2 8-2-2 4-5 5-10 5Z"/><path fill="#cb9a3c" d="M27 9h4v2h-4zm25 4h4v2h-4z"/></svg><div class="vod-day-bottom" dir="ltr"><svg class="vod-day-book" viewBox="0 0 104 65" aria-hidden="true" focusable="false"><ellipse cx="52" cy="58" rx="41" ry="4.5" class="vod-book-shadow"/><path class="vod-book-cover" d="M7 21c16-8 33-6 45 2 12-8 29-10 45-2l4 32c-18-7-35-6-49 3-14-9-31-10-49-3z"/><path class="vod-book-leaf" d="M11 16c16-8 31-7 41 2 10-9 25-10 41-2l3 31c-15-6-31-5-44 4-13-9-29-10-44-4z"/><path class="vod-book-binding" d="M52 19v31M19 39c8-3 17-2 25 1m15-13c7-5 16-6 25-4m-25 10c7-5 16-6 25-4m-25 10c7-5 16-6 25-4"/><path class="vod-book-cross" d="M31 19v16m-6-11h12"/></svg>${verseHref?`<a class="vod-day-read" href="${verseHref}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14M6 9l3 .5m-3 3 3 .5m6-3.5 3-.5m-3 4 3-.5"/></svg><span>شاهد الآية</span><span aria-hidden="true" class="vod-read-arrow">‹</span></a>`:''}</div></div>${vid?`<div style="margin:20px auto 0;width:270px;max-width:100%;border:3px solid var(--gold);border-radius:22px;overflow:hidden;background:#000"><div class="vt sh" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" onclick="ytp(this,'${vid}',1)"><span>▶</span></div></div>`:''}</div>`;const host=document.createElement('div');$.querySelector('.vod-day-card').parentElement.appendChild(host);vodAsk({card:host})}
+$.innerHTML=banner('آية اليوم','#/','',IM.vd,'كلمة النهاردة')+`<div style="padding:26px 22px"><div class="vod-day-card"><div class="vod-ref-overline" aria-hidden="true"><svg class="vod-ref-cross" viewBox="0 0 40 40"><path d="M20 2l4 5-1 8h3l5-3 6 8-6 8-5-3h-3l1 8-4 5-4-5 1-8h-3l-5 3-6-8 6-8 5 3h3l-1-8Z"/><path d="M20 10v20M10 20h20"/></svg><span>برنامج ينبوع الرجاء</span><span>آية اليوم</span></div><div class="vod-day-date">آية اليوم · ${ar(d.getDate())} / ${ar(d.getMonth()+1)}</div><div class="vod-day-panel"><div class="vod-day-text">${esc(t)}</div><div class="vod-day-ref">${ref}</div></div><div class="vod-day-footer" dir="rtl"><span aria-hidden="true">☩</span><span class="vod-footer-light">لِيَمْلَأْ كَلَامُ اللهِ يَوْمَكَ رَجَاءً وَسَلَامًا</span><span class="vod-footer-dark">لِيَكُنْ كَلَامُ اللهِ نُورًا لِطَرِيقِكَ وَسَلَامًا لِقَلْبِكَ</span><span class="vod-footer-passion">لِيَمْلَأْ صَلِيبُ الْمَسِيحِ قَلْبَكَ رَجَاءً وَثَبَاتًا</span><span class="vod-footer-resurrection">أَخِيرًا قَدْ قَامَ الرَّبُّ.. لِيَمْلَأَ حَيَاتَكَ بِالرَّجَاءِ وَالْفَرَحِ</span><span aria-hidden="true">☩</span></div><svg class="vod-frame-ornaments" viewBox="0 0 100 65" aria-hidden="true"><path d="M3 60C18 44 32 37 55 22M26 39C18 24 10 22 6 22c4 10 7 16 20 17Zm9-8c-4-12-9-17-18-20 2 8 9 16 18 20Zm10-6c0-11-4-17-11-22-1 9 3 17 11 22ZM22 44c11-1 18 1 22 6-10 3-18 1-22-6ZM34 35c10-2 19-1 25 5-12 4-19 1-25-5Zm12-8c11-5 21-5 29 0-11 6-21 6-29 0Zm8-5C67 9 80 8 84 9c-5 9-16 14-30 13Z"/></svg><svg class="vod-resurrection-lilies" viewBox="0 0 64 43" aria-hidden="true"><path fill="none" stroke="#687341" stroke-width="1.7" stroke-linecap="round" d="M3 36c19 1 33-8 51-22m-31 17C28 23 29 16 28 7m8 18c10 0 17 0 24-5"/><path fill="#829254" d="M9 35c-2-6-6-9-9-9 1 4 5 9 9 9Zm11-3c-4-7-10-11-17-10 2 5 9 10 17 10Zm4-2c7 2 13 1 19-3-9-2-14-1-19 3Zm16-8c-2-8-1-13 4-19 3 8 1 15-4 19Z"/><path fill="#fff9df" stroke="#a99150" stroke-width=".8" d="M29 12c-5 1-9-2-11-7 4 2 7 3 8 2-1-3 0-5 3-7 1 3 2 5 1 7 3-2 6-3 10-2-2 4-6 8-11 7Zm25 4c-4 0-7-1-8-5l6 2c-1-3 1-6 3-8 2 3 2 6 1 8 3-2 5-2 8-2-2 4-5 5-10 5Z"/><path fill="#cb9a3c" d="M27 9h4v2h-4zm25 4h4v2h-4z"/></svg><div class="vod-day-bottom" dir="ltr"><svg class="vod-day-book" viewBox="0 0 104 65" aria-hidden="true" focusable="false"><ellipse cx="52" cy="58" rx="41" ry="4.5" class="vod-book-shadow"/><path class="vod-book-cover" d="M7 21c16-8 33-6 45 2 12-8 29-10 45-2l4 32c-18-7-35-6-49 3-14-9-31-10-49-3z"/><path class="vod-book-leaf" d="M11 16c16-8 31-7 41 2 10-9 25-10 41-2l3 31c-15-6-31-5-44 4-13-9-29-10-44-4z"/><path class="vod-book-binding" d="M52 19v31M19 39c8-3 17-2 25 1m15-13c7-5 16-6 25-4m-25 10c7-5 16-6 25-4m-25 10c7-5 16-6 25-4"/><path class="vod-book-cross" d="M31 19v16m-6-11h12"/></svg><div class="vod-day-acts">${verseHref?`<a class="vod-day-read" href="${verseHref}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14M6 9l3 .5m-3 3 3 .5m6-3.5 3-.5m-3 4 3-.5"/></svg><span>شاهد الآية</span><span aria-hidden="true" class="vod-read-arrow">‹</span></a>`:''}<button type="button" class="vod-day-share" id="vodshare" aria-label="مشاركة الآية كصورة">${VODSI}</button></div></div>${vid?`<div style="margin:20px auto 0;width:270px;max-width:100%;border:3px solid var(--gold);border-radius:22px;overflow:hidden;background:#000"><div class="vt sh" style="background-image:url(https://i.ytimg.com/vi/${vid}/hqdefault.jpg)" onclick="ytp(this,'${vid}',1)"><span>▶</span></div></div>`:''}</div>`;const host=document.createElement('div');$.querySelector('.vod-day-card').parentElement.appendChild(host);vodAsk({card:host});const vsb=$.querySelector('#vodshare');if(vsb)vsb.addEventListener('click',()=>vodShare(vsb))}
 
 async function vodfill(){try{const V=await (await fetch('vod.json')).json(),d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),r=V[n%V.length],e=document.getElementById('vodc');if(e&&r&&r.t){e.href='#/book/'+r.i+'/'+r.c+'/'+r.v;e.innerHTML='<small>✦ آية اليوم</small><span>'+esc(r.t)+'</span><small>'+r.n+' '+ar(r.c)+': '+ar(r.v)+'</small>'}}catch(x){}}
 const SEC=[['الكتاب المقدس','book','#/bible'],['القداسات','chalice','#/lit'],['الأجبية','clock','#/agpeya'],['السنكسار','saint','#/syn'],['القراءات اليومية','rd','#/rd'],['الأعياد والمناسبات','cal','#/occ'],['آية اليوم','vd','#/vod'],['ميديا','play','#/media'],['تماجيد وترانيم','music','#/hymns'],['مسابقات وتسالي','game','#/games'],['سوشيال ميديا','share','#/social']];
@@ -1088,7 +1233,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v357';
+const APPV='v359';
 async function chk(){try{const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',e=>{if(e.persisted)chk()});chk();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(async r=>{if(r.active&&'caches'in window&&!(await caches.has('yr-'+APPV)))await r.update()}).catch(()=>{});
