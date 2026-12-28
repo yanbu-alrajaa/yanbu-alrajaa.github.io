@@ -553,14 +553,26 @@ export async function restoreVersion(noteId, paraId, versionId) {
   await log(n.projectId, 'para.restore', `استعاد إصداراً في «${n.title}»`, n.id, paraId);
   return { paragraph: par };
 }
-export async function addComment(noteId, paraId, text) {
+export async function addComment(noteId, paraId, text, parentId = null) {
   const n = note(noteId);
   const par = n && n.paragraphs.find(p => p.id === paraId);
   if (!par) return { error: 'الفقرة غير موجودة' };
-  par.comments.push({ id: uid('c_'), userId: state.user.id, text, at: Date.now() });
+  const c = { id: uid('c_'), userId: state.user.id, text, at: Date.now(), parentId: parentId || null };
+  par.comments.push(c);
   await touchNote(n);
-  await log(n.projectId, 'comment.add', `علّق على فقرة في «${n.title}»`, n.id, paraId);
-  return { paragraph: par };
+  await log(n.projectId, parentId ? 'comment.reply' : 'comment.add',
+    `${parentId ? 'ردّ على تعليق' : 'علّق على فقرة'} في «${n.title}»`, n.id, paraId);
+  // @name in a comment reaches that person as a notification.
+  const p = project(n.projectId);
+  const members = ((p && p.memberIds) || []).map(user).filter(Boolean);
+  for (const u of members) {
+    if (u.id === state.user.id) continue;
+    const first = (u.name || '').split(' ')[0];
+    if (first && text.includes('@' + first)) {
+      await log(n.projectId, 'mention', `ذكرك في تعليق على «${n.title}»`, n.id, paraId);
+    }
+  }
+  return { paragraph: par, comment: c };
 }
 export async function togglePin(id) {
   const n = note(id);

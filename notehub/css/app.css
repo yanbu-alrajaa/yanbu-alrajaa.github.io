@@ -418,3 +418,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .task .check{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:#fff}
 .task .check.on{background:var(--green,#1FA463);border-color:var(--green,#1FA463)}
 .tiny.late{color:#B4453F;font-weight:700}
+.crow{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+.creply{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:2px 0;cursor:pointer}
+.mention-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.chip.mention{border:1px solid var(--line);background:var(--card);color:var(--text)}

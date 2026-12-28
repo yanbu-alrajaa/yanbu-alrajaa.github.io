@@ -636,7 +636,7 @@ async function queueNote(n) {
     for (const c of par.comments || []) {
       items.push({
         id: 'comments:' + c.id, table: 'comments',
-        row: { id: c.id, paragraph_id: par.id, user_id: c.userId, body: c.text, created_at: new Date(c.at).toISOString() },
+        row: { id: c.id, paragraph_id: par.id, user_id: c.userId, body: c.text, parent_id: c.parentId || null, created_at: new Date(c.at).toISOString() },
         at: Date.now()
       });
     }
@@ -693,7 +693,7 @@ export function toLocal(data) {
         before: v.before, after: v.after, kind: v.kind
       })),
       comments: (commentsByPar[par.id] || []).map(c => ({
-        id: c.id, userId: c.user_id, text: c.body, at: Date.parse(c.created_at)
+        id: c.id, userId: c.user_id, text: c.body, at: Date.parse(c.created_at), parentId: c.parent_id || null
       }))
     }))
   }));

@@ -113,9 +113,18 @@ function paraHTML(par, n, canWrite) {
       ${!mine ? `<span>· كتبها ${U.esc(S.userName(par.authorId))}</span>` : ''}
       ${par.comments.length ? `<span>· 💬 ${par.comments.length}</span>` : ''}
     </div>
-    ${par.comments.length ? `<div class="col" style="gap:6px;margin-top:6px">${par.comments.map(c => `
-      <div class="row" style="gap:8px">${U.avatar(S.user(c.userId), 'sm')}
-        <div class="small"><b>${U.esc(S.userName(c.userId))}</b> ${U.esc(c.text)}</div></div>`).join('')}</div>` : ''}
+    ${par.comments.length ? `<div class="col" style="gap:6px;margin-top:6px">${(() => {
+      const roots = par.comments.filter(c => !c.parentId);
+      const kids = (id) => par.comments.filter(c => c.parentId === id);
+      const line = (c, depth) => `<div class="crow" style="margin-inline-start:${depth * 14}px">
+          ${U.avatar(S.user(c.userId), 'sm')}
+          <div class="grow" style="min-width:0">
+            <div class="small"><b style="color:${S.userColor(c.userId)}">${U.esc(S.userName(c.userId))}</b> ${U.esc(c.text)}</div>
+            <button class="creply" data-reply="${c.id}">رد</button>
+          </div>
+        </div>${kids(c.id).map(k => line(k, depth + 1)).join('')}`;
+      return roots.map(c => line(c, 0)).join('');
+    })()}</div>` : ''}
   </div>`;
 }
 
@@ -151,6 +160,10 @@ function bindPara(r, n, paraNode) {
     document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
   });
   U.longPress(paraNode, () => { if (document.activeElement !== node) openParaMenu(n, paraId); });
+  paraNode.querySelectorAll('[data-reply]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openComment(n, paraId, b.dataset.reply);
+  }));
 }
 
 function bindEditor(r, n) {
@@ -260,18 +273,28 @@ function openParaMenu(n, paraId) {
   });
 }
 
-function openComment(n, paraId) {
-  U.openSheet(`<h2>تعليق على الفقرة</h2>
+function openComment(n, paraId, parentId = null) {
+  const p = S.project(n.projectId);
+  const members = ((p && p.memberIds) || []).map(S.user).filter(u => u && u.id !== S.currentUser().id);
+  U.openSheet(`<h2>${parentId ? 'رد على تعليق' : 'تعليق على الفقرة'}</h2>
     <div class="field"><textarea class="input" id="c-text" placeholder="اكتب تعليقك…"></textarea></div>
-    <button class="btn orange" id="c-save">إضافة التعليق</button>`, (sheet) => {
+    ${members.length ? `<div class="mention-row">${members.map(u => `<button class="chip mention" data-mention="${U.esc((u.name || '').split(' ')[0])}">@${U.esc((u.name || '').split(' ')[0])}</button>`).join('')}</div>
+    <p class="tiny muted" style="margin:-4px 0 8px">لو كتبت @اسم حد، هيوصله إشعار بالتعليق.</p>` : ''}
+    <button class="btn orange" id="c-save">${parentId ? 'إرسال الرد' : 'إضافة التعليق'}</button>`, (sheet) => {
+    const box = sheet.querySelector('#c-text');
+    sheet.querySelectorAll('[data-mention]').forEach(b => b.addEventListener('click', () => {
+      box.value = (box.value ? box.value.replace(/\s+$/, '') + ' ' : '') + '@' + b.dataset.mention + ' ';
+      box.focus();
+    }));
     sheet.querySelector('#c-save').addEventListener('click', async () => {
-      const text = sheet.querySelector('#c-text').value.trim();
+      const text = box.value.trim();
       if (!text) return;
-      await S.addComment(n.id, paraId, text);
+      await S.addComment(n.id, paraId, text, parentId);
       U.closeSheet();
-      window.dispatchEvent(new CustomEvent('nh:changed'));
+      // The comment is already in the local state; repaint from it instead of
+      // reloading, so the new comment cannot vanish while the sync is in flight.
       U.go('#/note/' + n.id);
-      location.reload();
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
   });
 }
