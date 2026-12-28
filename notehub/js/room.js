@@ -1,0 +1,249 @@
+// The discussion room: text ideas, replies, voice notes with transcript,
+// and the pinned final idea.
+import * as S from './store.js';
+import * as U from './ui.js';
+import { meetingCardHTML, bindMeetingCard, openCreateMeeting } from './meeting.js';
+
+const TYPES = [
+  ['idea', 'فكرة', '💡'],
+  ['question', 'سؤال', '❓'],
+  ['edit', 'اقتراح تعديل', '✏️'],
+  ['note', 'ملاحظة', '📝']
+];
+
+export function viewRoom(p) {
+  const canPost = S.can('postRoom');
+  return {
+    html: `<div class="room" id="room-wrap">
+      <div id="meeting-slot"></div>
+      <div id="pinned-idea"></div>
+      <div class="room" id="room-list"></div>
+    </div>
+    ${canPost ? `<div class="composer inpage">
+      <div class="types">
+        ${TYPES.map(([k, label, ico], i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-type="${k}">${ico} ${label}</button>`).join('')}
+        <button class="chip" id="new-meeting">${U.ico('calendar', 14)} اجتماع</button>
+        ${S.can('approveIdea') ? `<button class="chip navy" id="approve-btn">اعتماد الفكرة النهائية</button>` : ''}
+      </div>
+      <div id="rec-slot"></div>
+      <div class="box">
+        <textarea id="msg-text" rows="1" placeholder="اكتب فكرة أو رداً…"></textarea>
+        <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
+        <button class="send" id="send" aria-label="إرسال">➤</button>
+      </div>
+    </div>` : `<div class="composer inpage"><p class="small muted center">دورك مشاهد — تقدر تقرأ الغرفة فقط.</p></div>`}`,
+    mount(r) { bindRoom(r, p); }
+  };
+}
+
+function typeChip(t) {
+  const found = TYPES.find(x => x[0] === t);
+  if (t === 'voice') return `<span class="chip orange">🎙 صوتية</span>`;
+  return found ? `<span class="chip">${found[2]} ${found[1]}</span>` : '';
+}
+
+function messageHTML(m, p) {
+  const u = S.user(m.userId);
+  const mine = m.userId === S.currentUser().id;
+  const isVoice = m.type === 'voice' || !!m.audioId;
+  return `<div class="msg ${mine ? 'mine' : ''} ${u && u.isAI ? 'ai' : ''}" data-msg="${m.id}">
+    ${U.avatar(u)}
+    <div class="bubble">
+      <div class="meta">
+        <b>${U.esc(u ? u.name : 'عضو')}</b>
+        ${u && u.isAI ? '<span class="chip ai">AI</span>' : ''}
+        ${typeChip(m.type)}
+        <span>${S.fmtTime(m.at)}</span>
+      </div>
+      ${m.text ? `<div class="body">${U.esc(m.text)}</div>` : ''}
+      ${isVoice ? `<div class="voice">
+        <span>▶︎</span>
+        <audio controls preload="none" data-audio="${m.audioId || ''}"></audio>
+      </div>
+      ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
+      ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}
+    </div>
+  </div>`;
+}
+
+function paint(r, p) {
+  const list = U.el('#room-list', r);
+  const msgs = S.roomMessages(p.id);
+  list.innerHTML = msgs.length
+    ? msgs.map(m => messageHTML(m, p)).join('')
+    : `<div class="empty"><div class="ico">💬</div><h3>الغرفة فاضية</h3><p class="small">ابدأ بفكرة، وسياق المشروع يتبني هنا مع الفريق.</p></div>`;
+
+  const slot = U.el('#meeting-slot', r);
+  if (slot) {
+    const mt = S.nextMeeting(p.id);
+    slot.innerHTML = mt ? meetingCardHTML(mt, p.id) : '';
+    U.bindNav(slot);
+    bindMeetingCard(slot);
+  }
+
+  const pinned = S.pinnedIdea(p.id);
+  const host = U.el('#pinned-idea', r);
+  host.innerHTML = pinned ? `<div class="pinned">
+    <div class="row between"><b>الفكرة المعتمدة نهائياً</b><span class="chip orange">مثبّتة</span></div>
+    <p class="small muted">اعتمدها ${U.esc(S.userName(pinned.approval.byId))} · ${U.esc(S.fmtWhen(pinned.approval.at))}</p>
+    <div style="margin-top:8px">${U.esc(pinned.text || pinned.transcript || '')}</div>
+    <button class="btn sm ghost" id="idea-to-note" style="margin-top:10px">تحويلها إلى ملاحظة</button>
+  </div>` : '';
+
+  // wire audio sources
+  U.els('[data-audio]', r).forEach(async (audio) => {
+    const id = audio.dataset.audio;
+    if (!id) return;
+    const url = await S.audioURL(id);
+    if (url) audio.src = url;
+  });
+
+  const toNote = U.el('#idea-to-note', r);
+  if (toNote) toNote.addEventListener('click', async () => {
+    const n = await S.ideaToNote(p.id, pinned, (pinned.text || '').slice(0, 40));
+    U.go('#/note/' + n.id);
+  });
+}
+
+function bindRoom(r, p) {
+  paint(r, p);
+  const canPost = S.can('postRoom');
+  if (!canPost) return;
+
+  let type = 'idea';
+  U.els('[data-type]', r).forEach(b => b.addEventListener('click', () => {
+    U.els('[data-type]', r).forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); type = b.dataset.type;
+  }));
+
+  const text = U.el('#msg-text', r);
+  const send = async () => {
+    const body = text.value.trim();
+    if (!body) return;
+    await S.postMessage(p.id, { type, text: body });
+    text.value = '';
+    paint(r, p);
+    U.chime('send');
+    window.dispatchEvent(new CustomEvent('nh:changed'));
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  };
+  U.el('#send', r).addEventListener('click', send);
+  text.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send();
+  });
+
+  // ----- voice notes -----
+  const mic = U.el('#mic', r);
+  const recSlot = U.el('#rec-slot', r);
+  let recorder = null, chunks = [], stream = null, tick = null, startedAt = 0, recog = null, liveText = '';
+
+  async function startRecording() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      U.toast('المتصفح منع الوصول للميكروفون');
+      return;
+    }
+    const mime = pickMime();
+    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    chunks = [];
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = onRecorded;
+    recorder.start();
+    startedAt = Date.now();
+    mic.classList.add('rec');
+    liveText = '';
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      try {
+        recog = new SR();
+        recog.lang = 'ar-EG';
+        recog.continuous = true;
+        recog.interimResults = true;
+        recog.onresult = (ev) => {
+          let t = '';
+          for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' ';
+          liveText = t.trim();
+          const tNode = U.el('#rec-transcript');
+          if (tNode) tNode.textContent = liveText;
+        };
+        recog.start();
+      } catch (e) { recog = null; }
+    }
+    recSlot.innerHTML = `<div class="rec-bar"><span class="dot"></span>
+      <b id="rec-time">0:00</b>
+      <span class="grow" id="rec-transcript" style="font-size:12px;opacity:.85">${recog ? 'يتعرّف على الكلام…' : 'جارٍ التسجيل'}</span>
+      <button class="btn sm" id="rec-stop">إيقاف</button></div>`;
+    tick = setInterval(() => {
+      const s = Math.floor((Date.now() - startedAt) / 1000);
+      const tNode = U.el('#rec-time');
+      if (tNode) tNode.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }, 500);
+    U.el('#rec-stop', r).addEventListener('click', stopRecording);
+  }
+
+  function stopRecording() {
+    clearInterval(tick);
+    mic.classList.remove('rec');
+    if (recog) { try { recog.stop(); } catch (e) {} recog = null; }
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    if (stream) stream.getTracks().forEach(t => t.stop());
+  }
+
+  async function onRecorded() {
+    const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+    recSlot.innerHTML = '';
+    if (!blob.size) return U.toast('التسجيل فاضي');
+    const audioId = await S.saveAudio(blob);
+    const url = URL.createObjectURL(blob);
+    U.openSheet(`<h2>ملاحظة صوتية</h2>
+      <audio controls src="${url}" style="width:100%;margin-bottom:12px"></audio>
+      <div class="field"><label>النص المستخرج (تقدر تعدّله)</label>
+        <textarea class="input" id="v-text" placeholder="اكتب النص أو سيبه فاضي…">${U.esc(liveText)}</textarea></div>
+      <p class="tiny muted" style="margin-bottom:12px">${liveText ? 'النص اتكتب تلقائياً من التسجيل.' : 'المتصفح ده مش بيدعم التحويل التلقائي — اكتب النص لو تحب، والتسجيل يتبعت زي ما هو.'}</p>
+      <button class="btn orange" id="v-send">إرسال إلى الغرفة</button>`, (sheet) => {
+      sheet.querySelector('#v-send').addEventListener('click', async () => {
+        const t = sheet.querySelector('#v-text').value.trim();
+        await S.postMessage(p.id, { type: 'voice', text: '', audioId, transcript: t });
+        U.closeSheet();
+        paint(r, p);
+        window.dispatchEvent(new CustomEvent('nh:changed'));
+      });
+    });
+  }
+
+  mic.addEventListener('click', () => {
+    if (recorder && recorder.state === 'recording') stopRecording();
+    else startRecording();
+  });
+
+  // ----- approve the final idea -----
+  const newMeeting = U.el('#new-meeting', r);
+  if (newMeeting) newMeeting.addEventListener('click', () => openCreateMeeting(p.id, () => location.reload()));
+
+  const approveBtn = U.el('#approve-btn', r);
+  if (approveBtn) approveBtn.addEventListener('click', () => {
+    const msgs = S.roomMessages(p.id).filter(m => m.text || m.transcript).reverse().slice(0, 8);
+    U.openSheet(`<h2>اعتماد الفكرة النهائية</h2>
+      <p class="small muted" style="margin-bottom:10px">تُثبَّت أعلى الغرفة ويظهر من اعتمدها ومتى.</p>
+      ${msgs.length ? msgs.map(m => `<button class="menu-item" data-approve="${m.id}">
+        <div class="grow"><div class="small">${U.esc(S.userName(m.userId))} · ${U.esc(S.fmtWhen(m.at))}</div>
+        <div class="tiny muted">${U.esc((m.text || m.transcript || '').slice(0, 90))}</div></div>
+      </button>`).join('') : '<p class="small muted">لا رسائل بعد.</p>'}`, (sheet) => {
+      sheet.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', async () => {
+        await S.approveIdea(p.id, b.dataset.approve, true);
+        U.closeSheet();
+        paint(r, p);
+        U.toast('تم اعتماد الفكرة');
+      }));
+    });
+  });
+}
+
+function pickMime() {
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+  const options = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  return options.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+}
+
+export { bindRoom };

@@ -1,0 +1,271 @@
+// Notifications, profile, settings, search and the "what changed" summary.
+import * as S from './store.js';
+import * as U from './ui.js';
+
+// ---------- notifications ----------
+export function viewNotifications() {
+  const rows = S.notifications();
+  const muted = new Set(S.state.settings.mutedProjects || []);
+  const visible = rows.filter(n => !n.projectId || !muted.has(n.projectId));
+  const unread = visible.filter(n => n.unread).length;
+  const body = `${U.topBar('الإشعارات', {
+    right: `<button class="iconbtn" id="notif-settings">⚙</button>`,
+    sub: unread ? `${unread} جديد` : 'لا جديد'
+  })}
+  <div class="page">
+    ${visible.length ? `<div class="card">${visible.slice(0, 80).map(n => {
+      const u = S.user(n.userId);
+      const p = n.projectId ? S.project(n.projectId) : null;
+      return `<button class="menu-item" data-open="${n.projectId || ''}" data-target="${n.targetId || ''}" style="align-items:flex-start">
+        ${U.avatar(u, 'sm')}
+        <div class="grow">
+          <div class="small"><b>${U.esc(u ? u.name : 'النظام')}</b> ${U.esc(n.text)}</div>
+          <div class="tiny muted">${p ? U.esc(p.name) + ' · ' : ''}${U.esc(S.fmtWhen(n.at))}</div>
+        </div>
+        ${n.unread ? '<span class="dot" style="background:var(--orange);margin-top:6px"></span>' : ''}
+      </button>`;
+    }).join('')}</div>` : U.emptyState('🔔', 'لا إشعارات', 'كل جديد في مشاريعك يظهر هنا.')}
+  </div>`;
+  return {
+    html: body + U.navHTML('notifications'),
+    mount(r) {
+      U.el('#notif-settings', r).addEventListener('click', openNotifSettings);
+      U.els('[data-open]', r).forEach(b => b.addEventListener('click', () => {
+        const pid = b.dataset.open;
+        if (pid) U.go('#/project/' + pid + '?tab=activity');
+      }));
+      setTimeout(() => { S.markNotificationsSeen().then(() => U.updateBadge()); }, 600);
+    }
+  };
+}
+
+function openNotifSettings() {
+  const projects = S.myProjects();
+  const muted = new Set(S.state.settings.mutedProjects || []);
+  const quiet = S.state.settings.quiet || { from: '23:00', to: '07:00', on: false };
+  U.openSheet(`<h2>الإشعارات</h2>
+    <p class="small muted" style="margin-bottom:8px">الصوت والإشعار داخل التطبيق يشتغل وأنت فاتحه. الإشعار على الموبايل وهو مقفول يحتاج خدمة الدفع (Push) بعد ربط الخادم.</p>
+    <div class="section-title"><h2>كتم مشروع</h2></div>
+    ${projects.map(p => `<label class="check-row"><span class="check ${muted.has(p.id) ? 'on' : ''}" data-mute="${p.id}">✓</span>${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></label>`).join('') || '<p class="small muted">لا مشاريع.</p>'}
+    <div class="section-title"><h2>ساعات الهدوء</h2></div>
+    <label class="check-row"><span class="check ${quiet.on ? 'on' : ''}" id="q-on">✓</span><span class="grow">إسكات الصوت في هذه الساعات</span></label>
+    <div class="row" style="gap:10px;margin-top:10px">
+      <input class="input" type="time" id="q-from" value="${quiet.from}">
+      <input class="input" type="time" id="q-to" value="${quiet.to}">
+    </div>
+    <button class="btn orange" id="q-save" style="margin-top:14px">حفظ</button>`, (sheet) => {
+    sheet.querySelectorAll('[data-mute]').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+    sheet.querySelector('#q-on').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+    sheet.querySelector('#q-save').addEventListener('click', async () => {
+      const list = Array.from(sheet.querySelectorAll('[data-mute].on')).map(x => x.dataset.mute);
+      await S.setSetting('mutedProjects', list);
+      await S.setSetting('quiet', {
+        on: sheet.querySelector('#q-on').classList.contains('on'),
+        from: sheet.querySelector('#q-from').value,
+        to: sheet.querySelector('#q-to').value
+      });
+      U.closeSheet();
+      U.toast('تم الحفظ');
+    });
+  });
+}
+
+export function inQuietHours() {
+  const q = S.state.settings.quiet;
+  if (!q || !q.on) return false;
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const [fh, fm] = (q.from || '23:00').split(':').map(Number);
+  const [th, tm] = (q.to || '07:00').split(':').map(Number);
+  const from = fh * 60 + fm, to = th * 60 + tm;
+  return from <= to ? (mins >= from && mins < to) : (mins >= from || mins < to);
+}
+
+// ---------- profile ----------
+export function viewProfile() {
+  const me = S.currentUser();
+  const mine = S.myProjects();
+  const body = `${U.topBar('حسابي')}
+  <div class="page">
+    <div class="card" style="text-align:center;padding:22px">
+      ${U.avatar(me, 'lg')}
+      <h2 style="margin-top:10px">${U.esc(me.name)}</h2>
+      <div class="small muted" dir="ltr">@${U.esc(me.username)}</div>
+      <div class="pill-row" style="justify-content:center;margin-top:10px">
+        <span class="chip ${me.isAI ? 'ai' : 'navy'}">${S.ROLES[me.role].ar}</span>
+        <span class="chip">${mine.length} مشروع</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      ${S.can('manageUsers') ? `<button class="menu-item" data-nav="#/admin"><span class="ico">👥</span> لوحة التحكم والحسابات</button>` : ''}
+      <button class="menu-item" data-nav="#/settings"><span class="ico">⚙</span> الإعدادات</button>
+      <button class="menu-item" id="add-home"><span class="ico">📲</span> أضف التطبيق إلى الشاشة الرئيسية</button>
+      <button class="menu-item" id="logout" style="color:var(--danger)"><span class="ico">↩︎</span> تسجيل الخروج</button>
+    </div>
+    <p class="small muted center" style="margin-top:16px">NoteHub — نسخة الويب الأولى</p>
+  </div>`;
+  return {
+    html: body + U.navHTML('me'),
+    mount(r) {
+      U.el('#logout', r).addEventListener('click', () => { S.logout(); U.go('#/login'); });
+      U.el('#add-home', r).addEventListener('click', () => {
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        U.openSheet(`<h2>تثبيت NoteHub</h2>
+          <p class="small">${ios
+            ? 'من سفاري: زر المشاركة ⤴︎ ثم «إضافة إلى الشاشة الرئيسية» ثم «إضافة».'
+            : 'من كروم: القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'}</p>
+          <p class="small muted">بعد التثبيت يفتح التطبيق بحالته الخاصة، ويشتغل بدون إنترنت، ويظهر عليه عدّاد الإشعارات.</p>`);
+      });
+    }
+  };
+}
+
+// ---------- settings ----------
+export function viewSettings() {
+  const me = S.currentUser();
+  const theme = S.theme();
+  const deleted = S.state.notes.filter(n => n.deletedAt && S.isMember(S.project(n.projectId)));
+  const body = `${U.topBar('الإعدادات', { back: '#/me' })}
+  <div class="page">
+    <div class="section-title"><h2>المظهر</h2></div>
+    <div class="card">
+      <div class="pill-row">
+        ${[['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'داكن']].map(([k, label]) =>
+          `<button class="chip ${theme === k ? 'navy' : ''}" data-theme="${k}">${label}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-title"><h2>الإشعارات</h2></div>
+    <div class="card"><button class="menu-item" id="set-notif"><span class="ico">🔔</span> كتم المشاريع وساعات الهدوء</button></div>
+
+    <div class="section-title"><h2>الحساب</h2></div>
+    <div class="card">
+      <button class="menu-item" id="set-pass"><span class="ico">🔑</span> تغيير كلمة المرور</button>
+      ${S.can('manageUsers') ? `<button class="menu-item" data-nav="#/admin"><span class="ico">👥</span> لوحة التحكم</button>` : ''}
+    </div>
+
+    ${S.can('trash') ? `<div class="section-title"><h2>السلة</h2></div>
+    <div class="card">
+      ${deleted.length ? deleted.map(n => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <div class="grow"><b class="small">${U.esc(n.title)}</b>
+          <div class="tiny muted">${U.esc(S.fmtWhen(n.deletedAt))}</div></div>
+        <button class="btn sm ghost" data-restore="${n.id}">استعادة</button>
+      </div>`).join('') : '<p class="small muted">السلة فاضية. المحذوف يفضل 30 يوماً.</p>'}
+    </div>` : ''}
+
+    <div class="section-title"><h2>عن التطبيق</h2></div>
+    <div class="card">
+      <div class="kv"><span class="k">النسخة</span><span>1.0 — الويب</span></div>
+      <div class="kv"><span class="k">التخزين</span><span>على هذا الجهاز</span></div>
+      <div class="kv"><span class="k">المزامنة بين الأجهزة</span><span class="muted">تحتاج الخادم</span></div>
+    </div>
+    <p class="small muted" style="margin-top:12px">كل ما تكتبه يُحفظ على جهازك فوراً. لو النت قطع، الكتابة تكمل وتُرفع لوحدها لما يرجع — مفيش شاشة اختيار ولا خطوة يدوية.</p>
+  </div>`;
+  return {
+    html: body + U.navHTML('me'),
+    mount(r) {
+      U.els('[data-theme]', r).forEach(b => b.addEventListener('click', () => {
+        S.setTheme(b.dataset.theme);
+        document.documentElement.dataset.theme =
+          b.dataset.theme === 'dark' || (b.dataset.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        U.els('[data-theme]', r).forEach(x => x.classList.toggle('navy', x.dataset.theme === b.dataset.theme));
+      }));
+      U.el('#set-notif', r).addEventListener('click', openNotifSettings);
+      U.el('#set-pass', r).addEventListener('click', () => changePassword(me));
+      U.els('[data-restore]', r).forEach(b => b.addEventListener('click', async () => {
+        await S.trashNote(b.dataset.restore, false);
+        U.toast('تمت الاستعادة'); location.reload();
+      }));
+    }
+  };
+}
+
+function changePassword(me) {
+  U.openSheet(`<h2>تغيير كلمة المرور</h2>
+    <div class="field"><label>كلمة المرور الحالية</label><input class="input" type="password" id="cp-old"></div>
+    <div class="field"><label>الجديدة</label><input class="input" type="password" id="cp-new"></div>
+    <div id="cp-err"></div>
+    <button class="btn orange" id="cp-save">حفظ</button>`, (sheet) => {
+    sheet.querySelector('#cp-save').addEventListener('click', async () => {
+      const oldP = sheet.querySelector('#cp-old').value;
+      const newP = sheet.querySelector('#cp-new').value;
+      const err = sheet.querySelector('#cp-err');
+      const check = await S.login(me.username, oldP);
+      if (check.error) return err.innerHTML = `<div class="err">كلمة المرور الحالية غير صحيحة.</div>`;
+      if (newP.length < 8) return err.innerHTML = `<div class="err">الجديدة 8 أحرف على الأقل.</div>`;
+      await S.resetPassword(me.id, newP);
+      U.closeSheet();
+      U.toast('تم تغيير كلمة المرور');
+    });
+  });
+}
+
+// ---------- search ----------
+export function viewSearch() {
+  return {
+    html: `${U.topBar('البحث', { back: '#/home' })}
+    <div class="page">
+      <input class="input" id="q" placeholder="ابحث في المشاريع والملاحظات والغرف والأعضاء" autofocus>
+      <label class="check-row" style="border:0"><span class="check on" id="norm">✓</span>
+        <span class="grow small">تجاهل التشكيل والهمزات</span></label>
+      <div id="results"></div>
+    </div>`,
+    mount(r) {
+      const input = U.el('#q', r);
+      const norm = U.el('#norm', r);
+      const out = U.el('#results', r);
+      const run = () => {
+        const q = input.value.trim();
+        if (!q) { out.innerHTML = '<p class="small muted center" style="margin-top:24px">اكتب كلمة للبحث.</p>'; return; }
+        const rows = S.searchAll(q, { ignoreDiacritics: norm.classList.contains('on') });
+        if (!rows.length) { out.innerHTML = U.emptyState('🔍', 'لا نتائج', 'جرّب كلمة أقصر أو شيل التشكيل.'); return; }
+        out.innerHTML = `<div class="card" style="margin-top:12px">${rows.map(x => `
+          <button class="menu-item" data-kind="${x.kind}" data-id="${x.id}" data-proj="${x.projectId || ''}">
+            <span class="ico">${x.kind === 'project' ? '▦' : x.kind === 'note' ? '📝' : x.kind === 'room' ? '💬' : x.kind === 'user' ? '☺' : '¶'}</span>
+            <div class="grow"><div class="small"><b>${U.esc(x.title)}</b></div>
+            <div class="tiny muted ellipsis">${U.esc(x.sub || '')}</div></div>
+          </button>`).join('')}</div>`;
+        U.els('[data-kind]', out).forEach(b => b.addEventListener('click', () => {
+          const k = b.dataset.kind;
+          if (k === 'project') U.go('#/project/' + b.dataset.id);
+          else if (k === 'note' || k === 'paragraph') U.go('#/note/' + b.dataset.id);
+          else if (k === 'room') U.go('#/project/' + b.dataset.proj + '?tab=room');
+          else if (k === 'user') U.go('#/admin');
+        }));
+      };
+      input.addEventListener('input', run);
+      norm.addEventListener('click', () => { norm.classList.toggle('on'); run(); });
+      run();
+    }
+  };
+}
+
+// ---------- what changed since last visit ----------
+export function viewChanges() {
+  const { since, groups } = S.changesSinceVisit();
+  const pids = Object.keys(groups);
+  const body = `${U.topBar('ما الذي تغيّر', { back: '#/home' })}
+  <div class="page">
+    <p class="small muted">${since ? 'منذ آخر زيارة ' + U.esc(S.fmtWhen(since)) : 'كل النشاط حتى الآن'}</p>
+    ${pids.length ? pids.map(pid => {
+      const p = S.project(pid);
+      const rows = groups[pid];
+      return `<div class="card" style="margin-top:12px">
+        <div class="row">${p ? U.projectDot(p) : ''}<b class="grow">${U.esc(p ? p.name : 'مشروع')}</b><span class="chip">${rows.length}</span></div>
+        <div class="divider"></div>
+        ${rows.map(a => `<div class="row" style="padding:8px 0">${U.avatar(S.user(a.userId), 'sm')}
+          <div class="grow small"><b>${U.esc(S.userName(a.userId))}</b> ${U.esc(a.text)}</div>
+          <span class="tiny muted">${U.esc(S.fmtWhen(a.at))}</span></div>`).join('')}
+      </div>`;
+    }).join('') : U.emptyState('✨', 'لا تغييرات', 'مفيش حاجة اتغيرت من آخر زيارة.')}
+    <button class="btn ghost" id="mark-seen" style="margin-top:16px">تم الاطلاع</button>
+  </div>`;
+  return {
+    html: body + U.navHTML('home'),
+    mount(r) {
+      U.el('#mark-seen', r).addEventListener('click', async () => {
+        await S.markVisit(); U.go('#/home');
+      });
+    }
+  };
+}

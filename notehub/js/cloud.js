@@ -1,0 +1,376 @@
+// Supabase connection for NoteHub.
+//
+// The app keeps working from the local store (IndexedDB) and this module syncs
+// it to Postgres. Nothing here is wired into the UI yet: it is the layer the
+// next step plugs in.
+//
+// Model:
+//   - sign in with username + password (username is mapped to an internal
+//     address, because accounts are created by the owner, never by sign-up)
+//   - pull every row this user may see into the local store on start and on
+//     reconnect
+//   - every local write goes through an outbox; when the connection is there it
+//     is pushed, when it is not it stays queued and retries (no conflict screen,
+//     both versions survive in paragraph history because every edit is a row)
+//   - a light poll keeps two devices in step; realtime can replace it later
+import { db } from './db.js';
+
+export const CLOUD = {
+  url: 'https://svmethjuojmhgxvkntez.supabase.co',
+  key: 'sb_publishable_IhW7zkznbvv-v8G2f7htDg_MDqfbZlw',
+  domain: 'notehub.users' // username -> <username>@notehub.users
+};
+
+const SESSION = 'nh.cloud.session';
+const OUTBOX = 'outbox';
+
+export function session() {
+  try { return JSON.parse(localStorage.getItem(SESSION) || 'null'); } catch (e) { return null; }
+}
+export function signedIn() { return !!session(); }
+function saveSession(s) {
+  if (s) localStorage.setItem(SESSION, JSON.stringify(s));
+  else localStorage.removeItem(SESSION);
+}
+
+async function call(path, { method = 'GET', body, token, prefer } = {}) {
+  const s = session();
+  const auth = token || (s && s.access_token) || CLOUD.key;
+  const headers = {
+    apikey: CLOUD.key,
+    Authorization: 'Bearer ' + auth,
+    'Content-Type': 'application/json'
+  };
+  if (prefer) headers.Prefer = prefer;
+  const res = await fetch(CLOUD.url + path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) {
+    const msg = (data && (data.message || data.error_description || data.error)) || res.statusText;
+    const err = new Error(msg || 'cloud error');
+    err.status = res.status;
+    err.body = data;
+    throw err;
+  }
+  return data;
+}
+
+// ---------- auth ----------
+export async function signIn(username, password) {
+  const email = username.includes('@') ? username : `${username.toLowerCase()}@${CLOUD.domain}`;
+  const data = await call('/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    body: { email, password }
+  });
+  saveSession(data);
+  return data;
+}
+
+export async function refresh() {
+  const s = session();
+  if (!s || !s.refresh_token) return null;
+  try {
+    const data = await call('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      body: { refresh_token: s.refresh_token }
+    });
+    saveSession(data);
+    return data;
+  } catch (e) {
+    if (e.status === 400 || e.status === 401) saveSession(null);
+    return null;
+  }
+}
+
+export async function signOut() {
+  try { await call('/auth/v1/logout', { method: 'POST' }); } catch (e) { /* offline */ }
+  saveSession(null);
+}
+
+export function userId() {
+  const s = session();
+  return s && s.user ? s.user.id : null;
+}
+
+// ---------- reading ----------
+const TABLES = ['profiles', 'projects', 'project_members', 'notes', 'paragraphs',
+  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity'];
+
+export async function pull() {
+  if (!signedIn()) return null;
+  const out = {};
+  for (const t of TABLES) {
+    out[t] = await call(`/rest/v1/${t}?select=*`);
+  }
+  return out;
+}
+
+// ---------- writing ----------
+// Rows are queued with the table they belong to; ids are uuids generated on the
+// device, so a queued row keeps its identity when it finally reaches the server.
+export async function queue(table, row) {
+  const items = (await db.all(OUTBOX)) || [];
+  const existing = items.find(x => x.table === table && x.row.id === row.id);
+  if (existing) { existing.row = { ...existing.row, ...row }; existing.at = Date.now(); }
+  else items.push({ id: table + ':' + row.id, table, row, at: Date.now() });
+  await db.put(OUTBOX, { key: 'outbox', items });
+}
+
+export async function outbox() {
+  const rec = await db.get(OUTBOX, 'outbox');
+  return (rec && rec.items) || [];
+}
+
+export async function flush() {
+  if (!signedIn() || !navigator.onLine) return { pushed: 0, pending: (await outbox()).length };
+  const items = await outbox();
+  const left = [];
+  let pushed = 0;
+  for (const item of items) {
+    try {
+      await call(`/rest/v1/${item.table}?on_conflict=id`, {
+        method: 'POST',
+        body: item.row,
+        prefer: 'resolution=merge-duplicates,return=minimal'
+      });
+      pushed++;
+    } catch (e) {
+      // A row the server refuses for good (a policy or a bad column) must not
+      // block the rest of the queue forever.
+      if (e.status === 400 || e.status === 403 || e.status === 409) {
+        console.warn('dropping rejected row', item.table, e.message);
+      } else {
+        left.push(item);
+      }
+    }
+  }
+  await db.put(OUTBOX, { key: 'outbox', items: left });
+  return { pushed, pending: left.length };
+}
+
+// ---------- mapping between the app's shape and Postgres ----------
+export const map = {
+  profile: (p) => ({
+    id: p.id, name: p.name, username: p.username, role: p.role,
+    is_ai: !!p.isAI, disabled: !!p.disabled
+  }),
+  project: (p) => ({
+    id: p.id, name: p.name, description: p.desc || '', color: p.color, icon: p.icon,
+    owner_id: p.ownerId, created_at: new Date(p.createdAt).toISOString(),
+    updated_at: new Date(p.updatedAt).toISOString(),
+    deleted_at: p.deletedAt ? new Date(p.deletedAt).toISOString() : null
+  }),
+  note: (n) => ({
+    id: n.id, project_id: n.projectId, title: n.title, pinned: !!n.pinned,
+    created_by: n.createdBy, created_at: new Date(n.createdAt).toISOString(),
+    updated_at: new Date(n.updatedAt).toISOString(),
+    deleted_at: n.deletedAt ? new Date(n.deletedAt).toISOString() : null
+  }),
+  paragraph: (p, noteId, position) => ({
+    id: p.id, note_id: noteId, author_id: p.authorId, body: p.text,
+    position, updated_at: new Date(p.updatedAt).toISOString()
+  }),
+  version: (v, paragraphId) => ({
+    id: v.id, paragraph_id: paragraphId, user_id: v.userId,
+    before: v.before || '', after: v.after || '', kind: v.kind || 'edit',
+    created_at: new Date(v.at).toISOString()
+  }),
+  message: (m) => ({
+    id: m.id, project_id: m.projectId, meeting_id: m.meetingId || null,
+    user_id: m.userId, type: m.type, body: m.text || '', transcript: m.transcript || '',
+    approved: !!m.approved, approved_by: m.approval ? m.approval.byId : null,
+    approved_at: m.approval ? new Date(m.approval.at).toISOString() : null,
+    created_at: new Date(m.at).toISOString()
+  }),
+  meeting: (m) => ({
+    id: m.id, project_id: m.projectId, title: m.title, agenda: m.agenda || '',
+    starts_at: new Date(m.at).toISOString(), attendee_ids: m.attendeeIds || [],
+    reminder_minutes: m.reminderMinutes || 15, status: m.status,
+    started_at: m.startedAt ? new Date(m.startedAt).toISOString() : null,
+    ended_at: m.endedAt ? new Date(m.endedAt).toISOString() : null,
+    summary: m.summary || null, created_by: m.createdBy
+  }),
+  activity: (a) => ({
+    id: a.id, project_id: a.projectId, user_id: a.userId, type: a.type,
+    body: a.text || '', target_id: a.targetId || null, para_id: a.paraId || null,
+    created_at: new Date(a.at).toISOString()
+  })
+};
+
+// ---------- keeping two devices in step ----------
+let timer = null;
+export function startSync(onChange, everyMs = 20000) {
+  stopSync();
+  const tick = async () => {
+    if (!signedIn()) return;
+    if (!navigator.onLine) return;
+    try {
+      await flushAll();
+      const data = await pull();
+      if (onChange) onChange(data);
+    } catch (e) {
+      if (e.status === 401) await refresh();
+    }
+  };
+  timer = setInterval(tick, everyMs);
+  window.addEventListener('online', tick);
+  tick();
+  return stopSync;
+}
+export function stopSync() {
+  if (timer) clearInterval(timer);
+  timer = null;
+}
+
+// ---------- mirroring the local store into Postgres ----------
+// Every local write is turned into the row it belongs to. Notes carry their
+// paragraphs, versions and comments with them, so writing a note re-upserts its
+// whole subtree; that is chatty but idempotent and never loses a version.
+import { hooks } from './db.js';
+
+const STORE_TABLE = {
+  users: 'profiles', projects: 'projects', notes: 'notes',
+  messages: 'messages', meetings: 'meetings', activity: 'activity'
+};
+
+let suspended = false;
+export function suspend(v) { suspended = v; }
+
+export function hookWrites() {
+  hooks.onWrite = (name, value) => {
+    if (suspended || !signedIn()) return;
+    if (name === 'users') return queue('profiles', map.profile(value));
+    if (name === 'projects') return queueProject(value);
+    if (name === 'notes') return queueNote(value);
+    if (STORE_TABLE[name]) return queue(STORE_TABLE[name], map[singular(name)](value));
+  };
+  hooks.onDelete = (name, key) => {
+    if (suspended || !signedIn()) return;
+    if (STORE_TABLE[name]) queueDelete(STORE_TABLE[name], key);
+  };
+}
+
+function singular(store) {
+  return { users: 'profile', projects: 'project', notes: 'note', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
+}
+
+async function queueProject(p) {
+  await queue('projects', map.project(p));
+  await queueDeleteWhere('project_members', `project_id=eq.${p.id}`);
+  for (const uid of (p.memberIds || [])) {
+    await queue('project_members', { project_id: p.id, user_id: uid });
+  }
+}
+
+async function queueNote(n) {
+  await queue('notes', map.note(n));
+  for (let i = 0; i < (n.paragraphs || []).length; i++) {
+    const par = n.paragraphs[i];
+    await queue('paragraphs', map.paragraph(par, n.id, i));
+    for (const v of par.versions || []) await queue('paragraph_versions', map.version(v, par.id));
+    for (const c of par.comments || []) {
+      await queue('comments', { id: c.id, paragraph_id: par.id, user_id: c.userId, body: c.text, created_at: new Date(c.at).toISOString() });
+    }
+  }
+}
+
+export async function queueDelete(table, id) {
+  const items = (await outbox());
+  items.push({ id: table + ':del:' + id, table, op: 'delete', row: { id }, at: Date.now() });
+  await db.put('outbox', { key: 'outbox', items });
+}
+export async function queueDeleteWhere(table, filter) {
+  const items = (await outbox());
+  items.push({ id: table + ':delwhere:' + filter, table, op: 'delete', filter, row: {}, at: Date.now() });
+  await db.put('outbox', { key: 'outbox', items });
+}
+
+// flush() understands the delete operations too
+export async function flushAll() {
+  if (!signedIn() || !navigator.onLine) return { pushed: 0, pending: (await outbox()).length };
+  const items = await outbox();
+  const left = [];
+  let pushed = 0;
+  for (const item of items) {
+    try {
+      if (item.op === 'delete') {
+        const q = item.filter ? item.filter : `id=eq.${item.row.id}`;
+        await call(`/rest/v1/${item.table}?${q}`, { method: 'DELETE' });
+      } else {
+        await call(`/rest/v1/${item.table}?on_conflict=id`, {
+          method: 'POST', body: item.row, prefer: 'resolution=merge-duplicates,return=minimal'
+        });
+      }
+      pushed++;
+    } catch (e) {
+      if (e.status === 400 || e.status === 403 || e.status === 409) console.warn('dropped', item.table, e.message);
+      else left.push(item);
+    }
+  }
+  await db.put('outbox', { key: 'outbox', items: left });
+  return { pushed, pending: left.length };
+}
+
+// ---------- server rows back into the app's shape ----------
+export function toLocal(data) {
+  const users = (data.profiles || []).map(p => ({
+    id: p.id, name: p.name, username: p.username, role: p.role,
+    isAI: !!p.is_ai, disabled: !!p.disabled, createdAt: Date.parse(p.created_at)
+  }));
+  const members = {};
+  for (const m of data.project_members || []) (members[m.project_id] = members[m.project_id] || []).push(m.user_id);
+  const projects = (data.projects || []).map(p => ({
+    id: p.id, name: p.name, desc: p.description || '', color: p.color, icon: p.icon,
+    ownerId: p.owner_id, memberIds: members[p.id] || [p.owner_id],
+    createdAt: Date.parse(p.created_at), updatedAt: Date.parse(p.updated_at),
+    deletedAt: p.deleted_at ? Date.parse(p.deleted_at) : null
+  }));
+  const byNote = {};
+  for (const par of (data.paragraphs || []).sort((a, b) => a.position - b.position)) {
+    (byNote[par.note_id] = byNote[par.note_id] || []).push(par);
+  }
+  const versionsByPar = {};
+  for (const v of data.paragraph_versions || []) (versionsByPar[v.paragraph_id] = versionsByPar[v.paragraph_id] || []).push(v);
+  const commentsByPar = {};
+  for (const c of data.comments || []) (commentsByPar[c.paragraph_id] = commentsByPar[c.paragraph_id] || []).push(c);
+  const notes = (data.notes || []).map(n => ({
+    id: n.id, projectId: n.project_id, title: n.title, pinned: !!n.pinned,
+    createdBy: n.created_by, createdAt: Date.parse(n.created_at), updatedAt: Date.parse(n.updated_at),
+    deletedAt: n.deleted_at ? Date.parse(n.deleted_at) : null,
+    paragraphs: (byNote[n.id] || []).map(par => ({
+      id: par.id, text: par.body, authorId: par.author_id,
+      createdAt: Date.parse(par.created_at), updatedAt: Date.parse(par.updated_at),
+      versions: (versionsByPar[par.id] || []).map(v => ({
+        id: v.id, at: Date.parse(v.created_at), userId: v.user_id,
+        before: v.before, after: v.after, kind: v.kind
+      })),
+      comments: (commentsByPar[par.id] || []).map(c => ({
+        id: c.id, userId: c.user_id, text: c.body, at: Date.parse(c.created_at)
+      }))
+    }))
+  }));
+  const messages = (data.messages || []).map(m => ({
+    id: m.id, projectId: m.project_id, meetingId: m.meeting_id, userId: m.user_id,
+    type: m.type, text: m.body, transcript: m.transcript, at: Date.parse(m.created_at),
+    approved: !!m.approved,
+    approval: m.approved_by ? { byId: m.approved_by, at: Date.parse(m.approved_at) } : null
+  }));
+  const meetings = (data.meetings || []).map(m => ({
+    id: m.id, projectId: m.project_id, title: m.title, agenda: m.agenda,
+    at: Date.parse(m.starts_at), attendeeIds: m.attendee_ids || [],
+    reminderMinutes: m.reminder_minutes, status: m.status,
+    startedAt: m.started_at ? Date.parse(m.started_at) : null,
+    endedAt: m.ended_at ? Date.parse(m.ended_at) : null,
+    summary: m.summary, createdBy: m.created_by
+  }));
+  const activity = (data.activity || []).map(a => ({
+    id: a.id, projectId: a.project_id, userId: a.user_id, type: a.type,
+    text: a.body, targetId: a.target_id, paraId: a.para_id, at: Date.parse(a.created_at)
+  }));
+  return { users, projects, notes, messages, meetings, activity };
+}

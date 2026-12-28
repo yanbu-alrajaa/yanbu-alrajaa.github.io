@@ -1,0 +1,678 @@
+// NoteHub app shell: boot, router, login, home, projects, project page, admin.
+import * as S from './store.js';
+import * as U from './ui.js';
+import { viewNote, viewNewNote, viewHistory, viewCompare } from './note.js';
+import { viewRoom, bindRoom } from './room.js';
+import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges } from './misc.js';
+import { viewMeeting } from './meeting.js';
+import * as C from './cloud.js';
+
+const root = document.getElementById('app');
+const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('notehub') : null;
+
+export function announce() {
+  if (chan) chan.postMessage({ type: 'change', at: Date.now() });
+  U.updateBadge();
+}
+
+// ---------- theme ----------
+export function applyTheme() {
+  const t = S.theme();
+  const dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0E1626' : '#16233F');
+}
+
+// ---------- router ----------
+function parse() {
+  const raw = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = raw.split('?');
+  return { seg: path.split('/').filter(Boolean), q: new URLSearchParams(qs || '') };
+}
+
+function page(content, active) {
+  return content + U.navHTML(active);
+}
+
+function requireUser() {
+  if (S.isSetupNeeded()) { U.go('#/setup'); return false; }
+  if (!S.currentUser()) { U.go('#/login'); return false; }
+  return true;
+}
+
+async function render() {
+  const { seg, q } = parse();
+  const route = seg[0] || 'home';
+  let out = { html: '' };
+
+  if (route === 'setup') out = viewSetup();
+  else if (route === 'login') out = viewLogin();
+  else {
+    if (!requireUser()) return;
+    switch (route) {
+      case 'home': out = viewHome(); break;
+      case 'projects': out = viewProjects(); break;
+      case 'project': out = viewProject(seg[1], q.get('tab') || 'notes'); break;
+      case 'note':
+        if (seg[2] === 'history') out = viewHistory(seg[1], seg[3]);
+        else if (seg[2] === 'compare') out = viewCompare(seg[1], seg[3], seg[4]);
+        else out = viewNote(seg[1]);
+        break;
+      case 'new-note': out = viewNewNote(q.get('project')); break;
+      case 'new-project': out = viewNewProject(); break;
+      case 'admin': out = viewAdmin(); break;
+      case 'add-user': out = viewAddUser(); break;
+      case 'meeting': out = viewMeeting(seg[1], seg[2]); break;
+      case 'notifications': out = viewNotifications(); break;
+      case 'me': out = viewProfile(); break;
+      case 'settings': out = viewSettings(); break;
+      case 'search': out = viewSearch(); break;
+      case 'changes': out = viewChanges(); break;
+      default: out = viewHome();
+    }
+  }
+
+  root.innerHTML = U.swapEmoji(out.html);
+  U.bindNav(root);
+  U.els('[data-action="create"]', root).forEach(b => b.addEventListener('click', openCreateSheet));
+  if (out.mount) out.mount(root);
+  U.updateBadge();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('pointerdown', U.unlockAudio, { once: true });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme() === 'auto') applyTheme(); });
+
+if (chan) {
+  chan.onmessage = async (e) => {
+    if (!e.data || e.data.type !== 'change') return;
+    const before = S.unreadCount();
+    await S.load();
+    const after = S.unreadCount();
+    if (after > before && S.currentUser()) { U.chime('note'); U.toast('وصل جديد في NoteHub'); }
+    render();
+  };
+}
+
+// ---------- setup + login ----------
+function authShell(inner) {
+  return `<div class="auth">
+    <div class="logo">
+      <div class="mark">${logoMark()}</div>
+      <h1>NoteHub</h1>
+      <div class="sub">ملاحظات ومشاريع الفريق — مشروع واحد، كل الأفكار في مكانها</div>
+    </div>
+    ${inner}
+  </div>`;
+}
+function logoMark() {
+  return `<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+    <rect x="0" y="0" width="42" height="42" rx="11" fill="#16233F"/>
+    <rect x="9" y="12" width="22" height="3.4" rx="1.7" fill="#F2870E"/>
+    <rect x="9" y="19" width="22" height="3.4" rx="1.7" fill="#fff"/>
+    <rect x="9" y="26" width="13" height="3.4" rx="1.7" fill="#fff"/>
+  </svg>`;
+}
+
+function viewSetup() {
+  return {
+    html: authShell(`<div class="card">
+      <h2 style="margin-bottom:6px">الخطوة الأولى</h2>
+      <p class="small muted" style="margin-bottom:14px">أنت منشئ الحسابات الوحيد. ابدأ بحسابك، وبعده تُنشئ حسابات الفريق من لوحة التحكم.</p>
+      <div class="field"><label>اسمك</label><input class="input" id="su-name" autocomplete="name" placeholder="بيتر عياد"></div>
+      <div class="field"><label>اسم المستخدم</label><input class="input" id="su-user" autocomplete="username" placeholder="peter" dir="ltr"></div>
+      <div class="field"><label>كلمة المرور</label><input class="input" id="su-pass" type="password" autocomplete="new-password" placeholder="12 حرفاً على الأقل"></div>
+      <div class="field"><label>تأكيد كلمة المرور</label><input class="input" id="su-pass2" type="password" autocomplete="new-password"></div>
+      <div id="su-err"></div>
+      <button class="btn orange" id="su-go">إنشاء الحساب والبدء</button>
+      <p class="note" style="margin-top:12px">يعمل التطبيق من هذا الرابط — أضفه إلى شاشتك الرئيسية.</p>
+    </div>`),
+    mount(r) {
+      U.el('#su-go', r).addEventListener('click', async () => {
+        const name = U.el('#su-name', r).value.trim();
+        const username = U.el('#su-user', r).value.trim();
+        const pass = U.el('#su-pass', r).value;
+        const pass2 = U.el('#su-pass2', r).value;
+        const err = U.el('#su-err', r);
+        if (!name || !username) return err.innerHTML = `<div class="err">اكتب الاسم واسم المستخدم.</div>`;
+        if (!/^[a-z0-9._-]{3,}$/i.test(username)) return err.innerHTML = `<div class="err">اسم المستخدم حروف إنجليزية وأرقام فقط، 3 أحرف على الأقل.</div>`;
+        if (pass.length < 8) return err.innerHTML = `<div class="err">كلمة المرور 8 أحرف على الأقل.</div>`;
+        if (pass !== pass2) return err.innerHTML = `<div class="err">كلمتا المرور غير متطابقتين.</div>`;
+        await S.setupOwner({ name, username, password: pass });
+        announce();
+        U.go('#/home');
+      });
+    }
+  };
+}
+
+function viewLogin() {
+  return {
+    html: authShell(`<div class="card">
+      <div class="field"><label>اسم المستخدم</label><input class="input" id="li-user" autocomplete="username" dir="ltr"></div>
+      <div class="field"><label>كلمة المرور</label><input class="input" id="li-pass" type="password" autocomplete="current-password"></div>
+      <div id="li-err"></div>
+      <button class="btn orange" id="li-go">دخول</button>
+      <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المشرف ويُسلّمها لك.</p>
+      <p class="note">نسيت كلمة المرور؟ اطلبها من المشرف ليضع لك واحدة جديدة.</p>
+    </div>`),
+    mount(r) {
+      const submit = async () => {
+        const err = U.el('#li-err', r);
+        err.innerHTML = '';
+        const username = U.el('#li-user', r).value.trim();
+        const pass = U.el('#li-pass', r).value;
+        let res = null;
+        if (navigator.onLine) {
+          try {
+            const s = await C.signIn(username, pass);
+            const rows = C.toLocal(await C.pull());
+            C.suspend(true);
+            await S.applyCloudRows(rows);
+            C.suspend(false);
+            C.hookWrites();
+            C.startSync(async (data) => {
+              C.suspend(true); await S.applyCloudRows(C.toLocal(data)); C.suspend(false);
+              if (!document.querySelector('.sheet-back') && !location.hash.startsWith('#/note/')) render();
+            });
+            const me = S.state.users.find(u => u.id === s.user.id);
+            res = me ? { user: S.setSession(me.id) } : { error: 'الحساب على الخادم لكن لا ملف مستخدم له. كلّم المشرف.' };
+          } catch (e) {
+            // no connection to the server: fall back to the copy on this device
+            res = await S.login(username, pass);
+          }
+        } else {
+          res = await S.login(username, pass);
+        }
+        if (!res || res.error) {
+          err.innerHTML = `<div class="err">${U.esc((res && res.error) || 'تعذّر الدخول')}</div>`;
+          return;
+        }
+        U.unlockAudio();
+        announce();
+        U.go('#/home');
+      };
+      U.el('#li-go', r).addEventListener('click', submit);
+      U.el('#li-pass', r).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    }
+  };
+}
+
+// ---------- home ----------
+function viewHome() {
+  const me = S.currentUser();
+  const projects = S.myProjects();
+  const recentNotes = S.state.notes
+    .filter(n => !n.deletedAt && projects.some(p => p.id === n.projectId))
+    .sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
+  const activity = S.state.activity
+    .filter(a => a.projectId && projects.some(p => p.id === a.projectId)).slice(0, 5);
+  const unread = S.unreadCount();
+  const changes = S.changesSinceVisit();
+
+  const body = `
+  <div class="hero">
+    <div class="row">
+      ${U.avatar(me, 'lg')}
+      <div class="grow">
+        <div class="hello">${greeting()}</div>
+        <h1>${U.esc(me.name)}</h1>
+      </div>
+      <button class="iconbtn" style="color:#fff;position:relative" data-nav="#/notifications">${U.bellIcon}
+        ${unread ? `<span class="badge" style="position:absolute;top:-2px;inset-inline-end:-2px">${unread}</span>` : ''}
+      </button>
+    </div>
+    <button class="searchbar" data-nav="#/search">🔍 <span>ابحث في المشاريع والملاحظات والغرف</span></button>
+  </div>
+  <div class="page">
+    <div class="stat-grid">
+      <div class="stat"><b>${projects.length}</b><span>مشروع</span></div>
+      <div class="stat"><b>${S.state.notes.filter(n => !n.deletedAt && projects.some(p => p.id === n.projectId)).length}</b><span>ملاحظة</span></div>
+      <div class="stat"><b>${projects.reduce((n, p) => n + (p.memberIds || []).length, 0)}</b><span>عضو</span></div>
+    </div>
+
+    ${changes.groups && Object.keys(changes.groups).length ? `
+      <button class="card flat row between" data-nav="#/changes" style="width:100%;text-align:start;margin-top:12px">
+        <div><b>ما الذي تغيّر منذ آخر زيارة</b><div class="small muted">${Object.values(changes.groups).reduce((n, a) => n + a.length, 0)} تغيير في ${Object.keys(changes.groups).length} مشروع</div></div>
+        <span>›</span>
+      </button>` : ''}
+
+    <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="small">الكل</a></div>
+    ${projects.length ? `<div class="col">${projects.slice(0, 3).map(projectCard).join('')}</div>`
+      : U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`)}
+
+    ${recentNotes.length ? `<div class="section-title"><h2>آخر الملاحظات</h2></div>
+      <div class="col">${recentNotes.map(noteRow).join('')}</div>` : ''}
+
+    ${activity.length ? `<div class="section-title"><h2>آخر النشاطات</h2></div>
+      <div class="card">${activity.map(activityRow).join('')}</div>` : ''}
+  </div>`;
+  return { html: page(body, 'home') };
+}
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 5) return 'سهرة موفقة';
+  if (h < 12) return 'صباح الخير';
+  if (h < 17) return 'نهارك سعيد';
+  return 'مساء الخير';
+}
+function projectCard(p) {
+  const st = S.projectStats(p);
+  return `<button class="tile" data-nav="#/project/${p.id}">
+    ${U.projectDot(p)}
+    <div class="grow">
+      <div class="row between"><b class="ellipsis">${U.esc(p.name)}</b></div>
+      <div class="small muted ellipsis">${U.esc(p.desc || '')}</div>
+      <div class="pill-row" style="margin-top:6px">
+        <span class="chip">${st.notes} ملاحظة</span>
+        <span class="chip">${st.members} عضو</span>
+        <span class="chip">${st.last ? S.fmtWhen(st.last) : 'جديد'}</span>
+      </div>
+    </div>
+  </button>`;
+}
+function noteRow(n) {
+  const p = S.project(n.projectId);
+  return `<button class="note-item" data-nav="#/note/${n.id}">
+    <div class="grow">
+      <div class="row" style="gap:6px"><b class="ellipsis">${U.esc(n.title)}</b>${n.pinned ? '<span class="pin">📌</span>' : ''}</div>
+      <div class="small muted ellipsis">${U.esc(p ? p.name : '')} · ${n.paragraphs.length} فقرة · ${S.fmtWhen(n.updatedAt)}</div>
+    </div>
+    <span class="muted">›</span>
+  </button>`;
+}
+function activityRow(a) {
+  const u = S.user(a.userId);
+  return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+    ${U.avatar(u, 'sm')}
+    <div class="grow"><div class="small"><b>${U.esc(u ? u.name : '')}</b> ${U.esc(a.text)}</div>
+    <div class="tiny muted">${S.fmtWhen(a.at)}</div></div>
+  </div>`;
+}
+
+// ---------- projects ----------
+function viewProjects() {
+  const projects = S.myProjects();
+  const body = `${U.topBar('مشاريعي', { right: S.can('createProject') ? `<button class="iconbtn" data-nav="#/new-project">+</button>` : '' })}
+  <div class="page">
+    ${projects.length ? `<div class="col">${projects.map(projectCard).join('')}</div>`
+      : U.emptyState('▦', 'لا مشروع بعد', S.can('createProject') ? 'أنشئ أول مشروع للفريق.' : 'المشرف لم يضفك إلى مشروع بعد.',
+        S.can('createProject') ? `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>` : '')}
+  </div>`;
+  return { html: page(body, 'projects') };
+}
+
+function viewNewProject() {
+  if (!S.can('createProject')) return { html: page(U.topBar('مشروع جديد', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'إنشاء المشاريع للمالك فقط.')}</div>`, 'projects') };
+  const others = S.state.users.filter(u => !u.isAI);
+  return {
+    html: page(`${U.topBar('مشروع جديد', { back: '#/projects' })}
+    <div class="page">
+      <div class="card">
+        <div class="field"><label>اسم المشروع</label><input class="input" id="p-name" placeholder="خطة إيطاليا"></div>
+        <div class="field"><label>وصف مختصر</label><input class="input" id="p-desc" placeholder="خطة تعلم اللغة والسفر"></div>
+        <div class="field"><label>لون المشروع</label>
+          <div class="swatches" id="p-colors">${S.COLORS.map((c, i) => `<button class="swatch ${i === 0 ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div>
+        </div>
+        <div class="field"><label>أيقونة المشروع</label>
+          <div class="icons-grid" id="p-icons">${S.ICONS.map((ic, i) => `<button class="${i === 0 ? 'on' : ''}" data-icon="${ic}">${U.ico(ic, 20)}</button>`).join('')}</div>
+        </div>
+        <div class="field"><label>الأعضاء</label>
+          ${others.map(u => `<label class="check-row"><span class="check" data-uid="${u.id}"></span>${U.avatar(u, 'sm')}<span class="grow">${U.esc(u.name)}</span><span class="chip">${S.ROLES[u.role].ar}</span></label>`).join('')}
+        </div>
+        <p class="small muted">أنت مالك المشروع تلقائياً.</p>
+        <button class="btn orange" id="p-save" style="margin-top:12px">إنشاء المشروع</button>
+      </div>
+    </div>`, 'projects'),
+    mount(r) {
+      let color = S.COLORS[0], icon = S.ICONS[0];
+      U.on('[data-color]', 'click', e => {
+        U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
+      }, r);
+      U.on('[data-icon]', 'click', e => {
+        U.els('[data-icon]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); icon = e.currentTarget.dataset.icon;
+      }, r);
+      U.on('[data-uid]', 'click', e => e.currentTarget.classList.toggle('on'), r);
+      U.el('#p-save', r).addEventListener('click', async () => {
+        const name = U.el('#p-name', r).value.trim();
+        if (!name) return U.toast('اكتب اسم المشروع');
+        const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
+        const p = await S.createProject({ name, desc: U.el('#p-desc', r).value.trim(), color, icon, memberIds });
+        announce();
+        U.go('#/project/' + p.id);
+      });
+    }
+  };
+}
+
+// ---------- project page ----------
+function viewProject(id, tab) {
+  const p = S.project(id);
+  if (!p) return { html: page(U.topBar('مشروع', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔎', 'المشروع غير موجود', '')}</div>`, 'projects') };
+  if (!S.isMember(p)) return { html: page(U.topBar(p.name, { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'لا وصول', 'لست عضواً في هذا المشروع.')}</div>`, 'projects') };
+  const st = S.projectStats(p);
+  const members = (p.memberIds || []).map(S.user).filter(Boolean);
+  const tabs = [['notes', 'الملاحظات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
+  const head = `<div class="proj-head" style="background:${p.color}">
+    <div class="row" style="gap:8px">
+      <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
+      <div class="grow"></div>
+      <button class="iconbtn" style="color:#fff" data-nav="#/project/${p.id}?tab=settings" aria-label="إعدادات">⋯</button>
+    </div>
+    <div class="row" style="gap:12px">
+      <span class="proj-dot" style="background:rgba(255,255,255,.22)">${U.ico(p.icon || 'doc', 19)}</span>
+      <div class="grow" style="min-width:0">
+        <h1 class="ellipsis">${U.esc(p.name)}</h1>
+        <div class="small ellipsis" style="opacity:.9">${U.esc(p.desc || '')}</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px;gap:8px">
+      <div class="stack">${members.slice(0, 4).map(u => U.avatar(u, 'sm')).join('')}</div>
+      <span class="small" style="opacity:.9">${st.members} أعضاء · المالك ${U.esc(S.userName(p.ownerId))}</span>
+    </div>
+    <div class="row" style="margin-top:10px;gap:12px;flex-wrap:wrap">
+      <span class="small"><b>${st.notes}</b> ملاحظة</span>
+      <span class="small"><b>${S.roomMessages(p.id).length}</b> رسالة في الغرفة</span>
+      <span class="small" style="opacity:.9">آخر تعديل ${st.last ? S.fmtWhen(st.last) : '—'}</span>
+    </div>
+  </div>
+  <div class="tabs">${tabs.map(([k, label]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#/project/${p.id}?tab=${k}">${label}</a>`).join('')}</div>`;
+
+  let body = '', mount = null;
+  if (tab === 'room') { const v = viewRoom(p); body = v.html; mount = v.mount; }
+  else if (tab === 'activity') body = viewProjectActivity(p);
+  else if (tab === 'members') body = viewProjectMembers(p);
+  else if (tab === 'settings') { const v = viewProjectSettings(p); body = v.html; mount = v.mount; }
+  else body = viewProjectNotes(p);
+
+  return {
+    html: page(head + `<div class="page${tab === 'room' ? ' has-composer' : ''}">${body}</div>`, 'projects'),
+    mount(r) { if (mount) mount(r); }
+  };
+}
+
+function viewProjectNotes(p) {
+  const notes = S.projectNotes(p.id);
+  const canWrite = S.can('writeNote');
+  return `<div class="section-title"><h2>الملاحظات</h2>
+      ${canWrite ? `<button class="btn sm orange" data-nav="#/new-note?project=${p.id}">+ ملاحظة</button>` : ''}
+    </div>
+    ${notes.length ? `<div class="col">${notes.map(noteRow).join('')}</div>`
+      : U.emptyState('📝', 'لا ملاحظات بعد', canWrite ? 'ابدأ أول ملاحظة في هذا المشروع.' : 'لا يوجد محتوى بعد.')}`;
+}
+
+function viewProjectActivity(p) {
+  const rows = S.projectActivity(p.id, 60);
+  if (!rows.length) return U.emptyState('🕘', 'لا نشاط بعد', 'كل تعديل ورسالة تظهر هنا.');
+  return `<div class="card">${rows.map(a => {
+    const u = S.user(a.userId);
+    return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+      ${U.avatar(u, 'sm')}
+      <div class="grow"><div class="small"><b>${U.esc(u ? u.name : '')}</b> ${U.esc(a.text)}</div>
+      <div class="tiny muted">${S.fmtWhen(a.at)}</div></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function viewProjectMembers(p) {
+  const members = (p.memberIds || []).map(S.user).filter(Boolean);
+  return `<div class="card">
+    ${members.map(u => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+      ${U.avatar(u)}
+      <div class="grow"><b>${U.esc(u.name)}</b><div class="tiny muted"><span dir="ltr">@${U.esc(u.username)}</span>${u.isAI ? ' · AI' : ''}</div></div>
+      <span class="chip ${u.isAI ? 'ai' : ''}">${S.ROLES[u.role].ar}</span>
+    </div>`).join('')}
+  </div>
+  <p class="small muted" style="margin-top:12px">كل عضو يكتب فقراته بنفسه. لا أحد يعدّل كلام غيره، والتاريخ يحفظ من غيّر ماذا.</p>`;
+}
+
+function viewProjectSettings(p) {
+  const isOwner = p.ownerId === S.currentUser().id || S.can('manageProject');
+  const others = S.state.users.filter(u => !u.isAI);
+  return {
+    html: `<div class="card">
+      <div class="field"><label>اسم المشروع</label><input class="input" id="s-name" value="${U.esc(p.name)}" ${isOwner ? '' : 'disabled'}></div>
+      <div class="field"><label>الوصف</label><input class="input" id="s-desc" value="${U.esc(p.desc || '')}" ${isOwner ? '' : 'disabled'}></div>
+      ${isOwner ? `<div class="field"><label>اللون</label><div class="swatches" id="s-colors">${S.COLORS.map(c => `<button class="swatch ${c === p.color ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="field"><label>الأعضاء</label>
+        ${others.map(u => `<label class="check-row"><span class="check ${(p.memberIds || []).includes(u.id) ? 'on' : ''}" data-uid="${u.id}">✓</span>${U.avatar(u, 'sm')}<span class="grow">${U.esc(u.name)}</span></label>`).join('')}
+      </div>
+      <button class="btn" id="s-save">حفظ التعديلات</button>` : `<p class="small muted">الإعدادات للمالك فقط.</p>`}
+    </div>`,
+    mount(r) {
+      if (!isOwner) return;
+      let color = p.color;
+      U.on('[data-color]', 'click', e => {
+        U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
+      }, r);
+      U.on('[data-uid]', 'click', e => e.currentTarget.classList.toggle('on'), r);
+      U.el('#s-save', r).addEventListener('click', async () => {
+        const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
+        await S.updateProject(p.id, {
+          name: U.el('#s-name', r).value.trim() || p.name,
+          desc: U.el('#s-desc', r).value.trim(), color,
+          memberIds: Array.from(new Set([p.ownerId, ...memberIds]))
+        });
+        announce(); U.toast('تم الحفظ'); render();
+      });
+    }
+  };
+}
+
+// ---------- admin ----------
+function viewAdmin() {
+  if (!S.can('manageUsers')) return { html: page(U.topBar('لوحة التحكم', { back: '#/me' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'لوحة التحكم للمالك فقط.')}</div>`, 'me') };
+  const users = S.state.users;
+  const active = users.filter(u => !u.disabled).length;
+  const ai = users.find(u => u.isAI);
+  return {
+    html: page(`${U.topBar('لوحة التحكم', { back: '#/me', right: `<button class="iconbtn" data-nav="#/add-user">+</button>` })}
+    <div class="page">
+      <div class="card flat">
+        <b>أنت وحدك تُنشئ الحسابات</b>
+        <p class="small muted">لا يوجد تسجيل ذاتي في NoteHub. تُنشئ الحساب، تضع كلمة المرور، وتُسلّمها لصاحبها.</p>
+      </div>
+      <div class="row" style="gap:8px;margin:12px 0">
+        <span class="chip navy">الكل ${users.length}</span>
+        <span class="chip">نشط ${active}</span>
+        <span class="chip">موقوف ${users.length - active}</span>
+      </div>
+      <div class="card">
+        ${users.map(u => `<div class="row" data-uid="${u.id}" style="padding:10px 0;border-bottom:1px solid var(--line)">
+          ${U.avatar(u)}
+          <div class="grow">
+            <div class="row" style="gap:6px"><b>${U.esc(u.name)}</b>${u.isAI ? '<span class="chip ai">AI</span>' : ''}</div>
+            <div class="tiny muted"><span dir="ltr">@${U.esc(u.username)}</span> · ${u.disabled ? 'موقوف' : 'نشط'}</div>
+          </div>
+          <span class="chip ${u.isAI ? 'ai' : ''}">${S.ROLES[u.role].ar}</span>
+        </div>`).join('')}
+      </div>
+      ${ai ? `<div class="card">
+        <div class="row between"><b>حساب Instinct</b><span class="chip ok">مفعّل</span></div>
+        <p class="small muted">يشارك برأيه وأفكاره داخل المشاريع والنقاش، بدور مستشار.</p>
+      </div>` : ''}
+      <button class="btn orange" data-nav="#/add-user" style="margin-top:14px">إضافة مستخدم جديد</button>
+      <p class="small muted center" style="margin-top:12px">اضغط على أي مستخدم لتغيير دوره أو مشاريعه، أو لإيقافه، أو لإعادة تعيين كلمة مروره.</p>
+    </div>`, 'me'),
+    mount(r) {
+      U.els('[data-uid]', r).forEach(row => row.addEventListener('click', () => openUserSheet(row.dataset.uid)));
+    }
+  };
+}
+
+function openUserSheet(uid) {
+  const u = S.user(uid);
+  if (!u) return;
+  const projects = S.state.projects;
+  const isMe = u.id === S.currentUser().id;
+  U.openSheet(`<h2>${U.esc(u.name)}</h2>
+    <p class="small muted" style="margin-bottom:10px"><span dir="ltr">@${U.esc(u.username)}</span>${u.isAI ? ' · حساب AI' : ''}</p>
+    ${u.isAI ? `<p class="small muted">حساب Instinct يشارك بالرأي والأفكار بدور مستشار، ولا يسجّل الدخول بكلمة مرور.</p>` : `
+    <div class="field"><label>الدور</label>
+      <select class="input" id="us-role">
+        ${Object.entries(S.ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v.ar}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>المشاريع</label>
+      ${projects.map(p => `<label class="check-row"><span class="check ${(p.memberIds || []).includes(u.id) ? 'on' : ''}" data-usp="${p.id}">✓</span>${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></label>`).join('') || '<p class="small muted">لا مشاريع.</p>'}
+    </div>
+    <button class="btn" id="us-save">حفظ التعديلات</button>
+    <div class="divider"></div>
+    <button class="btn ghost" id="us-pass">إعادة تعيين كلمة المرور</button>
+    <div id="us-pass-out"></div>
+    ${isMe ? '' : `<button class="btn danger" id="us-toggle" style="margin-top:10px">${u.disabled ? 'تفعيل الحساب' : 'إيقاف الحساب'}</button>`}`}`,
+  (sheet) => {
+    sheet.querySelectorAll('[data-usp]').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+    const save = sheet.querySelector('#us-save');
+    if (save) save.addEventListener('click', async () => {
+      const role = sheet.querySelector('#us-role').value;
+      const pids = Array.from(sheet.querySelectorAll('[data-usp].on')).map(x => x.dataset.usp);
+      if (role !== u.role) await S.setUserRole(u.id, role);
+      await S.setUserProjects(u.id, pids);
+      U.closeSheet(); announce(); U.toast('تم الحفظ'); render();
+    });
+    const pass = sheet.querySelector('#us-pass');
+    if (pass) pass.addEventListener('click', async () => {
+      const np = S.genPassword();
+      await S.resetPassword(u.id, np);
+      sheet.querySelector('#us-pass-out').innerHTML = `<div class="card flat" style="margin-top:10px">
+        <div class="kv"><span class="k">اسم المستخدم</span><b dir="ltr">${U.esc(u.username)}</b></div>
+        <div class="kv"><span class="k">كلمة المرور الجديدة</span><b dir="ltr">${U.esc(np)}</b></div>
+        <button class="btn sm" id="us-copy" style="margin-top:10px">نسخ البيانات</button>
+        <p class="tiny muted" style="margin-top:6px">تظهر مرة واحدة — انسخها وسلّمها له.</p></div>`;
+      sheet.querySelector('#us-copy').addEventListener('click', () => {
+        U.copyText(`NoteHub\nاسم المستخدم: ${u.username}\nكلمة المرور: ${np}`).then(() => U.toast('تم النسخ'));
+      });
+    });
+    const toggle = sheet.querySelector('#us-toggle');
+    if (toggle) toggle.addEventListener('click', async () => {
+      await S.setUserDisabled(u.id, !u.disabled);
+      U.closeSheet(); announce(); render();
+    });
+  });
+}
+
+function viewAddUser() {
+  if (!S.can('manageUsers')) return { html: page(U.topBar('إضافة مستخدم', { back: '#/admin' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', '')}</div>`, 'me') };
+  const projects = S.state.projects;
+  return {
+    html: page(`${U.topBar('إضافة مستخدم', { back: '#/admin' })}
+    <div class="page">
+      <div class="card">
+        <div class="field"><label>الاسم</label><input class="input" id="u-name" placeholder="مينا عبدالله"></div>
+        <div class="field"><label>اسم المستخدم</label><input class="input" id="u-user" dir="ltr" placeholder="mina"></div>
+        <div class="field"><label>الدور</label>
+          <select class="input" id="u-role">
+            <option value="editor">محرر — يكتب ويعلّق</option>
+            <option value="viewer">مشاهد — يقرأ فقط</option>
+            <option value="advisor">مستشار — رأي وأفكار بدون تعديل كلام الآخرين</option>
+            <option value="owner">مالك — تحكم كامل</option>
+          </select>
+        </div>
+        <div class="field"><label>كلمة المرور</label>
+          <div class="row"><input class="input" id="u-pass" dir="ltr" value="${U.esc(S.genPassword())}">
+          <button class="btn sm ghost" id="u-gen">توليد</button></div>
+          <p class="tiny muted">تُسلّمها له بنفسك. لا توجد إعادة تعيين ذاتية.</p>
+        </div>
+        <div class="field"><label>المشاريع التي يفتحها</label>
+          ${projects.length ? projects.map(p => `<label class="check-row"><span class="check" data-pid="${p.id}"></span>${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></label>`).join('') : '<p class="small muted">لا مشاريع بعد.</p>'}
+        </div>
+        <div id="u-err"></div>
+        <button class="btn orange" id="u-save">إنشاء الحساب</button>
+      </div>
+      <div id="u-done"></div>
+    </div>`, 'me'),
+    mount(r) {
+      U.el('#u-gen', r).addEventListener('click', () => { U.el('#u-pass', r).value = S.genPassword(); });
+      U.on('[data-pid]', 'click', e => e.currentTarget.classList.toggle('on'), r);
+      U.el('#u-save', r).addEventListener('click', async () => {
+        const name = U.el('#u-name', r).value.trim();
+        const username = U.el('#u-user', r).value.trim();
+        const password = U.el('#u-pass', r).value;
+        const role = U.el('#u-role', r).value;
+        const projectIds = U.els('[data-pid].on', r).map(x => x.dataset.pid);
+        const err = U.el('#u-err', r);
+        err.innerHTML = '';
+        if (!name || !/^[a-z0-9._-]{3,}$/i.test(username)) return err.innerHTML = `<div class="err">اكتب الاسم واسم مستخدم إنجليزي (3 أحرف على الأقل).</div>`;
+        if (password.length < 8) return err.innerHTML = `<div class="err">كلمة المرور 8 أحرف على الأقل.</div>`;
+        const res = await S.createUser({ name, username, password, role, projectIds });
+        if (res.error) return err.innerHTML = `<div class="err">${U.esc(res.error)}</div>`;
+        announce();
+        U.el('#u-done', r).innerHTML = `<div class="card" style="border:1px solid var(--orange)">
+          <b>تم إنشاء الحساب</b>
+          <div class="kv"><span class="k">اسم المستخدم</span><b dir="ltr">${U.esc(username)}</b></div>
+          <div class="kv"><span class="k">كلمة المرور</span><b dir="ltr">${U.esc(password)}</b></div>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn sm" id="u-copy">نسخ البيانات</button>
+            <button class="btn sm ghost" id="u-again">حساب آخر</button>
+          </div>
+          <p class="tiny muted" style="margin-top:8px">هذه الكلمة لن تظهر مرة أخرى بعد مغادرة الصفحة — انسخها الآن وسلّمها له.</p>
+        </div>`;
+        U.el('#u-copy', r).addEventListener('click', () => {
+          U.copyText(`NoteHub\nاسم المستخدم: ${username}\nكلمة المرور: ${password}\nالرابط: ${location.origin + location.pathname}`)
+            .then(() => U.toast('تم النسخ'));
+        });
+        U.el('#u-again', r).addEventListener('click', () => render());
+        U.el('#u-name', r).value = ''; U.el('#u-user', r).value = '';
+        U.el('#u-pass', r).value = S.genPassword();
+        U.els('[data-pid]', r).forEach(x => x.classList.remove('on'));
+      });
+    }
+  };
+}
+
+// ---------- create sheet ----------
+function openCreateSheet() {
+  const projects = S.myProjects();
+  U.openSheet(`<h2>إضافة جديدة</h2>
+    <button class="menu-item" id="c-note"><span class="ico">📝</span> ملاحظة جديدة</button>
+    ${S.can('createProject') ? `<button class="menu-item" id="c-proj"><span class="ico">▦</span> مشروع جديد</button>` : ''}
+    ${projects.length ? `<div class="divider"></div><div class="tiny muted" style="margin-bottom:6px">ملاحظة داخل مشروع</div>
+      ${projects.map(p => `<button class="menu-item" data-note-in="${p.id}">${U.projectDot(p)} ${U.esc(p.name)}</button>`).join('')}` : ''}`,
+  (sheet) => {
+    const n = sheet.querySelector('#c-note');
+    if (n) n.addEventListener('click', () => { U.closeSheet(); U.go('#/new-note' + (projects.length === 1 ? '?project=' + projects[0].id : '')); });
+    const pj = sheet.querySelector('#c-proj');
+    if (pj) pj.addEventListener('click', () => { U.closeSheet(); U.go('#/new-project'); });
+    sheet.querySelectorAll('[data-note-in]').forEach(b => b.addEventListener('click', () => {
+      U.closeSheet(); U.go('#/new-note?project=' + b.dataset.noteIn);
+    }));
+  });
+}
+
+// ---------- boot ----------
+(async function boot() {
+  await S.load();
+  applyTheme();
+  if (C.signedIn() && navigator.onLine) {
+    try {
+      const rows = C.toLocal(await C.pull());
+      C.suspend(true);
+      await S.applyCloudRows(rows);
+      C.suspend(false);
+      C.hookWrites();
+      C.startSync(async (data) => {
+        C.suspend(true);
+        await S.applyCloudRows(C.toLocal(data));
+        C.suspend(false);
+        if (!document.querySelector('.sheet-back') && !location.hash.startsWith('#/note/')) render();
+      });
+    } catch (e) {
+      // stay on the device copy; the next login or reload retries
+      console.warn('cloud unavailable', e.message);
+    }
+  }
+  if (!location.hash) {
+    location.hash = S.isSetupNeeded() ? '#/setup' : (S.currentUser() ? '#/home' : '#/login');
+  }
+  await render();
+  U.updateBadge();
+  setInterval(() => U.updateBadge(), 30000);
+})();
+
+export { render, announce as refresh };

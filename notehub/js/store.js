@@ -1,0 +1,582 @@
+// NoteHub domain layer: users, projects, notes, paragraphs, the room.
+import { db, uid, newSalt, hashPassword, genPassword } from './db.js';
+
+export const ROLES = {
+  owner: { ar: 'مالك', en: 'Owner' },
+  editor: { ar: 'محرر', en: 'Editor' },
+  viewer: { ar: 'مشاهد', en: 'Viewer' },
+  advisor: { ar: 'مستشار', en: 'Advisor' }
+};
+export const COLORS = ['#16233F', '#F2870E', '#1FA463', '#7C5CFC', '#2F6FE4', '#EF5C8B', '#0FA0A8', '#B4453F'];
+export const ICONS = ['doc', 'note', 'idea', 'folder', 'calendar', 'users', 'sparkle', 'chat', 'gear', 'lock', 'projects', 'ai'];
+
+export const state = {
+  user: null, users: [], projects: [], notes: [], messages: [],
+  meetings: [], activity: [], settings: {}
+};
+
+const SESSION_KEY = 'nh.session';
+const THEME_KEY = 'nh.theme';
+const LANG_KEY = 'nh.lang';
+
+// ---------- helpers ----------
+export function fmtTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+}
+export function fmtWhen(ts) {
+  const now = Date.now(), diff = now - ts;
+  const day = 86400000;
+  if (diff < 60000) return 'الآن';
+  if (diff < 3600000) return `قبل ${Math.round(diff / 60000)} دقيقة`;
+  const d = new Date(ts), today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  if (sameDay) return `اليوم ${fmtTime(ts)}`;
+  const y = new Date(now - day);
+  if (d.toDateString() === y.toDateString()) return `أمس ${fmtTime(ts)}`;
+  if (diff < 7 * day) return d.toLocaleDateString('ar-EG', { weekday: 'long' });
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+}
+export function fmtFull(ts) {
+  return new Date(ts).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+export function initials(name = '') {
+  const parts = name.trim().split(/\s+/);
+  return (parts[0] || '?').slice(0, 1) + (parts[1] ? parts[1].slice(0, 1) : '');
+}
+export function colorFor(id = '') {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return COLORS[h % COLORS.length];
+}
+
+// ---------- session / boot ----------
+export async function load() {
+  const [users, projects, notes, messages, meetings, activity, settings] = await Promise.all([
+    db.all('users'), db.all('projects'), db.all('notes'),
+    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('settings')
+  ]);
+  state.users = users;
+  state.projects = projects.filter(p => !p.deletedAt);
+  state.notes = notes;
+  state.messages = messages;
+  state.meetings = meetings;
+  state.activity = activity.sort((a, b) => b.at - a.at);
+  state.settings = Object.fromEntries(settings.map(s => [s.key, s.value]));
+  const sid = localStorage.getItem(SESSION_KEY);
+  state.user = sid ? state.users.find(u => u.id === sid && !u.disabled) || null : null;
+  if (sid && !state.user) localStorage.removeItem(SESSION_KEY);
+  return state;
+}
+export function isSetupNeeded() { return state.users.length === 0; }
+export function currentUser() { return state.user; }
+export async function setSetting(key, value) {
+  state.settings[key] = value;
+  await db.put('settings', { key, value });
+}
+export function theme() { return localStorage.getItem(THEME_KEY) || 'auto'; }
+export function setTheme(v) { localStorage.setItem(THEME_KEY, v); }
+export function lang() { return localStorage.getItem(LANG_KEY) || 'ar'; }
+export function setLang(v) { localStorage.setItem(LANG_KEY, v); }
+
+// ---------- permissions ----------
+export function can(action, ctx = {}) {
+  const u = state.user;
+  if (!u) return false;
+  const r = u.role;
+  switch (action) {
+    case 'manageUsers': return r === 'owner';
+    case 'manageProject': return r === 'owner';
+    case 'createProject': return r === 'owner';
+    case 'writeNote': return r === 'owner' || r === 'editor' || r === 'advisor';
+    case 'comment': return r !== 'viewer';
+    case 'postRoom': return r !== 'viewer';
+    case 'approveIdea': return r === 'owner';
+    // Nobody edits another person's words, the owner included.
+    case 'editParagraph': return ctx.authorId === u.id;
+    case 'restoreVersion': return ctx.authorId === u.id;
+    case 'trash': return r === 'owner';
+    default: return false;
+  }
+}
+export function myProjects() {
+  const u = state.user;
+  if (!u) return [];
+  return state.projects.filter(p => u.role === 'owner' || (p.memberIds || []).includes(u.id));
+}
+export function project(id) { return state.projects.find(p => p.id === id); }
+export function user(id) { return state.users.find(u => u.id === id); }
+export function userName(id) { return (user(id) || {}).name || 'عضو'; }
+export function isMember(p) { return !!p && myProjects().some(x => x.id === p.id); }
+
+// ---------- users ----------
+export async function setupOwner({ name, username, password }) {
+  const salt = newSalt();
+  const owner = {
+    id: uid('u_'), name, username: username.trim().toLowerCase(), role: 'owner',
+    isAI: false, disabled: false, salt, hash: await hashPassword(password, salt),
+    createdAt: Date.now(), projectIds: []
+  };
+  await db.put('users', owner);
+  const ai = {
+    id: uid('u_'), name: 'Instinct', username: 'instinct', role: 'advisor', isAI: true,
+    disabled: false, salt: '', hash: '', createdAt: Date.now(), projectIds: []
+  };
+  await db.put('users', ai);
+  state.users.push(owner, ai);
+  await login(username, password);
+  await setSetting('installedAt', Date.now());
+  return owner;
+}
+export async function login(username, password) {
+  const u = state.users.find(x => x.username === username.trim().toLowerCase());
+  if (!u) return { error: 'الاسم غير موجود. الحسابات ينشئها المشرف فقط.' };
+  if (u.disabled) return { error: 'هذا الحساب موقوف. كلّم المشرف.' };
+  if (!u.hash) return { error: 'هذا الحساب لا يسجّل الدخول.' };
+  const h = await hashPassword(password, u.salt);
+  if (h !== u.hash) return { error: 'كلمة المرور غير صحيحة.' };
+  state.user = u;
+  localStorage.setItem(SESSION_KEY, u.id);
+  return { user: u };
+}
+export function setSession(userId) {
+  const u = state.users.find(x => x.id === userId) || null;
+  state.user = u;
+  if (u) localStorage.setItem(SESSION_KEY, u.id);
+  return u;
+}
+export async function applyCloudRows(rows) {
+  const write = async (store, list) => {
+    for (const row of list || []) await db.put(store, row);
+  };
+  await write('users', rows.users);
+  await write('projects', rows.projects);
+  await write('notes', rows.notes);
+  await write('messages', rows.messages);
+  await write('meetings', rows.meetings);
+  await write('activity', rows.activity);
+  return load();
+}
+export function logout() {
+  state.user = null;
+  localStorage.removeItem(SESSION_KEY);
+}
+export async function createUser({ name, username, password, role, projectIds = [] }) {
+  if (state.users.some(u => u.username === username.trim().toLowerCase())) {
+    return { error: 'الاسم المستخدم موجود بالفعل.' };
+  }
+  const salt = newSalt();
+  const u = {
+    id: uid('u_'), name, username: username.trim().toLowerCase(), role,
+    isAI: false, disabled: false, salt, hash: await hashPassword(password, salt),
+    createdAt: Date.now(), projectIds
+  };
+  await db.put('users', u);
+  state.users.push(u);
+  for (const pid of projectIds) {
+    const p = project(pid);
+    if (p && !(p.memberIds || []).includes(u.id)) {
+      p.memberIds = [...(p.memberIds || []), u.id];
+      await db.put('projects', p);
+    }
+  }
+  await log(null, 'user.create', `أنشأ حساب ${name}`, u.id);
+  return { user: u };
+}
+export async function setUserDisabled(id, disabled) {
+  const u = user(id);
+  if (!u) return;
+  u.disabled = disabled;
+  await db.put('users', u);
+}
+export async function resetPassword(id, password) {
+  const u = user(id);
+  if (!u) return;
+  u.salt = newSalt();
+  u.hash = await hashPassword(password, u.salt);
+  await db.put('users', u);
+}
+export async function setUserRole(id, role) {
+  const u = user(id);
+  if (!u) return;
+  u.role = role;
+  await db.put('users', u);
+  await log(null, 'user.role', `غيّر دور ${u.name}`, u.id);
+}
+export async function setUserProjects(id, projectIds) {
+  const u = user(id);
+  if (!u) return;
+  u.projectIds = projectIds;
+  await db.put('users', u);
+  for (const p of state.projects) {
+    const has = (p.memberIds || []).includes(id);
+    const want = projectIds.includes(p.id);
+    if (want && !has) p.memberIds = [...(p.memberIds || []), id];
+    if (!want && has) p.memberIds = p.memberIds.filter(x => x !== id);
+    await db.put('projects', p);
+  }
+}
+
+// ---------- projects ----------
+export async function createProject({ name, desc, color, icon, memberIds = [] }) {
+  const p = {
+    id: uid('p_'), name, desc, color: color || COLORS[0], icon: icon || ICONS[0],
+    ownerId: state.user.id, memberIds: Array.from(new Set([state.user.id, ...memberIds])),
+    createdAt: Date.now(), updatedAt: Date.now(), deletedAt: null
+  };
+  await db.put('projects', p);
+  state.projects.push(p);
+  await log(p.id, 'project.create', `أنشأ مشروع ${name}`, p.id);
+  return p;
+}
+export async function updateProject(id, patch) {
+  const p = project(id);
+  if (!p) return;
+  Object.assign(p, patch, { updatedAt: Date.now() });
+  await db.put('projects', p);
+}
+export function projectStats(p) {
+  const notes = state.notes.filter(n => n.projectId === p.id && !n.deletedAt);
+  const last = Math.max(p.updatedAt || 0, ...notes.map(n => n.updatedAt || 0));
+  return { notes: notes.length, members: (p.memberIds || []).length, last };
+}
+
+// ---------- notes ----------
+export async function createNote({ projectId, title, firstText = '' }) {
+  const now = Date.now();
+  const note = {
+    id: uid('n_'), projectId, title: title || 'ملاحظة بدون عنوان',
+    paragraphs: firstText.trim() ? [newParagraph(firstText.trim())] : [],
+    pinned: false, createdBy: state.user.id, createdAt: now, updatedAt: now, deletedAt: null
+  };
+  await db.put('notes', note);
+  state.notes.push(note);
+  const p = project(projectId);
+  if (p) { p.updatedAt = now; await db.put('projects', p); }
+  await log(projectId, 'note.create', `أنشأ ملاحظة «${note.title}»`, note.id);
+  return note;
+}
+export function newParagraph(text = '') {
+  return {
+    id: uid('par_'), text, authorId: state.user.id, createdAt: Date.now(),
+    updatedAt: Date.now(), versions: [], comments: []
+  };
+}
+export function note(id) { return state.notes.find(n => n.id === id); }
+export function projectNotes(projectId, includeDeleted = false) {
+  return state.notes
+    .filter(n => n.projectId === projectId && (includeDeleted || !n.deletedAt))
+    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updatedAt - a.updatedAt);
+}
+async function touchNote(n) {
+  n.updatedAt = Date.now();
+  await db.put('notes', n);
+  const p = project(n.projectId);
+  if (p) { p.updatedAt = n.updatedAt; await db.put('projects', p); }
+}
+export async function renameNote(id, title) {
+  const n = note(id);
+  if (!n) return;
+  n.title = title;
+  await touchNote(n);
+}
+export async function addParagraph(noteId, text = '', afterParaId = null) {
+  const n = note(noteId);
+  if (!n) return null;
+  const par = newParagraph(text);
+  const idx = afterParaId ? n.paragraphs.findIndex(p => p.id === afterParaId) : -1;
+  if (idx >= 0) n.paragraphs.splice(idx + 1, 0, par);
+  else n.paragraphs.push(par);
+  await touchNote(n);
+  await log(n.projectId, 'para.add', `أضاف فقرة في «${n.title}»`, n.id);
+  return par;
+}
+export async function saveParagraph(noteId, paraId, text, opts = {}) {
+  const n = note(noteId);
+  if (!n) return { error: 'الملاحظة غير موجودة' };
+  const par = n.paragraphs.find(p => p.id === paraId);
+  if (!par) return { error: 'الفقرة غير موجودة' };
+  const next = text.replace(/\u00a0/g, ' ');
+  if (next === par.text) return { unchanged: true };
+  if (!can('editParagraph', { authorId: par.authorId }) && !opts.force) {
+    return { error: 'هذه الفقرة كتبها ' + userName(par.authorId) + '. لا يمكن تعديل كلام غيرك.' };
+  }
+  par.versions.push({
+    id: uid('v_'), at: Date.now(), userId: state.user.id,
+    before: par.text, after: next, kind: opts.kind || 'edit'
+  });
+  par.text = next;
+  par.updatedAt = Date.now();
+  await touchNote(n);
+  await log(n.projectId, 'para.edit', `عدّل فقرة في «${n.title}»`, n.id, paraId);
+  return { paragraph: par };
+}
+export async function restoreVersion(noteId, paraId, versionId) {
+  const n = note(noteId);
+  const par = n && n.paragraphs.find(p => p.id === paraId);
+  if (!par) return { error: 'الفقرة غير موجودة' };
+  const v = par.versions.find(x => x.id === versionId);
+  if (!v) return { error: 'الإصدار غير موجود' };
+  const target = v.before;
+  par.versions.push({
+    id: uid('v_'), at: Date.now(), userId: state.user.id,
+    before: par.text, after: target, kind: 'restore'
+  });
+  par.text = target;
+  par.updatedAt = Date.now();
+  await touchNote(n);
+  await log(n.projectId, 'para.restore', `استعاد إصداراً في «${n.title}»`, n.id, paraId);
+  return { paragraph: par };
+}
+export async function addComment(noteId, paraId, text) {
+  const n = note(noteId);
+  const par = n && n.paragraphs.find(p => p.id === paraId);
+  if (!par) return { error: 'الفقرة غير موجودة' };
+  par.comments.push({ id: uid('c_'), userId: state.user.id, text, at: Date.now() });
+  await touchNote(n);
+  await log(n.projectId, 'comment.add', `علّق على فقرة في «${n.title}»`, n.id, paraId);
+  return { paragraph: par };
+}
+export async function togglePin(id) {
+  const n = note(id);
+  if (!n) return;
+  n.pinned = !n.pinned;
+  await touchNote(n);
+}
+export async function trashNote(id, on = true) {
+  const n = note(id);
+  if (!n) return;
+  n.deletedAt = on ? Date.now() : null;
+  await touchNote(n);
+  await log(n.projectId, on ? 'note.trash' : 'note.restore',
+    `${on ? 'حذف' : 'استعاد'} ملاحظة «${n.title}»`, n.id);
+}
+
+// ---------- room ----------
+export function roomMessages(projectId) {
+  return state.messages.filter(m => m.projectId === projectId).sort((a, b) => a.at - b.at);
+}
+export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null }) {
+  const m = {
+    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId,
+    userId: state.user.id, at: Date.now(), approved: false, approval: null
+  };
+  await db.put('messages', m);
+  state.messages.push(m);
+  const p = project(projectId);
+  if (p) { p.updatedAt = m.at; await db.put('projects', p); }
+  await log(projectId, 'room.message', `كتب ${type === 'voice' ? 'رسالة صوتية' : 'رسالة'} في الغرفة`, m.id);
+  return m;
+}
+export async function approveIdea(projectId, messageId, approved = true) {
+  const m = state.messages.find(x => x.id === messageId);
+  if (!m) return { error: 'الرسالة غير موجودة' };
+  if (approved) {
+    for (const other of state.messages.filter(x => x.projectId === projectId)) {
+      if (other.approved && other.id !== messageId) { other.approved = false; await db.put('messages', other); }
+    }
+  }
+  m.approved = approved;
+  m.approval = approved ? { byId: state.user.id, at: Date.now() } : null;
+  await db.put('messages', m);
+  await log(projectId, 'idea.approve', approved ? 'اعتمد الفكرة النهائية' : 'ألغى اعتماد الفكرة', m.id);
+  return { message: m };
+}
+export function pinnedIdea(projectId) {
+  return state.messages.filter(m => m.projectId === projectId && m.approved)
+    .sort((a, b) => (b.approval?.at || 0) - (a.approval?.at || 0))[0] || null;
+}
+export async function ideaToNote(projectId, message, title) {
+  const text = (message.text || message.transcript || '').trim();
+  return createNote({ projectId, title: title || text.slice(0, 40), firstText: text });
+}
+
+
+// ---------- meetings ----------
+export function meeting(id) { return state.meetings.find(m => m.id === id); }
+export function projectMeetings(projectId) {
+  return state.meetings.filter(m => m.projectId === projectId).sort((a, b) => a.at - b.at);
+}
+export function nextMeeting(projectId) {
+  return projectMeetings(projectId).find(m => m.status === 'scheduled' || m.status === 'live') || null;
+}
+export async function createMeeting(projectId, { title, agenda, at, attendeeIds = [], reminderMinutes = 15 }) {
+  const m = {
+    id: uid('mt_'), projectId, title: title || 'اجتماع', agenda: agenda || '', at,
+    attendeeIds: attendeeIds.length ? attendeeIds : (project(projectId).memberIds || []),
+    reminderMinutes, status: 'scheduled', createdBy: state.user.id,
+    createdAt: Date.now(), startedAt: null, endedAt: null, summary: null
+  };
+  await db.put('meetings', m);
+  state.meetings.push(m);
+  await log(projectId, 'meeting.create', `جدول اجتماع «${m.title}»`, m.id);
+  return m;
+}
+export async function updateMeeting(id, patch) {
+  const m = meeting(id);
+  if (!m) return;
+  Object.assign(m, patch);
+  await db.put('meetings', m);
+}
+export async function startMeeting(id) {
+  await updateMeeting(id, { status: 'live', startedAt: Date.now() });
+  await log(meeting(id).projectId, 'meeting.start', 'بدأ الاجتماع', id);
+}
+export async function endMeeting(id) {
+  await updateMeeting(id, { status: 'done', endedAt: Date.now() });
+  await log(meeting(id).projectId, 'meeting.end', 'أنهى الاجتماع', id);
+}
+export function meetingMessages(id) {
+  return state.messages.filter(m => m.meetingId === id).sort((a, b) => a.at - b.at);
+}
+// Whose turn it is: the attendee who has spoken least recently.
+export function meetingTurn(m) {
+  const speakers = meetingMessages(m.id).map(x => x.userId).filter(Boolean);
+  const attendees = (m.attendeeIds || []).filter(id => {
+    const u = user(id);
+    return u && !u.disabled;
+  });
+  if (!attendees.length) return null;
+  const last = speakers[speakers.length - 1];
+  const idx = attendees.indexOf(last);
+  return user(attendees[(idx + 1) % attendees.length]);
+}
+export async function saveSummary(id, summary) {
+  await updateMeeting(id, { summary });
+  await log(meeting(id).projectId, 'meeting.summary', 'حفظ ملخص الاجتماع', id);
+}
+export function summaryMarkdown(m) {
+  const s = m.summary || {};
+  const lines = [`# ${m.title}`, '', `الاجتماع: ${fmtFull(m.at)}`, ''];
+  if (s.text) lines.push(s.text, '');
+  if (s.decisions && s.decisions.length) {
+    lines.push('## القرارات');
+    for (const d of s.decisions) lines.push(`- [${d.done ? 'x' : ' '}] ${d.text}`);
+    lines.push('');
+  }
+  if (s.tasks && s.tasks.length) {
+    lines.push('## المهام');
+    for (const t of s.tasks) lines.push(`- ${t.text} — ${userName(t.ownerId)}${t.days ? ` · ${t.days} يوم` : ''}`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+// ---------- audio ----------
+export async function saveAudio(blob) {
+  const id = uid('a_');
+  await db.put('blobs', { id, blob, at: Date.now() });
+  return id;
+}
+export async function audioURL(id) {
+  if (!id) return '';
+  const row = await db.get('blobs', id);
+  if (!row) return '';
+  if (row.url) return row.url;
+  row.url = URL.createObjectURL(row.blob);
+  return row.url;
+}
+
+// ---------- activity / notifications ----------
+export async function log(projectId, type, text, targetId = null, paraId = null) {
+  const a = {
+    id: uid('a_'), projectId, type, text, targetId, paraId,
+    userId: state.user ? state.user.id : null, at: Date.now()
+  };
+  await db.put('activity', a);
+  state.activity.unshift(a);
+  return a;
+}
+export function projectActivity(projectId, limit = 40) {
+  return state.activity.filter(a => a.projectId === projectId).slice(0, limit);
+}
+export function notifications() {
+  const me = state.user;
+  if (!me) return [];
+  const mine = new Set(myProjects().map(p => p.id));
+  const seen = state.settings.lastSeenNotifications || 0;
+  return state.activity
+    .filter(a => (a.projectId === null || mine.has(a.projectId)) && a.userId !== me.id)
+    .map(a => ({ ...a, unread: a.at > seen }));
+}
+export function unreadCount() { return notifications().filter(n => n.unread).length; }
+export async function markNotificationsSeen() { await setSetting('lastSeenNotifications', Date.now()); }
+
+export function changesSinceVisit() {
+  const since = state.settings.lastVisit || 0;
+  const mine = new Set(myProjects().map(p => p.id));
+  const rows = state.activity.filter(a => a.at > since && a.projectId && mine.has(a.projectId) && a.userId !== state.user?.id);
+  const groups = {};
+  for (const a of rows) (groups[a.projectId] = groups[a.projectId] || []).push(a);
+  return { since, groups };
+}
+export async function markVisit() { await setSetting('lastVisit', Date.now()); }
+
+// ---------- search ----------
+export function normalizeAr(s = '') {
+  return s
+    .replace(/[\u0617-\u061A\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .toLowerCase();
+}
+export function searchAll(q, { ignoreDiacritics = true } = {}) {
+  const raw = q.trim();
+  if (!raw) return [];
+  const n = (s) => ignoreDiacritics ? normalizeAr(s || '') : (s || '').toLowerCase();
+  const needle = n(raw);
+  const out = [];
+  const mine = new Set(myProjects().map(p => p.id));
+  for (const p of state.projects.filter(p => mine.has(p.id))) {
+    if (n(p.name).includes(needle) || n(p.desc).includes(needle)) {
+      out.push({ kind: 'project', id: p.id, projectId: p.id, title: p.name, sub: p.desc || 'مشروع' });
+    }
+  }
+  for (const nt of state.notes.filter(x => !x.deletedAt && mine.has(x.projectId))) {
+    if (n(nt.title).includes(needle)) {
+      out.push({ kind: 'note', id: nt.id, projectId: nt.projectId, title: nt.title, sub: 'ملاحظة' });
+    }
+    for (const par of nt.paragraphs) {
+      const idx = n(par.text).indexOf(needle);
+      if (idx >= 0) {
+        const from = Math.max(0, idx - 30);
+        out.push({
+          kind: 'paragraph', id: nt.id, paraId: par.id, projectId: nt.projectId,
+          title: nt.title, sub: par.text.slice(from, from + 90).trim(), excerpt: true
+        });
+        break;
+      }
+    }
+  }
+  for (const m of state.messages.filter(m => mine.has(m.projectId))) {
+    if (n(m.text || m.transcript).includes(needle)) {
+      out.push({ kind: 'room', id: m.id, projectId: m.projectId, title: 'غرفة ' + (project(m.projectId) || {}).name, sub: (m.text || m.transcript || '').slice(0, 80) });
+    }
+  }
+  for (const u of state.users) {
+    if (n(u.name).includes(needle) || n(u.username).includes(needle)) {
+      out.push({ kind: 'user', id: u.id, title: u.name, sub: '@' + u.username });
+    }
+  }
+  return out.slice(0, 60);
+}
+
+// ---------- export ----------
+export function noteMarkdown(n, { includeComments = false, includeHistory = false } = {}) {
+  const p = project(n.projectId);
+  const lines = [`# ${n.title}`, '', `المشروع: ${p ? p.name : ''}`, `آخر تعديل: ${fmtFull(n.updatedAt)}`, ''];
+  for (const par of n.paragraphs) {
+    lines.push(par.text, '');
+    if (includeComments && par.comments.length) {
+      for (const c of par.comments) lines.push(`> ${userName(c.userId)}: ${c.text}`);
+      lines.push('');
+    }
+    if (includeHistory && par.versions.length) {
+      lines.push(`<details><summary>سجل الفقرة (${par.versions.length})</summary>`, '');
+      for (const v of par.versions) lines.push(`- ${fmtFull(v.at)} · ${userName(v.userId)}: ${v.before || '—'} ← ${v.after}`);
+      lines.push('', '</details>', '');
+    }
+  }
+  return lines.join('\n');
+}
+export { genPassword };

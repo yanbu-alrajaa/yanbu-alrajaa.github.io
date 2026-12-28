@@ -1,0 +1,410 @@
+// Note editor, paragraph history and compare.
+import * as S from './store.js';
+import * as U from './ui.js';
+import { diffWords, diffStats } from './diff.js';
+
+const SAVE_IDLE_MS = 30000;
+
+export function viewNewNote(projectId) {
+  const projects = S.myProjects();
+  const pid = projectId || (projects[0] || {}).id;
+  const p = S.project(pid);
+  if (!S.can('writeNote')) return { html: U.topBar('ملاحظة جديدة', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'دورك لا يسمح بإنشاء ملاحظات.')}</div>` };
+  if (!p) return { html: U.topBar('ملاحظة جديدة', { back: '#/projects' }) + `<div class="page">${U.emptyState('▦', 'لا مشروع', 'أنشئ مشروعاً أولاً.')}</div>` };
+  return {
+    html: `${U.topBar('ملاحظة جديدة', { back: '#/project/' + p.id })}
+    <div class="page">
+      <div class="card">
+        <div class="field"><label>المشروع</label>
+          <select class="input" id="n-project">${projects.map(x => `<option value="${x.id}" ${x.id === pid ? 'selected' : ''}>${U.esc(x.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>عنوان الملاحظة</label><input class="input" id="n-title" placeholder="خطة التعلم خلال 3 أشهر"></div>
+        <div class="field"><label>الفقرة الأولى</label><textarea class="input" id="n-first" placeholder="ابدأ الكتابة…"></textarea></div>
+        <button class="btn orange" id="n-save">إنشاء الملاحظة</button>
+      </div>
+    </div>`,
+    mount(r) {
+      U.el('#n-save', r).addEventListener('click', async () => {
+        const title = U.el('#n-title', r).value.trim();
+        if (!title) return U.toast('اكتب عنوان الملاحظة');
+        const n = await S.createNote({
+          projectId: U.el('#n-project', r).value, title,
+          firstText: U.el('#n-first', r).value
+        });
+        U.go('#/note/' + n.id);
+      });
+    }
+  };
+}
+
+export function viewNote(id) {
+  const n = S.note(id);
+  if (!n) return { html: U.topBar('ملاحظة', { back: '#/home' }) + `<div class="page">${U.emptyState('🔎', 'الملاحظة غير موجودة', '')}</div>` };
+  const p = S.project(n.projectId);
+  const me = S.currentUser();
+  const canWrite = S.can('writeNote');
+
+  const head = `<header class="top">
+    <button class="iconbtn" data-nav="#/project/${n.projectId}">‹</button>
+    <div class="grow">
+      <h1 class="ellipsis">${U.esc(p ? p.name : 'ملاحظة')}</h1>
+      <div class="small muted">ملاحظة · <span id="save-state" class="save-state">${n.updatedAt ? 'آخر حفظ ' + S.fmtWhen(n.updatedAt) : ''}</span></div>
+    </div>
+    <button class="iconbtn" id="note-menu">⋯</button>
+  </header>`;
+
+  const body = `<div class="editor">
+    <input class="note-title" id="note-title" value="${U.esc(n.title)}" ${canWrite ? '' : 'readonly'}>
+    <div class="row small muted" style="gap:8px;margin:2px 0 14px">
+      <span>${n.paragraphs.length} فقرة</span>
+      <span>·</span>
+      <span>${n.paragraphs.reduce((k, x) => k + x.comments.length, 0)} تعليق</span>
+      <span>·</span>
+      <span>أنشأها ${U.esc(S.userName(n.createdBy))}</span>
+      ${n.pinned ? '<span class="chip orange">مثبّتة</span>' : ''}
+    </div>
+    <div id="paras">
+      ${n.paragraphs.map(par => paraHTML(par, n, canWrite)).join('')}
+    </div>
+    ${canWrite ? `<button class="btn ghost" id="add-para" style="margin-top:14px">+ فقرة جديدة</button>` : ''}
+  </div>
+  ${canWrite ? `<div class="editor-bar">
+    <button data-fmt="bold" title="عريض"><b>B</b></button>
+    <button data-fmt="italic" title="مائل"><i>I</i></button>
+    <button data-fmt="underline" title="تسطير"><u>U</u></button>
+    <button data-insert="• " title="قائمة">•</button>
+    <button data-insert="«" title="اقتباس">❝</button>
+    <button data-insert="@" title="إشارة">@</button>
+    <button id="bar-para" title="فقرة جديدة">¶+</button>
+  </div>` : ''}`;
+
+  return {
+    html: head + body,
+    mount(r) { bindEditor(r, n); }
+  };
+}
+
+function paraHTML(par, n, canWrite) {
+  const mine = par.authorId === S.currentUser().id;
+  const editable = canWrite && mine;
+  return `<div class="para" data-para="${par.id}" data-author="${par.authorId}">
+    <div class="ptext" contenteditable="${editable}" spellcheck="false">${U.esc(par.text)}</div>
+    <button class="pmenu" data-menu="${par.id}" aria-label="خيارات الفقرة">⋯</button>
+    <div class="pmeta">
+      ${par.versions.length ? `<span>${par.versions.length} إصدار</span>` : ''}
+      ${!mine ? `<span>· كتبها ${U.esc(S.userName(par.authorId))}</span>` : ''}
+      ${par.comments.length ? `<span>· 💬 ${par.comments.length}</span>` : ''}
+    </div>
+    ${par.comments.length ? `<div class="col" style="gap:6px;margin-top:6px">${par.comments.map(c => `
+      <div class="row" style="gap:8px">${U.avatar(S.user(c.userId), 'sm')}
+        <div class="small"><b>${U.esc(S.userName(c.userId))}</b> ${U.esc(c.text)}</div></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function bindPara(r, n, paraNode) {
+  const node = paraNode.querySelector('.ptext');
+  const paraId = paraNode.dataset.para;
+  const saveState = U.el('#save-state', r);
+  let timer = null;
+  let original = node.innerText;
+  const save = async () => {
+    clearTimeout(timer); timer = null;
+    const text = node.innerText.replace(/\n+$/, '');
+    if (text === original) return;
+    const res = await S.saveParagraph(n.id, paraId, text);
+    if (res.error) { U.toast(res.error); node.innerText = original; return; }
+    original = text;
+    const par = S.note(n.id).paragraphs.find(x => x.id === paraId);
+    const meta = paraNode.querySelector('.pmeta');
+    if (meta && par) meta.innerHTML = `${par.versions.length ? `<span>${par.versions.length} إصدار</span>` : ''}`;
+    if (saveState) saveState.textContent = 'تم الحفظ ' + S.fmtTime(Date.now());
+  };
+  node.addEventListener('input', () => {
+    if (!node.isContentEditable) return;
+    if (saveState) saveState.textContent = 'يكتب…';
+    clearTimeout(timer);
+    timer = setTimeout(save, SAVE_IDLE_MS);
+  });
+  node.addEventListener('blur', save);
+  node.addEventListener('paste', e => {
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+  });
+  U.longPress(paraNode, () => { if (document.activeElement !== node) openParaMenu(n, paraId); });
+}
+
+function bindEditor(r, n) {
+  const saveState = U.el('#save-state', r);
+  let lastSaved = n.updatedAt;
+
+  // title
+  const title = U.el('#note-title', r);
+  if (title && !title.readOnly) {
+    title.addEventListener('change', async () => {
+      if (!title.value.trim()) return;
+      await S.renameNote(n.id, title.value.trim());
+      U.toast('تم حفظ العنوان');
+      refreshSaveState();
+    });
+  }
+
+  // paragraph editing: save on blur, or after 30s idle
+  U.els('.para', r).forEach(node => bindPara(r, n, node));
+  U.els('[data-menu]', r).forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation(); openParaMenu(n, b.dataset.menu);
+  }));
+
+  function refreshSaveState() {
+    lastSaved = Date.now();
+    if (!saveState) return;
+    saveState.textContent = 'تم الحفظ ' + S.fmtTime(lastSaved);
+  }
+  setInterval(() => {
+    if (!saveState || !lastSaved) return;
+    const sec = Math.round((Date.now() - lastSaved) / 1000);
+    if (sec > 5 && sec < 600) saveState.textContent = `آخر حفظ قبل ${sec} ثانية`;
+  }, 10000);
+
+  // add paragraph
+  const add = async (afterId = null) => {
+    const par = await S.addParagraph(n.id, '', afterId);
+    const host = U.el('#paras', r);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = paraHTML(par, n, true);
+    const node = wrap.firstElementChild;
+    if (afterId) {
+      const anchor = host.querySelector(`[data-para="${afterId}"]`);
+      if (anchor) anchor.after(node); else host.appendChild(node);
+    } else host.appendChild(node);
+    const textNode = node.querySelector('.ptext');
+    textNode.focus();
+    bindPara(r, n, node);
+  };
+  const addBtn = U.el('#add-para', r);
+  if (addBtn) addBtn.addEventListener('click', () => add());
+  const barPara = U.el('#bar-para', r);
+  if (barPara) barPara.addEventListener('click', () => add());
+
+  // formatting bar
+  U.els('[data-fmt]', r).forEach(b => b.addEventListener('mousedown', e => {
+    e.preventDefault();
+    document.execCommand(b.dataset.fmt, false, null);
+  }));
+  U.els('[data-insert]', r).forEach(b => b.addEventListener('mousedown', e => {
+    e.preventDefault();
+    document.execCommand('insertText', false, b.dataset.insert);
+  }));
+
+  // note menu
+  U.el('#note-menu', r).addEventListener('click', () => openNoteMenu(n));
+}
+
+function openParaMenu(n, paraId) {
+  const par = n.paragraphs.find(x => x.id === paraId);
+  if (!par) return;
+  const mine = par.authorId === S.currentUser().id;
+  const canEdit = S.can('editParagraph', { authorId: par.authorId });
+  const items = [
+    canEdit ? `<button class="menu-item" data-act="edit"><span class="ico">✏️</span> تعديل الفقرة</button>` : '',
+    `<button class="menu-item" data-act="history"><span class="ico">🕘</span> سجل التعديلات${par.versions.length ? ` (${par.versions.length})` : ''}</button>`,
+    par.versions.length ? `<button class="menu-item" data-act="compare"><span class="ico">⇄</span> مقارنة الإصدارات</button>` : '',
+    `<button class="menu-item" data-act="comment"><span class="ico">💬</span> إضافة تعليق</button>`,
+    `<button class="menu-item" data-act="link"><span class="ico">🔗</span> نسخ رابط الفقرة</button>`,
+    par.versions.length && canEdit ? `<button class="menu-item" data-act="restore"><span class="ico">↩︎</span> استعادة إصدار سابق</button>` : ''
+  ].join('');
+  const hint = !mine ? `<p class="small muted" style="margin-bottom:10px">هذه الفقرة كتبها ${U.esc(S.userName(par.authorId))}. لا أحد يعدّل كلام غيره — تقدر تعلّق أو تضيف فقرة جديدة، وصاحب الفقرة وحده يعدّلها.</p>` : '';
+  U.openSheet(`<h2>الفقرة</h2>${hint}${items}`, (sheet) => {
+    sheet.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', async () => {
+      const act = b.dataset.act;
+      U.closeSheet();
+      if (act === 'edit') {
+        const node = document.querySelector(`[data-para="${paraId}"] .ptext`);
+        if (node) { node.focus(); const r = document.createRange(); r.selectNodeContents(node); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      } else if (act === 'history') {
+        U.go(`#/note/${n.id}/history/${paraId}`);
+      } else if (act === 'compare') {
+        const last = par.versions[par.versions.length - 1];
+        U.go(`#/note/${n.id}/compare/${paraId}/${last.id}`);
+      } else if (act === 'comment') {
+        openComment(n, paraId);
+      } else if (act === 'link') {
+        await U.copyText(location.origin + location.pathname + `#/note/${n.id}?p=${paraId}`);
+        U.toast('تم نسخ الرابط');
+      } else if (act === 'restore') {
+        openRestore(n, paraId);
+      }
+    }));
+  });
+}
+
+function openComment(n, paraId) {
+  U.openSheet(`<h2>تعليق على الفقرة</h2>
+    <div class="field"><textarea class="input" id="c-text" placeholder="اكتب تعليقك…"></textarea></div>
+    <button class="btn orange" id="c-save">إضافة التعليق</button>`, (sheet) => {
+    sheet.querySelector('#c-save').addEventListener('click', async () => {
+      const text = sheet.querySelector('#c-text').value.trim();
+      if (!text) return;
+      await S.addComment(n.id, paraId, text);
+      U.closeSheet();
+      window.dispatchEvent(new CustomEvent('nh:changed'));
+      U.go('#/note/' + n.id);
+      location.reload();
+    });
+  });
+}
+
+function openRestore(n, paraId) {
+  const par = n.paragraphs.find(x => x.id === paraId);
+  const list = [...par.versions].reverse();
+  U.openSheet(`<h2>استعادة إصدار</h2>
+    <p class="small muted" style="margin-bottom:10px">الاستعادة تُسجَّل كتعديل جديد، ولا تمسّ باقي الفقرات.</p>
+    ${list.map(v => `<button class="menu-item" data-v="${v.id}">
+      <div class="grow"><div class="small">${U.esc(S.fmtFull(v.at))} · ${U.esc(S.userName(v.userId))}</div>
+      <div class="tiny muted ellipsis">${U.esc((v.before || '—').slice(0, 70))}</div></div>
+    </button>`).join('')}`, (sheet) => {
+    sheet.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', async () => {
+      const res = await S.restoreVersion(n.id, paraId, b.dataset.v);
+      U.closeSheet();
+      if (res.error) return U.toast(res.error);
+      U.toast('تمت الاستعادة');
+      location.reload();
+    }));
+  });
+}
+
+function openNoteMenu(n) {
+  const p = S.project(n.projectId);
+  U.openSheet(`<h2>${U.esc(n.title)}</h2>
+    <button class="menu-item" data-act="pin"><span class="ico">📌</span> ${n.pinned ? 'إلغاء التثبيت' : 'تثبيت الملاحظة'}</button>
+    <button class="menu-item" data-act="export"><span class="ico">⬇︎</span> تصدير الملاحظة</button>
+    <button class="menu-item" data-act="link"><span class="ico">🔗</span> نسخ رابط الملاحظة</button>
+    ${S.can('trash') ? `<button class="menu-item" data-act="trash" style="color:var(--danger)"><span class="ico">🗑</span> نقل إلى السلة</button>` : ''}`,
+  (sheet) => {
+    sheet.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', async () => {
+      const act = b.dataset.act;
+      U.closeSheet();
+      if (act === 'pin') { await S.togglePin(n.id); location.reload(); }
+      if (act === 'link') { await U.copyText(location.origin + location.pathname + '#/note/' + n.id); U.toast('تم نسخ الرابط'); }
+      if (act === 'trash') { await S.trashNote(n.id, true); U.go('#/project/' + n.projectId); }
+      if (act === 'export') openExport(n, p);
+    }));
+  });
+}
+
+function openExport(n, p) {
+  U.openSheet(`<h2>تصدير الملاحظة</h2>
+    <label class="check-row"><span class="check" id="ex-comments"></span> تضمين التعليقات</label>
+    <label class="check-row"><span class="check" id="ex-history"></span> تضمين سجل التعديلات</label>
+    <div class="divider"></div>
+    <button class="menu-item" data-act="md"><span class="ico">📄</span> Markdown (.md)</button>
+    <button class="menu-item" data-act="pdf"><span class="ico">🖨</span> PDF (طباعة / مشاركة)</button>
+    <button class="menu-item" data-act="link"><span class="ico">🔗</span> رابط الملاحظة</button>`,
+  (sheet) => {
+    const opts = () => ({
+      includeComments: sheet.querySelector('#ex-comments').classList.contains('on'),
+      includeHistory: sheet.querySelector('#ex-history').classList.contains('on')
+    });
+    sheet.querySelectorAll('.check').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+    sheet.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+      const act = b.dataset.act;
+      if (act === 'md') {
+        const md = S.noteMarkdown(n, opts());
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (n.title || 'note') + '.md';
+        a.click();
+        U.closeSheet();
+        U.toast('تم تنزيل الملف');
+      } else if (act === 'pdf') {
+        U.closeSheet();
+        printNote(n, opts());
+      } else if (act === 'link') {
+        U.closeSheet();
+        U.copyText(location.origin + location.pathname + '#/note/' + n.id).then(() => U.toast('تم نسخ الرابط'));
+      }
+    }));
+  });
+}
+
+function printNote(n, opts) {
+  const p = S.project(n.projectId);
+  const win = window.open('', '_blank');
+  if (!win) return U.toast('المتصفح منع نافذة الطباعة');
+  win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+    <title>${U.esc(n.title)}</title>
+    <style>body{font-family:'Cairo',Tahoma,sans-serif;padding:28px;line-height:1.9;color:#16233F}
+    h1{font-size:24px;margin:0 0 4px}.meta{color:#7C8AA0;font-size:12px;margin-bottom:18px}
+    p{margin:0 0 14px;white-space:pre-wrap}.c{color:#7C8AA0;font-size:12px;border-inline-start:3px solid #eee;padding-inline-start:8px}</style>
+    </head><body><h1>${U.esc(n.title)}</h1>
+    <div class="meta">${U.esc(p ? p.name : '')} · ${U.esc(S.fmtFull(n.updatedAt))}</div>
+    ${n.paragraphs.map(par => `<p>${U.esc(par.text)}</p>${opts.includeComments ? par.comments.map(c => `<div class="c">${U.esc(S.userName(c.userId))}: ${U.esc(c.text)}</div>`).join('') : ''}`).join('')}
+    </body></html>`);
+  win.document.close();
+  setTimeout(() => win.print(), 350);
+}
+
+export function viewHistory(noteId, paraId) {
+  const n = S.note(noteId);
+  const par = n && n.paragraphs.find(p => p.id === paraId);
+  if (!par) return { html: U.topBar('السجل', { back: '#/note/' + noteId }) + `<div class="page">${U.emptyState('🕘', 'لا سجل', '')}</div>` };
+  const versions = [...par.versions].reverse();
+  return {
+    html: `${U.topBar('سجل الفقرة', { back: '#/note/' + n.id })}
+    <div class="page">
+      <div class="card flat"><div class="small muted">النص الحالي</div><div style="margin-top:6px">${U.esc(par.text)}</div></div>
+      <div class="section-title"><h2>${versions.length} إصدار</h2></div>
+      ${versions.length ? `<div class="card">${versions.map(v => `
+        <div class="ver">
+          <div class="grow">
+            <div class="when">${U.esc(S.fmtFull(v.at))} · ${U.esc(S.userName(v.userId))} · ${v.kind === 'restore' ? 'استعادة' : 'تعديل'}</div>
+            <div class="txt"><span class="diff-del">${U.esc(v.before || '—')}</span></div>
+            <div class="txt"><span class="diff-add">${U.esc(v.after || '—')}</span></div>
+          </div>
+          <button class="btn sm ghost" data-cmp="${v.id}">مقارنة</button>
+        </div>`).join('')}</div>`
+      : U.emptyState('🕘', 'لا إصدارات بعد', 'يُحفظ الإصدار عند مغادرة الفقرة أو بعد 30 ثانية توقف.')}
+    </div>`,
+    mount(r) {
+      U.els('[data-cmp]', r).forEach(b => b.addEventListener('click', () => {
+        U.go(`#/note/${n.id}/compare/${paraId}/${b.dataset.cmp}`);
+      }));
+    }
+  };
+}
+
+export function viewCompare(noteId, paraId, versionId) {
+  const n = S.note(noteId);
+  const par = n && n.paragraphs.find(p => p.id === paraId);
+  if (!par) return { html: U.topBar('مقارنة', { back: '#/note/' + noteId }) + `<div class="page">${U.emptyState('⇄', 'لا شيء للمقارنة', '')}</div>` };
+  const v = versionId ? par.versions.find(x => x.id === versionId) : par.versions[par.versions.length - 1];
+  if (!v) return { html: U.topBar('مقارنة', { back: '#/note/' + n.id }) + `<div class="page">${U.emptyState('⇄', 'لا إصدارات', '')}</div>` };
+  const stats = diffStats(v.before || '', v.after || '');
+  const tokens = diffWords(v.before || '', v.after || '');
+  return {
+    html: `${U.topBar('مقارنة الإصدارات', { back: '#/note/' + n.id })}
+    <div class="page">
+      <div class="card">
+        <div class="row between"><span class="chip ok">+${stats.added} كلمة</span><span class="chip" style="color:#B4453F">−${stats.removed} كلمة</span></div>
+        <div class="divider"></div>
+        <div class="small muted">قبل · ${U.esc(S.fmtFull(v.at))} · ${U.esc(S.userName(v.userId))}</div>
+        <div class="divider"></div>
+        <div style="line-height:2;font-size:15px">${tokens.map(t =>
+          t.op === 'same' ? U.esc(t.text)
+            : t.op === 'add' ? `<span class="diff-add">${U.esc(t.text)}</span>`
+              : `<span class="diff-del">${U.esc(t.text)}</span>`).join('')}</div>
+      </div>
+      <div class="card flat"><p class="small muted">الأخضر مضاف والأحمر محذوف، وعلامة +/− موجودة أيضاً لمن لا يميّز الألوان. الاستعادة تخصّ هذه الفقرة وحدها وتُسجَّل كتعديل جديد.</p></div>
+      ${S.can('restoreVersion', { authorId: par.authorId }) ? `<button class="btn" id="do-restore" style="margin-top:12px">استعادة النص السابق لهذا الإصدار</button>` : ''}
+    </div>`,
+    mount(r) {
+      const b = U.el('#do-restore', r);
+      if (b) b.addEventListener('click', async () => {
+        const res = await S.restoreVersion(n.id, paraId, v.id);
+        if (res.error) return U.toast(res.error);
+        U.toast('تمت الاستعادة');
+        U.go('#/note/' + n.id);
+      });
+    }
+  };
+}
