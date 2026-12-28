@@ -465,6 +465,7 @@ export const map = {
   project: (p) => ({
     id: p.id, name: p.name, description: p.desc || '', color: p.color, icon: p.icon,
     banner: p.banner || 'waves',
+    agreed: p.agreed || null, open_points: p.openPoints || null,
     owner_id: p.ownerId, created_at: new Date(p.createdAt).toISOString(),
     updated_at: new Date(p.updatedAt).toISOString(),
     deleted_at: p.deletedAt ? new Date(p.deletedAt).toISOString() : null
@@ -645,7 +646,7 @@ export function toLocal(data) {
   for (const m of data.project_members || []) (members[m.project_id] = members[m.project_id] || []).push(m.user_id);
   const projects = (data.projects || []).map(p => ({
     id: p.id, name: p.name, desc: p.description || '', color: p.color, icon: p.icon,
-    banner: p.banner || 'waves',
+    banner: p.banner || 'waves', agreed: p.agreed || '', openPoints: p.open_points || '',
     ownerId: p.owner_id, memberIds: members[p.id] || [p.owner_id],
     createdAt: Date.parse(p.created_at), updatedAt: Date.parse(p.updated_at),
     deletedAt: p.deleted_at ? Date.parse(p.deleted_at) : null

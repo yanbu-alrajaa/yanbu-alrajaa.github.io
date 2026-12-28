@@ -562,6 +562,36 @@ function viewProject(id, tab, folderId) {
   };
 }
 
+// The pinned summary sits at the top of every notes view: what was agreed, and
+// what is still open. It is written by the owner or an editor, in two fields.
+function summaryCard(p) {
+  const canEdit = p.ownerId === S.currentUser().id || S.can('manageProject');
+  const has = (p.agreed || '').trim() || (p.openPoints || '').trim();
+  if (!has && !canEdit) return '';
+  return `<div class="card summary">
+    <div class="row between"><b>${U.ico('pin', 15)} ملخص المشروع</b>
+      ${canEdit ? `<button class="btn sm ghost" id="sum-edit">${has ? 'تعديل' : 'إضافة'}</button>` : ''}</div>
+    ${has ? `<div class="sum-block"><div class="tiny muted">ما اتفقنا عليه</div><div class="small">${U.esc(p.agreed || '—')}</div></div>
+    <div class="sum-block"><div class="tiny muted">ما زال مفتوحاً</div><div class="small">${U.esc(p.openPoints || '—')}</div></div>`
+      : `<p class="small muted" style="margin-top:6px">اكتب هنا اللي اتفقتوا عليه واللي لسه مفتوح، يفضل مثبت فوق الملاحظات.</p>`}
+  </div>`;
+}
+
+function openSummarySheet(p) {
+  U.openSheet(`<h2>ملخص المشروع</h2>
+    <div class="field"><label>ما اتفقنا عليه</label><textarea class="input" id="sum-agreed" rows="3" placeholder="مثلاً: نبدأ بجمع الأوراق قبل نهاية الشهر.">${U.esc(p.agreed || '')}</textarea></div>
+    <div class="field"><label>ما زال مفتوحاً</label><textarea class="input" id="sum-open" rows="3" placeholder="مثلاً: مين يتابع موعد السفارة؟">${U.esc(p.openPoints || '')}</textarea></div>
+    <button class="btn orange" id="sum-save" style="margin-top:10px">حفظ الملخص</button>`, (sheet) => {
+    sheet.querySelector('#sum-save').addEventListener('click', async () => {
+      await S.updateProject(p.id, {
+        agreed: sheet.querySelector('#sum-agreed').value.trim(),
+        openPoints: sheet.querySelector('#sum-open').value.trim()
+      });
+      U.closeSheet(); U.toast('تم حفظ الملخص'); render();
+    });
+  });
+}
+
 function viewProjectNotes(p, folderId = null) {
   const notes = folderId ? S.folderNotes(folderId) : S.projectNotes(p.id).filter(n => !n.folderId);
   const folders = S.projectFolders(p.id, folderId);
@@ -577,7 +607,8 @@ function viewProjectNotes(p, folderId = null) {
       <div class="tiny muted">${count} ملاحظة</div></div>
       <span class="chev">›</span></button>`;
   }).join('')}</div>` : '';
-  return `${crumb}
+  return `${folderId ? '' : summaryCard(p)}
+    ${crumb}
     ${notes.length + folders.length > 0 ? `<div class="proj-tools">
       <label class="searchbar sm">${U.ico('search', 16)}<input id="proj-q" placeholder="ابحث في ملاحظات المشروع" autocomplete="off"></label>
       <div class="sortrow" id="proj-sort">
@@ -605,6 +636,8 @@ function mountProjectNotes(p, root, folderId = null) {
     const id = e.currentTarget.dataset.folder;
     U.go('#/project/' + p.id + '?tab=notes' + (id ? '&folder=' + id : ''));
   }, root);
+  const se = U.el('#sum-edit', root);
+  if (se) se.addEventListener('click', () => openSummarySheet(p));
   const nf = U.el('#proj-new-folder', root);
   if (nf) nf.addEventListener('click', () => {
     U.openSheet(`<h2>مجلد جديد</h2>

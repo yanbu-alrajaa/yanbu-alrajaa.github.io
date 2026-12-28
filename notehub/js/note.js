@@ -407,10 +407,17 @@ export function viewCompare(noteId, paraId, versionId) {
   return {
     html: `${U.topBar('مقارنة الإصدارات', { back: '#/note/' + n.id })}
     <div class="page">
+      ${par.versions.length > 1 ? `<div class="verpick">${par.versions.slice().reverse().map(x => `
+        <button class="chip ${x.id === v.id ? 'on' : ''}" data-ver="${x.id}">${U.esc(S.fmtWhen(x.at))} · ${U.esc(S.userName(x.userId))}</button>`).join('')}</div>` : ''}
       <div class="card">
         <div class="row between"><span class="chip ok">+${stats.added} كلمة</span><span class="chip" style="color:#B4453F">−${stats.removed} كلمة</span></div>
         <div class="divider"></div>
-        <div class="small muted">قبل · ${U.esc(S.fmtFull(v.at))} · ${U.esc(S.userName(v.userId))}</div>
+        <div class="row between small muted"><span>قبل · ${U.esc(S.fmtFull(v.at))}</span><span>${U.esc(S.userName(v.userId))}</span></div>
+        <div class="divider"></div>
+        <div class="side">
+          <div class="side-box"><div class="tiny muted">قبل</div><div class="side-text">${U.esc(v.before || '—')}</div></div>
+          <div class="side-box"><div class="tiny muted">بعد</div><div class="side-text">${U.esc(v.after || '—')}</div></div>
+        </div>
         <div class="divider"></div>
         <div style="line-height:2;font-size:15px">${tokens.map(t =>
           t.op === 'same' ? U.esc(t.text)
@@ -421,6 +428,9 @@ export function viewCompare(noteId, paraId, versionId) {
       ${S.can('restoreVersion', { authorId: par.authorId }) ? `<button class="btn" id="do-restore" style="margin-top:12px">استعادة النص السابق لهذا الإصدار</button>` : ''}
     </div>`,
     mount(r) {
+      U.els('[data-ver]', r).forEach(b => b.addEventListener('click', () => {
+        U.go('#/note/' + n.id + '/compare/' + paraId + '/' + b.dataset.ver);
+      }));
       const b = U.el('#do-restore', r);
       if (b) b.addEventListener('click', async () => {
         const res = await S.restoreVersion(n.id, paraId, v.id);
