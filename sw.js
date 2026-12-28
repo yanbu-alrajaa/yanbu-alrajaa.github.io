@@ -6,9 +6,24 @@
 // entry from the previous version's caches into these two (local copy, no network), then
 // refresh only the shell, with conditional requests so unchanged files cost a 304.
 // Bump V together with the app version; keep CORE in step with index.html.
-const V='v441';
+const V='v442';
 const C='yr-shell',R='yr-rt';
 const CORE=['./','index.html','settings.css?v=247','lit-reader.css?v=198','swipe-hint.css','app-nav.css?v=248','pascha.css?v=198','section-banners.css?v=308','coloring-game.css?v=302','tree-game.css?v=312','bible-search.css','kholagi-private.css?v=198','home-bento.css?v=247','kiahk-day-preview.css?v=366','hymns.css?v=361','settings.js?v=245','bible-search.js?v=198','kholagi-private.js?v=225','home-bento.js?v=247','kiahk-day-preview.js?v=291','kiahk-days.js?v=366','kiahk-days-v1.json','hymns.js?v=361','app.js?v='+V.replace('v',''),'coptic.css','manifest.webmanifest','icon-border-v240-180.png','icon-border-v240-192.png','33-logo.jpg','34-banner.jpg','home-tiles/cairo-arabic.woff2','lit-reader-assets/amiri-regular.woff2','lit-reader-assets/amiri-bold.woff2','kiahk-psalmody-assets/NotoNaskhArabic-Regular.ttf'];
+// Minimal shell precached during install: install must be FAST, because Chrome holds a
+// navigation in scope until the installing worker settles. The rest of CORE is refreshed
+// in activate, after the page has been served, so a phone's first launch is not blocked
+// by ~35 downloads.
+const CORE_MIN=['index.html','app.js?v='+V.replace('v',''),'manifest.webmanifest','app-nav.css?v=248','settings.css?v=247','pascha.css?v=198','section-banners.css?v=308','settings.js?v=245','icon-border-v240-192.png'];
+async function precacheShell(){
+ const cs=await caches.open(C);
+ await Promise.all(CORE_MIN.map(async u=>{
+  try{
+   const prev=await cs.match(u);if(prev)return;
+   const res=await fetch(new Request(u,{cache:'no-store'}));
+   if(res&&res.ok){try{const t=await res.clone().text();if(t.trim().length<200)return}catch(_){return}await cs.put(u,res)}
+  }catch(_){}
+ }));
+}
 const CORE_SET=new Set(CORE.map(x=>new URL(x,location).href));
 const CORE_PATH=new Set(CORE.map(x=>new URL(x,location).pathname));
 let migrated=false;
@@ -37,10 +52,10 @@ async function refreshCore(){
  }));
  for(const req of await cs.keys()){if(CORE_PATH.has(new URL(req.url).pathname)&&!CORE_SET.has(req.url))await cs.delete(req)}
 }
-self.addEventListener('install',e=>{e.waitUntil((async()=>{try{await migrate()}catch(_){}await refreshCore();await self.skipWaiting()})())});
+self.addEventListener('install',e=>{e.waitUntil((async()=>{try{await migrate()}catch(_){}await precacheShell();await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
  try{await clients.claim()}catch(_){}
- await new Promise(r=>setTimeout(r,3000));
+ await new Promise(r=>setTimeout(r,8000));
  try{await migrate()}catch(_){}
  if(migrated){const keep=new Set([C,R]);for(const k of await caches.keys())if(!keep.has(k))await caches.delete(k)}
  try{
