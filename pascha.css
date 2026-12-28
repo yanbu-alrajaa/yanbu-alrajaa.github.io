@@ -26,3 +26,7 @@ html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker{backgroun
 html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker-priest{background:#563040;color:#ffe1e9}
 html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker-people{background:#284837;color:#e0f6e1}
 html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker-deacon{background:#2c4260;color:#e3edff}
+
+/* Section headings in the Pascha reader: gold, larger than the body text, with a rule under it. */
+#app .pas-reader .read h3{color:#8a5a12;font-size:1.08em;font-weight:800;margin:20px 0 6px;border-bottom:2px solid #c9a24a;padding-bottom:4px}
+html:is([data-th=dark],[data-th=passion]) #app .pas-reader .read h3{color:#f5d98e;border-bottom-color:#7a6431}
