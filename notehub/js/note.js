@@ -5,14 +5,14 @@ import { diffWords, diffStats } from './diff.js';
 
 const SAVE_IDLE_MS = 30000;
 
-export function viewNewNote(projectId) {
+export function viewNewNote(projectId, folderId = null) {
   const projects = S.myProjects();
   const pid = projectId || (projects[0] || {}).id;
   const p = S.project(pid);
   if (!S.can('writeNote')) return { html: U.topBar('ملاحظة جديدة', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'دورك لا يسمح بإنشاء ملاحظات.')}</div>` };
   if (!p) return { html: U.topBar('ملاحظة جديدة', { back: '#/projects' }) + `<div class="page">${U.emptyState('▦', 'لا مشروع', 'أنشئ مشروعاً أولاً.')}</div>` };
   return {
-    html: `${U.topBar('ملاحظة جديدة', { back: '#/project/' + p.id })}
+    html: `${U.topBar('ملاحظة جديدة', { back: '#/project/' + p.id + (folderId ? '?tab=notes&folder=' + folderId : '') })}
     <div class="page">
       <div class="card">
         <div class="field"><label>المشروع</label>
@@ -27,8 +27,9 @@ export function viewNewNote(projectId) {
       U.el('#n-save', r).addEventListener('click', async () => {
         const title = U.el('#n-title', r).value.trim();
         if (!title) return U.toast('اكتب عنوان الملاحظة');
+        const pid2 = U.el('#n-project', r).value;
         const n = await S.createNote({
-          projectId: U.el('#n-project', r).value, title,
+          projectId: pid2, folderId: pid2 === pid ? folderId : null, title,
           firstText: U.el('#n-first', r).value
         });
         U.go('#/note/' + n.id);

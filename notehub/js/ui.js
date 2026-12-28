@@ -224,7 +224,9 @@ export function emojiSweep(root) {
   }
 }
 export function emptyState(icon, title, text, action = '') {
-  return `<div class="empty"><div class="ico">${swapEmoji(icon)}</div><h3>${esc(title)}</h3>
+  // Accepts a drawn icon name as well as an old emoji.
+  const glyph = P[icon] ? ico(icon, 30) : swapEmoji(icon);
+  return `<div class="empty"><div class="ico">${glyph}</div><h3>${esc(title)}</h3>
     <p class="small">${esc(text)}</p>${action}</div>`;
 }
 export function bindNav(root = document) {

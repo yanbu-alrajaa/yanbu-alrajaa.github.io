@@ -384,3 +384,18 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 /* The banner fades out below the title, so the head keeps the design's clean colour. */
 .proj-head.banner::before{inset:0 0 auto;height:112px;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
 .empty .ico .ico-svg{width:30px;height:30px;stroke-width:1.5}
+.proj-tools{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+.searchbar.sm{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--muted)}
+.searchbar.sm input{border:0;background:transparent;outline:none;font-family:inherit;font-size:13px;color:var(--text);flex:1;min-width:0}
+.sortrow{display:flex;gap:6px}
+.sortrow .chip{border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.sortrow .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px;font-size:12px}
+.crumb{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;padding:2px 0;cursor:pointer}
+.crumb:last-child{color:var(--text);font-weight:700}
+.crumbs .sep{color:var(--line)}
+.tile .chev{color:var(--muted);font-size:18px}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
+.filerow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.filerow:last-child{border-bottom:0}
+.presence .who b{font-weight:700}

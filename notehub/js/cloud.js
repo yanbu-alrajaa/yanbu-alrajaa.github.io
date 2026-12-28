@@ -314,7 +314,7 @@ export async function adminUsers(payload) {
 }
 
 // ---------- reading ----------
-const TABLES = ['profiles', 'projects', 'project_members', 'notes', 'paragraphs',
+const TABLES = ['profiles', 'projects', 'project_members', 'folders', 'notes', 'paragraphs',
   'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes'];
 
 export async function pull() {
@@ -469,8 +469,15 @@ export const map = {
     updated_at: new Date(p.updatedAt).toISOString(),
     deleted_at: p.deletedAt ? new Date(p.deletedAt).toISOString() : null
   }),
+  folder: (f) => ({
+    id: f.id, project_id: f.projectId, parent_id: f.parentId || null, name: f.name,
+    created_by: f.createdBy || null, position: f.position || 0,
+    created_at: new Date(f.createdAt || Date.now()).toISOString(),
+    updated_at: new Date(f.updatedAt || Date.now()).toISOString(),
+    deleted_at: f.deletedAt ? new Date(f.deletedAt).toISOString() : null
+  }),
   note: (n) => ({
-    id: n.id, project_id: n.projectId, title: n.title, pinned: !!n.pinned,
+    id: n.id, project_id: n.projectId, folder_id: n.folderId || null, title: n.title, pinned: !!n.pinned,
     created_by: n.createdBy, created_at: new Date(n.createdAt).toISOString(),
     updated_at: new Date(n.updatedAt).toISOString(),
     deleted_at: n.deletedAt ? new Date(n.deletedAt).toISOString() : null
@@ -547,7 +554,7 @@ export function stopSync() {
 import { hooks } from './db.js';
 
 const STORE_TABLE = {
-  projects: 'projects', notes: 'notes',
+  projects: 'projects', folders: 'folders', notes: 'notes',
   messages: 'messages', meetings: 'meetings', activity: 'activity'
 };
 
@@ -561,6 +568,7 @@ export function hookWrites() {
     if (suspended) return;
     const p = name === 'users' ? null
       : name === 'projects' ? queueProject(value)
+      : name === 'folders' ? queue('folders', map.folder(value))
       : name === 'notes' ? queueNote(value)
       : STORE_TABLE[name] ? queue(STORE_TABLE[name], map[singular(name)](value))
       : null;
@@ -574,7 +582,7 @@ export function hookWrites() {
 }
 
 function singular(store) {
-  return { users: 'profile', projects: 'project', notes: 'note', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
+  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
 }
 
 // Saving a project writes the project row and nothing else. Membership is added
@@ -642,6 +650,12 @@ export function toLocal(data) {
     createdAt: Date.parse(p.created_at), updatedAt: Date.parse(p.updated_at),
     deletedAt: p.deleted_at ? Date.parse(p.deleted_at) : null
   }));
+  const folders = (data.folders || []).map(f => ({
+    id: f.id, projectId: f.project_id, parentId: f.parent_id || null, name: f.name,
+    createdBy: f.created_by, position: f.position || 0,
+    createdAt: Date.parse(f.created_at), updatedAt: Date.parse(f.updated_at),
+    deletedAt: f.deleted_at ? Date.parse(f.deleted_at) : null
+  }));
   const byNote = {};
   for (const par of (data.paragraphs || []).sort((a, b) => a.position - b.position)) {
     (byNote[par.note_id] = byNote[par.note_id] || []).push(par);
@@ -651,7 +665,7 @@ export function toLocal(data) {
   const commentsByPar = {};
   for (const c of data.comments || []) (commentsByPar[c.paragraph_id] = commentsByPar[c.paragraph_id] || []).push(c);
   const notes = (data.notes || []).map(n => ({
-    id: n.id, projectId: n.project_id, title: n.title, pinned: !!n.pinned,
+    id: n.id, projectId: n.project_id, folderId: n.folder_id || null, title: n.title, pinned: !!n.pinned,
     createdBy: n.created_by, createdAt: Date.parse(n.created_at), updatedAt: Date.parse(n.updated_at),
     deletedAt: n.deleted_at ? Date.parse(n.deleted_at) : null,
     paragraphs: (byNote[n.id] || []).map(par => ({
@@ -688,5 +702,5 @@ export function toLocal(data) {
   const votes = (data.votes || []).map(v => ({
     messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
   }));
-  return { users, projects, notes, messages, meetings, activity, votes };
+  return { users, projects, folders, notes, messages, meetings, activity, votes };
 }

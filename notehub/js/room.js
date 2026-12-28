@@ -16,7 +16,8 @@ const TYPES = [
 function presenceInner(p) {
   return S.projectMembers(p.id).map(u => {
     const on = S.isOnline(u);
-    return `<span class="who${on ? ' on' : ''}"><i class="pdot ${on ? 'on' : 'off'}"></i>${U.esc(u.name)}${u.isAI ? ' · AI' : ''}</span>`;
+    // The dot says whether they are here; the name colour says who they are.
+    return `<span class="who${on ? ' on' : ''}"><i class="pdot ${on ? 'on' : 'off'}"></i><b style="color:${u.isAI ? 'inherit' : S.userColor(u.id)}">${U.esc(u.name)}</b>${u.isAI ? ' · AI' : ''}</span>`;
   }).join('');
 }
 

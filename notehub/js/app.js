@@ -88,13 +88,13 @@ async function render() {
     switch (route) {
       case 'home': out = viewHome(); break;
       case 'projects': out = viewProjects(); break;
-      case 'project': out = viewProject(seg[1], q.get('tab') || 'notes'); break;
+      case 'project': out = viewProject(seg[1], q.get('tab') || 'notes', q.get('folder') || null); break;
       case 'note':
         if (seg[2] === 'history') out = viewHistory(seg[1], seg[3]);
         else if (seg[2] === 'compare') out = viewCompare(seg[1], seg[3], seg[4]);
         else out = viewNote(seg[1]);
         break;
-      case 'new-note': out = viewNewNote(q.get('project')); break;
+      case 'new-note': out = viewNewNote(q.get('project'), q.get('folder')); break;
       case 'new-project': out = viewNewProject(); break;
       case 'admin': out = viewAdmin(); break;
       case 'add-user': out = viewAddUser(); break;
@@ -508,17 +508,18 @@ function viewNewProject() {
 }
 
 // ---------- project page ----------
-function viewProject(id, tab) {
+function viewProject(id, tab, folderId) {
   const p = S.project(id);
   if (!p) return { html: page(U.topBar('مشروع', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔎', 'المشروع غير موجود', '')}</div>`, 'projects') };
   if (!S.isMember(p)) return { html: page(U.topBar(p.name, { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'لا وصول', 'لست عضواً في هذا المشروع.')}</div>`, 'projects') };
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
-  const tabs = [['notes', 'الملاحظات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
+  const tabs = [['notes', 'الملاحظات'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
     <div class="row" style="gap:8px">
       <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
       <div class="grow"></div>
+      ${S.can('writeNote') ? `<button class="chip" id="proj-new-note" style="background:#fff;color:${p.color};border:0;font-weight:700">${U.ico('note', 14)} ملاحظة جديدة</button>` : ''}
       <button class="chip" id="proj-new-meeting" style="background:rgba(255,255,255,.22);color:#fff;border:0">${U.ico('calendar', 14)} اجتماع جديد</button>
       <button class="iconbtn" style="color:#fff" data-nav="#/project/${p.id}?tab=settings" aria-label="إعدادات">⋯</button>
     </div>
@@ -543,29 +544,137 @@ function viewProject(id, tab) {
 
   let body = '', mount = null;
   if (tab === 'room') { const v = viewRoom(p); body = v.html; mount = v.mount; }
+  else if (tab === 'files') { const v = viewProjectFiles(p); body = v.html; mount = v.mount; }
   else if (tab === 'activity') body = viewProjectActivity(p);
   else if (tab === 'members') body = viewProjectMembers(p);
   else if (tab === 'settings') { const v = viewProjectSettings(p); body = v.html; mount = v.mount; }
-  else body = viewProjectNotes(p);
+  else { body = viewProjectNotes(p, folderId); mount = (r) => mountProjectNotes(p, r, folderId); }
 
   return {
     html: page(head + `<div class="page${tab === 'room' ? ' has-composer' : ''}">${body}</div>`, 'projects'),
     mount(r) {
       const nm = U.el('#proj-new-meeting', r);
       if (nm) nm.addEventListener('click', () => openCreateMeeting(p.id, () => render()));
+      const nn = U.el('#proj-new-note', r);
+      if (nn) nn.addEventListener('click', () => U.go('#/new-note?project=' + p.id + (folderId ? '&folder=' + folderId : '')));
       if (mount) mount(r);
     }
   };
 }
 
-function viewProjectNotes(p) {
-  const notes = S.projectNotes(p.id);
+function viewProjectNotes(p, folderId = null) {
+  const notes = folderId ? S.folderNotes(folderId) : S.projectNotes(p.id).filter(n => !n.folderId);
+  const folders = S.projectFolders(p.id, folderId);
   const canWrite = S.can('writeNote');
-  return `<div class="section-title"><h2>الملاحظات</h2>
-      ${canWrite ? `<button class="btn sm orange" data-nav="#/new-note?project=${p.id}">+ ملاحظة</button>` : ''}
+  const path = folderId ? S.folderPath(folderId) : [];
+  const crumb = path.length ? `<div class="crumbs">${['<button class="crumb" data-folder="">المشروع</button>']
+      .concat(path.map(f => `<button class="crumb" data-folder="${f.id}">${U.esc(f.name)}</button>`)).join('<span class="sep">/</span>')}</div>` : '';
+  const folderRows = folders.length ? `<div class="col">${folders.map(f => {
+    const count = S.folderNotes(f.id).length;
+    return `<button class="tile" data-folder="${f.id}">
+      <span class="proj-dot" style="background:${p.color}">${U.ico('folder', 18)}</span>
+      <div class="grow"><b class="ellipsis">${U.esc(f.name)}</b>
+      <div class="tiny muted">${count} ملاحظة</div></div>
+      <span class="chev">›</span></button>`;
+  }).join('')}</div>` : '';
+  return `${crumb}
+    ${notes.length + folders.length > 2 || folders.length ? `<div class="proj-tools">
+      <label class="searchbar sm">${U.ico('search', 16)}<input id="proj-q" placeholder="ابحث في ملاحظات المشروع" autocomplete="off"></label>
+      <div class="sortrow" id="proj-sort">
+        <button class="chip on" data-sort="new">الأحدث</button>
+        <button class="chip" data-sort="old">الأقدم</button>
+        <button class="chip" data-sort="name">الاسم</button>
+      </div>
+    </div>` : ''}
+    ${folderRows}
+    <div class="section-title"><h2>${folderId ? 'ملاحظات المجلد' : 'الملاحظات'}</h2>
+      <span class="row" style="gap:6px">
+        ${canWrite ? `<button class="btn sm ghost" id="proj-new-folder">${U.ico('folder', 14)} مجلد</button>` : ''}
+        ${canWrite ? `<button class="btn sm orange" data-nav="#/new-note?project=${p.id}${folderId ? '&folder=' + folderId : ''}">${U.ico('plus', 14)} ملاحظة جديدة</button>` : ''}
+      </span>
     </div>
-    ${notes.length ? `<div class="col">${notes.map(noteRow).join('')}</div>`
-      : U.emptyState('📝', 'لا ملاحظات بعد', canWrite ? 'ابدأ أول ملاحظة في هذا المشروع.' : 'لا يوجد محتوى بعد.')}`;
+    <div id="proj-notes">${notes.length ? `<div class="col">${notes.map(noteRow).join('')}</div>`
+      : U.emptyState('note', folderId ? 'المجلد فاضي' : 'لا ملاحظات بعد', canWrite ? 'ابدأ أول ملاحظة هنا.' : 'لا يوجد محتوى بعد.')}</div>`;
+}
+
+// Filter and sort stay on the device: the project's notes are already loaded.
+function mountProjectNotes(p, root, folderId = null) {
+  const box = U.el('#proj-notes', root);
+  const q = U.el('#proj-q', root);
+  U.on('[data-folder]', 'click', e => {
+    const id = e.currentTarget.dataset.folder;
+    U.go('#/project/' + p.id + '?tab=notes' + (id ? '&folder=' + id : ''));
+  }, root);
+  const nf = U.el('#proj-new-folder', root);
+  if (nf) nf.addEventListener('click', () => {
+    U.openSheet(`<h2>مجلد جديد</h2>
+      <div class="field"><label>اسم المجلد</label><input class="input" id="fd-name" placeholder="مثلاً: أوراق السفر"></div>
+      <button class="btn orange" id="fd-save">إنشاء المجلد</button>`);
+    U.el('#fd-save').addEventListener('click', async () => {
+      const name = U.el('#fd-name').value.trim();
+      if (!name) return U.toast('اكتب اسم المجلد');
+      await S.createFolder({ projectId: p.id, name, parentId: folderId });
+      U.closeSheet(); U.toast('تم إنشاء المجلد'); render();
+    });
+  });
+  if (!box) return;
+  let sort = 'new';
+  const paint = () => {
+    const term = (q && q.value || '').trim();
+    let rows = folderId ? S.folderNotes(folderId) : S.projectNotes(p.id).filter(n => !n.folderId);
+    if (term) {
+      const t = term.replace(/[\u064B-\u0652]/g, '');
+      rows = rows.filter(n => (n.title || '').replace(/[\u064B-\u0652]/g, '').includes(t)
+        || (n.paragraphs || []).some(par => (par.text || '').replace(/[\u064B-\u0652]/g, '').includes(t)));
+    }
+    if (sort === 'old') rows = rows.slice().sort((a, b) => a.updatedAt - b.updatedAt);
+    else if (sort === 'name') rows = rows.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
+    box.innerHTML = rows.length ? `<div class="col">${rows.map(noteRow).join('')}</div>`
+      : U.emptyState('search', term ? 'لا نتائج' : 'لا ملاحظات بعد', term ? 'جرّب كلمة أقصر.' : 'ابدأ أول ملاحظة في هذا المشروع.');
+    U.bindNav(box);
+  };
+  if (q) q.addEventListener('input', paint);
+  U.on('[data-sort]', 'click', e => {
+    U.els('[data-sort]', root).forEach(b => b.classList.remove('on'));
+    e.currentTarget.classList.add('on'); sort = e.currentTarget.dataset.sort; paint();
+  }, root);
+}
+
+// Files live in the room today (voice notes), so the tab lists what the project
+// actually holds rather than an empty promise.
+function viewProjectFiles(p) {
+  const rows = S.roomMessages(p.id)
+    .filter(m => m.type === 'voice' && m.audioPath)
+    .sort((a, b) => b.at - a.at);
+  if (!rows.length) return { html: U.emptyState('folder', 'لا ملفات بعد', 'التسجيلات الصوتية في غرفة النقاش تظهر هنا.') };
+  return {
+    html: `<div class="section-title"><h2>الملفات</h2><span class="chip">${rows.length} ملف</span></div>
+      <div class="card">${rows.map(m => {
+        const u = S.user(m.userId);
+        return `<div class="filerow">
+          ${U.avatar(u, 'sm')}
+          <div class="grow" style="min-width:0">
+            <div class="small"><b>${U.esc(u ? u.name : '')}</b> · تسجيل صوتي</div>
+            <div class="tiny muted">${S.fmtWhen(m.at)}</div>
+            <audio controls preload="metadata" playsinline data-audio-msg="${m.id}" style="width:100%;margin-top:6px"></audio>
+          </div>
+        </div>`;
+      }).join('')}</div>`,
+    mount(r) {
+      U.els('[data-audio-msg]', r).forEach(async (audio) => {
+        const m = S.state.messages.find(x => x.id === audio.dataset.audioMsg);
+        if (!m) return;
+        const url = await S.messageAudioURL(m);
+        if (url) audio.src = url;
+        audio.addEventListener('error', () => {
+          const note = document.createElement('div');
+          note.className = 'tiny muted';
+          note.textContent = 'التسجيل ده مش بيتشغل على الجهاز ده (صيغته مش مدعومة هنا).';
+          audio.after(note);
+        }, { once: true });
+      });
+    }
+  };
 }
 
 function viewProjectActivity(p) {

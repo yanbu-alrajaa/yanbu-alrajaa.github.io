@@ -15,7 +15,7 @@ export const BANNERS = ['waves', 'dots', 'grid', 'arcs', 'stripes', 'plain'];
 export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BANNERS[0]);
 
 export const state = {
-  user: null, users: [], projects: [], notes: [], messages: [],
+  user: null, users: [], projects: [], folders: [], notes: [], messages: [],
   meetings: [], activity: [], votes: [], settings: {}
 };
 
@@ -65,12 +65,13 @@ export function colorFor(id = '') {
 
 // ---------- session / boot ----------
 export async function load() {
-  const [users, projects, notes, messages, meetings, activity, settings] = await Promise.all([
-    db.all('users'), db.all('projects'), db.all('notes'),
+  const [users, projects, folders, notes, messages, meetings, activity, settings] = await Promise.all([
+    db.all('users'), db.all('projects'), db.all('folders'), db.all('notes'),
     db.all('messages'), db.all('meetings'), db.all('activity'), db.all('settings')
   ]);
   state.users = users;
   state.projects = projects.filter(p => !p.deletedAt);
+  state.folders = folders.filter(f => !f.deletedAt);
   state.notes = notes;
   state.messages = messages;
   state.meetings = meetings;
@@ -364,10 +365,10 @@ export function projectStats(p) {
 }
 
 // ---------- notes ----------
-export async function createNote({ projectId, title, firstText = '' }) {
+export async function createNote({ projectId, folderId = null, title, firstText = '' }) {
   const now = Date.now();
   const note = {
-    id: uid('n_'), projectId, title: title || 'ملاحظة بدون عنوان',
+    id: uid('n_'), projectId, folderId: folderId || null, title: title || 'ملاحظة بدون عنوان',
     paragraphs: firstText.trim() ? [newParagraph(firstText.trim())] : [],
     pinned: false, createdBy: state.user.id, createdAt: now, updatedAt: now, deletedAt: null
   };
@@ -385,6 +386,61 @@ export function newParagraph(text = '') {
   };
 }
 export function note(id) { return state.notes.find(n => n.id === id); }
+// ---------- folders ----------
+export function projectFolders(projectId, parentId = null) {
+  return state.folders
+    .filter(f => f.projectId === projectId && !f.deletedAt && (f.parentId || null) === (parentId || null))
+    .sort((a, b) => (a.position || 0) - (b.position || 0) || (a.name || '').localeCompare(b.name || '', 'ar'));
+}
+export function folder(id) { return state.folders.find(f => f.id === id && !f.deletedAt); }
+export function folderPath(id) {
+  const out = [];
+  let f = folder(id);
+  let guard = 0;
+  while (f && guard++ < 20) { out.unshift(f); f = f.parentId ? folder(f.parentId) : null; }
+  return out;
+}
+export function folderNotes(folderId) {
+  return state.notes.filter(n => !n.deletedAt && (n.folderId || null) === (folderId || null));
+}
+export async function createFolder({ projectId, name, parentId = null }) {
+  const now = Date.now();
+  const f = {
+    id: uid('f_'), projectId, parentId: parentId || null, name: (name || '').trim() || 'مجلد جديد',
+    createdBy: state.user.id, position: state.folders.filter(x => x.projectId === projectId).length,
+    createdAt: now, updatedAt: now, deletedAt: null
+  };
+  await db.put('folders', f);
+  state.folders.push(f);
+  await log(projectId, 'folder.create', `أنشأ مجلد «${f.name}»`, f.id);
+  return f;
+}
+export async function updateFolder(id, patch) {
+  const f = folder(id);
+  if (!f) return;
+  Object.assign(f, patch, { updatedAt: Date.now() });
+  await db.put('folders', f);
+}
+export async function deleteFolder(id) {
+  const f = folder(id);
+  if (!f) return;
+  // The folder goes, its notes stay in the project: nothing is lost with it.
+  for (const n of state.notes.filter(n => n.folderId === id && !n.deletedAt)) {
+    n.folderId = null; await db.put('notes', n);
+  }
+  for (const child of state.folders.filter(x => x.parentId === id && !x.deletedAt)) await deleteFolder(child.id);
+  f.deletedAt = Date.now(); f.updatedAt = f.deletedAt;
+  await db.put('folders', f);
+  state.folders = state.folders.filter(x => x.id !== id);
+  await log(f.projectId, 'folder.delete', `حذف مجلد «${f.name}»`, f.id);
+}
+export async function moveNote(noteId, folderId = null) {
+  const n = note(noteId);
+  if (!n) return;
+  n.folderId = folderId || null; n.updatedAt = Date.now();
+  await db.put('notes', n);
+  await log(n.projectId, 'note.move', `نقل ملاحظة «${n.title}»`, n.id);
+}
 export function projectNotes(projectId, includeDeleted = false) {
   return state.notes
     .filter(n => n.projectId === projectId && (includeDeleted || !n.deletedAt))
