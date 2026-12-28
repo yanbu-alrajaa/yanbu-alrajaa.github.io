@@ -7,7 +7,7 @@
 const DB_NAME = 'notehub';
 const VER = 2;
 const STORES = {
-  users: 'id', projects: 'id', notes: 'id', messages: 'id', folders: 'id',
+  users: 'id', projects: 'id', notes: 'id', messages: 'id', folders: 'id', tasks: 'id',
   meetings: 'id', activity: 'id', settings: 'key', blobs: 'id', outbox: 'id'
 };
 

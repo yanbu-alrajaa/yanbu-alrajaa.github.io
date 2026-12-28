@@ -131,8 +131,36 @@ function paint(r, p) {
     <div class="row between"><b>الفكرة المعتمدة نهائياً</b><span class="chip orange">مثبّتة</span></div>
     <p class="small muted">اعتمدها ${U.esc(S.userName(pinned.approval.byId))} · ${U.esc(S.fmtWhen(pinned.approval.at))}</p>
     <div style="margin-top:8px">${U.esc(pinned.text || pinned.transcript || '')}</div>
-    <button class="btn sm ghost" id="idea-to-note" style="margin-top:10px">تحويلها إلى ملاحظة</button>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn sm ghost" id="idea-to-note">تحويلها إلى ملاحظة</button>
+      <button class="btn sm orange" id="idea-to-tasks">تحويلها إلى مهام</button>
+    </div>
   </div>` : '';
+
+  // The approved idea becomes tasks: one line each, one person and one date.
+  const toTasks = U.el('#idea-to-tasks', r);
+  if (toTasks) toTasks.addEventListener('click', () => {
+    const members = (p.memberIds || []).map(S.user).filter(Boolean);
+    const today = new Date().toISOString().slice(0, 10);
+    U.openSheet(`<h2>مهام من الفكرة المعتمدة</h2>
+      <p class="small muted" style="margin-bottom:10px">كل سطر مهمة. حدد المسؤول والتاريخ لكل المهام، وتقدر تعدلهم بعدين.</p>
+      <div class="field"><label>المهام</label><textarea class="input" id="it-lines" rows="4">${U.esc(pinned.text || pinned.transcript || '')}</textarea></div>
+      <div class="field"><label>المسؤول</label><select class="input" id="it-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>التاريخ</label><input class="input" id="it-date" type="date" value="${today}"></div>
+      <button class="btn orange" id="it-save" style="margin-top:12px">إنشاء المهام</button>`, (sheet) => {
+      sheet.querySelector('#it-save').addEventListener('click', async () => {
+        const lines = sheet.querySelector('#it-lines').value.split('\n').map(x => x.trim()).filter(Boolean);
+        if (!lines.length) return U.toast('اكتب مهمة واحدة على الأقل');
+        const who = sheet.querySelector('#it-who').value || null;
+        const due = sheet.querySelector('#it-date').value || null;
+        for (const line of lines.slice(0, 20)) {
+          await S.createTask({ projectId: p.id, title: line, assigneeId: who, dueDate: due, remindAt: due ? new Date(due + 'T09:00:00').getTime() : null });
+        }
+        U.closeSheet(); U.toast(`تم إنشاء ${lines.length} مهمة`);
+        U.go('#/project/' + p.id + '?tab=tasks');
+      });
+    });
+  });
 
   // wire audio sources
   U.els('[data-audio-msg]', r).forEach(async (audio) => {

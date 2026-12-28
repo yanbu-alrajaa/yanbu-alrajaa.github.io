@@ -15,7 +15,7 @@ export const BANNERS = ['waves', 'dots', 'grid', 'arcs', 'stripes', 'plain'];
 export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BANNERS[0]);
 
 export const state = {
-  user: null, users: [], projects: [], folders: [], notes: [], messages: [],
+  user: null, users: [], projects: [], folders: [], notes: [], tasks: [], messages: [],
   meetings: [], activity: [], votes: [], settings: {}
 };
 
@@ -31,6 +31,13 @@ export function fmtTime(ts) {
 export function fmtWhen(ts) {
   const now = Date.now(), diff = now - ts;
   const day = 86400000;
+  // A time still to come is not "now": show the day it lands on.
+  if (diff < 0) {
+    const d = new Date(ts), today = new Date();
+    if (d.toDateString() === today.toDateString()) return `اليوم ${fmtTime(ts)}`;
+    if (d.toDateString() === new Date(now + day).toDateString()) return `غداً ${fmtTime(ts)}`;
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+  }
   if (diff < 60000) return 'الآن';
   if (diff < 3600000) return `قبل ${Math.round(diff / 60000)} دقيقة`;
   const d = new Date(ts), today = new Date();
@@ -65,13 +72,14 @@ export function colorFor(id = '') {
 
 // ---------- session / boot ----------
 export async function load() {
-  const [users, projects, folders, notes, messages, meetings, activity, settings] = await Promise.all([
-    db.all('users'), db.all('projects'), db.all('folders'), db.all('notes'),
+  const [users, projects, folders, notes, tasks, messages, meetings, activity, settings] = await Promise.all([
+    db.all('users'), db.all('projects'), db.all('folders'), db.all('notes'), db.all('tasks'),
     db.all('messages'), db.all('meetings'), db.all('activity'), db.all('settings')
   ]);
   state.users = users;
   state.projects = projects.filter(p => !p.deletedAt);
   state.folders = folders.filter(f => !f.deletedAt);
+  state.tasks = tasks.filter(t => !t.deletedAt);
   state.notes = notes;
   state.messages = messages;
   state.meetings = meetings;
@@ -386,6 +394,45 @@ export function newParagraph(text = '') {
   };
 }
 export function note(id) { return state.notes.find(n => n.id === id); }
+// ---------- tasks ----------
+export function projectTasks(projectId, { includeDone = true } = {}) {
+  return state.tasks
+    .filter(t => t.projectId === projectId && !t.deletedAt && (includeDone || !t.done))
+    .sort((a, b) => (a.done - b.done) || ((a.dueDate || '9999') < (b.dueDate || '9999') ? -1 : 1) || a.createdAt - b.createdAt);
+}
+export async function createTask({ projectId, title, assigneeId = null, dueDate = null, remindAt = null }) {
+  const now = Date.now();
+  const t = {
+    id: uid('t_'), projectId, title: (title || '').trim() || 'مهمة',
+    assigneeId: assigneeId || null, dueDate: dueDate || null, remindAt: remindAt || null,
+    done: false, doneAt: null, createdBy: state.user.id, createdAt: now, updatedAt: now, deletedAt: null
+  };
+  await db.put('tasks', t);
+  state.tasks.push(t);
+  await log(projectId, 'task.create', `أضاف مهمة «${t.title}»`, t.id);
+  return t;
+}
+export async function updateTask(id, patch) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  Object.assign(t, patch, { updatedAt: Date.now() });
+  await db.put('tasks', t);
+}
+export async function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done; t.doneAt = t.done ? Date.now() : null; t.updatedAt = Date.now();
+  await db.put('tasks', t);
+  await log(t.projectId, 'task.done', `${t.done ? 'أنجز' : 'أعاد فتح'} مهمة «${t.title}»`, t.id);
+}
+export async function deleteTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.deletedAt = Date.now(); t.updatedAt = t.deletedAt;
+  await db.put('tasks', t);
+  state.tasks = state.tasks.filter(x => x.id !== id);
+}
+
 // ---------- folders ----------
 export function projectFolders(projectId, parentId = null) {
   return state.folders

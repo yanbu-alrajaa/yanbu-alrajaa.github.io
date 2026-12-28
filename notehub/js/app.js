@@ -514,7 +514,7 @@ function viewProject(id, tab, folderId) {
   if (!S.isMember(p)) return { html: page(U.topBar(p.name, { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'لا وصول', 'لست عضواً في هذا المشروع.')}</div>`, 'projects') };
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
-  const tabs = [['notes', 'الملاحظات'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
+  const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
     <div class="row" style="gap:8px">
       <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
@@ -544,6 +544,7 @@ function viewProject(id, tab, folderId) {
 
   let body = '', mount = null;
   if (tab === 'room') { const v = viewRoom(p); body = v.html; mount = v.mount; }
+  else if (tab === 'tasks') { body = viewProjectTasks(p); mount = (r) => mountProjectTasks(p, r); }
   else if (tab === 'files') { const v = viewProjectFiles(p); body = v.html; mount = v.mount; }
   else if (tab === 'activity') body = viewProjectActivity(p);
   else if (tab === 'members') body = viewProjectMembers(p);
@@ -671,6 +672,71 @@ function mountProjectNotes(p, root, folderId = null) {
     U.els('[data-sort]', root).forEach(b => b.classList.remove('on'));
     e.currentTarget.classList.add('on'); sort = e.currentTarget.dataset.sort; paint();
   }, root);
+}
+
+// Tasks: a person, a date and a reminder. Anyone in the project can tick one off.
+function viewProjectTasks(p) {
+  const rows = S.projectTasks(p.id);
+  const open = rows.filter(t => !t.done).length;
+  const canWrite = S.can('writeNote');
+  return `<div class="section-title"><h2>المهام</h2>
+      ${canWrite ? `<button class="btn sm orange" id="task-add">${U.ico('plus', 14)} مهمة</button>` : ''}
+    </div>
+    ${open ? `<p class="tiny muted" style="margin:-6px 0 10px">${open} مهمة مفتوحة</p>` : ''}
+    ${rows.length ? `<div class="col">${rows.map(t => {
+      const u = t.assigneeId ? S.user(t.assigneeId) : null;
+      const late = t.dueDate && !t.done && t.dueDate < new Date().toISOString().slice(0, 10);
+      return `<div class="task ${t.done ? 'done' : ''}" data-task="${t.id}">
+        <button class="check ${t.done ? 'on' : ''}" data-toggle="${t.id}" aria-label="إنهاء المهمة">${t.done ? U.ico('check', 14) : ''}</button>
+        <div class="grow" style="min-width:0">
+          <div class="t-title">${U.esc(t.title)}</div>
+          <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap">
+            ${u ? `<span class="tiny" style="color:${S.userColor(u.id)};font-weight:700">${U.esc(u.name)}</span>` : '<span class="tiny muted">بدون مسؤول</span>'}
+            ${t.dueDate ? `<span class="tiny ${late ? 'late' : 'muted'}">${U.esc(t.dueDate)}</span>` : ''}
+            ${t.remindAt ? `<span class="tiny muted">تذكير ${S.fmtWhen(t.remindAt)}</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}</div>` : U.emptyState('check', 'لا مهام بعد', canWrite ? 'أضف مهمة وحدد لها شخصاً وتاريخاً.' : 'لا يوجد شيء بعد.')}`;
+}
+
+function openTaskSheet(p) {
+  const members = (p.memberIds || []).map(S.user).filter(Boolean);
+  const today = new Date().toISOString().slice(0, 10);
+  U.openSheet(`<h2>مهمة جديدة</h2>
+    <div class="field"><label>المهمة</label><input class="input" id="tk-title" placeholder="مثلاً: تجهيز الأوراق للسفارة"></div>
+    <div class="field"><label>المسؤول</label>
+      <select class="input" id="tk-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>التاريخ</label><input class="input" id="tk-date" type="date" value="${today}"></div>
+    <label class="check-row"><span class="check on" id="tk-remind-on">${U.ico('check', 14)}</span><span class="grow">تذكير في نفس اليوم صباحاً</span></label>
+    <button class="btn orange" id="tk-save" style="margin-top:12px">إضافة المهمة</button>`, (sheet) => {
+    let remind = true;
+    sheet.querySelector('#tk-remind-on').addEventListener('click', (e) => {
+      remind = !remind; e.currentTarget.classList.toggle('on', remind);
+      e.currentTarget.innerHTML = remind ? U.ico('check', 14) : '';
+    });
+    sheet.querySelector('#tk-save').addEventListener('click', async () => {
+      const title = sheet.querySelector('#tk-title').value.trim();
+      if (!title) return U.toast('اكتب المهمة');
+      const due = sheet.querySelector('#tk-date').value || null;
+      await S.createTask({
+        projectId: p.id, title,
+        assigneeId: sheet.querySelector('#tk-who').value || null,
+        dueDate: due,
+        remindAt: remind && due ? new Date(due + 'T09:00:00').getTime() : null
+      });
+      U.closeSheet(); U.toast('تمت إضافة المهمة'); render();
+    });
+  });
+}
+
+function mountProjectTasks(p, root) {
+  const add = U.el('#task-add', root);
+  if (add) add.addEventListener('click', () => openTaskSheet(p));
+  U.els('[data-toggle]', root).forEach(b => b.addEventListener('click', async () => {
+    await S.toggleTask(b.dataset.toggle);
+    render();
+  }));
 }
 
 // Files live in the room today (voice notes), so the tab lists what the project

@@ -314,7 +314,7 @@ export async function adminUsers(payload) {
 }
 
 // ---------- reading ----------
-const TABLES = ['profiles', 'projects', 'project_members', 'folders', 'notes', 'paragraphs',
+const TABLES = ['profiles', 'projects', 'project_members', 'folders', 'notes', 'paragraphs', 'tasks',
   'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes'];
 
 export async function pull() {
@@ -470,6 +470,15 @@ export const map = {
     updated_at: new Date(p.updatedAt).toISOString(),
     deleted_at: p.deletedAt ? new Date(p.deletedAt).toISOString() : null
   }),
+  task: (t) => ({
+    id: t.id, project_id: t.projectId, title: t.title, assignee_id: t.assigneeId || null,
+    due_date: t.dueDate || null, remind_at: t.remindAt ? new Date(t.remindAt).toISOString() : null,
+    done: !!t.done, done_at: t.doneAt ? new Date(t.doneAt).toISOString() : null,
+    created_by: t.createdBy || null,
+    created_at: new Date(t.createdAt || Date.now()).toISOString(),
+    updated_at: new Date(t.updatedAt || Date.now()).toISOString(),
+    deleted_at: t.deletedAt ? new Date(t.deletedAt).toISOString() : null
+  }),
   folder: (f) => ({
     id: f.id, project_id: f.projectId, parent_id: f.parentId || null, name: f.name,
     created_by: f.createdBy || null, position: f.position || 0,
@@ -555,7 +564,7 @@ export function stopSync() {
 import { hooks } from './db.js';
 
 const STORE_TABLE = {
-  projects: 'projects', folders: 'folders', notes: 'notes',
+  projects: 'projects', folders: 'folders', notes: 'notes', tasks: 'tasks',
   messages: 'messages', meetings: 'meetings', activity: 'activity'
 };
 
@@ -583,7 +592,7 @@ export function hookWrites() {
 }
 
 function singular(store) {
-  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
+  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
 }
 
 // Saving a project writes the project row and nothing else. Membership is added
@@ -651,6 +660,13 @@ export function toLocal(data) {
     createdAt: Date.parse(p.created_at), updatedAt: Date.parse(p.updated_at),
     deletedAt: p.deleted_at ? Date.parse(p.deleted_at) : null
   }));
+  const tasks = (data.tasks || []).map(t => ({
+    id: t.id, projectId: t.project_id, title: t.title, assigneeId: t.assignee_id || null,
+    dueDate: t.due_date || null, remindAt: t.remind_at ? Date.parse(t.remind_at) : null,
+    done: !!t.done, doneAt: t.done_at ? Date.parse(t.done_at) : null, createdBy: t.created_by,
+    createdAt: Date.parse(t.created_at), updatedAt: Date.parse(t.updated_at),
+    deletedAt: t.deleted_at ? Date.parse(t.deleted_at) : null
+  }));
   const folders = (data.folders || []).map(f => ({
     id: f.id, projectId: f.project_id, parentId: f.parent_id || null, name: f.name,
     createdBy: f.created_by, position: f.position || 0,
@@ -703,5 +719,5 @@ export function toLocal(data) {
   const votes = (data.votes || []).map(v => ({
     messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
   }));
-  return { users, projects, folders, notes, messages, meetings, activity, votes };
+  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes };
 }
