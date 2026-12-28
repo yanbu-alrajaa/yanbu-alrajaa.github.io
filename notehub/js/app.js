@@ -4,7 +4,7 @@ import * as U from './ui.js';
 import { viewNote, viewNewNote, viewHistory, viewCompare } from './note.js';
 import { viewRoom, bindRoom } from './room.js';
 import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges } from './misc.js';
-import { viewMeeting } from './meeting.js';
+import { viewMeeting, openCreateMeeting } from './meeting.js';
 import * as C from './cloud.js';
 
 const root = document.getElementById('app');
@@ -263,6 +263,10 @@ function viewHome() {
         <span>›</span>
       </button>` : ''}
 
+    ${projects.length ? `<div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn orange grow" id="home-new-meeting">${U.ico('calendar', 16)} اجتماع جديد</button>
+    </div>` : ''}
+
     <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="small">الكل</a></div>
     ${projects.length ? `<div class="col">${projects.slice(0, 3).map(projectCard).join('')}</div>`
       : U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`)}
@@ -273,8 +277,31 @@ function viewHome() {
     ${activity.length ? `<div class="section-title"><h2>آخر النشاطات</h2></div>
       <div class="card">${activity.map(activityRow).join('')}</div>` : ''}
   </div>`;
-  return { html: page(body, 'home') };
+  return {
+    html: page(body, 'home'),
+    mount(r) {
+      const b = U.el('#home-new-meeting', r);
+      if (b) b.addEventListener('click', () => pickProjectForMeeting());
+    }
+  };
 }
+
+// One project: go straight to the form. Several: ask which project first.
+function pickProjectForMeeting() {
+  const projects = S.myProjects();
+  if (!projects.length) return U.toast('لا مشروع بعد');
+  if (projects.length === 1) { openCreateMeeting(projects[0].id, () => render()); return; }
+  U.openSheet(`<h2>اجتماع جديد</h2>
+    <p class="small muted" style="margin-bottom:10px">في أي مشروع؟</p>
+    ${projects.map(p => `<button class="menu-item" data-mt-proj="${p.id}">${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></button>`).join('')}`,
+  (sheet) => {
+    sheet.querySelectorAll('[data-mt-proj]').forEach(b => b.addEventListener('click', () => {
+      U.closeSheet();
+      openCreateMeeting(b.dataset.mtProj, () => render());
+    }));
+  });
+}
+
 function greeting() {
   const h = new Date().getHours();
   if (h < 5) return 'سهرة موفقة';
@@ -385,6 +412,7 @@ function viewProject(id, tab) {
     <div class="row" style="gap:8px">
       <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
       <div class="grow"></div>
+      <button class="chip" id="proj-new-meeting" style="background:rgba(255,255,255,.22);color:#fff;border:0">${U.ico('calendar', 14)} اجتماع جديد</button>
       <button class="iconbtn" style="color:#fff" data-nav="#/project/${p.id}?tab=settings" aria-label="إعدادات">⋯</button>
     </div>
     <div class="row" style="gap:12px">
@@ -415,7 +443,11 @@ function viewProject(id, tab) {
 
   return {
     html: page(head + `<div class="page${tab === 'room' ? ' has-composer' : ''}">${body}</div>`, 'projects'),
-    mount(r) { if (mount) mount(r); }
+    mount(r) {
+      const nm = U.el('#proj-new-meeting', r);
+      if (nm) nm.addEventListener('click', () => openCreateMeeting(p.id, () => render()));
+      if (mount) mount(r);
+    }
   };
 }
 
