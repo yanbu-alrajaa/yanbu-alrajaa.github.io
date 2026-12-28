@@ -280,6 +280,17 @@ export async function queueDeleteWhere(table, filter) {
   return enqueue({ id: table + ':delwhere:' + filter, table, op: 'delete', filter, row: {}, at: Date.now() });
 }
 
+
+// Ids of rows still waiting to be pushed: pruning must not delete those.
+export async function outboxIds() {
+  const items = await readOutbox();
+  const out = new Set();
+  for (const it of items) {
+    if (it.row && it.row.id) out.add(it.row.id);
+  }
+  return out;
+}
+
 export async function outbox() {
   await chain.catch(() => {});
   return readOutbox();

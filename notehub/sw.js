@@ -1,11 +1,17 @@
-const CACHE = 'notehub-v6';
+const CACHE = 'notehub-v7';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './js/app.js', './js/store.js', './js/db.js', './js/diff.js', './js/ui.js', './js/note.js', './js/room.js', './js/misc.js', './js/meeting.js', './js/cloud.js', './js/push.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'
 ];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's own HTTP cache, otherwise a new worker
+  // can install the same stale files it was meant to replace.
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(SHELL.map(u => fetch(new Request(u, { cache: 'reload' }))
+      .then(res => res.ok ? c.put(u, res) : null)
+      .catch(() => null))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

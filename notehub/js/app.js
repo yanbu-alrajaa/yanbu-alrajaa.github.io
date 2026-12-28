@@ -189,7 +189,11 @@ function viewLogin() {
             C.suspend(false);
             C.hookWrites();
             C.startSync(async (data) => {
-              C.suspend(true); await S.applyCloudRows(C.toLocal(data)); C.suspend(false);
+              C.suspend(true);
+              const rows = C.toLocal(data);
+              await S.applyCloudRows(rows);
+              await S.pruneToServer(rows, await C.outboxIds());
+              C.suspend(false);
               S.retryAudioUploads().catch(() => {});
               repaintFromRemote();
             });
@@ -681,6 +685,66 @@ function openCreateSheet() {
   });
 }
 
+
+// ---------- keeping the installed app up to date ----------
+function watchUpdates() {
+  if (!('serviceWorker' in navigator)) return;
+  // On the very first visit there is no controller yet; taking control then is
+  // not an update, so do not reload the page for it.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    const busy = document.querySelector('.sheet-back') || (document.activeElement && document.activeElement.isContentEditable);
+    if (busy) { U.toast('فيه تحديث جديد — هيتم تحميله بعد ما تخلص'); return; }
+    reloading = true;
+    location.reload();
+  });
+  const check = async () => {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    } catch (e) { /* offline */ }
+  };
+  check();
+  setInterval(check, 30 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+}
+
+// ---------- phone notifications on first open ----------
+const PUSH_ASKED = 'nh.push.asked';
+async function askPushOnce() {
+  if (!S.currentUser()) return;
+  try {
+    const P = await import('./push.js');
+    const { VAPID_PUBLIC } = await import('./config.js');
+    if (!P.supported()) return;
+    const st = await P.status();
+    if (st === 'on') return;
+    if (Notification.permission === 'granted') { await P.enable(VAPID_PUBLIC); return; }
+    if (Notification.permission === 'denied') return;
+    const last = Number(localStorage.getItem(PUSH_ASKED) || 0);
+    if (Date.now() - last < 3 * 24 * 60 * 60 * 1000) return;
+    setTimeout(() => {
+      U.openSheet(`<h2>إشعارات على الموبايل</h2>
+        <p class="small muted" style="margin-bottom:14px">لما حد يكتب في مشروعك، يوصلك تنبيه على الموبايل. تقدر توقفها في أي وقت من الإشعارات.</p>
+        <button class="btn orange" id="push-yes">تفعيل</button>
+        <button class="btn ghost" id="push-later" style="margin-top:8px">مش دلوقتي</button>`, (sheet) => {
+        sheet.querySelector('#push-yes').addEventListener('click', async () => {
+          localStorage.setItem(PUSH_ASKED, String(Date.now()));
+          const res = await P.enable(VAPID_PUBLIC);
+          U.closeSheet();
+          U.toast(res && res.error ? res.error : 'تم تفعيل الإشعارات');
+        });
+        sheet.querySelector('#push-later').addEventListener('click', () => {
+          localStorage.setItem(PUSH_ASKED, String(Date.now()));
+          U.closeSheet();
+        });
+      });
+    }, 2500);
+  } catch (e) { /* push unavailable */ }
+}
+
 // ---------- boot ----------
 (async function boot() {
   await S.load();
@@ -690,11 +754,14 @@ function openCreateSheet() {
       const rows = C.toLocal(await C.pull());
       C.suspend(true);
       await S.applyCloudRows(rows);
+      await S.pruneToServer(rows, await C.outboxIds());
       C.suspend(false);
       C.hookWrites();
       C.startSync(async (data) => {
         C.suspend(true);
-        await S.applyCloudRows(C.toLocal(data));
+        const rows = C.toLocal(data);
+        await S.applyCloudRows(rows);
+        await S.pruneToServer(rows, await C.outboxIds());
         C.suspend(false);
         S.retryAudioUploads().catch(() => {});
         repaintFromRemote();
@@ -712,6 +779,8 @@ function openCreateSheet() {
   await render();
   U.updateBadge();
   setInterval(() => U.updateBadge(), 30000);
+  watchUpdates();
+  askPushOnce();
 })();
 
 export { render, announce as refresh };

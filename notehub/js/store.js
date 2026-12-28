@@ -576,6 +576,39 @@ export async function messageAudioURL(m) {
   return '';
 }
 
+
+// The server is the truth for what exists. Anything this device still holds
+// that the server did not return is stale (a deleted project, a note removed
+// elsewhere); drop it, unless it is still waiting in the outbox to be uploaded.
+export async function pruneToServer(rows, queued) {
+  if (!rows) return 0;
+  const ids = (list) => new Set((list || []).map(x => x.id));
+  const keepP = ids(rows.projects), keepN = ids(rows.notes), keepM = ids(rows.messages), keepT = ids(rows.meetings);
+  const isQueued = (id) => queued && queued.has(id);
+  let removed = 0;
+  for (const pj of [...state.projects]) {
+    if (!keepP.has(pj.id) && !isQueued(pj.id)) { await db.del('projects', pj.id); removed++; }
+  }
+  for (const n of [...state.notes]) {
+    if (!keepN.has(n.id) && !isQueued(n.id)) { await db.del('notes', n.id); removed++; }
+  }
+  for (const m of [...state.messages]) {
+    if (!keepM.has(m.id) && !isQueued(m.id)) { await db.del('messages', m.id); removed++; }
+  }
+  for (const mt of [...state.meetings]) {
+    if (!keepT.has(mt.id) && !isQueued(mt.id)) { await db.del('meetings', mt.id); removed++; }
+  }
+  if (removed) await load();
+  return removed;
+}
+
+// Everything this device holds, thrown away and pulled again from the server.
+export async function resetLocalData() {
+  for (const s of ['projects', 'notes', 'messages', 'meetings', 'activity']) await db.clear(s);
+  await load();
+  return true;
+}
+
 // ---------- audio ----------
 export async function saveAudio(blob) {
   const id = uid('a_');

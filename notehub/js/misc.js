@@ -1,6 +1,7 @@
 // Notifications, profile, settings, search and the "what changed" summary.
 import * as S from './store.js';
 import * as U from './ui.js';
+import * as C from './cloud.js';
 import * as P from './push.js';
 import { VAPID_PUBLIC } from './config.js';
 
@@ -52,8 +53,9 @@ function openNotifSettings() {
         <button class="btn sm" id="push-toggle">…</button></div>
       <p class="tiny muted" id="push-note" style="margin-top:6px"></p>
     </div>
-    <div class="section-title"><h2>كتم مشروع</h2></div>
-    ${projects.map(p => `<label class="check-row"><span class="check ${muted.has(p.id) ? 'on' : ''}" data-mute="${p.id}">✓</span>${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></label>`).join('') || '<p class="small muted">لا مشاريع.</p>'}
+    <div class="section-title"><h2>إشعارات المشاريع</h2></div>
+    <p class="tiny muted" style="margin:-4px 0 8px">العلامة ✓ معناها إن إشعارات المشروع شغالة. شيل العلامة لو مش عايز تنبيهات من مشروع معين.</p>
+    ${projects.map(p => `<label class="check-row"><span class="check ${muted.has(p.id) ? '' : 'on'}" data-mute="${p.id}">✓</span>${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></label>`).join('') || '<p class="small muted">لا مشاريع.</p>'}
     <div class="section-title"><h2>ساعات الهدوء</h2></div>
     <label class="check-row"><span class="check ${quiet.on ? 'on' : ''}" id="q-on">✓</span><span class="grow">إسكات الصوت في هذه الساعات</span></label>
     <div class="row" style="gap:10px;margin-top:10px">
@@ -83,7 +85,8 @@ function openNotifSettings() {
     sheet.querySelectorAll('[data-mute]').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
     sheet.querySelector('#q-on').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
     sheet.querySelector('#q-save').addEventListener('click', async () => {
-      const list = Array.from(sheet.querySelectorAll('[data-mute].on')).map(x => x.dataset.mute);
+      const onIds = Array.from(sheet.querySelectorAll('[data-mute].on')).map(x => x.dataset.mute);
+      const list = projects.map(p => p.id).filter(id => !onIds.includes(id));
       await S.setSetting('mutedProjects', list);
       await S.setSetting('quiet', {
         on: sheet.querySelector('#q-on').classList.contains('on'),
@@ -162,7 +165,10 @@ export function viewSettings() {
     </div>
 
     <div class="section-title"><h2>الإشعارات</h2></div>
-    <div class="card"><button class="menu-item" id="set-notif"><span class="ico">🔔</span> كتم المشاريع وساعات الهدوء</button></div>
+    <div class="card"><button class="menu-item" id="set-notif"><span class="ico">🔔</span> إشعارات المشاريع وساعات الهدوء</button></div>
+
+    <div class="section-title"><h2>البيانات</h2></div>
+    <div class="card"><button class="menu-item" id="set-refresh"><span class="ico">⟳</span> تحديث البيانات من الخادم</button></div>
 
     <div class="section-title"><h2>الحساب</h2></div>
     <div class="card">
@@ -197,6 +203,18 @@ export function viewSettings() {
         U.els('[data-theme]', r).forEach(x => x.classList.toggle('navy', x.dataset.theme === b.dataset.theme));
       }));
       U.el('#set-notif', r).addEventListener('click', openNotifSettings);
+      const rf = U.el('#set-refresh', r);
+      if (rf) rf.addEventListener('click', async () => {
+        U.toast('بنحدّث البيانات…');
+        await S.resetLocalData();
+        try {
+          const data = await C.pull();
+          const rows = C.toLocal(data);
+          C.suspend(true); await S.applyCloudRows(rows); C.suspend(false);
+          U.toast('تم التحديث');
+        } catch (e) { U.toast('تعذّر التحديث — تحقق من الاتصال'); }
+        render();
+      });
       U.el('#set-pass', r).addEventListener('click', () => changePassword(me));
       U.els('[data-restore]', r).forEach(b => b.addEventListener('click', async () => {
         await S.trashNote(b.dataset.restore, false);
