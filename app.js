@@ -357,7 +357,7 @@ function ctx(){const p=nz(location.hash).replace(/^#/,'').split('/').filter(Bool
 function cd(){const kDays=document.querySelector('[data-kp-days]');if(kDays&&DM.classList.contains('on')){kDays.setAttribute('aria-expanded','false');if(DM.contains(document.activeElement))kDays.focus({preventScroll:true})}DM.classList.remove('on');DP.classList.remove('on');OV.classList.remove('on');lockDrawerScroll(false);const drawer=DP.querySelector('#rd-drawer,#pascha-drawer,#kp-sunday-drawer'),trigger=drawer&&drawerTrigger(drawer);if(drawer?.contains(document.activeElement))trigger?.focus({preventScroll:true});if(drawer)drawer.inert=true;trigger?.setAttribute('aria-expanded','false')}
 function hlp(sc){if(!PARTS)return;const hr=PARTS.some(x=>x.h);if(!hr&&!document.querySelector('.read>div[id^=s]'))return;const i=hr?-1:curPart(),L=DP.querySelectorAll('.dsc a'),H=nz(location.hash).replace(/^(#\/book\/\d+\/\d+)\/\d+$/, '$1');let el=null;L.forEach((x,k)=>{const on=hr?nz(x.getAttribute('href')||'')===H:k===i;x.classList.toggle('act',on);if(on)el=x});if(sc&&el){const d=DP.querySelector('.dsc');d.scrollTop=Math.max(0,el.offsetTop-d.clientHeight/2+el.offsetHeight/2)}}
 window.addEventListener('scroll',()=>hlp(0),{passive:true});
-function od(w){cd();const kpPicker=$.querySelector('.kiahk-psalmody details[open]');if(kpPicker&&nz(location.hash)===KIAHK_SUNDAY)kpPicker.open=false;const drawer=w==='p'&&customPartsDrawer();if(drawer){DP.classList.add('on');OV.classList.add('on');drawer.inert=false;drawerTrigger(drawer)?.setAttribute('aria-expanded','true');drawer.querySelector('.rd-drawer-close').focus({preventScroll:true});const current=drawer.querySelector('[aria-current="page"]');if(current?.getBoundingClientRect().bottom>drawer.getBoundingClientRect().bottom)drawer.scrollTop=current.offsetTop-Math.round(drawer.clientHeight/2);lockDrawerScroll(true);return}if(w==='p'&&!PARTS)return;if(w==='p')hlp(0);if(w==='m'){const pm=location.hash.match(/^#\/occ\/pascha(?:\/(\d+))?$/),pe=OCC.find(x=>x[0]==='pascha');DM.innerHTML=HM+'<div class="dsc">'+(pm&&pe?paschaDaysMarkup(pe[2],pm[1]!==undefined?+pm[1]:-1,'lm'):hmTree())+'<div id="dmb">'+(ctx()||DMB)+'</div>'+'<div class="ver">النسخة '+APPV+'</div></div>';if(pm&&pe)bindPaschaDays(DM);}(w==='p'?DP:DM).classList.add('on');if(w==='m'&&/#\/occ\/pascha/.test(location.hash))setTimeout(()=>{const c=DM.querySelector('a.cur');if(c)c.scrollIntoView({block:'center'})},60);OV.classList.add('on');if(w==='p')hlp(1);if(w==='m'&&nz(location.hash)===KIAHK_SUNDAY){const trigger=document.querySelector('[data-kp-days]');trigger?.setAttribute('aria-expanded','true');DM.querySelector('.cur')?.focus({preventScroll:true});const home=DM.querySelector('.hm'),plus=DM.querySelector('.hmr .pl');plus.setAttribute('aria-controls','hmp');plus.setAttribute('aria-expanded','false');plus.setAttribute('aria-label','أقسام الصفحة الرئيسية');const expand=()=>{tgx(plus,'hmp');plus.setAttribute('aria-expanded',String(document.getElementById('hmp').classList.contains('o')))};home.onclick=e=>{e.preventDefault();expand()};plus.onclick=expand}lockDrawerScroll(true)}
+function od(w){cd();const kpPicker=$.querySelector('.kiahk-psalmody details[open]');if(kpPicker&&nz(location.hash)===KIAHK_SUNDAY)kpPicker.open=false;const drawer=w==='p'&&customPartsDrawer();if(drawer){DP.classList.add('on');OV.classList.add('on');drawer.inert=false;drawerTrigger(drawer)?.setAttribute('aria-expanded','true');drawer.querySelector('.rd-drawer-close').focus({preventScroll:true});const current=drawer.querySelector('[aria-current="page"]');if(current?.getBoundingClientRect().bottom>drawer.getBoundingClientRect().bottom)drawer.scrollTop=current.offsetTop-Math.round(drawer.clientHeight/2);lockDrawerScroll(true);return}if(w==='p'&&!PARTS)return;if(w==='p')hlp(0);if(w==='m'){const pm=location.hash.match(/^#\/occ\/pascha(?:\/(\d+))?$/),pe=OCC.find(x=>x[0]==='pascha');DM.innerHTML=HM+'<div class="dsc">'+(pm&&pe?paschaDaysMarkup(pe[2],pm[1]!==undefined?+pm[1]:-1,'lm'):hmTree())+'<div id="dmb">'+(ctx()||DMB)+'</div>'+'<div class="ver">النسخة '+APPV+'</div></div>';if(pm&&pe)bindPaschaDays(DM);}(w==='p'?DP:DM).classList.add('on');if(w==='m'&&/#\/occ\/pascha/.test(location.hash))setTimeout(()=>{const c=DM.querySelector('.pascha-day-toggle[aria-expanded="true"]');if(c)c.scrollIntoView({block:'start'});else{const s0=DM.querySelector('.dsc');if(s0)s0.scrollTop=0}},60);OV.classList.add('on');if(w==='p')hlp(1);if(w==='m'&&nz(location.hash)===KIAHK_SUNDAY){const trigger=document.querySelector('[data-kp-days]');trigger?.setAttribute('aria-expanded','true');DM.querySelector('.cur')?.focus({preventScroll:true});const home=DM.querySelector('.hm'),plus=DM.querySelector('.hmr .pl');plus.setAttribute('aria-controls','hmp');plus.setAttribute('aria-expanded','false');plus.setAttribute('aria-label','أقسام الصفحة الرئيسية');const expand=()=>{tgx(plus,'hmp');plus.setAttribute('aria-expanded',String(document.getElementById('hmp').classList.contains('o')))};home.onclick=e=>{e.preventDefault();expand()};plus.onclick=expand}lockDrawerScroll(true)}
 function to(i,f){const e=document.getElementById('s'+i);if(!e)return;const b=e.querySelector('.ob');if(!b)return;const o=f===undefined?b.hidden:f;b.hidden=!o;e.querySelector('.pm').textContent=o?'−':'+'}
 function gp(i){const sect=document.getElementById('s'+i);if(sect?.dataset.sid){cd();litFallback=null;litPlace({sid:sect.dataset.sid,ratio:0});litSave(litCapture());return;}cd();to(i,true);smf();const e=document.getElementById('s'+i);if(e){const t=SEL={i,o:1,y:0};bannerJumpTo(e,matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth');const fin=()=>{if(SEL===t){t.o=0;t.y=scrollY;hlp(0)}};setTimeout(fin,1200);hlp(0)}}
 const LN=s=>s.replace(/[\u064b-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064a ]/g,' ').replace(/\s+/g,' ').trim();
@@ -997,18 +997,51 @@ function setPaschaParts(entries,current=-1){
  DP.querySelector('.rd-drawer-close').onclick=cd;
  bindPaschaDays(DP.querySelector('#pascha-drawer'));
 }
-function setPaschaHeads(d,cur=-1,title=''){
- const items=(d||[]).map((s,k)=>({t:s.t?cpt(s.t):'المقدمة',k}));
- DP.innerHTML=`<section class="dsc rd-drawer pascha-drawer" inert id="pascha-drawer" data-route="#/occ/pascha/${cur}" aria-labelledby="pascha-drawer-title"><div class="rd-drawer-top"><h4 id="pascha-drawer-title">${esc(title||'عناوين القسم')}</h4><button type="button" class="rd-drawer-close" aria-label="إغلاق العناوين">×</button></div><p>عناوين هذا القسم</p><div class="pascha-heads">${items.map(it=>`<a class="pascha-head" href="javascript:void 0" data-k="${it.k}">${it.t}</a>`).join('')}</div></section>`;
+const PASCHA_HOUR_NAMES={5:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر'],6:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر','الساعة الثانية عشر']};
+function paschaHourBlocks(d){
+ const ts=(d||[]).map(s=>s.t||'');
+ const starts=[];ts.forEach((t,i)=>{if(t==='النبوات')starts.push(i)});
+ if(starts.length<2)return null;
+ return starts.map((s,k)=>({start:s,end:(k+1<starts.length?starts[k+1]:ts.length)}));
+}
+function setPaschaHeads(d,cur=-1,title='',active=0){
+ const blocks=paschaHourBlocks(d);
+ window.__paschaHeads={d,cur,title,active,blocks};
+ const wrap=body=>`<section class="dsc rd-drawer pascha-drawer" inert id="pascha-drawer" data-route="#/occ/pascha/${cur}" aria-labelledby="pascha-drawer-title"><div class="rd-drawer-top"><h4 id="pascha-drawer-title">${esc(title||'عناوين القسم')}</h4><button type="button" class="rd-drawer-close" aria-label="إغلاق العناوين">×</button></div>${body}</section>`;
+ if(!blocks){
+  const items=(d||[]).map((s,k)=>`<a class="pascha-head" href="javascript:void 0" data-k="${k}">${s.t?cpt(s.t):'المقدمة'}</a>`).join('');
+  DP.innerHTML=wrap(`<p>عناوين هذا القسم</p><div class="pascha-heads">${items}</div>`);
+ }else{
+  const names=PASCHA_HOUR_NAMES[blocks.length]||[];
+  const groups=blocks.map((b,i)=>{
+   const open=i===active;
+   const items=d.slice(b.start,b.end).map((s,j)=>`<a class="pascha-head" href="javascript:void 0" data-k="${b.start+j}">${s.t?cpt(s.t):'المقدمة'}</a>`).join('');
+   const nm=names[i]||('الساعة '+(i+1));
+   return `<section class="pascha-drawer-day"><button type="button" class="pascha-day-toggle" aria-controls="ph-${i}" aria-expanded="${open}"><span>${esc(nm)}</span><span class="pascha-day-sign" aria-hidden="true">${open?'\u2212':'+'}</span></button><div class="pascha-day-content" id="ph-${i}"${open?'':' hidden'}><div class="pascha-heads">${items}</div></div></section>`;
+  }).join('');
+  DP.innerHTML=wrap(`<p>عناوين ${esc(names[active]||'هذا القسم')}</p><div class="pascha-drawer-days">${groups}</div>`);
+ }
  DP.querySelector('.rd-drawer-close').onclick=cd;
- DP.querySelector('#pascha-drawer').onclick=e=>{const a=e.target.closest('.pascha-head');if(!a)return;const el=document.getElementById('s'+a.dataset.k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});cd()};
+ DP.querySelector('#pascha-drawer').onclick=e=>{
+  const tg=e.target.closest('.pascha-day-toggle');
+  if(tg){const o=tg.getAttribute('aria-expanded')!=='true';tg.setAttribute('aria-expanded',String(o));tg.lastElementChild.textContent=o?'\u2212':'+';const c=document.getElementById(tg.getAttribute('aria-controls'));if(c)c.hidden=!o;return}
+  const a=e.target.closest('.pascha-head');if(!a)return;const el=document.getElementById('s'+a.dataset.k);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});cd();
+ };
 }
 function yrHeadsObserve(){
  const box=DP.querySelector('#pascha-drawer');if(!box||!box.querySelector('.pascha-head'))return;
- const links=[...box.querySelectorAll('.pascha-head')];
- const set=k=>links.forEach(a=>a.classList.toggle('cur',a.dataset.k===String(k)));
+ const set=k=>[...box.querySelectorAll('.pascha-head')].forEach(a=>a.classList.toggle('cur',a.dataset.k===String(k)));
  if(window.__yrIO)window.__yrIO.disconnect();
- window.__yrIO=new IntersectionObserver(es=>{const v=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(v)set(v.target.id.slice(1))},{rootMargin:'-15% 0px -70% 0px'});
+ window.__yrIO=new IntersectionObserver(es=>{
+  const v=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+  if(!v)return;
+  const k=+v.target.id.slice(1),st=window.__paschaHeads;
+  if(st&&st.blocks&&DP.classList.contains('on')){
+   const bi=st.blocks.findIndex(b=>k>=b.start&&k<b.end);
+   if(bi>=0&&bi!==st.active){setPaschaHeads(st.d,st.cur,st.title,bi);yrHeadsObserve();return}
+  }
+  set(k);
+ },{rootMargin:'-15% 0px -70% 0px'});
  document.querySelectorAll('.pas-reader .read [id^="s"]').forEach(el=>window.__yrIO.observe(el));
  const f=document.querySelector('.pas-reader .read [id^="s"]');if(f)set(f.id.slice(1));
 }
@@ -1311,7 +1344,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v446';
+const APPV='v447';
 async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
  if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
  if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
