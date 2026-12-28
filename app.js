@@ -997,7 +997,7 @@ function setPaschaParts(entries,current=-1){
  DP.querySelector('.rd-drawer-close').onclick=cd;
  bindPaschaDays(DP.querySelector('#pascha-drawer'));
 }
-const PASCHA_HOUR_NAMES={5:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر'],6:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر','الساعة الثانية عشر']};
+const PASCHA_HOUR_NAMES={5:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر'],6:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر','الساعة الثانية عشر'],5n:['الساعة الأولى','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر']};
 function paschaHourBlocks(d){
  const ts=(d||[]).map(s=>s.t||'');
  const starts=[];ts.forEach((t,i)=>{if(t==='النبوات')starts.push(i)});
@@ -1012,7 +1012,8 @@ function setPaschaHeads(d,cur=-1,title='',active=0){
   const items=(d||[]).map((s,k)=>`<a class="pascha-head" href="javascript:void 0" data-k="${k}">${s.t?cpt(s.t):'المقدمة'}</a>`).join('');
   DP.innerHTML=wrap(`<p>عناوين هذا القسم</p><div class="pascha-heads">${items}</div>`);
  }else{
-  const names=PASCHA_HOUR_NAMES[blocks.length]||[];
+  const isDay=!!(d&&d[0]&&d[0].t==='البيان');
+  const names=PASCHA_HOUR_NAMES[blocks.length===5&&!isDay?'5n':blocks.length]||[];
   const groups=blocks.map((b,i)=>{
    const open=i===active;
    const items=d.slice(b.start,b.end).map((s,j)=>`<a class="pascha-head" href="javascript:void 0" data-k="${b.start+j}">${s.t?cpt(s.t):'المقدمة'}</a>`).join('');
@@ -1344,7 +1345,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v449';
+const APPV='v450';
 async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
  if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
  if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
