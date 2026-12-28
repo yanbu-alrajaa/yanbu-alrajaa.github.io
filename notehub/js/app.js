@@ -40,6 +40,21 @@ function requireUser() {
   return true;
 }
 
+
+// A teammate's change arrived from the server. Repaint so it shows up without a
+// manual reload, but never under the user's hands: skip while a sheet is open or
+// while a paragraph/field is being edited, and keep the reading position.
+function repaintFromRemote() {
+  if (document.querySelector('.sheet-back')) return;
+  const a = document.activeElement;
+  if (a) {
+    if (a.isContentEditable && a.dataset.dirty === '1') return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  }
+  const y = window.scrollY;
+  render().then(() => window.scrollTo(0, y)).catch(() => {});
+}
+
 async function render() {
   const { seg, q } = parse();
   const route = seg[0] || 'home';
@@ -175,7 +190,7 @@ function viewLogin() {
             C.hookWrites();
             C.startSync(async (data) => {
               C.suspend(true); await S.applyCloudRows(C.toLocal(data)); C.suspend(false);
-              if (!document.querySelector('.sheet-back') && !location.hash.startsWith('#/note/')) render();
+              repaintFromRemote();
             });
             const me = S.state.users.find(u => u.id === s.user.id);
             res = me ? { user: S.setSession(me.id) } : { error: 'الحساب على الخادم لكن لا ملف مستخدم له. كلّم المشرف.' };
@@ -660,7 +675,7 @@ function openCreateSheet() {
         C.suspend(true);
         await S.applyCloudRows(C.toLocal(data));
         C.suspend(false);
-        if (!document.querySelector('.sheet-back') && !location.hash.startsWith('#/note/')) render();
+        repaintFromRemote();
       });
     } catch (e) {
       // stay on the device copy; the next login or reload retries

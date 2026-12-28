@@ -15,6 +15,10 @@
 //   - a light poll keeps two devices in step; realtime can replace it later
 import { db } from './db.js';
 
+// Tables whose primary key is not a single "id" column need their own conflict
+// target, or PostgREST rejects the upsert.
+const CONFLICT = { project_members: 'project_id,user_id' };
+
 export const CLOUD = {
   url: 'https://svmethjuojmhgxvkntez.supabase.co',
   key: 'sb_publishable_IhW7zkznbvv-v8G2f7htDg_MDqfbZlw',
@@ -184,7 +188,7 @@ export async function flushAll() {
         const q = item.filter ? item.filter : `id=eq.${item.row.id}`;
         await call(`/rest/v1/${item.table}?${q}`, { method: 'DELETE' });
       } else {
-        await call(`/rest/v1/${item.table}?on_conflict=id`, {
+        await call(`/rest/v1/${item.table}?on_conflict=${CONFLICT[item.table] || 'id'}`, {
           method: 'POST', body: item.row, prefer: 'resolution=merge-duplicates,return=minimal'
         });
       }

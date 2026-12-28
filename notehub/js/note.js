@@ -112,8 +112,9 @@ function bindPara(r, n, paraNode) {
     const text = node.innerText.replace(/\n+$/, '');
     if (text === original) return;
     const res = await S.saveParagraph(n.id, paraId, text);
-    if (res.error) { U.toast(res.error); node.innerText = original; return; }
+    if (res.error) { U.toast(res.error); node.innerText = original; node.dataset.dirty = ''; return; }
     original = text;
+    node.dataset.dirty = '';
     const par = S.note(n.id).paragraphs.find(x => x.id === paraId);
     const meta = paraNode.querySelector('.pmeta');
     if (meta && par) meta.innerHTML = `${par.versions.length ? `<span>${par.versions.length} إصدار</span>` : ''}`;
@@ -121,6 +122,7 @@ function bindPara(r, n, paraNode) {
   };
   node.addEventListener('input', () => {
     if (!node.isContentEditable) return;
+    node.dataset.dirty = '1';
     if (saveState) saveState.textContent = 'يكتب…';
     clearTimeout(timer);
     timer = setTimeout(save, SAVE_IDLE_MS);
