@@ -194,8 +194,11 @@ function viewLogin() {
               repaintFromRemote();
             });
             const me = S.state.users.find(u => u.id === s.user.id);
-            if (me) await S.rememberPassword(me.id, pass);
-            res = me ? { user: S.setSession(me.id) } : { error: 'الحساب على الخادم لكن لا ملف مستخدم له. كلّم المشرف.' };
+            if (me && me.disabled) { await C.signOut(); res = { error: 'هذا الحساب موقوف. كلّم المشرف.' }; }
+            else {
+              if (me) await S.rememberPassword(me.id, pass);
+              res = me ? { user: S.setSession(me.id) } : { error: 'الحساب على الخادم لكن لا ملف مستخدم له. كلّم المشرف.' };
+            }
           } catch (e) {
             // no connection to the server: fall back to the copy on this device
             res = await S.login(username, pass);
@@ -556,7 +559,8 @@ function openUserSheet(uid) {
     const pass = sheet.querySelector('#us-pass');
     if (pass) pass.addEventListener('click', async () => {
       const np = S.genPassword();
-      await S.resetPassword(u.id, np);
+      const res = await S.resetPassword(u.id, np);
+      if (res && res.error) { U.toast(res.error); return; }
       sheet.querySelector('#us-pass-out').innerHTML = `<div class="card flat" style="margin-top:10px">
         <div class="kv"><span class="k">اسم المستخدم</span><b dir="ltr">${U.esc(u.username)}</b></div>
         <div class="kv"><span class="k">كلمة المرور الجديدة</span><b dir="ltr">${U.esc(np)}</b></div>
@@ -568,8 +572,10 @@ function openUserSheet(uid) {
     });
     const toggle = sheet.querySelector('#us-toggle');
     if (toggle) toggle.addEventListener('click', async () => {
-      await S.setUserDisabled(u.id, !u.disabled);
+      const res = await S.setUserDisabled(u.id, !u.disabled);
+      if (res && res.error) { U.toast(res.error); return; }
       U.closeSheet(); announce(); render();
+      U.toast(u.disabled ? 'الحساب موقوف — لا يستطيع الدخول' : 'الحساب مفعّل');
     });
   });
 }

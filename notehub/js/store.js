@@ -226,18 +226,37 @@ export async function rememberPassword(id, password) {
   await db.put('users', u);
 }
 
+// Stopping someone's access happens on the server first: the flag in this
+// device's copy is only the mirror of it.
 export async function setUserDisabled(id, disabled) {
   const u = user(id);
-  if (!u) return;
+  if (!u) return { error: 'المستخدم غير موجود' };
+  if (C.signedIn()) {
+    try {
+      await C.adminUsers({ action: 'set-disabled', username: u.username, disabled });
+    } catch (e) {
+      return { error: e.message || 'تعذّر تحديث الحساب على الخادم' };
+    }
+  }
   u.disabled = disabled;
   await db.put('users', u);
+  await log(null, 'user.disabled', `${disabled ? 'أوقف' : 'فعّل'} حساب ${u.name}`, u.id);
+  return { user: u };
 }
 export async function resetPassword(id, password) {
   const u = user(id);
-  if (!u) return;
+  if (!u) return { error: 'المستخدم غير موجود' };
+  if (C.signedIn()) {
+    try {
+      await C.adminUsers({ action: 'reset-password', username: u.username, password });
+    } catch (e) {
+      return { error: e.message || 'تعذّر تغيير كلمة المرور على الخادم' };
+    }
+  }
   u.salt = newSalt();
   u.hash = await hashPassword(password, u.salt);
   await db.put('users', u);
+  return { user: u };
 }
 export async function setUserRole(id, role) {
   const u = user(id);
@@ -410,6 +429,12 @@ export async function postMessage(projectId, { type = 'idea', text = '', audioId
   const p = project(projectId);
   if (p) { p.updatedAt = m.at; await db.put('projects', p); }
   await log(projectId, 'room.message', `كتب ${type === 'voice' ? 'رسالة صوتية' : 'رسالة'} في الغرفة`, m.id);
+  // let the rest of the project hear about it on their phones
+  const me = state.user;
+  const pj = project(projectId);
+  if (me && pj) {
+    C.notifyProject(projectId, `${me.name} · ${pj.name}`, type === 'voice' ? 'رسالة صوتية جديدة' : (text || '').slice(0, 90), '#/project/' + projectId + '?tab=room').catch(() => {});
+  }
   return m;
 }
 export async function approveIdea(projectId, messageId, approved = true) {

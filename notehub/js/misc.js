@@ -1,6 +1,8 @@
 // Notifications, profile, settings, search and the "what changed" summary.
 import * as S from './store.js';
 import * as U from './ui.js';
+import * as P from './push.js';
+import { VAPID_PUBLIC } from './config.js';
 
 // ---------- notifications ----------
 export function viewNotifications() {
@@ -44,7 +46,12 @@ function openNotifSettings() {
   const muted = new Set(S.state.settings.mutedProjects || []);
   const quiet = S.state.settings.quiet || { from: '23:00', to: '07:00', on: false };
   U.openSheet(`<h2>الإشعارات</h2>
-    <p class="small muted" style="margin-bottom:8px">الصوت والإشعار داخل التطبيق يشتغل وأنت فاتحه. الإشعار على الموبايل وهو مقفول يحتاج خدمة الدفع (Push) بعد ربط الخادم.</p>
+    <p class="small muted" style="margin-bottom:8px">الإشعارات داخل التطبيق تشتغل وأنت فاتحه. لو فعّلت إشعار الهاتف، يوصلك تنبيه على الموبايل ولو التطبيق مقفول.</p>
+    <div class="card flat" style="margin-bottom:12px">
+      <div class="row between"><b>إشعارات على الموبايل</b>
+        <button class="btn sm" id="push-toggle">…</button></div>
+      <p class="tiny muted" id="push-note" style="margin-top:6px"></p>
+    </div>
     <div class="section-title"><h2>كتم مشروع</h2></div>
     ${projects.map(p => `<label class="check-row"><span class="check ${muted.has(p.id) ? 'on' : ''}" data-mute="${p.id}">✓</span>${U.projectDot(p)}<span class="grow">${U.esc(p.name)}</span></label>`).join('') || '<p class="small muted">لا مشاريع.</p>'}
     <div class="section-title"><h2>ساعات الهدوء</h2></div>
@@ -54,6 +61,25 @@ function openNotifSettings() {
       <input class="input" type="time" id="q-to" value="${quiet.to}">
     </div>
     <button class="btn orange" id="q-save" style="margin-top:14px">حفظ</button>`, (sheet) => {
+    const pushBtn = sheet.querySelector('#push-toggle');
+    const pushNote = sheet.querySelector('#push-note');
+    const paintPush = async (st) => {
+      const s2 = st || await P.status();
+      pushBtn.textContent = s2 === 'on' ? 'إيقاف' : s2 === 'unsupported' ? 'غير مدعوم' : 'تفعيل';
+      pushBtn.disabled = s2 === 'unsupported';
+      pushNote.textContent = s2 === 'on' ? 'مفعّلة على هذا الجهاز.'
+        : s2 === 'denied' ? 'المتصفح رافض الإشعارات — فعّلها من إعدادات الموقع.'
+        : s2 === 'unsupported' ? 'المتصفح ده مش بيدعم إشعارات الهاتف. على iPhone لازم تضيف التطبيق للشاشة الرئيسية الأول.'
+        : 'اضغط تفعيل وسيقول المتصفح هل توافق.';
+    };
+    paintPush();
+    pushBtn.addEventListener('click', async () => {
+      const st = await P.status();
+      if (st === 'on') { await P.disable(); await paintPush('off'); U.toast('تم إيقاف إشعار الهاتف'); return; }
+      const res = await P.enable(VAPID_PUBLIC);
+      if (res && res.error) { U.toast(res.error); return; }
+      await paintPush('on'); U.toast('تم تفعيل إشعار الهاتف');
+    });
     sheet.querySelectorAll('[data-mute]').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
     sheet.querySelector('#q-on').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
     sheet.querySelector('#q-save').addEventListener('click', async () => {

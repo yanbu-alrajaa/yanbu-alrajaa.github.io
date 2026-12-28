@@ -142,6 +142,35 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// ---------- phone notifications ----------
+export async function savePush(sub) {
+  const s = session();
+  if (!s) return;
+  await call('/rest/v1/push_subscriptions?on_conflict=endpoint', {
+    method: 'POST',
+    body: { user_id: s.user.id, endpoint: sub.endpoint, keys: sub.keys },
+    prefer: 'resolution=merge-duplicates,return=minimal'
+  });
+}
+
+export async function removePush(endpoint) {
+  await call(`/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: 'DELETE' });
+}
+
+// Ask the sender to notify the other members of a project. Fire and forget:
+// a failed notification must never block posting a message.
+export async function notifyProject(projectId, title, body, url) {
+  const s = session();
+  if (!s) return;
+  try {
+    await fetch(CLOUD.url + '/functions/v1/notify', {
+      method: 'POST',
+      headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project_id: projectId, title, body, url })
+    });
+  } catch (e) { /* silent */ }
+}
+
 // ---------- accounts (owner only, handled on the server) ----------
 // Account creation needs the service-role key, which only the edge function
 // holds. This just forwards the signed-in owner's request with their token.
