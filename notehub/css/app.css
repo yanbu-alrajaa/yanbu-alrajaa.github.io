@@ -261,3 +261,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
 .pdot.on{background:#1FA463;box-shadow:0 0 0 3px rgba(31,164,99,.18)}
 .pdot.off{background:#B4453F}
+
+/* Sits just above the composer, never on top of it: he must still be able to
+   write a message while the session is being fixed. */
+.authlost{position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top));bottom:auto;z-index:60;display:flex;gap:10px;align-items:center;
+  margin:0 10px;border-radius:12px;padding:12px 14px;background:#B4453F;color:#fff;font-size:14px;line-height:1.45;
+  box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.authlost span{flex:1}
+.authlost .btn{background:#fff;color:#B4453F;border:0;flex:0 0 auto}

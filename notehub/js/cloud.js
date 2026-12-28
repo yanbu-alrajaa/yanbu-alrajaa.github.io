@@ -37,7 +37,7 @@ function saveSession(s) {
   else localStorage.removeItem(SESSION);
 }
 
-async function call(path, { method = 'GET', body, token, prefer } = {}) {
+async function call(path, { method = 'GET', body, token, prefer, retry = true } = {}) {
   const s = session();
   const auth = token || (s && s.access_token) || CLOUD.key;
   const headers = {
@@ -59,6 +59,14 @@ async function call(path, { method = 'GET', body, token, prefer } = {}) {
     const err = new Error(msg || 'cloud error');
     err.status = res.status;
     err.body = data;
+    // An expired access token is normal once an hour: renew and repeat the call
+    // once, so a signed-in person never sees a silent dead app.
+    if (res.status === 401 && retry && !token) {
+      const s2 = await refresh();
+      if (s2 && s2.access_token) {
+        return call(path, { method, body, token: s2.access_token, prefer, retry: false });
+      }
+    }
     throw err;
   }
   return data;
@@ -75,20 +83,57 @@ export async function signIn(username, password) {
   return data;
 }
 
+// A single renewal at a time: the poll, the presence beat and a write can all
+// hit an expired token together, and Supabase rotates the refresh token, so a
+// second concurrent renewal would spend an already-used token and fail.
+let refreshInFlight = null;
+let authLostCb = null;
+
+export function onAuthLost(cb) { authLostCb = cb; }
+function authLost(reason) { try { if (authLostCb) authLostCb(reason); } catch (e) {} }
+
+// Renew before the token actually expires, so most calls never see a 401.
+function expiringSoon() {
+  const s = session();
+  if (!s || !s.access_token) return true;
+  try {
+    const part = s.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(part));
+    return !payload.exp || (payload.exp * 1000 - Date.now()) < 120000;
+  } catch (e) { return false; }
+}
+
+export async function ensureSession() {
+  const s = session();
+  if (!s) return null;
+  if (!expiringSoon()) return s;
+  return (await refresh()) || session();
+}
+
 export async function refresh() {
   const s = session();
   if (!s || !s.refresh_token) return null;
-  try {
-    const data = await call('/auth/v1/token?grant_type=refresh_token', {
-      method: 'POST',
-      body: { refresh_token: s.refresh_token }
-    });
-    saveSession(data);
-    return data;
-  } catch (e) {
-    if (e.status === 400 || e.status === 401) saveSession(null);
-    return null;
-  }
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    try {
+      const data = await call('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        body: { refresh_token: s.refresh_token },
+        retry: false
+      });
+      saveSession(data);
+      return data;
+    } catch (e) {
+      // Only a real "this refresh token is no good" answer ends the session.
+      // A dropped connection or a 5xx must never sign the person out.
+      const dead = e.status === 400 || e.status === 401;
+      if (dead) { saveSession(null); authLost('expired'); }
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
 }
 
 export async function signOut() {
@@ -154,6 +199,7 @@ export async function audioLink(path) {
 export async function beat() {
   const s = session();
   if (!s || !navigator.onLine) return false;
+  if (!(await ensureSession())) return false;
   try {
     await call(`/rest/v1/profiles?id=eq.${s.user.id}`, {
       method: 'PATCH',
@@ -231,7 +277,10 @@ const TABLES = ['profiles', 'projects', 'project_members', 'notes', 'paragraphs'
   'paragraph_versions', 'comments', 'meetings', 'messages', 'activity'];
 
 export async function pull() {
+  // Never pull without a session: an anonymous request returns empty rows,
+  // and empty rows would reconcile away the copy on this device.
   if (!signedIn()) return null;
+  if (!(await ensureSession())) return null;
   const out = {};
   for (const t of TABLES) {
     out[t] = await call(`/rest/v1/${t}?select=*`);
@@ -334,7 +383,11 @@ export async function flushAll() {
   const done = new Set();
   const failed = new Set();
   let pushed = 0;
+  const me = session() && session().user ? session().user.id : null;
   for (const item of items) {
+    // Rows written by another account on this device stay queued for that
+    // account instead of being pushed (and rejected) under this session.
+    if (item.row && item.row.user_id && me && item.row.user_id !== me) { failed.add(item.id); continue; }
     try {
       if (item.op === 'delete') {
         const q = item.filter ? item.filter : `id=eq.${item.row.id}`;
@@ -347,7 +400,7 @@ export async function flushAll() {
       done.add(item.id);
       pushed++;
     } catch (e) {
-      if (e.status === 400 || e.status === 403 || e.status === 409) {
+      if (e.status === 400 || e.status === 409) {
         console.warn('dropped', item.table, e.message);
         done.add(item.id);
       } else {
@@ -416,24 +469,27 @@ export const map = {
 let timer = null;
 export function startSync(onChange, everyMs = 20000) {
   stopSync();
+  // In the discussion room we poll quickly so a live conversation keeps up;
+  // everywhere else the slower poll is enough and cheaper.
+  const inRoom = () => /#\/project\/[^?]+\?tab=room/.test(location.hash || '');
   const tick = async () => {
-    if (!signedIn()) return;
-    if (!navigator.onLine) return;
-    try {
-      await flushAll();
-      const data = await pull();
-      if (onChange) onChange(data);
-    } catch (e) {
-      if (e.status === 401) await refresh();
+    if (signedIn() && navigator.onLine) {
+      try {
+        await flushAll();
+        const data = await pull();
+        if (data && onChange) onChange(data);
+      } catch (e) {
+        if (e.status === 401) await refresh();
+      }
     }
+    timer = setTimeout(tick, inRoom() ? 5000 : everyMs);
   };
-  timer = setInterval(tick, everyMs);
   window.addEventListener('online', tick);
   tick();
   return stopSync;
 }
 export function stopSync() {
-  if (timer) clearInterval(timer);
+  if (timer) clearTimeout(timer);
   timer = null;
 }
 
@@ -453,7 +509,9 @@ export function suspend(v) { suspended = v; }
 
 export function hookWrites() {
   hooks.onWrite = (name, value) => {
-    if (suspended || !signedIn()) return;
+    // Queue even with no session: a message written while the session is dead
+    // must still be waiting when the person signs back in, not silently local.
+    if (suspended) return;
     const p = name === 'users' ? queue('profiles', map.profile(value))
       : name === 'projects' ? queueProject(value)
       : name === 'notes' ? queueNote(value)
@@ -463,7 +521,7 @@ export function hookWrites() {
     return p;
   };
   hooks.onDelete = (name, key) => {
-    if (suspended || !signedIn()) return;
+    if (suspended) return;
     if (STORE_TABLE[name]) queueDelete(STORE_TABLE[name], key);
   };
 }

@@ -2,10 +2,26 @@
 import * as S from './store.js';
 import * as U from './ui.js';
 import { viewNote, viewNewNote, viewHistory, viewCompare } from './note.js';
-import { viewRoom, bindRoom } from './room.js';
+import { viewRoom, bindRoom, repaintRoom } from './room.js';
 import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges } from './misc.js';
 import { viewMeeting, openCreateMeeting } from './meeting.js';
 import * as C from './cloud.js';
+
+// A session that quietly dies used to leave the app showing an old screen with
+// no hint that nothing was syncing. Say it, and offer the one tap that fixes it.
+C.onAuthLost(() => {
+  if (document.getElementById('auth-lost')) return;
+  const bar = document.createElement('div');
+  bar.id = 'auth-lost';
+  bar.className = 'authlost';
+  bar.innerHTML = '<span>انتهت الجلسة، والرسائل الجديدة مش بتوصل. سجّل الدخول تاني وكل حاجة هتترجع.</span>' +
+    '<a class="btn sm" href="#/login" id="auth-lost-go">دخول</a>';
+  document.body.appendChild(bar);
+  const go = bar.querySelector('#auth-lost-go');
+  if (go) go.addEventListener('click', () => { const b = document.getElementById('auth-lost'); if (b) b.remove(); });
+});
+
+function clearAuthLost() { const b = document.getElementById('auth-lost'); if (b) b.remove(); }
 
 const root = document.getElementById('app');
 const chan = ('BroadcastChannel' in window) ? new BroadcastChannel('notehub') : null;
@@ -46,6 +62,10 @@ function requireUser() {
 // while a paragraph/field is being edited, and keep the reading position.
 function repaintFromRemote() {
   if (document.querySelector('.sheet-back')) return;
+  // In the discussion room only the message list is redrawn, so an open
+  // keyboard or a half-written message never blocks an incoming one.
+  const room = location.hash.match(/^#\/project\/([^?]+)\?tab=room/);
+  if (room && repaintRoom(room[1])) return;
   const a = document.activeElement;
   if (a) {
     if (a.isContentEditable && a.dataset.dirty === '1') return;
@@ -183,6 +203,9 @@ function viewLogin() {
         if (navigator.onLine) {
           try {
             const s = await C.signIn(username, pass);
+            // Anything written while the old session was dead goes up first, so
+            // a message he typed before signing out is never lost.
+            await C.flushAll().catch(() => {});
             const rows = C.toLocal(await C.pull());
             C.suspend(true);
             await S.applyCloudRows(rows);
@@ -197,6 +220,7 @@ function viewLogin() {
               S.retryAudioUploads().catch(() => {});
               repaintFromRemote();
             });
+            clearAuthLost();
             const me = S.state.users.find(u => u.id === s.user.id);
             if (me && me.disabled) { await C.signOut(); res = { error: 'هذا الحساب موقوف. كلّم المشرف.' }; }
             else {
@@ -795,6 +819,9 @@ function startHeartbeat() {
 (async function boot() {
   await S.load();
   applyTheme();
+  // Queue writes from the very first screen, even with no live session: what he
+  // writes while the session is being fixed has to be waiting afterwards.
+  C.hookWrites();
   if (C.signedIn() && navigator.onLine) {
     try {
       const rows = C.toLocal(await C.pull());
@@ -827,6 +854,12 @@ function startHeartbeat() {
   setInterval(() => U.updateBadge(), 30000);
   watchUpdates();
   startHeartbeat();
+  // Coming back to the app is the moment to pick up a new build, so a release
+  // does not sit behind an old cache until the browser feels like checking.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  });
   askPushOnce();
 })();
 

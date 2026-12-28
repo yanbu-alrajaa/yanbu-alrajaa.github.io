@@ -76,6 +76,20 @@ function messageHTML(m, p) {
   </div>`;
 }
 
+// An incoming message repaints the list in place: the composer keeps its text
+// and the keyboard stays open, which a full page render would destroy.
+export function repaintRoom(projectId) {
+  const r = document.getElementById('app');
+  const p = S.project(projectId);
+  if (!r || !p) return false;
+  const list = r.querySelector('#room-list');
+  if (!list || !document.body.contains(list)) return false;
+  const nearBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 160);
+  paint(r, p);
+  if (nearBottom) window.scrollTo(0, document.body.scrollHeight);
+  return true;
+}
+
 function paint(r, p) {
   const list = U.el('#room-list', r);
   const msgs = S.roomMessages(p.id);
