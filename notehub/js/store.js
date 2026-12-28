@@ -639,8 +639,16 @@ export async function pruneToServer(rows, queued) {
   if (!rows) return 0;
   const ids = (list) => new Set((list || []).map(x => x.id));
   const keepP = ids(rows.projects), keepN = ids(rows.notes), keepM = ids(rows.messages), keepT = ids(rows.meetings);
+  const keepU = ids(rows.users);
   const isQueued = (id) => queued && queued.has(id);
   let removed = 0;
+  // People too: an account deleted on the server must disappear from this
+  // device's member and user lists, not linger in the pickers forever.
+  const meId = state.user && state.user.id;
+  for (const u of [...state.users]) {
+    if (u.id === meId) continue;
+    if (!keepU.has(u.id) && !isQueued(u.id)) { await db.del('users', u.id); removed++; }
+  }
   for (const pj of [...state.projects]) {
     if (!keepP.has(pj.id) && !isQueued(pj.id)) { await db.del('projects', pj.id); removed++; }
   }
