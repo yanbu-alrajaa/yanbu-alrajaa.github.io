@@ -109,12 +109,18 @@ const BUCKET = 'voice';
 export async function uploadAudio(path, blob) {
   const s = session();
   if (!s) throw new Error('offline');
+  // Store a clean content type: Safari rejects "audio/mp4;codecs=..." on playback.
+  const raw = String(blob.type || '');
+  const type = raw.indexOf('audio/mp4') === 0 ? 'audio/mp4'
+    : raw.indexOf('audio/webm') === 0 ? 'audio/webm'
+    : raw.indexOf('audio/ogg') === 0 ? 'audio/ogg'
+    : (raw || 'audio/mp4');
   const res = await fetch(`${CLOUD.url}/storage/v1/object/${BUCKET}/${path}`, {
     method: 'POST',
     headers: {
       apikey: CLOUD.key,
       Authorization: 'Bearer ' + s.access_token,
-      'Content-Type': blob.type || 'audio/webm',
+      'Content-Type': type,
       'x-upsert': 'true'
     },
     body: blob

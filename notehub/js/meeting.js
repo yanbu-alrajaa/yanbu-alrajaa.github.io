@@ -180,7 +180,7 @@ function bindMeeting(r, m) {
       clearInterval(tick);
       mic.classList.remove('rec');
       slot.innerHTML = '';
-      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+      const blob = new Blob(chunks, { type: (rec && rec.mimeType) || 'audio/mp4' });
       if (!blob.size) return;
       const audioId = await S.saveAudio(blob);
       await S.postMessage(m.projectId, { type: 'voice', audioId, transcript: liveText, meetingId: m.id });
@@ -220,9 +220,11 @@ function bindMeeting(r, m) {
   });
 }
 
+// AAC/mp4 first so an iPhone can play what any device records.
 function pickMime() {
   if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
-  return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
+  return ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/aac',
+    'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus']
     .find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
 }
 

@@ -58,7 +58,7 @@ function messageHTML(m, p) {
       ${m.text ? `<div class="body">${U.esc(m.text)}</div>` : ''}
       ${isVoice ? `<div class="voice">
         <span>▶︎</span>
-        <audio controls preload="none" data-audio-msg="${m.id}"></audio>
+        <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
       ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}
@@ -96,6 +96,12 @@ function paint(r, p) {
     if (!m) return;
     const url = await S.messageAudioURL(m);
     if (url) audio.src = url;
+    audio.addEventListener('error', () => {
+      const note = document.createElement('div');
+      note.className = 'tiny muted';
+      note.textContent = 'التسجيل ده مش بيتشغل على الجهاز ده (صيغته مش مدعومة هنا).';
+      audio.after(note);
+    }, { once: true });
   });
 
   const toNote = U.el('#idea-to-note', r);
@@ -138,14 +144,34 @@ function bindRoom(r, p) {
   let recorder = null, chunks = [], stream = null, tick = null, startedAt = 0, recog = null, liveText = '';
 
   async function startRecording() {
+    if (!window.MediaRecorder) {
+      U.toast('المتصفح ده مش بيدعم التسجيل. على iPhone: ضيف البرنامج للشاشة الرئيسية وافتحه من الأيقونة.');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      U.toast('التسجيل محتاج اتصال آمن (https). افتح البرنامج من اللينك بتاعه.');
+      return;
+    }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (e) {
-      U.toast('المتصفح منع الوصول للميكروفون');
+      const name = (e && e.name) || '';
+      U.toast(name === 'NotAllowedError' ? 'لازم توافق على الميكروفون من إعدادات الموقع في المتصفح'
+        : name === 'NotFoundError' ? 'مفيش ميكروفون متاح على الجهاز ده'
+        : 'المتصفح منع الوصول للميكروفون');
       return;
     }
     const mime = pickMime();
-    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    try {
+      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    } catch (err) {
+      try { recorder = new MediaRecorder(stream); }
+      catch (err2) {
+        stream.getTracks().forEach(t => t.stop());
+        U.toast('التسجيل مش شغال في المتصفح ده. جرّب تفتح البرنامج من أيقونته على الشاشة الرئيسية.');
+        return;
+      }
+    }
     chunks = [];
     recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     recorder.onstop = onRecorded;
@@ -191,9 +217,12 @@ function bindRoom(r, p) {
   }
 
   async function onRecorded() {
-    const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+    const blob = new Blob(chunks, { type: (recorder && recorder.mimeType) || 'audio/mp4' });
     recSlot.innerHTML = '';
-    if (!blob.size) return U.toast('التسجيل فاضي');
+    if (!blob.size) {
+      U.toast('التسجيل طلع فاضي — جرّب تسجل تاني، ولو اتكرر اقفل البرنامج وافتحه من أيقونته');
+      return;
+    }
     const audioId = await S.saveAudio(blob);
     const url = URL.createObjectURL(blob);
     U.openSheet(`<h2>ملاحظة صوتية</h2>
@@ -240,10 +269,16 @@ function bindRoom(r, p) {
   });
 }
 
+// AAC/mp4 first: it is the only format an iPhone can play back, so recordings
+// made on any phone play everywhere. webm is the fallback for browsers that
+// cannot record mp4.
+const MIME_ORDER = [
+  'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/aac',
+  'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'
+];
 function pickMime() {
   if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
-  const options = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
-  return options.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+  return MIME_ORDER.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
 }
 
 export { bindRoom };
