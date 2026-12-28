@@ -13,7 +13,7 @@ export const ICONS = ['doc', 'note', 'idea', 'folder', 'calendar', 'users', 'spa
 
 export const state = {
   user: null, users: [], projects: [], notes: [], messages: [],
-  meetings: [], activity: [], settings: {}
+  meetings: [], activity: [], votes: [], settings: {}
 };
 
 const SESSION_KEY = 'nh.session';
@@ -186,6 +186,8 @@ export async function applyCloudRows(rows) {
   await write('messages', rows.messages);
   await write('meetings', rows.meetings);
   await write('activity', rows.activity);
+  // Votes are small and only meaningful live: keep them in memory for this run.
+  if (rows.votes) state.votes = rows.votes;
   return load();
 }
 export function logout() {
@@ -440,6 +442,23 @@ export async function trashNote(id, on = true) {
 }
 
 // ---------- room ----------
+// One changeable vote per person per idea.
+export function votesFor(messageId) {
+  return (state.votes || []).filter(v => v.messageId === messageId);
+}
+export async function toggleVote(projectId, messageId, on) {
+  const me = state.user && state.user.id;
+  if (!me) return { error: 'سجّل الدخول الأول' };
+  state.votes = (state.votes || []).filter(v => !(v.messageId === messageId && v.userId === me));
+  if (on) state.votes.push({ messageId, userId: me, projectId, at: Date.now() });
+  const res = await C.setVote(projectId, messageId, on);
+  if (res && res.error) {
+    state.votes = (state.votes || []).filter(v => !(v.messageId === messageId && v.userId === me));
+    if (!on) state.votes.push({ messageId, userId: me, projectId, at: Date.now() });
+  }
+  return res;
+}
+
 export function roomMessages(projectId) {
   return state.messages.filter(m => m.projectId === projectId).sort((a, b) => a.at - b.at);
 }

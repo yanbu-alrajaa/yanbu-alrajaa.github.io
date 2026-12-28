@@ -193,6 +193,27 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// ---------- votes ----------
+// One vote per person per idea, changeable: pressing again removes it.
+export async function setVote(projectId, messageId, on) {
+  const s = session();
+  if (!s) return { error: 'سجّل الدخول الأول عشان تصوّت' };
+  try {
+    if (on) {
+      await call('/rest/v1/votes?on_conflict=message_id,user_id', {
+        method: 'POST',
+        body: { message_id: messageId, user_id: s.user.id, project_id: projectId },
+        prefer: 'resolution=merge-duplicates,return=minimal'
+      });
+    } else {
+      await call(`/rest/v1/votes?message_id=eq.${messageId}&user_id=eq.${s.user.id}`, { method: 'DELETE' });
+    }
+    return { ok: true };
+  } catch (e) {
+    return { error: 'التصويت مش راح، جرّب تاني' };
+  }
+}
+
 // ---------- presence ----------
 // A beat while the app is open. Presence in the room is derived from this and
 // nothing else, so a green dot always means the app was open seconds ago.
@@ -274,7 +295,7 @@ export async function adminUsers(payload) {
 
 // ---------- reading ----------
 const TABLES = ['profiles', 'projects', 'project_members', 'notes', 'paragraphs',
-  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity'];
+  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes'];
 
 export async function pull() {
   // Never pull without a session: an anonymous request returns empty rows,
@@ -618,5 +639,8 @@ export function toLocal(data) {
     id: a.id, projectId: a.project_id, userId: a.user_id, type: a.type,
     text: a.body, targetId: a.target_id, paraId: a.para_id, at: Date.parse(a.created_at)
   }));
-  return { users, projects, notes, messages, meetings, activity };
+  const votes = (data.votes || []).map(v => ({
+    messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
+  }));
+  return { users, projects, notes, messages, meetings, activity, votes };
 }

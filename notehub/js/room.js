@@ -52,6 +52,22 @@ function typeChip(t) {
   return found ? `<span class="chip">${found[2]} ${found[1]}</span>` : '';
 }
 
+// A vote on an idea: one per person, pressing again takes it back, and the
+// count carries the names so nobody has to ask who voted for what.
+function voteHTML(m) {
+  if (m.type === 'note') return '';
+  const vs = S.votesFor(m.id);
+  const me = S.currentUser();
+  const mine = vs.some(v => v.userId === (me && me.id));
+  const names = vs.map(v => S.userName(v.userId)).join('، ');
+  return `<div class="votebar">
+    <button class="vote${mine ? ' on' : ''}" data-vote="${m.id}" aria-pressed="${mine ? 'true' : 'false'}">
+      <span>👍</span><b>${vs.length}</b><span class="vote-label">${mine ? 'صوّتت' : 'صوّت'}</span>
+    </button>
+    ${names ? `<span class="voters">${U.esc(names)}</span>` : ''}
+  </div>`;
+}
+
 function messageHTML(m, p) {
   const u = S.user(m.userId);
   const mine = m.userId === S.currentUser().id;
@@ -71,6 +87,7 @@ function messageHTML(m, p) {
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
+      ${voteHTML(m)}
       ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}
     </div>
   </div>`;
@@ -127,6 +144,16 @@ function paint(r, p) {
       audio.after(note);
     }, { once: true });
   });
+
+  U.els('[data-vote]', r).forEach(btn => btn.addEventListener('click', async () => {
+    const id = btn.dataset.vote;
+    const me = S.currentUser();
+    const on = !S.votesFor(id).some(v => v.userId === (me && me.id));
+    btn.disabled = true;
+    const res = await S.toggleVote(p.id, id, on);
+    if (res && res.error) U.toast(res.error);
+    paint(r, p);
+  }));
 
   const toNote = U.el('#idea-to-note', r);
   if (toNote) toNote.addEventListener('click', async () => {
