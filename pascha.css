@@ -16,3 +16,13 @@ html:is([data-th=dark],[data-th=passion]) body:has(#app > .pas-shell){background
 
 /* Right-align Pascha reader text without changing the centered banner. */
 #app .pas-reader .read,#app .pas-reader .read :is(h3,p){text-align:right}
+
+/* Speaker labels in the Pascha reader: the same chips the liturgy reader uses (lit-reader.css). */
+#app .pas-reader .pa-speaker{display:inline-block;background:#efe1c5;color:#0b2043;font:650 .58em/1.5 system-ui,Tahoma,sans-serif;padding:2px 8px;border-radius:8px;margin:0 0 2px}
+#app .pas-reader .pa-speaker-priest{background:#f4dfe5;color:#752434}
+#app .pas-reader .pa-speaker-people{background:#e0eddd;color:#305236}
+#app .pas-reader .pa-speaker-deacon{background:#e0eaf7;color:#18385e}
+html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker{background:#3b3840;color:#f3e8cf}
+html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker-priest{background:#563040;color:#ffe1e9}
+html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker-people{background:#284837;color:#e0f6e1}
+html:is([data-th=dark],[data-th=passion]) #app .pas-reader .pa-speaker-deacon{background:#2c4260;color:#e3edff}
