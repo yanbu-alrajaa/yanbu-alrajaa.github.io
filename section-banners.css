@@ -1761,3 +1761,8 @@ html[data-th] #app #qzh .game-landing-list[data-view=grid] .gc:not(.soon) .game-
 #app .banner.yb-fusion[data-long-title]{padding-top:46px}
 #app .banner.yb-fusion[data-long-title] .yb-words{width:100%;max-width:330px}
 #app .banner.yb-fusion[data-long-title] .yb-words h1{font-size:clamp(16px,4.8vw,21px);line-height:1.3;margin:4px 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Right drawer in Holy Pascha: the headings of the section the reader is in. */
+body > .dr .pascha-heads{display:grid;gap:7px}
+body > .dr .pascha-heads .pascha-head{display:flex;align-items:center;min-height:44px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:14px;line-height:1.3;font-weight:650;overflow-wrap:anywhere;text-decoration:none}
+body > .dr .pascha-heads .pascha-head.cur{background:var(--pascha-current);color:var(--pascha-current-ink);border-color:var(--pascha-current);font-weight:800}
