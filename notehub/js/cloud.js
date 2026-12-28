@@ -148,6 +148,29 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// ---------- presence ----------
+// A beat while the app is open. Presence in the room is derived from this and
+// nothing else, so a green dot always means the app was open seconds ago.
+export async function beat() {
+  const s = session();
+  if (!s || !navigator.onLine) return false;
+  try {
+    await call(`/rest/v1/profiles?id=eq.${s.user.id}`, {
+      method: 'PATCH',
+      body: { last_seen: new Date().toISOString() },
+      prefer: 'return=minimal'
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+// Just the presence column, for the room's strip: cheap and frequent.
+export async function presenceOf(ids) {
+  if (!ids || !ids.length) return [];
+  const q = ids.map(i => `id.eq.${i}`).join(',');
+  try { return await call(`/rest/v1/profiles?select=id,last_seen&or=(${q})`); } catch (e) { return []; }
+}
+
 // ---------- phone notifications ----------
 export async function savePush(sub) {
   const s = session();
@@ -483,7 +506,8 @@ async function queueNote(n) {
 export function toLocal(data) {
   const users = (data.profiles || []).map(p => ({
     id: p.id, name: p.name, username: p.username, role: p.role,
-    isAI: !!p.is_ai, disabled: !!p.disabled, createdAt: Date.parse(p.created_at)
+    isAI: !!p.is_ai, disabled: !!p.disabled, createdAt: Date.parse(p.created_at),
+    lastSeen: p.last_seen ? Date.parse(p.last_seen) : null
   }));
   const members = {};
   for (const m of data.project_members || []) (members[m.project_id] = members[m.project_id] || []).push(m.user_id);

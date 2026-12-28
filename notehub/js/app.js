@@ -777,6 +777,20 @@ async function askPushOnce() {
   } catch (e) { /* push unavailable */ }
 }
 
+
+// ---------- presence heartbeat ----------
+function startHeartbeat() {
+  const beat = async () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!S.currentUser() || !C.signedIn()) return;
+    S.markSeen();
+    await C.beat();
+  };
+  beat();
+  setInterval(beat, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') beat(); });
+}
+
 // ---------- boot ----------
 (async function boot() {
   await S.load();
@@ -812,6 +826,7 @@ async function askPushOnce() {
   U.updateBadge();
   setInterval(() => U.updateBadge(), 30000);
   watchUpdates();
+  startHeartbeat();
   askPushOnce();
 })();
 

@@ -11,10 +11,20 @@ const TYPES = [
   ['note', 'ملاحظة', '📝']
 ];
 
+// Who is in the room: a dot per member, green only while their app has been
+// open in the last minute (heartbeat), red otherwise.
+function presenceInner(p) {
+  return S.projectMembers(p.id).map(u => {
+    const on = S.isOnline(u);
+    return `<span class="who${on ? ' on' : ''}"><i class="pdot ${on ? 'on' : 'off'}"></i>${U.esc(u.name)}${u.isAI ? ' · AI' : ''}</span>`;
+  }).join('');
+}
+
 export function viewRoom(p) {
   const canPost = S.can('postRoom');
   return {
     html: `<div class="room" id="room-wrap">
+      <div class="presence" id="presence-strip">${presenceInner(p)}</div>
       <div id="meeting-slot"></div>
       <div id="pinned-idea"></div>
       <div class="room" id="room-list"></div>
@@ -137,6 +147,16 @@ function bindRoom(r, p) {
   text.addEventListener('keydown', e => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send();
   });
+
+  // ----- presence strip -----
+  const strip = U.el('#presence-strip', r);
+  if (strip) {
+    const timer = setInterval(async () => {
+      if (!document.body.contains(strip)) { clearInterval(timer); return; }
+      await S.refreshPresence(S.projectMembers(p.id).map(u => u.id));
+      strip.innerHTML = presenceInner(p);
+    }, 12000);
+  }
 
   // ----- voice notes -----
   const mic = U.el('#mic', r);

@@ -106,6 +106,31 @@ export function myProjects() {
   return state.projects.filter(p => u.role === 'owner' || (p.memberIds || []).includes(u.id));
 }
 export function project(id) { return state.projects.find(p => p.id === id); }
+
+// Presence: green only while the person's app has been open in the last minute.
+export const ONLINE_MS = 60000;
+export function isOnline(u) { return !!(u && u.lastSeen && (Date.now() - u.lastSeen) < ONLINE_MS); }
+export function markSeen() {
+  const me = state.user;
+  if (!me) return;
+  me.lastSeen = Date.now();
+}
+
+// Pull just the presence of these people and fold it into the local users.
+export async function refreshPresence(ids) {
+  if (!ids || !ids.length) return;
+  const rows = await C.presenceOf(ids);
+  for (const r of rows || []) {
+    const u = state.users.find(x => x.id === r.id);
+    if (u) u.lastSeen = r.last_seen ? Date.parse(r.last_seen) : null;
+  }
+}
+
+export function projectMembers(pid) {
+  const p = project(pid);
+  if (!p) return [];
+  return (p.memberIds || []).map(user).filter(Boolean);
+}
 export function user(id) { return state.users.find(u => u.id === id); }
 export function userName(id) { return (user(id) || {}).name || 'عضو'; }
 export function isMember(p) { return !!p && myProjects().some(x => x.id === p.id); }
