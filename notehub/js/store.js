@@ -10,6 +10,9 @@ export const ROLES = {
 };
 export const COLORS = ['#16233F', '#F2870E', '#1FA463', '#7C5CFC', '#2F6FE4', '#EF5C8B', '#0FA0A8', '#B4453F'];
 export const ICONS = ['doc', 'note', 'idea', 'folder', 'calendar', 'users', 'sparkle', 'chat', 'gear', 'lock', 'projects', 'ai'];
+// A drawn banner per project. No uploads: the pattern is painted over the project colour.
+export const BANNERS = ['waves', 'dots', 'grid', 'arcs', 'stripes', 'plain'];
+export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BANNERS[0]);
 
 export const state = {
   user: null, users: [], projects: [], notes: [], messages: [],
@@ -45,6 +48,15 @@ export function initials(name = '') {
   const parts = name.trim().split(/\s+/);
   return (parts[0] || '?').slice(0, 1) + (parts[1] ? parts[1].slice(0, 1) : '');
 }
+// Every member gets their own colour: no two people share one while the
+// palette lasts, so a face is recognisable at a glance.
+export function userColor(id = '') {
+  const ids = state.users.map(u => u.id).sort();
+  const i = ids.indexOf(id);
+  if (i >= 0) return COLORS[i % COLORS.length];
+  return colorFor(id);
+}
+
 export function colorFor(id = '') {
   let h = 0;
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -317,9 +329,9 @@ export async function setUserProjects(id, projectIds) {
 }
 
 // ---------- projects ----------
-export async function createProject({ name, desc, color, icon, memberIds = [] }) {
+export async function createProject({ name, desc, color, icon, banner, memberIds = [] }) {
   const p = {
-    id: uid('p_'), name, desc, color: color || COLORS[0], icon: icon || ICONS[0],
+    id: uid('p_'), name, desc, color: color || COLORS[0], icon: icon || ICONS[0], banner: banner || BANNERS[0],
     ownerId: state.user.id, memberIds: Array.from(new Set([state.user.id, ...memberIds])),
     createdAt: Date.now(), updatedAt: Date.now(), deletedAt: null
   };
@@ -502,6 +514,23 @@ export async function postMessage(projectId, { type = 'idea', text = '', audioId
   }
   return m;
 }
+// Editing your own message keeps the old text in the paragraph history of that
+// message, so nothing is rewritten silently.
+export async function editMessage(id, text) {
+  const m = state.messages.find(x => x.id === id);
+  if (!m) return { error: 'الرسالة مش موجودة' };
+  if (!state.user || m.userId !== state.user.id) return { error: 'تقدر تعدل رسالتك انت بس' };
+  const before = m.text || '';
+  if (before === text) return { ok: true };
+  m.text = text;
+  m.editedAt = Date.now();
+  await db.put('messages', m);
+  const p = project(m.projectId);
+  if (p) { p.updatedAt = m.editedAt; await db.put('projects', p); }
+  await log(m.projectId, 'room.edit', 'عدّل رسالته', m.id);
+  return { ok: true };
+}
+
 export async function approveIdea(projectId, messageId, approved = true) {
   const m = state.messages.find(x => x.id === messageId);
   if (!m) return { error: 'الرسالة غير موجودة' };

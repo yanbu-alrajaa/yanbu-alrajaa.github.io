@@ -80,11 +80,28 @@ const NAV_ICONS = {
 };
 export const bellIcon = NAV_ICONS.notifications;
 
+const AVATAR_PATHS = {
+  person: '<circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/>',
+  woman: '<circle cx="12" cy="8.6" r="3.4"/><path d="M6 20c0-3.6 2.7-6.2 6-6.2S18 16.4 18 20"/><path d="M8 20v-2.6M16 20v-2.6"/>',
+  man: '<circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 20c0-3.8 3-6.4 6.8-6.4s6.8 2.6 6.8 6.4"/>',
+  star: '<path d="M12 4.2 13.9 9.7 19.6 11.5 13.9 13.3 12 18.8 10.1 13.3 4.4 11.5 10.1 9.7z"/>',
+  leaf: '<path d="M20 5c-8 0-13 3.6-13 9a5 5 0 0 0 5 5c5.4 0 8-5 8-14z"/><path d="M9 19c1.5-3.5 4-6 8-8"/>',
+  rocket: '<path d="M13 4c3.5 1 5.5 4 6 8-4-.5-7-2.5-8-6z"/><path d="M9 15l-3 3M8 11l-4 1 2-4z"/><circle cx="14.5" cy="8.5" r="1.2"/>',
+  book: '<path d="M5 6.5A2 2 0 0 1 7 4.5h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 17.5h13"/>',
+  moon: '<path d="M15.5 4.5a7.5 7.5 0 1 0 4 12.8 6 6 0 0 1-4-12.8z"/>',
+  target: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r=".8"/>',
+  heart: '<path d="M12 19.5s-6.5-4-6.5-8.2A3.8 3.8 0 0 1 12 8.4a3.8 3.8 0 0 1 6.5 2.9c0 4.2-6.5 8.2-6.5 8.2z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"/>',
+  flag: '<path d="M6 20V4.5c3-1.2 5.5 1 8.5 0V14c-3 1-5.5-1.2-8.5 0"/>'
+};
 export function avatar(u, cls = '') {
   if (!u) return `<span class="avatar ${cls}">?</span>`;
-  const color = u.isAI ? '' : S.colorFor(u.id);
-  const pic = u.avatar ? `<span class="ava-emoji">${esc(u.avatar)}</span>` : (u.isAI ? 'AI' : esc(S.initials(u.name)));
-  return `<span class="avatar ${cls} ${u.isAI ? 'ai' : ''} ${u.avatar ? 'has-pic' : ''}" style="${u.isAI ? '' : `background:${color}`}" title="${esc(u.name)}">${pic}</span>`;
+  const color = u.isAI ? '' : S.userColor(u.id);
+  const sym = u.avatar && AVATAR_PATHS[u.avatar];
+  const pic = sym
+    ? `<svg class="ava-sym" viewBox="0 0 24 24" aria-hidden="true">${AVATAR_PATHS[u.avatar]}</svg>`
+    : (u.isAI ? 'AI' : esc(S.initials(u.name)));
+  return `<span class="avatar ${cls} ${u.isAI ? 'ai' : ''} ${sym ? 'has-pic' : ''}" style="${u.isAI ? '' : `background:${color}`}" title="${esc(u.name)}">${pic}</span>`;
 }
 export function projectDot(p, cls = '') {
   return `<span class="proj-dot ${cls}" style="background:${p.color}">${ico(p.icon || 'doc', 19)}</span>`;
@@ -179,6 +196,33 @@ export function swapEmoji(html) {
   return out;
 }
 
+// Emoji in markup become drawn icons everywhere, including markup written after
+// the first render (room messages, search results, live updates). Nothing on
+// screen depends on the device having an emoji font.
+export function emojiSweep(root) {
+  if (!root) return;
+  const re = new RegExp('(' + Object.keys(EMOJI).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g');
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const hits = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.nodeValue && re.test(n.nodeValue)) { re.lastIndex = 0; hits.push(n); }
+    re.lastIndex = 0;
+  }
+  for (const n of hits) {
+    const parts = n.nodeValue.split(re);
+    const frag = document.createDocumentFragment();
+    for (const part of parts) {
+      if (EMOJI[part]) {
+        const span = document.createElement('span');
+        span.className = 'ico-inline';
+        span.innerHTML = ico(EMOJI[part], 18);
+        frag.appendChild(span);
+      } else if (part) frag.appendChild(document.createTextNode(part));
+    }
+    n.parentNode.replaceChild(frag, n);
+  }
+}
 export function emptyState(icon, title, text, action = '') {
   return `<div class="empty"><div class="ico">${swapEmoji(icon)}</div><h3>${esc(title)}</h3>
     <p class="small">${esc(text)}</p>${action}</div>`;

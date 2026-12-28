@@ -197,7 +197,8 @@ export async function audioLink(path) {
 // Everyone has a picture: a chosen symbol, or their initials on a colour when
 // they have not picked one. The choice is a column on the profile, so it reaches
 // every device and every member list.
-export const AVATARS = ['🧑','👩','👨','🧕','👩‍💼','👨‍💼','👩‍💻','👨‍💻','🦁','🐼','🌻','⭐️','🚀','📘','🎯','🕌'];
+// Drawn symbols, not emoji: they look the same on every phone and every browser.
+export const AVATARS = ['person', 'woman', 'man', 'star', 'leaf', 'rocket', 'book', 'moon', 'target', 'heart', 'sun', 'flag'];
 
 export async function setAvatar(userId, symbol) {
   const s = session();
@@ -463,6 +464,7 @@ export const map = {
   }),
   project: (p) => ({
     id: p.id, name: p.name, description: p.desc || '', color: p.color, icon: p.icon,
+    banner: p.banner || 'waves',
     owner_id: p.ownerId, created_at: new Date(p.createdAt).toISOString(),
     updated_at: new Date(p.updatedAt).toISOString(),
     deleted_at: p.deletedAt ? new Date(p.deletedAt).toISOString() : null
@@ -485,7 +487,8 @@ export const map = {
   message: (m) => ({
     id: m.id, project_id: m.projectId, meeting_id: m.meetingId || null,
     user_id: m.userId, type: m.type, body: m.text || '', transcript: m.transcript || '',
-    approved: !!m.approved, approved_by: m.approval ? m.approval.byId : null,
+    approved: !!m.approved, edited_at: m.editedAt ? new Date(m.editedAt).toISOString() : null,
+    approved_by: m.approval ? m.approval.byId : null,
     approved_at: m.approval ? new Date(m.approval.at).toISOString() : null,
     audio_path: m.audioPath || null,
     created_at: new Date(m.at).toISOString()
@@ -634,6 +637,7 @@ export function toLocal(data) {
   for (const m of data.project_members || []) (members[m.project_id] = members[m.project_id] || []).push(m.user_id);
   const projects = (data.projects || []).map(p => ({
     id: p.id, name: p.name, desc: p.description || '', color: p.color, icon: p.icon,
+    banner: p.banner || 'waves',
     ownerId: p.owner_id, memberIds: members[p.id] || [p.owner_id],
     createdAt: Date.parse(p.created_at), updatedAt: Date.parse(p.updated_at),
     deletedAt: p.deleted_at ? Date.parse(p.deleted_at) : null

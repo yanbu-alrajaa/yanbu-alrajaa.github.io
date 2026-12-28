@@ -112,6 +112,7 @@ async function render() {
   U.bindNav(root);
   U.els('[data-action="create"]', root).forEach(b => b.addEventListener('click', openCreateSheet));
   if (out.mount) out.mount(root);
+  U.emojiSweep(root);
   U.updateBadge();
   window.scrollTo(0, 0);
 }
@@ -340,25 +341,12 @@ function viewHome() {
     <button class="searchbar" data-nav="#/search">🔍 <span>ابحث في المشاريع والملاحظات والغرف</span></button>
   </div>
   <div class="page">
-    <div class="stat-grid">
-      <div class="stat"><b>${projects.length}</b><span>مشروع</span></div>
-      <div class="stat"><b>${S.state.notes.filter(n => !n.deletedAt && projects.some(p => p.id === n.projectId)).length}</b><span>ملاحظة</span></div>
-      <div class="stat"><b>${projects.reduce((n, p) => n + (p.memberIds || []).length, 0)}</b><span>عضو</span></div>
-    </div>
-
-    ${changes.groups && Object.keys(changes.groups).length ? `
-      <button class="card flat row between" data-nav="#/changes" style="width:100%;text-align:start;margin-top:12px">
-        <div><b>ما الذي تغيّر منذ آخر زيارة</b><div class="small muted">${Object.values(changes.groups).reduce((n, a) => n + a.length, 0)} تغيير في ${Object.keys(changes.groups).length} مشروع</div></div>
-        <span>›</span>
-      </button>` : ''}
-
-    ${projects.length ? `<div class="row" style="gap:8px;margin-top:12px">
-      <button class="btn orange grow" id="home-new-meeting">${U.ico('calendar', 16)} اجتماع جديد</button>
-    </div>` : ''}
 
     <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="small">الكل</a></div>
-    ${projects.length ? `<div class="${NEW_HOME_CARDS ? 'pgrid' : 'col'}">${projects.slice(0, NEW_HOME_CARDS ? 4 : 3).map(projectCard).join('')}</div>`
+    ${projects.length ? `<div class="${NEW_HOME_CARDS ? 'pgrid' : 'col'}">${projects.map(projectCard).join('')}</div>`
       : U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`)}
+
+    ${projects.length ? `<button class="newproj" data-nav="#/new-project">${U.ico('plus', 16)} مشروع جديد</button>` : ''}
 
     ${recentNotes.length ? `<div class="section-title"><h2>آخر الملاحظات</h2></div>
       <div class="col">${recentNotes.map(noteRow).join('')}</div>` : ''}
@@ -400,7 +388,7 @@ function greeting() {
 }
 // The two-column coloured cards are the approved design; until he signs off on
 // it the home keeps the list card it shipped with.
-const NEW_HOME_CARDS = false;
+const NEW_HOME_CARDS = true;
 
 function projectCard(p) {
   if (!NEW_HOME_CARDS) {
@@ -424,13 +412,15 @@ function projectCard(p) {
 function coloredProjectCard(p) {
   const st = S.projectStats(p);
   const faces = (p.memberIds || []).slice(0, 3).map(S.user).filter(Boolean);
-  return `<button class="pcard" data-nav="#/project/${p.id}" style="background:${p.color}">
-    <span class="pc-ico">${U.ico(p.icon || 'doc', 18)}</span>
-    <span class="pc-name">${U.esc(p.name)}</span>
+  return `<button class="pcard banner bn-${S.bannerOf(p)}" data-nav="#/project/${p.id}" style="background-color:${p.color}">
+    <span class="pc-top"><span class="pc-ico">${U.ico(p.icon || 'doc', 16)}</span><span class="pc-name">${U.esc(p.name)}</span></span>
+    ${p.desc ? `<span class="pc-desc">${U.esc(p.desc)}</span>` : ''}
+    <span class="pc-own">المالك: ${U.esc(S.userName(p.ownerId))}</span>
     <span class="pc-meta">
       <span class="pc-notes">${st.notes} ملاحظة</span>
       <span class="pc-avs">${faces.map(u => U.avatar(u, 'xs')).join('')}${(p.memberIds || []).length > 3 ? `<span class="pc-more">+${(p.memberIds || []).length - 3}</span>` : ''}</span>
     </span>
+    <span class="pc-when">${st.last ? 'آخر تعديل: ' + S.fmtWhen(st.last) : 'جديد'}</span>
   </button>`;
 }
 function noteRow(n) {
@@ -476,6 +466,9 @@ function viewNewProject() {
         <div class="field"><label>لون المشروع</label>
           <div class="swatches" id="p-colors">${S.COLORS.map((c, i) => `<button class="swatch ${i === 0 ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div>
         </div>
+        <div class="field"><label>بنر المشروع</label>
+          <div class="banners" id="p-banners">${S.BANNERS.map((b, i) => `<button class="bn-pick banner bn-${b} ${i === 0 ? 'on' : ''}" data-banner="${b}" style="background-color:${S.COLORS[0]}" aria-label="${b}"></button>`).join('')}</div>
+        </div>
         <div class="field"><label>أيقونة المشروع</label>
           <div class="icons-grid" id="p-icons">${S.ICONS.map((ic, i) => `<button class="${i === 0 ? 'on' : ''}" data-icon="${ic}">${U.ico(ic, 20)}</button>`).join('')}</div>
         </div>
@@ -487,10 +480,15 @@ function viewNewProject() {
       </div>
     </div>`, 'projects'),
     mount(r) {
-      let color = S.COLORS[0], icon = S.ICONS[0];
+      let color = S.COLORS[0], icon = S.ICONS[0], banner = S.BANNERS[0];
       U.on('[data-color]', 'click', e => {
         U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
+        U.els('[data-banner]', r).forEach(b => { b.style.backgroundColor = color; });
+      }, r);
+      U.on('[data-banner]', 'click', e => {
+        U.els('[data-banner]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); banner = e.currentTarget.dataset.banner;
       }, r);
       U.on('[data-icon]', 'click', e => {
         U.els('[data-icon]', r).forEach(b => b.classList.remove('on'));
@@ -501,7 +499,7 @@ function viewNewProject() {
         const name = U.el('#p-name', r).value.trim();
         if (!name) return U.toast('اكتب اسم المشروع');
         const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
-        const p = await S.createProject({ name, desc: U.el('#p-desc', r).value.trim(), color, icon, memberIds });
+        const p = await S.createProject({ name, desc: U.el('#p-desc', r).value.trim(), color, icon, banner, memberIds });
         announce();
         U.go('#/project/' + p.id);
       });
@@ -517,7 +515,7 @@ function viewProject(id, tab) {
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
   const tabs = [['notes', 'الملاحظات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
-  const head = `<div class="proj-head" style="background:${p.color}">
+  const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
     <div class="row" style="gap:8px">
       <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
       <div class="grow"></div>
@@ -603,6 +601,8 @@ function viewProjectSettings(p) {
       <div class="field"><label>اسم المشروع</label><input class="input" id="s-name" value="${U.esc(p.name)}" ${isOwner ? '' : 'disabled'}></div>
       <div class="field"><label>الوصف</label><input class="input" id="s-desc" value="${U.esc(p.desc || '')}" ${isOwner ? '' : 'disabled'}></div>
       ${isOwner ? `<div class="field"><label>اللون</label><div class="swatches" id="s-colors">${S.COLORS.map(c => `<button class="swatch ${c === p.color ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="field"><label>بنر المشروع</label><div class="banners" id="s-banners">${S.BANNERS.map(b => `<button class="bn-pick banner bn-${b} ${b === S.bannerOf(p) ? 'on' : ''}" data-banner="${b}" style="background-color:${p.color}" aria-label="${b}"></button>`).join('')}</div></div>
+      <div class="field"><label>أيقونة المشروع</label><div class="icons-grid" id="s-icons">${S.ICONS.map(ic => `<button class="${ic === (p.icon || 'doc') ? 'on' : ''}" data-icon="${ic}">${U.ico(ic, 20)}</button>`).join('')}</div></div>
       <div class="field"><label>الأعضاء</label>
         ${others.map(u => `<label class="check-row"><span class="check ${(p.memberIds || []).includes(u.id) ? 'on' : ''}" data-uid="${u.id}">✓</span>${U.avatar(u, 'sm')}<span class="grow">${U.esc(u.name)}</span></label>`).join('')}
       </div>
@@ -610,17 +610,26 @@ function viewProjectSettings(p) {
     </div>`,
     mount(r) {
       if (!isOwner) return;
-      let color = p.color;
+      let color = p.color, banner = S.bannerOf(p), icon = p.icon || 'doc';
       U.on('[data-color]', 'click', e => {
         U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
+        U.els('[data-banner]', r).forEach(b => { b.style.backgroundColor = color; });
+      }, r);
+      U.on('[data-banner]', 'click', e => {
+        U.els('[data-banner]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); banner = e.currentTarget.dataset.banner;
+      }, r);
+      U.on('[data-icon]', 'click', e => {
+        U.els('[data-icon]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); icon = e.currentTarget.dataset.icon;
       }, r);
       U.on('[data-uid]', 'click', e => e.currentTarget.classList.toggle('on'), r);
       U.el('#s-save', r).addEventListener('click', async () => {
         const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
         await S.updateProject(p.id, {
           name: U.el('#s-name', r).value.trim() || p.name,
-          desc: U.el('#s-desc', r).value.trim(), color,
+          desc: U.el('#s-desc', r).value.trim(), color, banner, icon,
           memberIds: Array.from(new Set([p.ownerId, ...memberIds]))
         });
         announce(); U.toast('تم الحفظ'); render();
@@ -822,8 +831,8 @@ function viewAddUser() {
 function openCreateSheet() {
   const projects = S.myProjects();
   U.openSheet(`<h2>إضافة جديدة</h2>
-    <button class="menu-item" id="c-note"><span class="ico">📝</span> ملاحظة جديدة</button>
-    ${S.can('createProject') ? `<button class="menu-item" id="c-proj"><span class="ico">▦</span> مشروع جديد</button>` : ''}
+    <button class="menu-item" id="c-note"><span class="ico">${U.ico('note', 18)}</span> ملاحظة جديدة</button>
+    ${S.can('createProject') ? `<button class="menu-item" id="c-proj"><span class="ico">${U.ico('projects', 18)}</span> مشروع جديد</button>` : ''}
     ${projects.length ? `<div class="divider"></div><div class="tiny muted" style="margin-bottom:6px">ملاحظة داخل مشروع</div>
       ${projects.map(p => `<button class="menu-item" data-note-in="${p.id}">${U.projectDot(p)} ${U.esc(p.name)}</button>`).join('')}` : ''}`,
   (sheet) => {
@@ -954,6 +963,17 @@ function startHeartbeat() {
   setInterval(() => U.updateBadge(), 30000);
   watchUpdates();
   startHeartbeat();
+  // Say it when the phone has no connection: work still saves and uploads later.
+  const offlineBar = document.createElement('div');
+  offlineBar.className = 'offline-bar';
+  offlineBar.textContent = 'مفيش إنترنت — اللي بتكتبه بيتحفظ على الجهاز وهيرفع لوحده لما الاتصال يرجع';
+  const syncOffline = () => {
+    if (navigator.onLine) { if (offlineBar.parentNode) offlineBar.remove(); }
+    else if (!offlineBar.parentNode) document.body.prepend(offlineBar);
+  };
+  window.addEventListener('online', syncOffline);
+  window.addEventListener('offline', syncOffline);
+  syncOffline();
   // Coming back to the app is the moment to pick up a new build, so a release
   // does not sit behind an old cache until the browser feels like checking.
   document.addEventListener('visibilitychange', () => {

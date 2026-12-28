@@ -339,3 +339,48 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .splash-load{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:26px;color:#6B7690;font-size:13px}
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid #C7D6EA;border-top-color:#F2870E;animation:spin .8s linear infinite;display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+.newproj{margin:10px 0 0;width:100%;border:1.5px dashed #C9D5E8;border-radius:14px;padding:11px;text-align:center;
+  color:#2F6FE4;font-size:13px;font-weight:800;background:#fff;display:flex;gap:7px;align-items:center;justify-content:center}
+.pc-top{display:flex;align-items:center;gap:7px}
+.pc-desc{font-size:10.5px;opacity:.92;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-own{font-size:10px;opacity:.9}
+.pc-when{font-size:10px;opacity:.82}
+.pc-name{font-weight:800;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard{min-height:140px;gap:5px}
+
+.avatar.has-pic{background:#EAF0FA !important;color:#16233F}
+.ava-sym{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- project banners (drawn, painted over the project colour) ---------- */
+.banner{background-color:var(--navy);background-repeat:repeat}
+.banner.bn-waves{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Cpath d='M0 24 Q15 8 30 24 T60 24 T90 24 T120 24' fill='none' stroke='%23ffffff' stroke-opacity='.34' stroke-width='2.5'/%3E%3C/svg%3E");background-size:120px 30px;background-repeat:repeat-x;background-position:bottom}
+.banner.bn-dots{background-image:radial-gradient(rgba(255,255,255,.32) 1.4px, transparent 1.5px);background-size:14px 14px}
+.banner.bn-grid{background-image:linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px, transparent 1px);background-size:18px 18px}
+.banner.bn-arcs{background-image:repeating-radial-gradient(circle at 88% 130%, rgba(255,255,255,.18) 0 6px, transparent 6px 17px)}
+.banner.bn-stripes{background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 7px, transparent 7px 17px)}
+.banner.bn-plain{background-image:none}
+.pcard.banner{position:relative;overflow:hidden;background-image:none}
+.pcard.banner::before{content:'';position:absolute;inset:0 0 auto;height:58px;background:inherit;background-image:var(--bn-img,none);opacity:.5;pointer-events:none}
+.pcard.banner > *{position:relative;z-index:1}
+.ico-inline{display:inline-flex;vertical-align:-3px}
+.ico-inline .ico-svg{width:18px;height:18px}
+.pc-ico{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.proj-head.banner{background-repeat:repeat}
+.banners{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bn-pick{height:44px;border:0;border-radius:12px;padding:0;cursor:pointer;opacity:.9}
+.bn-pick.on{outline:3px solid var(--orange);outline-offset:2px;opacity:1}
+/* The project head keeps the design's solid colour; the banner pattern sits over it at half strength. */
+.proj-head.banner{position:relative;overflow:hidden;background-image:none}
+.proj-head.banner::before{content:'';position:absolute;inset:0;background:inherit;background-image:var(--bn-img,none);opacity:.5;pointer-events:none}
+.proj-head.banner > *{position:relative;z-index:1}
+.bn-waves{--bn-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Cpath d='M0 24 Q15 8 30 24 T60 24 T90 24 T120 24' fill='none' stroke='%23ffffff' stroke-opacity='.34' stroke-width='2.5'/%3E%3C/svg%3E")}
+.bn-dots{--bn-img:radial-gradient(rgba(255,255,255,.32) 1.4px, transparent 1.5px)}
+.bn-grid{--bn-img:linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px, transparent 1px)}
+.bn-arcs{--bn-img:repeating-radial-gradient(circle at 88% 130%, rgba(255,255,255,.18) 0 6px, transparent 6px 17px)}
+.bn-stripes{--bn-img:repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 7px, transparent 7px 17px)}
+.proj-head.bn-dots::before,.proj-head.bn-grid::before{background-size:14px 14px}
+.proj-head.bn-grid::before{background-size:18px 18px}
+/* The banner fades out below the title, so the head keeps the design's clean colour. */
+.proj-head.banner::before{inset:0 0 auto;height:112px;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+.empty .ico .ico-svg{width:30px;height:30px;stroke-width:1.5}

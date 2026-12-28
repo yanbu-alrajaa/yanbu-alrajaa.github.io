@@ -76,7 +76,7 @@ function messageHTML(m, p) {
     ${U.avatar(u)}
     <div class="bubble">
       <div class="meta">
-        <b>${U.esc(u ? u.name : 'عضو')}</b>
+        <b style="color:${u ? S.userColor(u.id) : 'inherit'}">${U.esc(u ? u.name : 'عضو')}</b>
         ${u && u.isAI ? '<span class="chip ai">AI</span>' : ''}
         ${typeChip(m.type)}
         <span>${S.fmtTime(m.at)}</span>
@@ -87,6 +87,7 @@ function messageHTML(m, p) {
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
+      ${mine && m.text ? `<button class="editmsg" data-edit-msg="${m.id}">تعديل</button>` : ''}
       ${voteHTML(m)}
       ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}
     </div>
@@ -114,6 +115,7 @@ function paint(r, p) {
     ? msgs.map(m => messageHTML(m, p)).join('')
     : `<div class="empty"><div class="ico">💬</div><h3>الغرفة فاضية</h3><p class="small">ابدأ بفكرة، وسياق المشروع يتبني هنا مع الفريق.</p></div>`;
 
+  U.emojiSweep(list);
   const slot = U.el('#meeting-slot', r);
   if (slot) {
     const mt = S.nextMeeting(p.id);
@@ -144,6 +146,24 @@ function paint(r, p) {
       audio.after(note);
     }, { once: true });
   });
+
+  U.els('[data-edit-msg]', r).forEach(btn => btn.addEventListener('click', () => {
+    const m = S.state.messages.find(x => x.id === btn.dataset.editMsg);
+    if (!m) return;
+    U.openSheet(`<h2>تعديل الرسالة</h2>
+      <p class="small muted" style="margin-bottom:10px">تقدر تعدل رسالتك انت بس، لتصليح أي غلطة إملائية. النسخة القديمة تفضل في السجل.</p>
+      <textarea class="input" id="em-text" rows="5">${U.esc(m.text || '')}</textarea>
+      <button class="btn orange" id="em-save" style="margin-top:12px">حفظ التعديل</button>`, (sheet) => {
+      sheet.querySelector('#em-save').addEventListener('click', async () => {
+        const v = sheet.querySelector('#em-text').value.trim();
+        if (!v) { U.toast('الرسالة فاضية'); return; }
+        await S.editMessage(m.id, v);
+        U.closeSheet();
+        paint(r, p);
+        U.toast('تم تعديل الرسالة');
+      });
+    });
+  }));
 
   U.els('[data-vote]', r).forEach(btn => btn.addEventListener('click', async () => {
     const id = btn.dataset.vote;
