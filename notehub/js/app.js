@@ -36,8 +36,7 @@ function page(content, active) {
 }
 
 function requireUser() {
-  if (S.isSetupNeeded()) { U.go('#/setup'); return false; }
-  if (!S.currentUser()) { U.go('#/login'); return false; }
+  if (!S.currentUser()) { U.go(S.isSetupNeeded() && !navigator.onLine ? '#/setup' : '#/login'); return false; }
   return true;
 }
 
@@ -157,7 +156,8 @@ function viewLogin() {
       <button class="btn orange" id="li-go">دخول</button>
       <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المشرف ويُسلّمها لك.</p>
       <p class="note">نسيت كلمة المرور؟ اطلبها من المشرف ليضع لك واحدة جديدة.</p>
-    </div>`),
+    </div>
+    <p class="note">أول تشغيل على هذا الجهاز؟ <a href="#/setup" style="color:#FFC178">إنشاء حساب المالك</a></p>`),
     mount(r) {
       const submit = async () => {
         const err = U.el('#li-err', r);
@@ -668,7 +668,9 @@ function openCreateSheet() {
     }
   }
   if (!location.hash) {
-    location.hash = S.isSetupNeeded() ? '#/setup' : (S.currentUser() ? '#/home' : '#/login');
+    if (S.currentUser()) location.hash = '#/home';
+    else if (S.isSetupNeeded() && !navigator.onLine) location.hash = '#/setup';
+    else location.hash = '#/login';
   }
   await render();
   U.updateBadge();

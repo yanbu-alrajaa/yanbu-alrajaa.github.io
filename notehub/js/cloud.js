@@ -113,44 +113,97 @@ export async function pull() {
 // ---------- writing ----------
 // Rows are queued with the table they belong to; ids are uuids generated on the
 // device, so a queued row keeps its identity when it finally reaches the server.
-export async function queue(table, row) {
-  const items = (await db.all(OUTBOX)) || [];
-  const existing = items.find(x => x.table === table && x.row.id === row.id);
-  if (existing) { existing.row = { ...existing.row, ...row }; existing.at = Date.now(); }
-  else items.push({ id: table + ':' + row.id, table, row, at: Date.now() });
-  await db.put(OUTBOX, { key: 'outbox', items });
-}
-
-export async function outbox() {
+async function readOutbox() {
   const rec = await db.get(OUTBOX, 'outbox');
   return (rec && rec.items) || [];
 }
+async function writeOutbox(items) {
+  await db.put(OUTBOX, { id: 'outbox', items });
+}
 
-export async function flush() {
-  if (!signedIn() || !navigator.onLine) return { pushed: 0, pending: (await outbox()).length };
-  const items = await outbox();
-  const left = [];
+// One writer at a time: a note write queues several rows, and two interleaved
+// read-modify-write cycles would silently drop one of them.
+let chain = Promise.resolve();
+function serial(fn) {
+  const next = chain.then(fn, fn);
+  chain = next.catch(() => {});
+  return next;
+}
+
+function enqueueMany(items) {
+  return serial(async () => {
+    const cur = await readOutbox();
+    for (const item of items) {
+      const i = cur.findIndex(x => x.id === item.id);
+      if (i >= 0) cur[i] = { ...cur[i], ...item };
+      else cur.push(item);
+    }
+    await writeOutbox(cur);
+  });
+}
+
+function enqueue(item) {
+  return serial(async () => {
+    const items = await readOutbox();
+    const same = items.findIndex(x => x.id === item.id);
+    if (same >= 0) items[same] = { ...items[same], ...item };
+    else items.push(item);
+    await writeOutbox(items);
+  });
+}
+
+export async function queue(table, row) {
+  return enqueue({ id: table + ':' + row.id, table, row, at: Date.now() });
+}
+
+export async function queueDelete(table, id) {
+  return enqueue({ id: table + ':del:' + id, table, op: 'delete', row: { id }, at: Date.now() });
+}
+
+export async function queueDeleteWhere(table, filter) {
+  return enqueue({ id: table + ':delwhere:' + filter, table, op: 'delete', filter, row: {}, at: Date.now() });
+}
+
+export async function outbox() {
+  await chain.catch(() => {});
+  return readOutbox();
+}
+
+export async function flush() { return flushAll(); }
+
+export async function flushAll() {
+  if (!signedIn() || !navigator.onLine) return { pushed: 0, pending: (await readOutbox()).length };
+  await chain.catch(() => {});
+  const items = await readOutbox();
+  const done = new Set();
+  const failed = new Set();
   let pushed = 0;
   for (const item of items) {
     try {
-      await call(`/rest/v1/${item.table}?on_conflict=id`, {
-        method: 'POST',
-        body: item.row,
-        prefer: 'resolution=merge-duplicates,return=minimal'
-      });
+      if (item.op === 'delete') {
+        const q = item.filter ? item.filter : `id=eq.${item.row.id}`;
+        await call(`/rest/v1/${item.table}?${q}`, { method: 'DELETE' });
+      } else {
+        await call(`/rest/v1/${item.table}?on_conflict=id`, {
+          method: 'POST', body: item.row, prefer: 'resolution=merge-duplicates,return=minimal'
+        });
+      }
+      done.add(item.id);
       pushed++;
     } catch (e) {
-      // A row the server refuses for good (a policy or a bad column) must not
-      // block the rest of the queue forever.
       if (e.status === 400 || e.status === 403 || e.status === 409) {
-        console.warn('dropping rejected row', item.table, e.message);
+        console.warn('dropped', item.table, e.message);
+        done.add(item.id);
       } else {
-        left.push(item);
+        failed.add(item.id);
       }
     }
   }
-  await db.put(OUTBOX, { key: 'outbox', items: left });
-  return { pushed, pending: left.length };
+  await serial(async () => {
+    const now = await readOutbox();
+    await writeOutbox(now.filter(x => !done.has(x.id)));
+  });
+  return { pushed, pending: failed.size + (await readOutbox()).length };
 }
 
 // ---------- mapping between the app's shape and Postgres ----------
@@ -244,10 +297,13 @@ export function suspend(v) { suspended = v; }
 export function hookWrites() {
   hooks.onWrite = (name, value) => {
     if (suspended || !signedIn()) return;
-    if (name === 'users') return queue('profiles', map.profile(value));
-    if (name === 'projects') return queueProject(value);
-    if (name === 'notes') return queueNote(value);
-    if (STORE_TABLE[name]) return queue(STORE_TABLE[name], map[singular(name)](value));
+    const p = name === 'users' ? queue('profiles', map.profile(value))
+      : name === 'projects' ? queueProject(value)
+      : name === 'notes' ? queueNote(value)
+      : STORE_TABLE[name] ? queue(STORE_TABLE[name], map[singular(name)](value))
+      : null;
+    if (p && p.catch) p.catch(e => console.warn('queue failed', name, e.message));
+    return p;
   };
   hooks.onDelete = (name, key) => {
     if (suspended || !signedIn()) return;
@@ -260,60 +316,33 @@ function singular(store) {
 }
 
 async function queueProject(p) {
-  await queue('projects', map.project(p));
-  await queueDeleteWhere('project_members', `project_id=eq.${p.id}`);
-  for (const uid of (p.memberIds || [])) {
-    await queue('project_members', { project_id: p.id, user_id: uid });
-  }
+  const items = [
+    { id: 'projects:' + p.id, table: 'projects', row: map.project(p), at: Date.now() },
+    { id: 'project_members:delwhere:project_id=eq.' + p.id, table: 'project_members', op: 'delete', filter: `project_id=eq.${p.id}`, row: {}, at: Date.now() },
+    ...(p.memberIds || []).map(uid => ({
+      id: 'project_members:' + p.id + ':' + uid, table: 'project_members',
+      row: { project_id: p.id, user_id: uid }, at: Date.now()
+    }))
+  ];
+  await enqueueMany(items);
 }
 
 async function queueNote(n) {
-  await queue('notes', map.note(n));
-  for (let i = 0; i < (n.paragraphs || []).length; i++) {
-    const par = n.paragraphs[i];
-    await queue('paragraphs', map.paragraph(par, n.id, i));
-    for (const v of par.versions || []) await queue('paragraph_versions', map.version(v, par.id));
+  const items = [{ id: 'notes:' + n.id, table: 'notes', row: map.note(n), at: Date.now() }];
+  (n.paragraphs || []).forEach((par, i) => {
+    items.push({ id: 'paragraphs:' + par.id, table: 'paragraphs', row: map.paragraph(par, n.id, i), at: Date.now() });
+    for (const v of par.versions || []) {
+      items.push({ id: 'paragraph_versions:' + v.id, table: 'paragraph_versions', row: map.version(v, par.id), at: Date.now() });
+    }
     for (const c of par.comments || []) {
-      await queue('comments', { id: c.id, paragraph_id: par.id, user_id: c.userId, body: c.text, created_at: new Date(c.at).toISOString() });
+      items.push({
+        id: 'comments:' + c.id, table: 'comments',
+        row: { id: c.id, paragraph_id: par.id, user_id: c.userId, body: c.text, created_at: new Date(c.at).toISOString() },
+        at: Date.now()
+      });
     }
-  }
-}
-
-export async function queueDelete(table, id) {
-  const items = (await outbox());
-  items.push({ id: table + ':del:' + id, table, op: 'delete', row: { id }, at: Date.now() });
-  await db.put('outbox', { key: 'outbox', items });
-}
-export async function queueDeleteWhere(table, filter) {
-  const items = (await outbox());
-  items.push({ id: table + ':delwhere:' + filter, table, op: 'delete', filter, row: {}, at: Date.now() });
-  await db.put('outbox', { key: 'outbox', items });
-}
-
-// flush() understands the delete operations too
-export async function flushAll() {
-  if (!signedIn() || !navigator.onLine) return { pushed: 0, pending: (await outbox()).length };
-  const items = await outbox();
-  const left = [];
-  let pushed = 0;
-  for (const item of items) {
-    try {
-      if (item.op === 'delete') {
-        const q = item.filter ? item.filter : `id=eq.${item.row.id}`;
-        await call(`/rest/v1/${item.table}?${q}`, { method: 'DELETE' });
-      } else {
-        await call(`/rest/v1/${item.table}?on_conflict=id`, {
-          method: 'POST', body: item.row, prefer: 'resolution=merge-duplicates,return=minimal'
-        });
-      }
-      pushed++;
-    } catch (e) {
-      if (e.status === 400 || e.status === 403 || e.status === 409) console.warn('dropped', item.table, e.message);
-      else left.push(item);
-    }
-  }
-  await db.put('outbox', { key: 'outbox', items: left });
-  return { pushed, pending: left.length };
+  });
+  await enqueueMany(items);
 }
 
 // ---------- server rows back into the app's shape ----------
