@@ -190,9 +190,11 @@ function viewLogin() {
             C.hookWrites();
             C.startSync(async (data) => {
               C.suspend(true); await S.applyCloudRows(C.toLocal(data)); C.suspend(false);
+              S.retryAudioUploads().catch(() => {});
               repaintFromRemote();
             });
             const me = S.state.users.find(u => u.id === s.user.id);
+            if (me) await S.rememberPassword(me.id, pass);
             res = me ? { user: S.setSession(me.id) } : { error: 'الحساب على الخادم لكن لا ملف مستخدم له. كلّم المشرف.' };
           } catch (e) {
             // no connection to the server: fall back to the copy on this device
@@ -615,7 +617,18 @@ function viewAddUser() {
         err.innerHTML = '';
         if (!name || !/^[a-z0-9._-]{3,}$/i.test(username)) return err.innerHTML = `<div class="err">اكتب الاسم واسم مستخدم إنجليزي (3 أحرف على الأقل).</div>`;
         if (password.length < 8) return err.innerHTML = `<div class="err">كلمة المرور 8 أحرف على الأقل.</div>`;
-        const res = await S.createUser({ name, username, password, role, projectIds });
+        const viaServer = C.signedIn();
+        let res;
+        if (viaServer) {
+          try {
+            const made = await C.adminUsers({ action: 'create', name, username, password, role });
+            res = await S.adoptCloudUser({ id: made.id, name: made.name, username: made.username, role: made.role, password, projectIds });
+          } catch (e) {
+            return err.innerHTML = `<div class="err">${U.esc(e.message || 'تعذّر إنشاء الحساب على الخادم')}</div>`;
+          }
+        } else {
+          res = await S.createUser({ name, username, password, role, projectIds });
+        }
         if (res.error) return err.innerHTML = `<div class="err">${U.esc(res.error)}</div>`;
         announce();
         U.el('#u-done', r).innerHTML = `<div class="card" style="border:1px solid var(--orange)">
@@ -626,7 +639,9 @@ function viewAddUser() {
             <button class="btn sm" id="u-copy">نسخ البيانات</button>
             <button class="btn sm ghost" id="u-again">حساب آخر</button>
           </div>
-          <p class="tiny muted" style="margin-top:8px">هذه الكلمة لن تظهر مرة أخرى بعد مغادرة الصفحة — انسخها الآن وسلّمها له.</p>
+          <p class="tiny muted" style="margin-top:8px">${viaServer
+            ? 'الحساب على الخادم: يدخل به من أي جهاز. هذه الكلمة لن تظهر مرة أخرى — انسخها الآن وسلّمها له.'
+            : 'هذا الحساب على هذا الجهاز فقط (لا اتصال بالخادم). هذه الكلمة لن تظهر مرة أخرى — انسخها الآن.'}</p>
         </div>`;
         U.el('#u-copy', r).addEventListener('click', () => {
           U.copyText(`NoteHub\nاسم المستخدم: ${username}\nكلمة المرور: ${password}\nالرابط: ${location.origin + location.pathname}`)
@@ -675,6 +690,7 @@ function openCreateSheet() {
         C.suspend(true);
         await S.applyCloudRows(C.toLocal(data));
         C.suspend(false);
+        S.retryAudioUploads().catch(() => {});
         repaintFromRemote();
       });
     } catch (e) {

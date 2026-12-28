@@ -101,6 +101,73 @@ export function userId() {
   return s && s.user ? s.user.id : null;
 }
 
+// ---------- voice notes in Storage ----------
+// The recording lives on the device that made it; this puts a copy in the
+// private "voice" bucket so everyone else in the project can play it.
+const BUCKET = 'voice';
+
+export async function uploadAudio(path, blob) {
+  const s = session();
+  if (!s) throw new Error('offline');
+  const res = await fetch(`${CLOUD.url}/storage/v1/object/${BUCKET}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key,
+      Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': blob.type || 'audio/webm',
+      'x-upsert': 'true'
+    },
+    body: blob
+  });
+  if (!res.ok) throw new Error('upload ' + res.status);
+  return path;
+}
+
+// A short-lived link the browser can play directly.
+export async function audioLink(path) {
+  const s = session();
+  if (!s || !path) return '';
+  const res = await fetch(`${CLOUD.url}/storage/v1/object/sign/${BUCKET}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key,
+      Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ expiresIn: 3600 })
+  });
+  if (!res.ok) return '';
+  const data = await res.json();
+  if (!data || !data.signedURL) return '';
+  return CLOUD.url + '/storage/v1' + data.signedURL;
+}
+
+// ---------- accounts (owner only, handled on the server) ----------
+// Account creation needs the service-role key, which only the edge function
+// holds. This just forwards the signed-in owner's request with their token.
+export async function adminUsers(payload) {
+  const s = session();
+  if (!s) throw new Error('لست مسجلاً على الخادم');
+  const res = await fetch(CLOUD.url + '/functions/v1/admin-users', {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key,
+      Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = { error: text }; }
+  if (!res.ok) {
+    const err = new Error((data && data.error) || 'تعذّر إنشاء الحساب');
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
 // ---------- reading ----------
 const TABLES = ['profiles', 'projects', 'project_members', 'notes', 'paragraphs',
   'paragraph_versions', 'comments', 'meetings', 'messages', 'activity'];
@@ -134,8 +201,20 @@ function serial(fn) {
   return next;
 }
 
+// After a local write, push soon instead of waiting for the next 20s poll, so
+// a message or a paragraph shows up for the other person in seconds.
+let flushTimer = null;
+function scheduleFlush() {
+  if (!signedIn() || !navigator.onLine) return;
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    flushAll().catch(() => {});
+  }, 1200);
+}
+
 function enqueueMany(items) {
-  return serial(async () => {
+  const p = serial(async () => {
     const cur = await readOutbox();
     for (const item of items) {
       const i = cur.findIndex(x => x.id === item.id);
@@ -144,16 +223,20 @@ function enqueueMany(items) {
     }
     await writeOutbox(cur);
   });
+  p.then(scheduleFlush, () => {});
+  return p;
 }
 
 function enqueue(item) {
-  return serial(async () => {
+  const p = serial(async () => {
     const items = await readOutbox();
     const same = items.findIndex(x => x.id === item.id);
     if (same >= 0) items[same] = { ...items[same], ...item };
     else items.push(item);
     await writeOutbox(items);
   });
+  p.then(scheduleFlush, () => {});
+  return p;
 }
 
 export async function queue(table, row) {
@@ -242,6 +325,7 @@ export const map = {
     user_id: m.userId, type: m.type, body: m.text || '', transcript: m.transcript || '',
     approved: !!m.approved, approved_by: m.approval ? m.approval.byId : null,
     approved_at: m.approval ? new Date(m.approval.at).toISOString() : null,
+    audio_path: m.audioPath || null,
     created_at: new Date(m.at).toISOString()
   }),
   meeting: (m) => ({
@@ -391,6 +475,7 @@ export function toLocal(data) {
     id: m.id, projectId: m.project_id, meetingId: m.meeting_id, userId: m.user_id,
     type: m.type, text: m.body, transcript: m.transcript, at: Date.parse(m.created_at),
     approved: !!m.approved,
+    audioPath: m.audio_path || null,
     approval: m.approved_by ? { byId: m.approved_by, at: Date.parse(m.approved_at) } : null
   }));
   const meetings = (data.meetings || []).map(m => ({

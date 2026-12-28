@@ -1,5 +1,6 @@
 // NoteHub domain layer: users, projects, notes, paragraphs, the room.
 import { db, uid, newSalt, hashPassword, genPassword } from './db.js';
+import * as C from './cloud.js';
 
 export const ROLES = {
   owner: { ar: 'مالك', en: 'Owner' },
@@ -149,7 +150,12 @@ export async function applyCloudRows(rows) {
   const write = async (store, list) => {
     for (const row of list || []) await db.put(store, row);
   };
-  await write('users', rows.users);
+  // users pulled from the server carry no password hash: keep the one this
+  // device already has so offline login keeps working after a sync
+  for (const row of rows.users || []) {
+    const prev = await db.get('users', row.id);
+    await db.put('users', { ...(prev || {}), ...row, salt: (prev && prev.salt) || row.salt, hash: (prev && prev.hash) || row.hash });
+  }
   await write('projects', rows.projects);
   await write('notes', rows.notes);
   await write('messages', rows.messages);
@@ -183,6 +189,43 @@ export async function createUser({ name, username, password, role, projectIds = 
   await log(null, 'user.create', `أنشأ حساب ${name}`, u.id);
   return { user: u };
 }
+// A user the server just created: keep the server's uuid as the local id, and
+// keep the password hash so this device can still open the app offline.
+export async function adoptCloudUser({ id, name, username, role, password, projectIds = [] }) {
+  const uname = username.trim().toLowerCase();
+  const clash = state.users.find(u => u.username === uname && u.id !== id);
+  if (clash) return { error: 'اسم المستخدم موجود بالفعل.' };
+  const salt = newSalt();
+  const rec = {
+    id, name, username: uname, role, isAI: false, disabled: false,
+    salt, hash: password ? await hashPassword(password, salt) : null,
+    createdAt: Date.now(), projectIds, cloud: true
+  };
+  await db.put('users', rec);
+  const existing = state.users.findIndex(u => u.id === id);
+  if (existing >= 0) state.users[existing] = { ...state.users[existing], ...rec };
+  else state.users.push(rec);
+  for (const pid of projectIds) {
+    const p = project(pid);
+    if (p && !(p.memberIds || []).includes(id)) {
+      p.memberIds = [...(p.memberIds || []), id];
+      await db.put('projects', p);
+    }
+  }
+  await log(null, 'user.create', `أنشأ حساب ${name}`, id);
+  return { user: rec };
+}
+
+// Remember the password this device signed in with, for offline login later.
+export async function rememberPassword(id, password) {
+  const u = user(id);
+  if (!u || !password) return;
+  const salt = newSalt();
+  u.salt = salt;
+  u.hash = await hashPassword(password, salt);
+  await db.put('users', u);
+}
+
 export async function setUserDisabled(id, disabled) {
   const u = user(id);
   if (!u) return;
@@ -363,6 +406,7 @@ export async function postMessage(projectId, { type = 'idea', text = '', audioId
   };
   await db.put('messages', m);
   state.messages.push(m);
+  if (type === 'voice' && audioId) await uploadVoice(m);
   const p = project(projectId);
   if (p) { p.updatedAt = m.at; await db.put('projects', p); }
   await log(projectId, 'room.message', `كتب ${type === 'voice' ? 'رسالة صوتية' : 'رسالة'} في الغرفة`, m.id);
@@ -460,6 +504,51 @@ export function summaryMarkdown(m) {
     lines.push('');
   }
   return lines.join('\n');
+}
+
+
+// Send a recording to Storage and remember where it landed on the message.
+// If there is no connection the blob stays local and the next sync retries it.
+export async function uploadVoice(m) {
+  if (!C.signedIn()) return false;
+  const rec = m.audioId ? await db.get('blobs', m.audioId) : null;
+  if (!rec || !rec.blob) return false;
+  const kind = String(rec.blob.type || '');
+  const ext = kind.includes('mp4') ? 'm4a' : kind.includes('ogg') ? 'ogg' : 'webm';
+  const path = `${m.projectId}/${m.id}.${ext}`;
+  try {
+    await C.uploadAudio(path, rec.blob);
+    m.audioPath = path;
+    await db.put('messages', m);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// Called after a sync: any voice note that never reached Storage goes now.
+export async function retryAudioUploads() {
+  if (!C.signedIn()) return 0;
+  let n = 0;
+  for (const m of state.messages) {
+    if (m.type === 'voice' && !m.audioPath && m.audioId) {
+      if (await uploadVoice(m)) n++;
+    }
+  }
+  return n;
+}
+
+// Play from this device when the recording is here, otherwise from a link.
+export async function messageAudioURL(m) {
+  if (!m) return '';
+  if (m.audioId) {
+    const local = await audioURL(m.audioId);
+    if (local) return local;
+  }
+  if (m.audioPath) {
+    try { return await C.audioLink(m.audioPath); } catch (e) { return ''; }
+  }
+  return '';
 }
 
 // ---------- audio ----------

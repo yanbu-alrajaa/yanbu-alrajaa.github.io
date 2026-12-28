@@ -129,15 +129,16 @@ function meetingMessageHTML(x) {
       <div class="meta"><b>${U.esc(u ? u.name : 'عضو')}</b>${u && u.isAI ? '<span class="chip ai">AI</span>' : ''}
         <span>${S.fmtTime(x.at)}</span></div>
       ${x.text ? `<div class="body">${U.esc(x.text)}</div>` : ''}
-      ${x.audioId ? `<div class="voice"><span>▶︎</span><audio controls preload="none" data-audio="${x.audioId}"></audio></div>` : ''}
+      ${x.audioId ? `<div class="voice"><span>▶︎</span><audio controls preload="none" data-audio-msg="${x.id}"></audio></div>` : ''}
       ${x.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(x.transcript)}</div></details>` : ''}
     </div>
   </div>`;
 }
 
 function bindMeeting(r, m) {
-  U.els('[data-audio]', r).forEach(async a => {
-    const url = await S.audioURL(a.dataset.audio);
+  U.els('[data-audio-msg]', r).forEach(async a => {
+    const m = S.state.messages.find(x => x.id === a.dataset.audioMsg);
+    const url = m ? await S.messageAudioURL(m) : '';
     if (url) a.src = url;
   });
   const startBtn = U.el('#start-now', r);

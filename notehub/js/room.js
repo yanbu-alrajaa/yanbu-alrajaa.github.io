@@ -58,7 +58,7 @@ function messageHTML(m, p) {
       ${m.text ? `<div class="body">${U.esc(m.text)}</div>` : ''}
       ${isVoice ? `<div class="voice">
         <span>▶︎</span>
-        <audio controls preload="none" data-audio="${m.audioId || ''}"></audio>
+        <audio controls preload="none" data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
       ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}
@@ -91,10 +91,10 @@ function paint(r, p) {
   </div>` : '';
 
   // wire audio sources
-  U.els('[data-audio]', r).forEach(async (audio) => {
-    const id = audio.dataset.audio;
-    if (!id) return;
-    const url = await S.audioURL(id);
+  U.els('[data-audio-msg]', r).forEach(async (audio) => {
+    const m = S.state.messages.find(x => x.id === audio.dataset.audioMsg);
+    if (!m) return;
+    const url = await S.messageAudioURL(m);
     if (url) audio.src = url;
   });
 
