@@ -493,6 +493,7 @@ export function startSync(onChange, everyMs = 20000) {
   // In the discussion room we poll quickly so a live conversation keeps up;
   // everywhere else the slower poll is enough and cheaper.
   const inRoom = () => /#\/project\/[^?]+\?tab=room/.test(location.hash || '');
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(tick, inRoom() ? 5000 : everyMs); };
   const tick = async () => {
     if (signedIn() && navigator.onLine) {
       try {
@@ -503,9 +504,12 @@ export function startSync(onChange, everyMs = 20000) {
         if (e.status === 401) await refresh();
       }
     }
-    timer = setTimeout(tick, inRoom() ? 5000 : everyMs);
+    schedule();
   };
   window.addEventListener('online', tick);
+  // Opening a project's room, or leaving it, changes how often we check: do it
+  // at once instead of waiting out the slow timer that was already running.
+  window.addEventListener('hashchange', () => { if (signedIn()) { clearTimeout(timer); tick(); } });
   tick();
   return stopSync;
 }
@@ -551,16 +555,31 @@ function singular(store) {
   return { users: 'profile', projects: 'project', notes: 'note', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
 }
 
+// Saving a project writes the project row and nothing else. Membership is added
+// and removed one row at a time: rewriting the whole member list from whatever
+// this device happens to hold is how three members vanished from «خطه مشروع».
 async function queueProject(p) {
-  const items = [
-    { id: 'projects:' + p.id, table: 'projects', row: map.project(p), at: Date.now() },
-    { id: 'project_members:delwhere:project_id=eq.' + p.id, table: 'project_members', op: 'delete', filter: `project_id=eq.${p.id}`, row: {}, at: Date.now() },
-    ...(p.memberIds || []).map(uid => ({
-      id: 'project_members:' + p.id + ':' + uid, table: 'project_members',
-      row: { project_id: p.id, user_id: uid }, at: Date.now()
-    }))
-  ];
-  await enqueueMany(items);
+  await enqueueMany([{ id: 'projects:' + p.id, table: 'projects', row: map.project(p), at: Date.now() }]);
+}
+
+export function queueMembers(projectId, userIds) {
+  return enqueueMany((userIds || []).map(uid => ({
+    id: 'project_members:' + projectId + ':' + uid, table: 'project_members',
+    row: { project_id: projectId, user_id: uid }, at: Date.now()
+  })));
+}
+
+// Removal goes through a checked function on the server: the app cannot delete a
+// membership row directly, and the owner can never be removed.
+export async function removeMember(projectId, userId) {
+  try {
+    await call('/rest/v1/rpc/remove_project_member', {
+      method: 'POST', body: { p_project: projectId, p_user: userId }
+    });
+    return { ok: true };
+  } catch (e) {
+    return { error: 'مش راح، جرّب تاني' };
+  }
 }
 
 async function queueNote(n) {

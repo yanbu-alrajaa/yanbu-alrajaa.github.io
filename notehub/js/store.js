@@ -315,14 +315,25 @@ export async function createProject({ name, desc, color, icon, memberIds = [] })
   };
   await db.put('projects', p);
   state.projects.push(p);
+  // The project row and its members are queued separately, so a project save
+  // can never take anyone's membership with it.
+  C.queueMembers(p.id, p.memberIds).catch(() => {});
   await log(p.id, 'project.create', `أنشأ مشروع ${name}`, p.id);
   return p;
 }
 export async function updateProject(id, patch) {
   const p = project(id);
   if (!p) return;
+  const before = new Set(p.memberIds || []);
   Object.assign(p, patch, { updatedAt: Date.now() });
   await db.put('projects', p);
+  if (patch && patch.memberIds) {
+    const after = new Set(p.memberIds || []);
+    const added = [...after].filter(u => !before.has(u));
+    const removed = [...before].filter(u => !after.has(u) && u !== p.ownerId);
+    if (added.length) C.queueMembers(id, added).catch(() => {});
+    for (const u of removed) C.removeMember(id, u).catch(() => {});
+  }
 }
 export function projectStats(p) {
   const notes = state.notes.filter(n => n.projectId === p.id && !n.deletedAt);
