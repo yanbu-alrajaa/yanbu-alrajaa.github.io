@@ -997,7 +997,7 @@ function setPaschaParts(entries,current=-1){
  DP.querySelector('.rd-drawer-close').onclick=cd;
  bindPaschaDays(DP.querySelector('#pascha-drawer'));
 }
-const PASCHA_HOUR_NAMES={5:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر'],6:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر','الساعة الثانية عشر'],5n:['الساعة الأولى','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر']};
+const PASCHA_HOUR_NAMES={5:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر'],6:['باكر','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر','الساعة الثانية عشر'],'5n':['الساعة الأولى','الساعة الثالثة','الساعة السادسة','الساعة التاسعة','الساعة الحادية عشر']};
 function paschaHourBlocks(d){
  const ts=(d||[]).map(s=>s.t||'');
  const starts=[];ts.forEach((t,i)=>{if(t==='النبوات')starts.push(i)});
@@ -1345,7 +1345,7 @@ const route0=route;route=async function(event){
  }
 };
 addEventListener('resize',smf);addEventListener('hashchange',route);addEventListener('pageshow',e=>{if(e.persisted&&!litRendered)gTop()});route();
-const APPV='v450';
+const APPV='v451';
 async function chk(){try{let remote=null;try{const t=await (await fetch('version.txt?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/v\d+/);if(m)remote=m[0]}catch(e){}
  if(!remote){const t=await (await fetch('app.js?x='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m)remote=m[1]}
  if(remote&&remote!==APPV){const k=+sessionStorage.rl||0;if(Date.now()-k<60000)return;sessionStorage.rl=Date.now();try{await fetch('app.js',{cache:'reload'});await fetch('index.html',{cache:'reload'});const r=await navigator.serviceWorker.getRegistration();if(r){const changed=new Promise(res=>navigator.serviceWorker.addEventListener('controllerchange',res,{once:true}));await r.update();if(r.installing||r.waiting)await changed}}catch(e){}location.reload()}}catch(e){}}
