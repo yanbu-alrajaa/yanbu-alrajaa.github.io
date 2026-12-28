@@ -626,6 +626,35 @@ export async function removeMember(projectId, userId) {
   }
 }
 
+// ---------- invite links ----------
+// A link never creates an account: it can only put an account the owner already
+// made into the project it was made for, once.
+export async function createInvite(projectId, { maxUses = 1, days = 14 } = {}) {
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(9))).map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
+  const s = session();
+  if (!s || !s.user) return { error: 'لازم تدخل الأول' };
+  try {
+    await call('/rest/v1/invites', {
+      method: 'POST',
+      body: [{ token, project_id: projectId, created_by: s.user.id, max_uses: maxUses, expires_at: new Date(Date.now() + days * 86400000).toISOString() }],
+      prefer: 'return=minimal'
+    });
+    return { token };
+  } catch (e) {
+    return { error: 'مش عارف أعمل الرابط، جرّب تاني' };
+  }
+}
+
+export async function joinProject(token) {
+  try {
+    const res = await call('/rest/v1/rpc/join_project', { method: 'POST', body: { p_token: token } });
+    const row = Array.isArray(res) ? res[0] : res;
+    return row || { error: 'bad_link' };
+  } catch (e) {
+    return { error: 'bad_link' };
+  }
+}
+
 async function queueNote(n) {
   const items = [{ id: 'notes:' + n.id, table: 'notes', row: map.note(n), at: Date.now() }];
   (n.paragraphs || []).forEach((par, i) => {

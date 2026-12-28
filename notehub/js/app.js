@@ -102,6 +102,7 @@ async function render() {
       case 'notifications': out = viewNotifications(); break;
       case 'me': out = viewProfile(); break;
       case 'settings': out = viewSettings(); break;
+      case 'join': out = viewJoin(seg[1]); break;
       case 'search': out = viewSearch(); break;
       case 'changes': out = viewChanges(); break;
       default: out = viewHome();
@@ -305,7 +306,8 @@ function viewLogin() {
         }
         U.unlockAudio();
         announce();
-        U.go('#/home');
+        const pending = localStorage.getItem('nh.join_pending');
+        U.go(pending ? '#/join/' + pending : '#/home');
       };
       U.el('#li-go', r).addEventListener('click', submit);
       U.el('#li-pass', r).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
@@ -814,7 +816,9 @@ function viewProjectSettings(p) {
       <div class="field"><label>الأعضاء</label>
         ${others.map(u => `<label class="check-row"><span class="check ${(p.memberIds || []).includes(u.id) ? 'on' : ''}" data-uid="${u.id}">✓</span>${U.avatar(u, 'sm')}<span class="grow">${U.esc(u.name)}</span></label>`).join('')}
       </div>
-      <button class="btn" id="s-save">حفظ التعديلات</button>` : `<p class="small muted">الإعدادات للمالك فقط.</p>`}
+      <button class="btn" id="s-save">حفظ التعديلات</button>
+      <button class="btn ghost" id="s-invite" style="margin-top:8px">${U.ico('link', 15)} رابط دعوة للمشروع</button>
+      <p class="tiny muted" style="margin-top:6px">الرابط يدخّل حساباً انت عملته للمشروع، ولا ينشئ حساباً جديداً.</p>` : `<p class="small muted">الإعدادات للمالك فقط.</p>`}
     </div>`,
     mount(r) {
       if (!isOwner) return;
@@ -833,6 +837,19 @@ function viewProjectSettings(p) {
         e.currentTarget.classList.add('on'); icon = e.currentTarget.dataset.icon;
       }, r);
       U.on('[data-uid]', 'click', e => e.currentTarget.classList.toggle('on'), r);
+      const inv = U.el('#s-invite', r);
+      if (inv) inv.addEventListener('click', async () => {
+        const res = await C.createInvite(p.id);
+        if (res.error) return U.toast(res.error);
+        const link = location.origin + location.pathname + '#/join/' + res.token;
+        await U.copyText(link);
+        U.openSheet(`<h2>رابط الدعوة</h2>
+          <p class="small muted">ابعت الرابط ده لحد عنده حساب في NoteHub. أول ما يفتحه وهو داخل بحسابه، ينضم للمشروع. الرابط ينفع مرة واحدة وينتهي بعد ١٤ يوم.</p>
+          <div class="card flat" style="word-break:break-all;direction:ltr;font-size:12px">${U.esc(link)}</div>
+          <button class="btn" id="inv-copy" style="margin-top:10px">نسخ الرابط</button>`, (sheet) => {
+          sheet.querySelector('#inv-copy').addEventListener('click', async () => { await U.copyText(link); U.toast('تم نسخ الرابط'); });
+        });
+      });
       U.el('#s-save', r).addEventListener('click', async () => {
         const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
         await S.updateProject(p.id, {
@@ -842,6 +859,37 @@ function viewProjectSettings(p) {
         });
         announce(); U.toast('تم الحفظ'); render();
       });
+    }
+  };
+}
+
+// A join link only works for an account that already exists and is signed in.
+function viewJoin(token) {
+  if (!token) return { html: page(U.topBar('رابط دعوة', { back: '#/home' }) + `<div class="page">${U.emptyState('link', 'الرابط غير مكتمل', '')}</div>`, 'home') };
+  if (!S.currentUser()) {
+    localStorage.setItem('nh.join_pending', token);
+    U.go('#/login');
+    return { html: page(`<div class="page">${U.emptyState('lock', 'دخول مطلوب', 'ادخل بحسابك الأول، وبعدها الرابط يوديك للمشروع.')}</div>`, 'home') };
+  }
+  return {
+    html: page(U.topBar('رابط دعوة', { back: '#/home' }) + `<div class="page"><div id="join-out">${U.emptyState('clock', 'بنجهّز الدعوة…', '')}</div></div>`, 'home'),
+    async mount(r) {
+      const out = U.el('#join-out', r);
+      const res = await C.joinProject(token);
+      if (res && res.ok) {
+        localStorage.removeItem('nh.join_pending');
+        await S.load(); announce();
+        const p = S.project(res.project_id);
+        out.innerHTML = U.emptyState('check', res.already ? 'انت عضو بالفعل' : 'تم الانضمام',
+          p ? `المشروع: ${p.name}` : '', `<button class="btn orange" style="margin-top:12px" data-nav="#/project/${res.project_id}">افتح المشروع</button>`);
+        U.bindNav(out);
+        return;
+      }
+      const msg = res && res.error === 'used' ? 'الرابط استُخدم قبل كده.'
+        : res && res.error === 'expired' ? 'الرابط انتهت مدته.'
+          : res && res.error === 'revoked' ? 'الرابط ملغي.'
+            : 'الرابط مش صحيح.';
+      out.innerHTML = U.emptyState('lock', 'مش قادر أنضم', msg);
     }
   };
 }
