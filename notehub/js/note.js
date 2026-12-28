@@ -70,10 +70,14 @@ export function viewNote(id) {
     ${canWrite ? `<button class="btn ghost" id="add-para" style="margin-top:14px">+ فقرة جديدة</button>` : ''}
   </div>
   ${canWrite ? `<div class="editor-bar">
+    <button data-cmd="undo" title="تراجع">${U.ico('restore', 17)}</button>
+    <button data-cmd="redo" title="إعادة" style="transform:scaleX(-1)">${U.ico('restore', 17)}</button>
     <button data-fmt="bold" title="عريض"><b>B</b></button>
     <button data-fmt="italic" title="مائل"><i>I</i></button>
     <button data-fmt="underline" title="تسطير"><u>U</u></button>
-    <button data-insert="• " title="قائمة">•</button>
+    <button data-insert="• " title="قائمة نقط">•</button>
+    <button data-insert="1. " title="قائمة مرقمة"><span style="font-size:11px;font-weight:700">1.</span></button>
+    <button data-insert="[ ] " title="مهمة"><span style="font-size:10px;font-weight:700">[ ]</span></button>
     <button data-insert="«" title="اقتباس">❝</button>
     <button data-insert="@" title="إشارة">@</button>
     <button id="bar-para" title="فقرة جديدة">¶+</button>
@@ -81,7 +85,20 @@ export function viewNote(id) {
 
   return {
     html: head + body,
-    mount(r) { bindEditor(r, n); }
+    mount(r) {
+      bindEditor(r, n);
+      // Arriving from a notification: land on the paragraph it is about.
+      const m = location.hash.match(/[?&]para=([^&]+)/);
+      const want = m && m[1];
+      if (want) {
+        const node = r.querySelector(`[data-para="${want}"]`);
+        if (node) {
+          node.scrollIntoView({ block: 'center' });
+          node.classList.add('para-flash');
+          setTimeout(() => node.classList.remove('para-flash'), 2400);
+        }
+      }
+    }
   };
 }
 
@@ -171,23 +188,26 @@ function bindEditor(r, n) {
   // add paragraph
   const add = async (afterId = null) => {
     const par = await S.addParagraph(n.id, '', afterId);
-    const host = U.el('#paras', r);
-    const wrap = document.createElement('div');
-    wrap.innerHTML = paraHTML(par, n, true);
-    const node = wrap.firstElementChild;
-    if (afterId) {
-      const anchor = host.querySelector(`[data-para="${afterId}"]`);
-      if (anchor) anchor.after(node); else host.appendChild(node);
-    } else host.appendChild(node);
-    const textNode = node.querySelector('.ptext');
-    textNode.focus();
-    bindPara(r, n, node);
+    if (!par) return;
+    // The server sync can repaint this screen while the paragraph is being made,
+    // which leaves the old list on screen. Repaint from state, then focus the new
+    // paragraph so writing can start straight away.
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    setTimeout(() => {
+      const node = document.querySelector(`[data-para="${par.id}"] .ptext`);
+      if (node) { node.focus(); const sel = window.getSelection(); const rg = document.createRange(); rg.selectNodeContents(node); rg.collapse(false); sel.removeAllRanges(); sel.addRange(rg); }
+    }, 80);
   };
   const addBtn = U.el('#add-para', r);
   if (addBtn) addBtn.addEventListener('click', () => add());
   const barPara = U.el('#bar-para', r);
   if (barPara) barPara.addEventListener('click', () => add());
 
+  // undo / redo act on the paragraph being written
+  U.els('[data-cmd]', r).forEach(b => b.addEventListener('mousedown', e => {
+    e.preventDefault();
+    document.execCommand(b.dataset.cmd === 'undo' ? 'undo' : 'redo', false, null);
+  }));
   // formatting bar
   U.els('[data-fmt]', r).forEach(b => b.addEventListener('mousedown', e => {
     e.preventDefault();

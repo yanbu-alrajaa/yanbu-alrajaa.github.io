@@ -11,30 +11,56 @@ export function viewNotifications() {
   const muted = new Set(S.state.settings.mutedProjects || []);
   const visible = rows.filter(n => !n.projectId || !muted.has(n.projectId));
   const unread = visible.filter(n => n.unread).length;
+
+  // Day by day, so "today" is easy to see.
+  const dayKey = (ts) => new Date(ts).toDateString();
+  const dayLabel = (ts) => {
+    const d = new Date(ts), now = new Date();
+    const same = (a, b) => a.toDateString() === b.toDateString();
+    if (same(d, now)) return 'اليوم';
+    const y = new Date(now.getTime() - 86400000);
+    if (same(d, y)) return 'أمس';
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+  };
+  const groups = [];
+  for (const n of visible.slice(0, 80)) {
+    const k = dayKey(n.at);
+    if (!groups.length || groups[groups.length - 1].key !== k) groups.push({ key: k, label: dayLabel(n.at), rows: [] });
+    groups[groups.length - 1].rows.push(n);
+  }
+
   const body = `${U.topBar('الإشعارات', {
-    right: `<button class="iconbtn" id="notif-settings">⚙</button>`,
+    right: `<button class="iconbtn" id="notif-settings">${U.ico('gear', 20)}</button>`,
     sub: unread ? `${unread} جديد` : 'لا جديد'
   })}
   <div class="page">
-    ${visible.length ? `<div class="card">${visible.slice(0, 80).map(n => {
-      const u = S.user(n.userId);
-      const p = n.projectId ? S.project(n.projectId) : null;
-      return `<button class="menu-item" data-open="${n.projectId || ''}" data-target="${n.targetId || ''}" style="align-items:flex-start">
-        ${U.avatar(u, 'sm')}
-        <div class="grow">
-          <div class="small"><b>${U.esc(u ? u.name : 'النظام')}</b> ${U.esc(n.text)}</div>
-          <div class="tiny muted">${p ? U.esc(p.name) + ' · ' : ''}${U.esc(S.fmtWhen(n.at))}</div>
-        </div>
-        ${n.unread ? '<span class="dot" style="background:var(--orange);margin-top:6px"></span>' : ''}
-      </button>`;
-    }).join('')}</div>` : U.emptyState('🔔', 'لا إشعارات', 'كل جديد في مشاريعك يظهر هنا.')}
+    ${visible.length ? groups.map(g => `<div class="notif-day">${U.esc(g.label)}</div>
+      <div class="card">${g.rows.map(n => {
+        const u = S.user(n.userId);
+        const p = n.projectId ? S.project(n.projectId) : null;
+        return `<button class="menu-item notif-row" data-open="${n.projectId || ''}" data-para="${n.paraId || ''}" data-target="${n.targetId || ''}"
+          style="align-items:flex-start;${p ? 'border-inline-start:3px solid ' + p.color + ';' : ''}">
+          ${U.avatar(u, 'sm')}
+          <div class="grow">
+            <div class="small"><b style="color:${u && !u.isAI ? S.userColor(u.id) : 'inherit'}">${U.esc(u ? u.name : 'النظام')}</b> ${U.esc(n.text)}</div>
+            <div class="tiny muted">${p ? `<span style="color:${p.color};font-weight:700">${U.esc(p.name)}</span> · ` : ''}${U.esc(S.fmtWhen(n.at))}</div>
+          </div>
+          ${n.unread ? '<span class="dot" style="background:var(--orange);margin-top:6px"></span>' : ''}
+        </button>`;
+      }).join('')}</div>`).join('') : U.emptyState('bell', 'لا إشعارات', 'كل جديد في مشاريعك يظهر هنا.')}
   </div>`;
   return {
     html: body + U.navHTML('notifications'),
     mount(r) {
       U.el('#notif-settings', r).addEventListener('click', openNotifSettings);
       U.els('[data-open]', r).forEach(b => b.addEventListener('click', () => {
-        const pid = b.dataset.open;
+        const pid = b.dataset.open, paraId = b.dataset.para, target = b.dataset.target;
+        // Straight to the paragraph the notification is about, when we know it.
+        if (paraId) {
+          const note = S.state.notes.find(n => (n.paragraphs || []).some(x => x.id === paraId));
+          if (note) { U.go('#/note/' + note.id + '?para=' + paraId); return; }
+        }
+        if (target && S.note(target)) { U.go('#/note/' + target); return; }
         if (pid) U.go('#/project/' + pid + '?tab=activity');
       }));
       setTimeout(() => { S.markNotificationsSeen().then(() => U.updateBadge()); }, 600);

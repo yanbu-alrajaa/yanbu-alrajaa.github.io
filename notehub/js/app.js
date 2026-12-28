@@ -578,7 +578,7 @@ function viewProjectNotes(p, folderId = null) {
       <span class="chev">›</span></button>`;
   }).join('')}</div>` : '';
   return `${crumb}
-    ${notes.length + folders.length > 2 || folders.length ? `<div class="proj-tools">
+    ${notes.length + folders.length > 0 ? `<div class="proj-tools">
       <label class="searchbar sm">${U.ico('search', 16)}<input id="proj-q" placeholder="ابحث في ملاحظات المشروع" autocomplete="off"></label>
       <div class="sortrow" id="proj-sort">
         <button class="chip on" data-sort="new">الأحدث</button>
