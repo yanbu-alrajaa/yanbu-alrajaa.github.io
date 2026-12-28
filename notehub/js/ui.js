@@ -83,7 +83,8 @@ export const bellIcon = NAV_ICONS.notifications;
 export function avatar(u, cls = '') {
   if (!u) return `<span class="avatar ${cls}">?</span>`;
   const color = u.isAI ? '' : S.colorFor(u.id);
-  return `<span class="avatar ${cls} ${u.isAI ? 'ai' : ''}" style="${u.isAI ? '' : `background:${color}`}" title="${esc(u.name)}">${u.isAI ? 'AI' : esc(S.initials(u.name))}</span>`;
+  const pic = u.avatar ? `<span class="ava-emoji">${esc(u.avatar)}</span>` : (u.isAI ? 'AI' : esc(S.initials(u.name)));
+  return `<span class="avatar ${cls} ${u.isAI ? 'ai' : ''} ${u.avatar ? 'has-pic' : ''}" style="${u.isAI ? '' : `background:${color}`}" title="${esc(u.name)}">${pic}</span>`;
 }
 export function projectDot(p, cls = '') {
   return `<span class="proj-dot ${cls}" style="background:${p.color}">${ico(p.icon || 'doc', 19)}</span>`;

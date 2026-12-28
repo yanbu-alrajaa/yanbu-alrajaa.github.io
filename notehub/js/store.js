@@ -75,7 +75,17 @@ export async function setSetting(key, value) {
   state.settings[key] = value;
   await db.put('settings', { key, value });
 }
-export function theme() { return localStorage.getItem(THEME_KEY) || 'auto'; }
+// Light is the designed look; dark and auto stay available in settings.
+// Save one user row locally (used after a profile change, so the new picture
+// shows at once on this device).
+export async function persistUser(u) {
+  await db.put('users', u);
+  const i = state.users.findIndex(x => x.id === u.id);
+  if (i >= 0) state.users[i] = u; else state.users.push(u);
+  return u;
+}
+
+export function theme() { return localStorage.getItem(THEME_KEY) || 'light'; }
 export function setTheme(v) { localStorage.setItem(THEME_KEY, v); }
 export function lang() { return localStorage.getItem(LANG_KEY) || 'ar'; }
 export function setLang(v) { localStorage.setItem(LANG_KEY, v); }

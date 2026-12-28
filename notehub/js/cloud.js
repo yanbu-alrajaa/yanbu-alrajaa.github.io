@@ -193,6 +193,25 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// ---------- avatars ----------
+// Everyone has a picture: a chosen symbol, or their initials on a colour when
+// they have not picked one. The choice is a column on the profile, so it reaches
+// every device and every member list.
+export const AVATARS = ['🧑','👩','👨','🧕','👩‍💼','👨‍💼','👩‍💻','👨‍💻','🦁','🐼','🌻','⭐️','🚀','📘','🎯','🕌'];
+
+export async function setAvatar(userId, symbol) {
+  const s = session();
+  if (!s) return { error: 'سجّل الدخول الأول' };
+  try {
+    await call(`/rest/v1/profiles?id=eq.${userId}`, {
+      method: 'PATCH', body: { avatar: symbol || null }, prefer: 'return=minimal'
+    });
+    return { ok: true };
+  } catch (e) {
+    return { error: 'الصورة مش راحت، جرّب تاني' };
+  }
+}
+
 // ---------- votes ----------
 // One vote per person per idea, changeable: pressing again removes it.
 export async function setVote(projectId, messageId, on) {
@@ -525,7 +544,7 @@ export function stopSync() {
 import { hooks } from './db.js';
 
 const STORE_TABLE = {
-  users: 'profiles', projects: 'projects', notes: 'notes',
+  projects: 'projects', notes: 'notes',
   messages: 'messages', meetings: 'meetings', activity: 'activity'
 };
 
@@ -537,7 +556,7 @@ export function hookWrites() {
     // Queue even with no session: a message written while the session is dead
     // must still be waiting when the person signs back in, not silently local.
     if (suspended) return;
-    const p = name === 'users' ? queue('profiles', map.profile(value))
+    const p = name === 'users' ? null
       : name === 'projects' ? queueProject(value)
       : name === 'notes' ? queueNote(value)
       : STORE_TABLE[name] ? queue(STORE_TABLE[name], map[singular(name)](value))
@@ -559,6 +578,10 @@ function singular(store) {
 // and removed one row at a time: rewriting the whole member list from whatever
 // this device happens to hold is how three members vanished from «خطه مشروع».
 async function queueProject(p) {
+  // Only the project's owner may write the project row; an editor's copy stays
+  // local, otherwise every message they post pushes a write the server rejects.
+  const s = session();
+  if (!s || !s.user || p.ownerId !== s.user.id) return;
   await enqueueMany([{ id: 'projects:' + p.id, table: 'projects', row: map.project(p), at: Date.now() }]);
 }
 
@@ -603,7 +626,7 @@ async function queueNote(n) {
 // ---------- server rows back into the app's shape ----------
 export function toLocal(data) {
   const users = (data.profiles || []).map(p => ({
-    id: p.id, name: p.name, username: p.username, role: p.role,
+    id: p.id, name: p.name, username: p.username, role: p.role, avatar: p.avatar || '',
     isAI: !!p.is_ai, disabled: !!p.disabled, createdAt: Date.parse(p.created_at),
     lastSeen: p.last_seen ? Date.parse(p.last_seen) : null
   }));

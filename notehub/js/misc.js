@@ -124,6 +124,7 @@ export function viewProfile() {
         <span class="chip ${me.isAI ? 'ai' : 'navy'}">${S.ROLES[me.role].ar}</span>
         <span class="chip">${mine.length} مشروع</span>
       </div>
+      <button class="btn sm ghost" id="pick-avatar" style="margin-top:12px">تغيير الصورة</button>
     </div>
     <div class="card" style="margin-top:12px">
       ${S.can('manageUsers') ? `<button class="menu-item" data-nav="#/admin"><span class="ico">👥</span> لوحة التحكم والحسابات</button>` : ''}
@@ -136,6 +137,28 @@ export function viewProfile() {
   return {
     html: body + U.navHTML('me'),
     mount(r) {
+      U.el('#pick-avatar', r).addEventListener('click', () => {
+        const cur = S.currentUser().avatar || '';
+        U.openSheet(`<h2>الصورة الرمزية</h2>
+          <p class="small muted" style="margin-bottom:10px">اختار رمز يعبّر عنك، ويظهر لكل الأعضاء في كل المشاريع.</p>
+          <div class="avatar-pick">${C.AVATARS.map(a => `<button data-av="${a}" class="${a === cur ? 'on' : ''}">${a}</button>`).join('')}</div>
+          <button class="btn ghost" id="av-clear" style="margin-top:12px">بدون رمز (أول حرف من الاسم)</button>`, (sheet) => {
+          sheet.querySelectorAll('[data-av]').forEach(b => b.addEventListener('click', async () => {
+            const res = await C.setAvatar(S.currentUser().id, b.dataset.av);
+            if (res && res.error) { U.toast(res.error); return; }
+            const me2 = S.state.users.find(u => u.id === S.currentUser().id);
+            if (me2) { me2.avatar = b.dataset.av; await S.persistUser(me2); }
+            U.closeSheet(); U.toast('تم تغيير الصورة');
+            location.reload();
+          }));
+          sheet.querySelector('#av-clear').addEventListener('click', async () => {
+            await C.setAvatar(S.currentUser().id, '');
+            const me2 = S.state.users.find(u => u.id === S.currentUser().id);
+            if (me2) { me2.avatar = ''; await S.persistUser(me2); }
+            U.closeSheet(); location.reload();
+          });
+        });
+      });
       U.el('#logout', r).addEventListener('click', () => { S.logout(); U.go('#/login'); });
       U.el('#add-home', r).addEventListener('click', () => {
         const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);

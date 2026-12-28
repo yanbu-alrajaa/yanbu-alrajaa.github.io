@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640">
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0" stop-color="#1E4278"/>
+      <stop offset="1" stop-color="#12294F"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#F8BC52"/>
+      <stop offset="0.5" stop-color="#F59C1F"/>
+      <stop offset="1" stop-color="#EB8608"/>
+    </linearGradient>
+  </defs>
+
+  <!-- left figure, behind -->
+  <g fill="url(#navy)">
+    <circle cx="224" cy="224" r="45"/>
+    <path d="M168 512V372c0-44 28-74 68-74 16 0 30 4 41 12-15 16-24 39-24 66v128z"/>
+  </g>
+  <!-- right figure, behind -->
+  <g fill="url(#navy)">
+    <circle cx="538" cy="216" r="42"/>
+    <path d="M594 512V366c0-44-28-74-68-74-16 0-30 4-41 12 15 16 24 39 24 66v134z"/>
+  </g>
+
+  <!-- middle figure: broad shoulders, a gap under the head -->
+  <path fill="url(#navy)" d="M236 520V336c0-76 64-124 144-124s144 48 144 124v184z"/>
+  <!-- the page sits inside the body, navy around it -->
+  <rect x="298" y="252" width="164" height="268" rx="20" fill="#FFFFFF"/>
+  <rect x="308" y="262" width="144" height="258" rx="14" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0"/>
+  <g fill="#2F6BE0">
+    <rect x="330" y="308" width="100" height="18" rx="9"/>
+    <rect x="330" y="362" width="100" height="18" rx="9"/>
+    <rect x="330" y="416" width="100" height="18" rx="9"/>
+  </g>
+  <!-- head, clear of the shoulders -->
+  <circle cx="380" cy="142" r="62" fill="url(#navy)"/>
+
+  <!-- orange ribbon: slim, long, from past the left figure to past the right, tip high -->
+  <path fill="url(#orange)" d="M128 498c94 34 234 16 330-52 54-38 100-94 132-158-2 86-32 158-88 216-98 100-272 112-374-6z"/>
+</svg>

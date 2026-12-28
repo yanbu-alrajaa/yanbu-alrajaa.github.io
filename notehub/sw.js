@@ -1,8 +1,8 @@
-const CACHE = 'notehub-v14';
+const CACHE = 'notehub-v15';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './js/app.js', './js/store.js', './js/db.js', './js/diff.js', './js/ui.js', './js/note.js', './js/room.js', './js/misc.js', './js/meeting.js', './js/cloud.js', './js/push.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'
+  './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/mark.svg', './icons/logo.svg'
 ];
 self.addEventListener('install', e => {
   // cache: 'reload' skips the browser's own HTTP cache, otherwise a new worker

@@ -81,6 +81,7 @@ async function render() {
   let out = { html: '' };
 
   if (route === 'setup') out = viewSetup();
+  else if (route === 'welcome') out = viewWelcome();
   else if (route === 'login') out = viewLogin();
   else {
     if (!requireUser()) return;
@@ -134,20 +135,83 @@ if (chan) {
 function authShell(inner) {
   return `<div class="auth">
     <div class="logo">
-      <div class="mark">${logoMark()}</div>
-      <h1>NoteHub</h1>
-      <div class="sub">ملاحظات ومشاريع الفريق — مشروع واحد، كل الأفكار في مكانها</div>
+      ${logoLockup()}
+      <div class="sub">نظّم أفكارنا ونحقّق المزيد</div>
     </div>
     ${inner}
   </div>`;
 }
-function logoMark() {
-  return `<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
-    <rect x="0" y="0" width="42" height="42" rx="11" fill="#16233F"/>
-    <rect x="9" y="12" width="22" height="3.4" rx="1.7" fill="#F2870E"/>
-    <rect x="9" y="19" width="22" height="3.4" rx="1.7" fill="#fff"/>
-    <rect x="9" y="26" width="13" height="3.4" rx="1.7" fill="#fff"/>
-  </svg>`;
+
+// The first screen: logo, name, the promise, and a loading line — over a light
+// sky with a soft skyline and the Italian ribbon, like the approved design.
+function showSplash() {
+  if (document.getElementById('splash')) return;
+  const el = document.createElement('div');
+  el.id = 'splash';
+  el.innerHTML = `
+    <div class="splash-sky"></div>
+    <svg class="splash-city" viewBox="0 0 390 190" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="#DCE6F5">
+        <path d="M0 190V120h18v70zM26 190V104h14v86zM48 190V128h22v62zM78 190V96h12v94zM96 190V118h20v72zM124 190V84h10v106zM140 190V112h26v78zM174 190V70l14-26 14 26v120zM206 190V110h22v80zM236 190V92h12v98zM254 190V120h24v70zM286 190V100h12v90zM304 190V116h22v74zM334 190V88h10v102zM352 190V110h20v80zM378 190V124h12v66z"/>
+      </g>
+      <g fill="#C9D8EE">
+        <path d="M174 190V70l14-26 14 26v120z" opacity=".65"/>
+        <path d="M96 190V118h20v72z" opacity=".55"/>
+      </g>
+    </svg>
+    <div class="splash-flag"><i></i><i></i><i></i></div>
+    <div class="splash-in">
+      ${logoLockup('splash-logo')}
+      <div class="splash-tag">معاً.. ننظّم أفكارنا ونحقّق المزيد</div>
+      <div class="splash-load"><span class="spin"></span><span>جاري التحميل…</span></div>
+    </div>`;
+  document.body.appendChild(el);
+}
+function hideSplash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  el.classList.add('out');
+  setTimeout(() => el.remove(), 320);
+}
+
+// Three short slides the first time this device opens the app.
+function viewWelcome() {
+  const slides = [
+    { icon: '🗂', title: 'كل مشروع في مكانه', text: 'مشاريع بألوان وأيقونات، وملاحظات مرتبة جوه كل مشروع، وتقدر توصل لأي حاجة في ثانية.' },
+    { icon: '👥', title: 'شغل الفريق مع بعض', text: 'كل واحد بيكتب بكلماته، ومحدش يعدّل كلام غيره. غرفة نقاش لكل مشروع، نص وصوت.' },
+    { icon: '🕘', title: 'مفيش حاجة بتضيع', text: 'كل تعديل بيتسجل باسم صاحبه ووقته، وتقدر تقارن الإصدارات وترجع لأي نسخة.' }
+  ];
+  return {
+    html: `<div class="welcome">
+      ${slides.map((s, i) => `<div class="wslide ${i === 0 ? 'on' : ''}" data-slide="${i}">
+        <div class="wico">${s.icon}</div>
+        <h2>${s.title}</h2>
+        <p class="small muted">${s.text}</p>
+      </div>`).join('')}
+      <div class="wdots">${slides.map((_, i) => `<i class="${i === 0 ? 'on' : ''}" data-dot="${i}"></i>`).join('')}</div>
+      <button class="btn orange" id="w-next">التالي</button>
+      <button class="btn ghost" id="w-skip" style="margin-top:8px">تخطي</button>
+    </div>`,
+    mount(r) {
+      let i = 0;
+      const paint = () => {
+        U.els('.wslide', r).forEach((s, k) => s.classList.toggle('on', k === i));
+        U.els('.wdots i', r).forEach((d, k) => d.classList.toggle('on', k === i));
+        U.el('#w-next', r).textContent = i === 2 ? 'ابدأ الآن' : 'التالي';
+      };
+      U.el('#w-next', r).addEventListener('click', () => {
+        if (i < 2) { i++; paint(); return; }
+        localStorage.setItem('nh.onboarded', '1'); U.go('#/login');
+      });
+      U.el('#w-skip', r).addEventListener('click', () => { localStorage.setItem('nh.onboarded', '1'); U.go('#/login'); });
+    }
+  };
+}
+function logoMark(cls = 'mark') {
+  return `<img class="${cls}" src="./icons/mark.svg" alt="NoteHub" width="76" height="64">`;
+}
+function logoLockup(cls = 'lockup') {
+  return `<img class="${cls}" src="./icons/logo.svg" alt="NoteHub" width="220" height="226">`;
 }
 
 function viewSetup() {
@@ -263,6 +327,7 @@ function viewHome() {
   const body = `
   <div class="hero">
     <div class="row">
+      <img class="hdr-mark" src="./icons/mark.svg" alt="NoteHub" width="32" height="27">
       ${U.avatar(me, 'lg')}
       <div class="grow">
         <div class="hello">${greeting()}</div>
@@ -292,7 +357,7 @@ function viewHome() {
     </div>` : ''}
 
     <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="small">الكل</a></div>
-    ${projects.length ? `<div class="col">${projects.slice(0, 3).map(projectCard).join('')}</div>`
+    ${projects.length ? `<div class="${NEW_HOME_CARDS ? 'pgrid' : 'col'}">${projects.slice(0, NEW_HOME_CARDS ? 4 : 3).map(projectCard).join('')}</div>`
       : U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`)}
 
     ${recentNotes.length ? `<div class="section-title"><h2>آخر الملاحظات</h2></div>
@@ -333,19 +398,39 @@ function greeting() {
   if (h < 17) return 'نهارك سعيد';
   return 'مساء الخير';
 }
+// The two-column coloured cards are the approved design; until he signs off on
+// it the home keeps the list card it shipped with.
+const NEW_HOME_CARDS = false;
+
 function projectCard(p) {
-  const st = S.projectStats(p);
-  return `<button class="tile" data-nav="#/project/${p.id}">
-    ${U.projectDot(p)}
-    <div class="grow">
-      <div class="row between"><b class="ellipsis">${U.esc(p.name)}</b></div>
-      <div class="small muted ellipsis">${U.esc(p.desc || '')}</div>
-      <div class="pill-row" style="margin-top:6px">
-        <span class="chip">${st.notes} ملاحظة</span>
-        <span class="chip">${st.members} عضو</span>
-        <span class="chip">${st.last ? S.fmtWhen(st.last) : 'جديد'}</span>
+  if (!NEW_HOME_CARDS) {
+    const st = S.projectStats(p);
+    return `<button class="tile" data-nav="#/project/${p.id}">
+      ${U.projectDot(p)}
+      <div class="grow">
+        <div class="row between"><b class="ellipsis">${U.esc(p.name)}</b></div>
+        <div class="small muted ellipsis">${U.esc(p.desc || '')}</div>
+        <div class="pill-row" style="margin-top:6px">
+          <span class="chip">${st.notes} ملاحظة</span>
+          <span class="chip">${st.members} عضو</span>
+          <span class="chip">${st.last ? S.fmtWhen(st.last) : 'جديد'}</span>
+        </div>
       </div>
-    </div>
+    </button>`;
+  }
+  return coloredProjectCard(p);
+}
+
+function coloredProjectCard(p) {
+  const st = S.projectStats(p);
+  const faces = (p.memberIds || []).slice(0, 3).map(S.user).filter(Boolean);
+  return `<button class="pcard" data-nav="#/project/${p.id}" style="background:${p.color}">
+    <span class="pc-ico">${U.ico(p.icon || 'doc', 18)}</span>
+    <span class="pc-name">${U.esc(p.name)}</span>
+    <span class="pc-meta">
+      <span class="pc-notes">${st.notes} ملاحظة</span>
+      <span class="pc-avs">${faces.map(u => U.avatar(u, 'xs')).join('')}${(p.memberIds || []).length > 3 ? `<span class="pc-more">+${(p.memberIds || []).length - 3}</span>` : ''}</span>
+    </span>
   </button>`;
 }
 function noteRow(n) {
@@ -593,6 +678,9 @@ function openUserSheet(uid) {
   U.openSheet(`<h2>${U.esc(u.name)}</h2>
     <p class="small muted" style="margin-bottom:10px"><span dir="ltr">@${U.esc(u.username)}</span>${u.isAI ? ' · حساب AI' : ''}</p>
     ${u.isAI ? `<p class="small muted">حساب Instinct يشارك بالرأي والأفكار بدور مستشار، ولا يسجّل الدخول بكلمة مرور.</p>` : `
+    <div class="field"><label>الصورة الرمزية</label>
+      <div class="avatar-pick" id="us-av">${C.AVATARS.map(a => `<button data-av="${a}" class="${a === (u.avatar || '') ? 'on' : ''}">${a}</button>`).join('')}</div>
+    </div>
     <div class="field"><label>الدور</label>
       <select class="input" id="us-role">
         ${Object.entries(S.ROLES).map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v.ar}</option>`).join('')}
@@ -608,6 +696,14 @@ function openUserSheet(uid) {
     ${isMe ? '' : `<button class="btn danger" id="us-toggle" style="margin-top:10px">${u.disabled ? 'تفعيل الحساب' : 'إيقاف الحساب'}</button>`}`}`,
   (sheet) => {
     sheet.querySelectorAll('[data-usp]').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+    sheet.querySelectorAll('#us-av [data-av]').forEach(b => b.addEventListener('click', async () => {
+      const res = await C.setAvatar(u.id, b.dataset.av);
+      if (res && res.error) { U.toast(res.error); return; }
+      u.avatar = b.dataset.av;
+      await S.persistUser(u);
+      sheet.querySelectorAll('#us-av [data-av]').forEach(x => x.classList.toggle('on', x === b));
+      U.toast('تم تغيير الصورة');
+    }));
     const save = sheet.querySelector('#us-save');
     if (save) save.addEventListener('click', async () => {
       const role = sheet.querySelector('#us-role').value;
@@ -817,6 +913,7 @@ function startHeartbeat() {
 
 // ---------- boot ----------
 (async function boot() {
+  showSplash();
   await S.load();
   applyTheme();
   // Queue writes from the very first screen, even with no live session: what he
@@ -847,9 +944,12 @@ function startHeartbeat() {
   if (!location.hash) {
     if (S.currentUser()) location.hash = '#/home';
     else if (S.isSetupNeeded() && !navigator.onLine) location.hash = '#/setup';
+    // onboarding waits for his approval of the design before it greets anyone
+    else if (localStorage.getItem('nh.welcome_on') === '1' && !localStorage.getItem('nh.onboarded')) location.hash = '#/welcome';
     else location.hash = '#/login';
   }
   await render();
+  setTimeout(hideSplash, 400);
   U.updateBadge();
   setInterval(() => U.updateBadge(), 30000);
   watchUpdates();
