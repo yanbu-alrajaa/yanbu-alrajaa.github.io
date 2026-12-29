@@ -4,6 +4,10 @@ import * as U from './ui.js';
 import * as C from './cloud.js';
 import * as P from './push.js';
 import { VAPID_PUBLIC } from './config.js';
+import * as L from './i18n.js';
+
+// app.js owns the renderer; this module asks it to repaint.
+const render = () => (window.__nhRender ? window.__nhRender() : location.reload());
 
 // ---------- notifications ----------
 export function viewNotifications() {
@@ -229,6 +233,12 @@ export function viewSettings() {
   const deleted = S.state.notes.filter(n => n.deletedAt && S.isMember(S.project(n.projectId)));
   const body = `${U.topBar('الإعدادات', { back: '#/me' })}
   <div class="page">
+    <div class="section-title"><h2>اللغة</h2></div>
+    <div class="card">
+      <div class="pill-row">${L.LANGS.map(([k, label]) => `<button class="chip ${L.currentLang() === k ? 'navy' : ''}" data-lang="${k}">${label}</button>`).join('')}</div>
+      <p class="tiny muted" style="margin-top:6px">العربية هي اللغة الأساسية، والإنجليزية تغطي شاشات التطبيق.</p>
+    </div>
+
     <div class="section-title"><h2>المظهر</h2></div>
     <div class="card">
       <div class="pill-row">
@@ -277,6 +287,10 @@ export function viewSettings() {
         document.documentElement.dataset.theme =
           b.dataset.theme === 'dark' || (b.dataset.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         U.els('[data-theme]', r).forEach(x => x.classList.toggle('navy', x.dataset.theme === b.dataset.theme));
+      }));
+      U.els('[data-lang]', r).forEach(b => b.addEventListener('click', () => {
+        L.setLang(b.dataset.lang);
+        render();
       }));
       U.el('#set-notif', r).addEventListener('click', openNotifSettings);
       // Connected devices: every browser he signed in on, and which one this is.

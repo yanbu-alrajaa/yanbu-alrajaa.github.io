@@ -6,6 +6,7 @@ import { viewRoom, bindRoom, repaintRoom } from './room.js';
 import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges } from './misc.js';
 import { viewMeeting, openCreateMeeting } from './meeting.js';
 import * as C from './cloud.js';
+import * as L from './i18n.js';
 
 // A session that quietly dies used to leave the app showing an old screen with
 // no hint that nothing was syncing. Say it, and offer the one tap that fixes it.
@@ -120,10 +121,14 @@ async function render() {
   U.els('[data-action="create"]', root).forEach(b => b.addEventListener('click', openCreateSheet));
   if (out.mount) out.mount(root);
   U.emojiSweep(root);
+  L.translate(root);
+  // Some screens fill in after their data arrives; translate that too.
+  setTimeout(() => { if (document.documentElement.dir === 'ltr') L.translate(root); }, 700);
   U.updateBadge();
   window.scrollTo(0, 0);
 }
 
+window.__nhRender = render;
 window.addEventListener('hashchange', render);
 window.addEventListener('pointerdown', U.unlockAudio, { once: true });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme() === 'auto') applyTheme(); });
@@ -370,7 +375,7 @@ function viewHome() {
       <img class="hdr-mark" src="./icons/mark.svg" alt="NoteHub" width="32" height="27">
       ${U.avatar(me, 'lg')}
       <div class="grow">
-        <div class="hello">${greeting()}</div>
+        <div class="hello">${L.t(greeting())}</div>
         <h1>${U.esc(me.name)}</h1>
       </div>
       <button class="iconbtn" style="color:#fff;position:relative" data-nav="#/notifications">${U.bellIcon}
@@ -1231,6 +1236,7 @@ function startHeartbeat() {
 
 // ---------- boot ----------
 (async function boot() {
+  L.initLang();
   showSplash();
   await S.load();
   applyTheme();
