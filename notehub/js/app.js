@@ -7,6 +7,7 @@ import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges }
 import { viewMeeting, openCreateMeeting } from './meeting.js';
 import * as C from './cloud.js';
 import * as L from './i18n.js';
+import * as LOCK from './lock.js';
 
 // A session that quietly dies used to leave the app showing an old screen with
 // no hint that nothing was syncing. Say it, and offer the one tap that fixes it.
@@ -52,6 +53,37 @@ function page(content, active) {
   return content + U.navHTML(active);
 }
 
+// The screen a locked device sees. One tap, the phone's own fingerprint or face.
+function viewLock() {
+  return `<div class="lockwrap">
+    <div class="lockbox">
+      <img src="./icons/logo.svg" alt="" width="64" height="64">
+      <h1>NoteHub مقفول</h1>
+      <p class="small muted">افتح ببصمة الإصبع أو بوش الوش.</p>
+      <button class="btn orange wide" id="lock-go">افتح</button>
+      <button class="btn ghost sm" id="lock-out" style="margin-top:10px">تسجيل الخروج من الجهاز</button>
+      <p class="tiny muted" id="lock-msg" style="margin-top:10px"></p>
+    </div>
+  </div>`;
+}
+function bindLock(r) {
+  const go = r.querySelector('#lock-go');
+  const msg = r.querySelector('#lock-msg');
+  const ask = async () => {
+    go.disabled = true;
+    if (msg) msg.textContent = '';
+    const ok = await LOCK.unlock();
+    go.disabled = false;
+    if (ok) { window.__nhRender(); return; }
+    if (msg) msg.textContent = 'ما فتحش. جرّب تاني.';
+  };
+  if (go) go.addEventListener('click', ask);
+  const out = r.querySelector('#lock-out');
+  if (out) out.addEventListener('click', async () => { LOCK.markClosed(); await S.logout(); U.go('#/login'); });
+  // No automatic prompt: the phone only opens the fingerprint pad from a tap,
+  // and Safari refuses the request without one.
+}
+
 function requireUser() {
   if (!S.currentUser()) { U.go(S.isSetupNeeded() && !navigator.onLine ? '#/setup' : '#/login'); return false; }
   return true;
@@ -94,6 +126,8 @@ async function render() {
   else if (route === 'login') out = viewLogin();
   else {
     if (!requireUser()) return;
+    // A device with the fingerprint lock on asks for it before anything opens.
+    if (LOCK.needsUnlock()) { root.innerHTML = viewLock(); bindLock(root); return; }
     switch (route) {
       case 'home': out = viewHome(); break;
       case 'projects': out = viewProjects(); break;

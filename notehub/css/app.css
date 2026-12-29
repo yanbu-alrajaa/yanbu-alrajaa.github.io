@@ -544,3 +544,10 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .para .ptext a.filechip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:9px;background:#EEF3FF;border:1px solid #D7E2FF;color:#1E3A8A;font-size:14px;font-weight:600;text-decoration:none;line-height:1.7;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .para .ptext a.filechip::before{content:'';width:13px;height:13px;flex:none;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E3A8A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5'/%3E%3C/svg%3E")}
 .para .ptext a.filechip.gone{background:#F3F4F6;border-color:#E5E7EB;color:#8A93A5;text-decoration:line-through}
+
+/* The lock screen: nothing of the app behind it, one button to open. */
+.lockwrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#16233F,#1E3A8A);z-index:400;padding:24px}
+.lockbox{background:#fff;border-radius:20px;padding:26px 20px;text-align:center;width:100%;max-width:330px;box-shadow:0 18px 40px rgba(10,20,40,.35)}
+.lockbox img{margin-bottom:8px}
+.lockbox h1{font-size:20px;margin:4px 0 6px}
+.lockbox .btn{margin-top:14px}

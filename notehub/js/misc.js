@@ -1,5 +1,6 @@
 // Notifications, profile, settings, search and the "what changed" summary.
 import * as S from './store.js';
+import * as LOCK from './lock.js';
 import * as U from './ui.js';
 import * as C from './cloud.js';
 import * as P from './push.js';
@@ -253,6 +254,9 @@ export function viewSettings() {
     <div class="section-title"><h2>الأجهزة المتصلة</h2></div>
     <div class="card" id="devices"><p class="small muted">بنجيب الأجهزة…</p></div>
 
+    <div class="section-title"><h2>قفل الجهاز</h2></div>
+    <div class="card" id="lock-card"><p class="small muted">بنجيب حالة القفل…</p></div>
+
     <div class="section-title"><h2>البيانات</h2></div>
     <div class="card"><button class="menu-item" id="set-refresh"><span class="ico">⟳</span> تحديث البيانات من الخادم</button></div>
 
@@ -293,6 +297,7 @@ export function viewSettings() {
         render();
       }));
       U.el('#set-notif', r).addEventListener('click', openNotifSettings);
+      paintLockCard(r);
       // Connected devices: every browser he signed in on, and which one this is.
       (async () => {
         const box = U.el('#devices', r);
@@ -412,6 +417,32 @@ export function viewSearch() {
       run();
     }
   };
+}
+
+// The fingerprint lock, as one switch. It is per device: a phone can be locked
+// while a laptop is not.
+async function paintLockCard(r) {
+  const box = U.el('#lock-card', r);
+  if (!box) return;
+  const ok = await LOCK.supported();
+  if (!ok) {
+    box.innerHTML = '<p class="small muted">الجهاز أو المتصفح ده مش بيدعم القفل بالبصمة أو الوش. جرّب من تطبيق NoteHub على الموبايل.</p>';
+    return;
+  }
+  const on = LOCK.isOn();
+  box.innerHTML = `<div class="row between">
+      <div class="grow"><b>افتح بالبصمة أو الوش</b><div class="tiny muted">${on ? 'مفعّل على الجهاز ده.' : 'مقفول.'}</div></div>
+      <button class="chip ${on ? 'navy' : ''}" id="lock-toggle">${on ? 'مفعّل' : 'مقفول'}</button>
+    </div>
+    <p class="tiny muted" style="margin-top:8px">${on ? 'كل مرة تفتح التطبيق على الجهاز ده هيسألك بصمة أو وش قبل ما يبان أي حاجة.' : 'لما تفعّله، التطبيق على الجهاز ده مش هيفتح غير ببصمتك.'}</p>`;
+  U.el('#lock-toggle', r).addEventListener('click', async () => {
+    if (LOCK.isOn()) { LOCK.disable(); U.toast('القفل اتشال من الجهاز ده'); paintLockCard(r); return; }
+    try {
+      await LOCK.enable(S.currentUser());
+      U.toast('القفل اتفعّل على الجهاز ده');
+    } catch (e) { U.toast(String(e.message || 'ما قدرناش نفعّل القفل')); }
+    paintLockCard(r);
+  });
 }
 
 // ---------- what changed since last visit ----------
