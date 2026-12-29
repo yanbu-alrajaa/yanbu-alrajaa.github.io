@@ -87,6 +87,7 @@ export function viewNote(id) {
     mount(r) {
       bindEditor(r, n);
       // Photo paragraphs: the link is signed per device, so it is fetched here.
+      paintFileChips(r);
       U.els('[data-para-img]', r).forEach(async (img) => {
         const url = await C.fileLink(img.dataset.paraImg, 3600).catch(() => '');
         if (url) img.src = url;
@@ -349,6 +350,7 @@ function openInsertSheet(n, r) {
     <button class="menu-item" id="ins-image"><span class="ico">${U.ico('doc', 18)}</span> صورة من الجهاز</button>
     <button class="menu-item" id="ins-link"><span class="ico">${U.ico('link', 18)}</span> رابط</button>
     <button class="menu-item" id="ins-emoji"><span class="ico">${U.ico('smile', 18)}</span> رموز</button>
+    <button class="menu-item" id="ins-file"><span class="ico">${U.ico('doc', 18)}</span> ملف من المشروع</button>
     <button class="menu-item" id="ins-table"><span class="ico">${U.ico('list', 18)}</span> جدول</button>
     <button class="menu-item" id="ins-quote"><span class="ico">❝</span> علامة اقتباس</button>
     <button class="menu-item" id="ins-at"><span class="ico">@</span> إشارة لعضو</button>`, (sheet) => {
@@ -365,6 +367,7 @@ function openInsertSheet(n, r) {
       openImageInsert(n, r);
     });
     sheet.querySelector('#ins-table').addEventListener('click', () => { U.closeSheet(); openTableSheet(n); });
+    sheet.querySelector('#ins-file').addEventListener('click', () => { U.closeSheet(); openFilePickSheet(n); });
     sheet.querySelector('#ins-quote').addEventListener('click', () => { U.closeSheet(); insert('«»'); });
     sheet.querySelector('#ins-at').addEventListener('click', () => { U.closeSheet(); insert('@'); });
     sheet.querySelector('#ins-emoji').addEventListener('click', () => { U.closeSheet(); openEmojiSheet(n); });
@@ -382,6 +385,57 @@ function openInsertSheet(n, r) {
       node.blur();
     });
   });
+}
+
+// A file already in the project goes into the note as a chip with its name. The
+// chip holds the file's id; the download link is signed when the note opens, so
+// it never goes stale and a deleted file shows as gone instead of a dead link.
+function openFilePickSheet(n) {
+  const list = S.projectFiles(n.projectId);
+  if (!list.length) { U.toast('مفيش ملفات في المشروع لسه'); return; }
+  const rows = list.map(f => `<button class="menu-item" data-pick="${f.id}">
+      <span class="ico">${U.ico('doc', 18)}</span>
+      <span style="flex:1;text-align:start">${U.esc(f.name)}<br><span class="small muted">${S.catName(f.category)}${f.version > 1 ? ' · نسخة ' + f.version : ''}</span></span>
+    </button>`).join('');
+  U.openSheet(`<h2>ملف من المشروع</h2><p class="small muted">ينزل في المكان اللي فيه المؤشر، والناس تفتحه من الملاحظة.</p>${rows}`, (sheet) => {
+    U.els('[data-pick]', sheet).forEach(b => b.addEventListener('click', () => {
+      const f = list.find(x => x.id === b.dataset.pick);
+      if (!f) return;
+      const node = document.querySelector('.ptext[contenteditable="true"]');
+      if (!node) { U.toast('افتح فقرة الأول'); return; }
+      node.focus();
+      const html = `<a class="filechip" data-file="${f.id}" contenteditable="false">${U.esc(f.name)}</a>&nbsp;`;
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && node.contains(sel.anchorNode)) {
+        const r = sel.getRangeAt(0);
+        r.deleteContents();
+        r.insertNode(r.createContextualFragment(html));
+        sel.removeAllRanges();
+      } else {
+        node.insertAdjacentHTML('beforeend', html);
+      }
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      U.closeSheet();
+      U.toast('الملف اتحط في الملاحظة');
+      paintFileChips(node);
+    }));
+  });
+}
+
+// Sign the download link behind every file chip on the screen.
+async function paintFileChips(root) {
+  const chips = U.els('[data-file]', root || document);
+  for (const a of chips) {
+    if (a.dataset.ready === '1') continue;
+    a.dataset.ready = '1';
+    const f = (S.state.files || []).find(x => x.id === a.dataset.file);
+    if (!f || f.deletedAt) { a.classList.add('gone'); a.removeAttribute('href'); a.title = 'الملف اتشال من المشروع'; continue; }
+    a.textContent = f.name;
+    a.title = 'افتح ' + f.name;
+    a.target = '_blank'; a.rel = 'noopener';
+    const url = await C.fileLink(f.path, 3600).catch(() => '');
+    if (url) a.href = url; else { a.classList.add('gone'); a.title = 'مش قادر أفتح الملف دلوقتي'; }
+  }
 }
 
 // A table goes inside the paragraph the cursor is in, as real rows and cells, so
@@ -482,10 +536,18 @@ function cleanHtml(html) {
         child.replaceWith(text);
         continue;
       }
+      // A file chip keeps only its id: the signed link it carries on screen
+      // expires, so it must never be written down.
+      const isChip = tag === 'A' && /^[0-9a-fA-F-]{8,40}$/.test(child.getAttribute('data-file') || '');
+      if (isChip) { child.removeAttribute('href'); child.removeAttribute('target'); child.removeAttribute('rel'); child.removeAttribute('title'); child.setAttribute('class', 'filechip'); }
       for (const attr of Array.from(child.attributes)) {
         const name = attr.name.toLowerCase();
         if (tag === 'A' && name === 'href' && /^https?:\/\//i.test(attr.value)) continue;
         if ((tag === 'TD' || tag === 'TH') && (name === 'colspan' || name === 'rowspan') && /^[1-9]\d?$/.test(attr.value)) continue;
+        // A link to a file already in the project is stored as the file's id,
+        // never as a link: the real link is signed fresh on every device.
+        if (tag === 'A' && name === 'data-file' && /^[0-9a-fA-F-]{8,40}$/.test(attr.value)) continue;
+        if (tag === 'A' && name === 'class' && attr.value === 'filechip') continue;
         if (name === 'style' && /^(color|background-color):/i.test(attr.value.replace(/\s+/g, ''))) continue;
         child.removeAttribute(attr.name);
       }
