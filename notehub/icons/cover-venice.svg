@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE7C9"/><stop offset="1" stop-color="#F6F2FB"/></linearGradient></defs>
+  <rect width="320" height="140" fill="url(#sky2)"/>
+  <circle cx="60" cy="40" r="14" fill="#FFD9A0"/>
+  <!-- palazzi -->
+  <g fill="#E8C9A6">
+    <rect x="10" y="52" width="70" height="52"/>
+    <rect x="96" y="44" width="58" height="60"/>
+    <rect x="186" y="58" width="76" height="46"/>
+  </g>
+  <g fill="#D9B98A">
+    <rect x="10" y="52" width="70" height="8"/><rect x="96" y="44" width="58" height="8"/><rect x="186" y="58" width="76" height="7"/>
+  </g>
+  <!-- windows -->
+  <g fill="#B4885A">
+    <rect x="20" y="68" width="7" height="14" rx="3"/><rect x="35" y="68" width="7" height="14" rx="3"/><rect x="50" y="68" width="7" height="14" rx="3"/><rect x="65" y="68" width="7" height="14" rx="3"/>
+    <rect x="104" y="62" width="7" height="14" rx="3"/><rect x="117" y="62" width="7" height="14" rx="3"/><rect x="130" y="62" width="7" height="14" rx="3"/><rect x="143" y="62" width="7" height="14" rx="3"/>
+    <rect x="196" y="72" width="7" height="12" rx="3"/><rect x="210" y="72" width="7" height="12" rx="3"/><rect x="224" y="72" width="7" height="12" rx="3"/><rect x="238" y="72" width="7" height="12" rx="3"/><rect x="252" y="72" width="7" height="12" rx="3"/>
+  </g>
+  <!-- gondola and water -->
+  <rect y="104" width="320" height="36" fill="#BFD9EA"/>
+  <g stroke="#A9C9E0" stroke-width="2" opacity=".8">
+    <path d="M0 112h320M0 120h320M0 128h320"/>
+  </g>
+  <g fill="#16233F">
+    <path d="M96 116c14 8 46 8 62 0-8 8-52 10-62 0z"/>
+    <rect x="126" y="96" width="3" height="20"/>
+    <path d="M129 96c8 2 12 6 12 10-6-2-9-4-12-4z"/>
+  </g>
+  <g fill="#8E6A45"><rect x="180" y="100" width="34" height="4" rx="2"/><rect x="196" y="92" width="3" height="9"/></g>
+</svg>

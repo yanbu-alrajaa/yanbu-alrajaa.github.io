@@ -12,6 +12,10 @@ export const COLORS = ['#16233F', '#F2870E', '#1FA463', '#7C5CFC', '#2F6FE4', '#
 export const ICONS = ['doc', 'note', 'idea', 'folder', 'calendar', 'users', 'sparkle', 'chat', 'gear', 'lock', 'projects', 'ai'];
 // A drawn banner per project. No uploads: the pattern is painted over the project colour.
 export const BANNERS = ['waves', 'dots', 'grid', 'arcs', 'stripes', 'plain'];
+// A drawn scene for the project's cover. No uploads, nothing to fail loading.
+export const COVERS = ['', 'duomo', 'colosseum', 'venice'];
+export const coverOf = (p) => (p && COVERS.includes(p.cover) ? p.cover : '');
+export const coverSrc = (p) => (coverOf(p) ? './icons/cover-' + coverOf(p) + '.svg' : '');
 export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BANNERS[0]);
 
 export const state = {
@@ -338,9 +342,9 @@ export async function setUserProjects(id, projectIds) {
 }
 
 // ---------- projects ----------
-export async function createProject({ name, desc, color, icon, banner, memberIds = [] }) {
+export async function createProject({ name, desc, color, icon, banner, cover, memberIds = [] }) {
   const p = {
-    id: uid('p_'), name, desc, color: color || COLORS[0], icon: icon || ICONS[0], banner: banner || BANNERS[0],
+    id: uid('p_'), name, desc, color: color || COLORS[0], icon: icon || ICONS[0], banner: banner || BANNERS[0], cover: cover || '',
     ownerId: state.user.id, memberIds: Array.from(new Set([state.user.id, ...memberIds])),
     createdAt: Date.now(), updatedAt: Date.now(), deletedAt: null
   };

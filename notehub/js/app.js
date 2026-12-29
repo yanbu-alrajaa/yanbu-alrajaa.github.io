@@ -80,7 +80,13 @@ async function render() {
   const route = seg[0] || 'home';
   let out = { html: '' };
 
-  if (route === 'setup') out = viewSetup();
+  if (route === 'setup') {
+    // Accounts are made by the owner. The setup form only exists for a device
+    // that has never been online and has no copy of the team on it.
+    out = ((navigator.onLine && localStorage.getItem('nh.setup_ok') !== '1') || !S.isSetupNeeded())
+      ? { html: page(U.topBar('تهيئة الجهاز', { back: '#/login' }) + `<div class="page">${U.emptyState('lock', 'الحسابات يعملها المالك', 'مفيش إنشاء حساب من هنا. كلّم بيتر وهو يعمل لك حساب ويديك اسم المستخدم وكلمة المرور.')}</div>`, 'home') }
+      : viewSetup();
+  }
   else if (route === 'welcome') out = viewWelcome();
   else if (route === 'login') out = viewLogin();
   else {
@@ -258,7 +264,7 @@ function viewLogin() {
       <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المالك ويُسلّمها لك.</p>
       <p class="note"><a href="#" id="li-forgot" style="color:#FFC178">نسيت كلمة المرور؟</a></p>
     </div>
-    <p class="note">أول تشغيل على هذا الجهاز؟ <a href="#/setup" style="color:#FFC178">إنشاء حساب المالك</a></p>`),
+    ${((!navigator.onLine || localStorage.getItem('nh.setup_ok') === '1') && S.isSetupNeeded()) ? `<p class="note">أول تشغيل بدون إنترنت؟ <a href="#/setup" style="color:#FFC178">تهيئة الجهاز</a></p>` : ''}`),
     mount(r) {
       // Remembering is a convenience on this device only: the username stays,
       // the password never does.
@@ -458,7 +464,9 @@ function coloredProjectCard(p) {
 }
 function noteRow(n) {
   const p = S.project(n.projectId);
+  const cover = S.coverSrc(p || {});
   return `<button class="note-item" data-nav="#/note/${n.id}">
+    ${cover ? `<img class="note-thumb" src="${cover}" alt="">` : ''}
     <div class="grow">
       <div class="row" style="gap:6px"><b class="ellipsis">${U.esc(n.title)}</b>${n.pinned ? '<span class="pin">📌</span>' : ''}</div>
       <div class="small muted ellipsis">${U.esc(p ? p.name : '')} · ${n.paragraphs.length} فقرة · ${S.fmtWhen(n.updatedAt)}</div>
@@ -499,6 +507,9 @@ function viewNewProject() {
         <div class="field"><label>لون المشروع</label>
           <div class="swatches" id="p-colors">${S.COLORS.map((c, i) => `<button class="swatch ${i === 0 ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div>
         </div>
+        <div class="field"><label>غلاف المشروع</label>
+          <div class="covers" id="p-covers">${S.COVERS.map((c, i) => `<button class="cover-pick ${i === 0 ? 'on' : ''}" data-cover="${c}">${c ? `<img src="./icons/cover-${c}.svg" alt="">` : '<span class="none">بدون</span>'}</button>`).join('')}</div>
+        </div>
         <div class="field"><label>بنر المشروع</label>
           <div class="banners" id="p-banners">${S.BANNERS.map((b, i) => `<button class="bn-pick banner bn-${b} ${i === 0 ? 'on' : ''}" data-banner="${b}" style="background-color:${S.COLORS[0]}" aria-label="${b}"></button>`).join('')}</div>
         </div>
@@ -513,7 +524,7 @@ function viewNewProject() {
       </div>
     </div>`, 'projects'),
     mount(r) {
-      let color = S.COLORS[0], icon = S.ICONS[0], banner = S.BANNERS[0];
+      let color = S.COLORS[0], icon = S.ICONS[0], banner = S.BANNERS[0], cover = '';
       U.on('[data-color]', 'click', e => {
         U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
@@ -523,16 +534,24 @@ function viewNewProject() {
         U.els('[data-banner]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); banner = e.currentTarget.dataset.banner;
       }, r);
+      U.on('[data-cover]', 'click', e => {
+        U.els('[data-cover]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); cover = e.currentTarget.dataset.cover;
+      }, r);
       U.on('[data-icon]', 'click', e => {
         U.els('[data-icon]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); icon = e.currentTarget.dataset.icon;
+      }, r);
+      U.on('[data-cover]', 'click', e => {
+        U.els('[data-cover]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); cover = e.currentTarget.dataset.cover;
       }, r);
       U.on('[data-uid]', 'click', e => e.currentTarget.classList.toggle('on'), r);
       U.el('#p-save', r).addEventListener('click', async () => {
         const name = U.el('#p-name', r).value.trim();
         if (!name) return U.toast('اكتب اسم المشروع');
         const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
-        const p = await S.createProject({ name, desc: U.el('#p-desc', r).value.trim(), color, icon, banner, memberIds });
+        const p = await S.createProject({ name, desc: U.el('#p-desc', r).value.trim(), color, icon, banner, cover, memberIds });
         announce();
         U.go('#/project/' + p.id);
       });
@@ -548,7 +567,9 @@ function viewProject(id, tab, folderId) {
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
   const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
+  const cover = S.coverSrc(p);
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
+    ${cover ? `<img class="proj-cover" src="${cover}" alt="">` : ''}
     <div class="row" style="gap:8px">
       <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
       <div class="grow"></div>
@@ -842,6 +863,7 @@ function viewProjectSettings(p) {
       <div class="field"><label>اسم المشروع</label><input class="input" id="s-name" value="${U.esc(p.name)}" ${isOwner ? '' : 'disabled'}></div>
       <div class="field"><label>الوصف</label><input class="input" id="s-desc" value="${U.esc(p.desc || '')}" ${isOwner ? '' : 'disabled'}></div>
       ${isOwner ? `<div class="field"><label>اللون</label><div class="swatches" id="s-colors">${S.COLORS.map(c => `<button class="swatch ${c === p.color ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>
+      <div class="field"><label>غلاف المشروع</label><div class="covers" id="s-covers">${S.COVERS.map(c => `<button class="cover-pick ${c === S.coverOf(p) ? 'on' : ''}" data-cover="${c}">${c ? `<img src="./icons/cover-${c}.svg" alt="">` : '<span class="none">بدون</span>'}</button>`).join('')}</div></div>
       <div class="field"><label>بنر المشروع</label><div class="banners" id="s-banners">${S.BANNERS.map(b => `<button class="bn-pick banner bn-${b} ${b === S.bannerOf(p) ? 'on' : ''}" data-banner="${b}" style="background-color:${p.color}" aria-label="${b}"></button>`).join('')}</div></div>
       <div class="field"><label>أيقونة المشروع</label><div class="icons-grid" id="s-icons">${S.ICONS.map(ic => `<button class="${ic === (p.icon || 'doc') ? 'on' : ''}" data-icon="${ic}">${U.ico(ic, 20)}</button>`).join('')}</div></div>
       <div class="field"><label>الأعضاء</label>
@@ -853,7 +875,7 @@ function viewProjectSettings(p) {
     </div>`,
     mount(r) {
       if (!isOwner) return;
-      let color = p.color, banner = S.bannerOf(p), icon = p.icon || 'doc';
+      let color = p.color, banner = S.bannerOf(p), icon = p.icon || 'doc', cover = S.coverOf(p);
       U.on('[data-color]', 'click', e => {
         U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
@@ -885,7 +907,7 @@ function viewProjectSettings(p) {
         const memberIds = U.els('[data-uid].on', r).map(x => x.dataset.uid);
         await S.updateProject(p.id, {
           name: U.el('#s-name', r).value.trim() || p.name,
-          desc: U.el('#s-desc', r).value.trim(), color, banner, icon,
+          desc: U.el('#s-desc', r).value.trim(), color, banner, icon, cover,
           memberIds: Array.from(new Set([p.ownerId, ...memberIds]))
         });
         announce(); U.toast('تم الحفظ'); render();
