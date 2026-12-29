@@ -662,6 +662,17 @@ export async function setParagraphFormat(noteId, paraId, format) {
   if (live && live !== n) { apply(live); await db.put('notes', live); }
   await touchNote(note(noteId) || n);
 }
+export async function setParagraphImage(noteId, paraId, path) {
+  const n = note(noteId);
+  if (!n) return;
+  const p = n.paragraphs.find(x => x.id === paraId);
+  if (!p) return;
+  p.image = path || '';
+  p.format = path ? 'image' : 'normal';
+  p.updatedAt = Date.now();
+  await db.put('notes', n);
+  await touchNote(n);
+}
 export async function setParagraphAlign(noteId, paraId, align) {
   const apply = (n) => { const p = n && n.paragraphs.find(x => x.id === paraId); if (p) p.align = align; };
   const n = note(noteId);

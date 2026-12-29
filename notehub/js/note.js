@@ -1,6 +1,7 @@
 // Note editor, paragraph history and compare.
 import * as S from './store.js';
 import * as U from './ui.js';
+import * as C from './cloud.js';
 import { diffWords, diffStats } from './diff.js';
 
 const SAVE_IDLE_MS = 30000;
@@ -85,6 +86,15 @@ export function viewNote(id) {
     html: head + body,
     mount(r) {
       bindEditor(r, n);
+      // Photo paragraphs: the link is signed per device, so it is fetched here.
+      U.els('[data-para-img]', r).forEach(async (img) => {
+        const url = await C.fileLink(img.dataset.paraImg, 3600).catch(() => '');
+        if (url) img.src = url;
+      });
+      U.els('[data-img-del]', r).forEach(b => b.addEventListener('click', async () => {
+        await S.setParagraphImage(n.id, b.dataset.imgDel, '');
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }));
       // Arriving from a notification: land on the paragraph it is about.
       const m = location.hash.match(/[?&]para=([^&]+)/);
       const want = m && m[1];
@@ -104,7 +114,11 @@ function paraHTML(par, n, canWrite) {
   const mine = par.authorId === S.currentUser().id;
   const editable = canWrite && mine && !par.locked;
   const fmt = par.format || 'normal';
+  const imageHtml = par.image
+    ? `<div class="pimg"><img data-para-img="${U.esc(par.image)}" alt=""><button class="pimg-del" data-img-del="${par.id}" title="إزالة الصورة">✕</button></div>`
+    : '';
   return `<div class="para fmt-${fmt} align-${par.align || 'start'}" data-para="${par.id}" data-author="${par.authorId}">
+    ${imageHtml}
     <div class="ptext" contenteditable="${editable}" spellcheck="false">${par.html ? cleanHtml(par.html) : U.esc(par.text)}</div>
     <button class="pmenu" data-menu="${par.id}" aria-label="خيارات الفقرة">⋯</button>
     <div class="pmeta">
@@ -159,6 +173,7 @@ function bindPara(r, n, paraNode) {
     e.preventDefault();
     document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
   });
+  bindSlash(node, n, r);
   U.longPress(paraNode, () => { if (document.activeElement !== node) openParaMenu(n, paraId); });
   paraNode.querySelectorAll('[data-reply]').forEach(b => b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -278,7 +293,8 @@ function openFormatSheet(n, r) {
   U.openSheet(`<h2>تنسيق الفقرة</h2>
     <div class="field"><label>النوع</label>
       <div class="pill-row">
-        <button class="chip" data-fp="heading">H عنوان</button>
+        <button class="chip" data-fp="heading">H2 عنوان</button>
+        <button class="chip" data-fp="h3">H3 عنوان صغير</button>
         <button class="chip" data-fp="quote">❝ اقتباس</button>
         <button class="chip" data-fp="bullet">• نقط</button>
         <button class="chip" data-fp="number">1. مرقمة</button>
@@ -330,6 +346,7 @@ function openFormatSheet(n, r) {
 
 function openInsertSheet(n, r) {
   U.openSheet(`<h2>إدراج</h2>
+    <button class="menu-item" id="ins-image"><span class="ico">${U.ico('doc', 18)}</span> صورة من الجهاز</button>
     <button class="menu-item" id="ins-link"><span class="ico">${U.ico('link', 18)}</span> رابط</button>
     <button class="menu-item" id="ins-emoji"><span class="ico">${U.ico('smile', 18)}</span> رموز</button>
     <button class="menu-item" id="ins-quote"><span class="ico">❝</span> علامة اقتباس</button>
@@ -342,6 +359,10 @@ function openInsertSheet(n, r) {
       node.dispatchEvent(new Event('input', { bubbles: true }));
       node.blur();
     };
+    sheet.querySelector('#ins-image').addEventListener('click', () => {
+      U.closeSheet();
+      openImageInsert(n, r);
+    });
     sheet.querySelector('#ins-quote').addEventListener('click', () => { U.closeSheet(); insert('«»'); });
     sheet.querySelector('#ins-at').addEventListener('click', () => { U.closeSheet(); insert('@'); });
     sheet.querySelector('#ins-emoji').addEventListener('click', () => { U.closeSheet(); openEmojiSheet(n); });
@@ -358,6 +379,42 @@ function openInsertSheet(n, r) {
       node.dispatchEvent(new Event('input', { bubbles: true }));
       node.blur();
     });
+  });
+}
+
+// A photo from the device becomes a paragraph of its own, so the words around it
+// stay words and the picture can be removed without touching them.
+function openImageInsert(n, r) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*'; input.hidden = true;
+  document.body.appendChild(input);
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    if (!file) { input.remove(); return; }
+    U.toast('بنرفع الصورة…');
+    try {
+      const p = S.project(n.projectId);
+      const path = await C.uploadFile(n.projectId, file, 'note-' + n.id);
+      const par = await S.addParagraph(n.id, '', null);
+      if (par) await S.setParagraphImage(n.id, par.id, path);
+      U.toast('الصورة اتضافت');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (e) {
+      U.toast('الصورة مش راضية تترفع');
+    }
+    input.remove();
+  });
+  input.click();
+}
+
+// Typing "/" in an empty paragraph is the command menu.
+function bindSlash(node, n, r) {
+  node.addEventListener('input', () => {
+    if (!node.isContentEditable) return;
+    if (node.innerText.trim() !== '/') return;
+    document.execCommand('selectAll', false, null);
+    document.execCommand('delete', false, null);
+    openInsertSheet(n, r);
   });
 }
 

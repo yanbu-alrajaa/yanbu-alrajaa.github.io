@@ -658,7 +658,7 @@ export const map = {
   }),
   paragraph: (p, noteId, position) => ({
     id: p.id, note_id: noteId, author_id: p.authorId, body: p.text,
-    format: p.format || 'normal', locked: !!p.locked, align: p.align || 'start', html: p.html || null,
+    format: p.format || 'normal', locked: !!p.locked, align: p.align || 'start', html: p.html || null, image: p.image || null,
     position, updated_at: new Date(p.updatedAt).toISOString()
   }),
   fileRow: (f) => ({
@@ -895,7 +895,7 @@ export function toLocal(data) {
     createdBy: n.created_by, createdAt: Date.parse(n.created_at), updatedAt: Date.parse(n.updated_at),
     deletedAt: n.deleted_at ? Date.parse(n.deleted_at) : null,
     paragraphs: (byNote[n.id] || []).map(par => ({
-      id: par.id, text: par.body, html: par.html || '', authorId: par.author_id, format: par.format || 'normal', locked: !!par.locked, align: par.align || 'start',
+      id: par.id, text: par.body, html: par.html || '', image: par.image || '', authorId: par.author_id, format: par.format || 'normal', locked: !!par.locked, align: par.align || 'start',
       createdAt: Date.parse(par.created_at), updatedAt: Date.parse(par.updated_at),
       versions: (versionsByPar[par.id] || []).map(v => ({
         id: v.id, at: Date.parse(v.created_at), userId: v.user_id,
