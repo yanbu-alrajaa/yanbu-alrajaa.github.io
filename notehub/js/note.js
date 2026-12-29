@@ -670,7 +670,7 @@ function openComment(n, paraId, parentId = null) {
     <div class="field"><textarea class="input" id="c-text" placeholder="اكتب تعليقك…"></textarea></div>
     ${members.length ? `<div class="mention-row">${members.map(u => `<button class="chip mention" data-mention="${U.esc((u.name || '').split(' ')[0])}">@${U.esc((u.name || '').split(' ')[0])}</button>`).join('')}</div>
     <p class="tiny muted" style="margin:-4px 0 8px">لو كتبت @اسم حد، هيوصله إشعار بالتعليق.</p>` : ''}
-    <button class="btn orange" id="c-save">${parentId ? 'إرسال الرد' : 'إضافة التعليق'}</button>`, (sheet) => {
+    <button class="btn orange wide" id="c-save">${parentId ? 'إرسال الرد' : 'إضافة التعليق'}</button>`, (sheet) => {
     const box = sheet.querySelector('#c-text');
     sheet.querySelectorAll('[data-mention]').forEach(b => b.addEventListener('click', () => {
       box.value = (box.value ? box.value.replace(/\s+$/, '') + ' ' : '') + '@' + b.dataset.mention + ' ';

@@ -1574,7 +1574,9 @@ function watchUpdates() {
     } catch (e) { /* offline */ }
   };
   check();
-  setInterval(check, 30 * 60 * 1000);
+  // A phone that sits on an old cached build looks exactly like a broken screen,
+  // so the app asks for a new build more often than the browser would.
+  setInterval(check, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
 }
 

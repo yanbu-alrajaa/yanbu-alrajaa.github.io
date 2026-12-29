@@ -116,9 +116,12 @@ export function viewMeeting(id, part) {
   ${canPost && live ? `<div class="composer inpage">
     <div id="mt-rec"></div>
     <div class="box">
+      <div class="brow">
+        <span class="grow"></span>
+        <button class="mic" id="mt-mic" aria-label="مداخلة صوتية">🎙</button>
+        <button class="send" id="mt-send" aria-label="إرسال">➤</button>
+      </div>
       <textarea id="mt-text" rows="1" placeholder="مداخلة كتابية…"></textarea>
-      <button class="mic" id="mt-mic">🎙</button>
-      <button class="send" id="mt-send">➤</button>
     </div>
   </div>` : ''}`;
 
@@ -165,6 +168,12 @@ function bindMeeting(r, m) {
   const send = U.el('#mt-send', r);
   if (!send) return;
   const text = U.el('#mt-text', r);
+  // The field grows with what is typed, like the room's.
+  if (text) {
+    const grow = () => { text.style.height = 'auto'; text.style.height = Math.min(120, Math.max(44, text.scrollHeight)) + 'px'; };
+    text.addEventListener('input', grow);
+    grow();
+  }
   send.addEventListener('click', async () => {
     const body = text.value.trim();
     if (!body) return;

@@ -582,3 +582,9 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .syncbar.ok{background:#E9F7EE;color:#14683A;border-bottom:1px solid #C6EBD3}
 .syncbar .sync-retry{background:#F2870E;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;font-family:inherit}
 .syncbar .sync-retry:disabled{opacity:.6}
+
+/* Every place a person writes a longer message: one wide field, its own row,
+   with the buttons on the row above or below it, never squeezed between them. */
+.sheet textarea.input{min-height:110px;width:100%;box-sizing:border-box;font-size:15px;line-height:1.8}
+.sheet .field + .mention-row{margin-top:-2px}
+.sheet .btn.wide{width:100%}

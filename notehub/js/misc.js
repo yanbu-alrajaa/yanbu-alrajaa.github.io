@@ -4,7 +4,7 @@ import * as LOCK from './lock.js';
 import * as U from './ui.js';
 import * as C from './cloud.js';
 import * as P from './push.js';
-import { VAPID_PUBLIC } from './config.js';
+import { VAPID_PUBLIC, BUILD } from './config.js';
 import * as L from './i18n.js';
 
 // app.js owns the renderer; this module asks it to repaint.
@@ -497,6 +497,7 @@ export function viewStatus() {
         </div>`).join('')}
       </div>
       <p class="tiny muted" style="margin-top:10px">آخر تحديث مع نسخة التطبيق اللي على الجهاز. أي بند «جزئي» مكتوب فيه اللي ناقص بالضبط.</p>
+      <p class="tiny muted center" style="margin-top:6px">النسخة اللي على الجهاز: <b>${U.esc(BUILD)}</b></p>
     </div>`
   };
 }
