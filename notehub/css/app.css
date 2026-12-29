@@ -527,3 +527,7 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 
 .composer .box .fmt{width:28px;height:28px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
   color:#16233F;font-size:12px;display:grid;place-items:center;flex:none}
+
+.msg-img img{max-width:220px;border-radius:12px;display:block;background:var(--bg)}
+.msg-file{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--text)}

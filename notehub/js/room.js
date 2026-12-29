@@ -42,6 +42,7 @@ export function viewRoom(p) {
       <div id="reply-bar" hidden></div>
       <div id="rec-slot"></div>
       <div class="box">
+        <button class="more" id="composer-attach" aria-label="إرفاق ملف">${U.ico('doc', 16)}</button>
         <button class="more" id="composer-more" aria-label="خيارات">+</button>
         <button class="fmt" data-wrap="**" aria-label="عريض"><b>B</b></button>
         <button class="fmt" data-wrap="_" aria-label="مائل"><i>I</i></button>
@@ -109,6 +110,9 @@ function messageHTML(m, p) {
         return `<div class="quoted" data-jump="${m.replyTo}"><b style="color:${ou ? S.userColor(ou.id) : 'inherit'}">${U.esc(ou ? ou.name : '')}</b> ${U.esc(((orig && orig.text) || 'رسالة صوتية').slice(0, 70))}</div>`;
       })() : ''}
       ${m.text ? `<div class="body">${formatRoomText(m.text)}</div>` : ''}
+      ${m.filePath ? (String(m.fileMime || '').startsWith('image/')
+        ? `<div class="msg-img"><img data-msg-img="${m.id}" alt=""></div>`
+        : `<button class="msg-file" data-msg-file="${m.id}">${U.ico('doc', 16)} ${U.esc(m.fileName || 'ملف')}</button>`) : ''}
       ${isVoice ? `<div class="voice">
         <span>▶︎</span>
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
@@ -130,7 +134,17 @@ function messageHTML(m, p) {
 
 // An incoming message repaints the list in place: the composer keeps its text
 // and the keyboard stays open, which a full page render would destroy.
+let lastRoomSig = '';
+function roomSig(projectId) {
+  return S.roomMessages(projectId).map(m => `${m.id}:${m.editedAt || 0}:${m.text ? m.text.length : 0}:${S.reactionsFor(m.id).length}`).join('|');
+}
+
 export function repaintRoom(projectId) {
+  // Repainting an unchanged list every few seconds throws away the node under
+  // the user's finger, so a repaint only happens when something really changed.
+  const sig = roomSig(projectId);
+  if (sig === lastRoomSig) return true;
+  lastRoomSig = sig;
   const r = document.getElementById('app');
   const p = S.project(projectId);
   if (!r || !p) return false;
@@ -138,8 +152,28 @@ export function repaintRoom(projectId) {
   if (!list || !document.body.contains(list)) return false;
   const nearBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 160);
   paint(r, p);
+  bindMedia(r);
   if (nearBottom) window.scrollTo(0, document.body.scrollHeight);
   return true;
+}
+
+// Photos and files in the room need a signed link per device, and a repaint
+// replaces the nodes, so this runs after every paint, not only on mount.
+function bindMedia(r) {
+  U.els('[data-msg-img]', r).forEach(async (img) => {
+    if (img.src) return;
+    const m = S.state.messages.find(x => x.id === img.dataset.msgImg);
+    if (!m || !m.filePath) return;
+    const url = await C.fileLink(m.filePath, 3600).catch(() => '');
+    if (url) img.src = url;
+  });
+  U.els('[data-msg-file]', r).forEach(b => b.addEventListener('click', async () => {
+    const m = S.state.messages.find(x => x.id === b.dataset.msgFile);
+    if (!m || !m.filePath) return;
+    const url = await C.fileLink(m.filePath, 300).catch(() => '');
+    if (url) window.open(url, '_blank', 'noopener');
+    else U.toast('مش قادر أفتح الملف دلوقتي');
+  }));
 }
 
 function paint(r, p) {
@@ -295,6 +329,29 @@ function bindRoom(r, p) {
     box.selectionStart = start + mark.length;
     box.selectionEnd = start + mark.length + sel.length;
   }));
+  const attach = r.querySelector('#composer-attach');
+  if (attach) attach.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.hidden = true; document.body.appendChild(input);
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) { input.remove(); return; }
+      U.toast('بنرفع الملف…');
+      try {
+        const path = await C.uploadFile(p.id, file, file.name);
+        await S.postMessage(p.id, {
+          type: String(file.type || '').startsWith('image/') ? 'image' : 'file',
+          text: '', filePath: path, fileName: file.name, fileMime: file.type, replyTo: replyToId
+        });
+        replyToId = null;
+        U.toast('الملف اتبعت');
+        repaintRoom(p.id);
+      } catch (e) { U.toast('الملف مش راضي يترفع'); }
+      input.remove();
+    });
+    input.click();
+  });
+  bindMedia(r);
   const moreBtn = r.querySelector('#composer-more');
   const typesRow = r.querySelector('#types-row');
   if (moreBtn && typesRow) {

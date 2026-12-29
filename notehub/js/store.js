@@ -805,9 +805,9 @@ export async function toggleReaction(messageId, emoji) {
   state.reactions.push(r);
   await db.put('reactions', r);
 }
-export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null, replyTo = null }) {
+export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null, replyTo = null, filePath = null, fileName = null, fileMime = null }) {
   const m = {
-    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId, replyTo,
+    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId, replyTo, filePath, fileName, fileMime,
     userId: state.user.id, at: Date.now(), approved: false, approval: null
   };
   await db.put('messages', m);

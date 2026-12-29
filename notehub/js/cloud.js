@@ -707,7 +707,7 @@ export const map = {
   message: (m) => ({
     id: m.id, project_id: m.projectId, meeting_id: m.meetingId || null,
     user_id: m.userId, type: m.type, body: m.text || '', transcript: m.transcript || '',
-    approved: !!m.approved, reply_to: m.replyTo || null, edited_at: m.editedAt ? new Date(m.editedAt).toISOString() : null,
+    approved: !!m.approved, reply_to: m.replyTo || null, file_path: m.filePath || null, file_name: m.fileName || null, file_mime: m.fileMime || null, edited_at: m.editedAt ? new Date(m.editedAt).toISOString() : null,
     approved_by: m.approval ? m.approval.byId : null,
     approved_at: m.approval ? new Date(m.approval.at).toISOString() : null,
     audio_path: m.audioPath || null,
@@ -953,6 +953,7 @@ export function toLocal(data) {
     approved: !!m.approved,
     replyTo: m.reply_to || null,
     audioPath: m.audio_path || null,
+    filePath: m.file_path || null, fileName: m.file_name || null, fileMime: m.file_mime || null,
     approval: m.approved_by ? { byId: m.approved_by, at: Date.parse(m.approved_at) } : null
   }));
   const meetings = (data.meetings || []).map(m => ({
