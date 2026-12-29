@@ -206,7 +206,7 @@ export function setSession(userId) {
   if (u) localStorage.setItem(SESSION_KEY, u.id);
   return u;
 }
-export async function applyCloudRows(rows) {
+export async function applyCloudRows(rows, queued) {
   const write = async (store, list) => {
     for (const row of list || []) await db.put(store, row);
   };
@@ -217,7 +217,22 @@ export async function applyCloudRows(rows) {
     await db.put('users', { ...(prev || {}), ...row, salt: (prev && prev.salt) || row.salt, hash: (prev && prev.hash) || row.hash });
   }
   await write('projects', rows.projects);
-  await write('notes', rows.notes);
+  // A paragraph whose write is still in the outbox keeps the words on this
+  // device. Without this, a poll that lands before the flush puts the older
+  // server text back on screen and the next keystroke is written over it.
+  for (const row of rows.notes || []) {
+    const prev = queued && queued.size ? await db.get('notes', row.id) : null;
+    if (!prev || !prev.paragraphs || !prev.paragraphs.length) { await db.put('notes', row); continue; }
+    const keep = (p) => prev.paragraphs.find(x => x.id === p.id);
+    const merged = (row.paragraphs || []).map(p => {
+      const lp = keep(p);
+      return (lp && queued.has(p.id)) ? { ...p, text: lp.text, format: lp.format, align: lp.align, locked: lp.locked } : p;
+    });
+    for (const lp of prev.paragraphs) {
+      if (queued.has(lp.id) && !merged.some(p => p.id === lp.id)) merged.push(lp);
+    }
+    await db.put('notes', { ...row, paragraphs: merged });
+  }
   await write('messages', rows.messages);
   await write('meetings', rows.meetings);
   await write('activity', rows.activity);
@@ -534,6 +549,16 @@ export async function setParagraphLock(noteId, paraId, locked) {
 export async function setParagraphFormat(noteId, paraId, format) {
   // A sync can replace the note object under us; always write the live one.
   const apply = (n) => { const p = n && n.paragraphs.find(x => x.id === paraId); if (p) p.format = format; };
+  const n = note(noteId);
+  if (!n) return;
+  apply(n);
+  await db.put('notes', n);
+  const live = note(noteId);
+  if (live && live !== n) { apply(live); await db.put('notes', live); }
+  await touchNote(note(noteId) || n);
+}
+export async function setParagraphAlign(noteId, paraId, align) {
+  const apply = (n) => { const p = n && n.paragraphs.find(x => x.id === paraId); if (p) p.align = align; };
   const n = note(noteId);
   if (!n) return;
   apply(n);

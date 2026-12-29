@@ -311,14 +311,15 @@ function viewLogin() {
             await C.flushAll().catch(() => {});
             const rows = C.toLocal(await C.pull());
             C.suspend(true);
-            await S.applyCloudRows(rows);
+            await S.applyCloudRows(rows, await C.outboxIds());
             C.suspend(false);
             C.hookWrites();
             C.startSync(async (data) => {
               C.suspend(true);
               const rows = C.toLocal(data);
-              await S.applyCloudRows(rows);
-              await S.pruneToServer(rows, await C.outboxIds());
+              const queued = await C.outboxIds();
+              await S.applyCloudRows(rows, queued);
+              await S.pruneToServer(rows, queued);
               C.suspend(false);
               S.retryAudioUploads().catch(() => {});
               repaintFromRemote();
@@ -1246,16 +1247,18 @@ function startHeartbeat() {
   if (C.signedIn() && navigator.onLine) {
     try {
       const rows = C.toLocal(await C.pull());
+      const queued = await C.outboxIds();
       C.suspend(true);
-      await S.applyCloudRows(rows);
-      await S.pruneToServer(rows, await C.outboxIds());
+      await S.applyCloudRows(rows, queued);
+      await S.pruneToServer(rows, queued);
       C.suspend(false);
       C.hookWrites();
       C.startSync(async (data) => {
         C.suspend(true);
         const rows = C.toLocal(data);
-        await S.applyCloudRows(rows);
-        await S.pruneToServer(rows, await C.outboxIds());
+        const queued = await C.outboxIds();
+        await S.applyCloudRows(rows, queued);
+        await S.pruneToServer(rows, queued);
         C.suspend(false);
         S.retryAudioUploads().catch(() => {});
         repaintFromRemote();

@@ -159,9 +159,9 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .para:focus-within .pmenu,.para.sel .pmenu{opacity:1;border-color:var(--orange);color:var(--orange)}
 .para .pmeta{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);margin-top:2px;min-height:14px}
 .editor-bar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:0;margin:0 auto;
-  max-width:540px;display:flex;gap:6px;padding:8px 12px;background:var(--card);border-radius:16px;box-shadow:var(--shadow-lg);
-  overflow-x:auto;z-index:15;border:1px solid var(--line)}
-.editor-bar button{min-width:40px;height:40px;border-radius:11px;font-size:15px;display:grid;place-items:center;color:var(--text)}
+  max-width:540px;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:7px 9px;background:var(--card);
+  border-radius:16px;box-shadow:var(--shadow-lg);z-index:15;border:1px solid var(--line)}
+.editor-bar button{min-width:36px;height:38px;border-radius:10px;font-size:14px;display:grid;place-items:center;color:var(--text)}
 .editor-bar button:active{background:var(--bg)}
 .save-state{font-size:11.5px;color:var(--muted)}
 
@@ -402,7 +402,6 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .notif-day{font-size:12px;font-weight:700;color:var(--muted);margin:14px 4px 6px}
 .para-flash{animation:paraflash 2.4s ease-out}
 @keyframes paraflash{0%,40%{background:#FFF3DF;border-radius:10px}100%{background:transparent}}
-.editor-bar{overflow-x:auto}
 .verpick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
 .verpick .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap}
 .verpick .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -426,6 +425,12 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 #q-filters .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap}
 #q-filters .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .wico{color:var(--navy);display:flex;justify-content:center;margin-bottom:10px}
+.para.align-center .ptext{text-align:center}
+.para.align-end .ptext{text-align:end}
+.para.align-start .ptext{text-align:start}
+.emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.emoji-pick{font-size:22px;line-height:1;padding:8px 0;border-radius:10px;background:var(--chip,rgba(22,35,63,.06));border:0}
+.emoji-pick:active{background:rgba(242,135,14,.2)}
 .fmt-heading .ptext{font-size:20px;font-weight:800;line-height:1.5}
 .fmt-quote .ptext{border-inline-start:3px solid var(--orange);padding-inline-start:10px;color:#4A5468;font-style:normal}
 .fmt-bullet .ptext::before{content:'•  ';color:var(--orange);font-weight:800}

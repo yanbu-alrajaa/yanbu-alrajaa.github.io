@@ -135,6 +135,10 @@ export function navHTML(active) {
 // One inline SVG set for every icon in the interface: no emoji, so nothing
 // depends on the device having an emoji font.
 const P = {
+  alignStart: '<path d="M4 6h16M4 12h10M4 18h13"/>',
+  alignCenter: '<path d="M4 6h16M7 12h10M6 18h12"/>',
+  alignEnd: '<path d="M4 6h16M10 12h10M7 18h13"/>',
+  smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/>',
   doc: '<path d="M6 3.5h7l5 5V20.5H6z"/><path d="M13 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/>',
   note: '<path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/>',
   chat: '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4.2 3.4a.6.6 0 0 1-1-.5v-2.9H6.5a2 2 0 0 1-2-2z"/>',

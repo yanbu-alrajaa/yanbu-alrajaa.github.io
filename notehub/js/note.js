@@ -81,6 +81,10 @@ export function viewNote(id) {
     <button data-fmtp="number" title="قائمة مرقمة"><span style="font-size:11px;font-weight:700">1.</span></button>
     <button data-fmtp="task" title="مهمة"><span style="font-size:10px;font-weight:700">[ ]</span></button>
     <button data-fmtp="normal" title="نص عادي">¶</button>
+    <button data-align="start" title="محاذاة البداية">${U.ico('alignStart', 17)}</button>
+    <button data-align="center" title="توسيط">${U.ico('alignCenter', 17)}</button>
+    <button data-align="end" title="محاذاة النهاية">${U.ico('alignEnd', 17)}</button>
+    <button id="bar-emoji" title="رموز">${U.ico('smile', 17)}</button>
     <button data-insert="«" title="اقتباس">❝</button>
     <button data-insert="@" title="إشارة">@</button>
     <button id="bar-para" title="فقرة جديدة">¶+</button>
@@ -109,7 +113,7 @@ function paraHTML(par, n, canWrite) {
   const mine = par.authorId === S.currentUser().id;
   const editable = canWrite && mine && !par.locked;
   const fmt = par.format || 'normal';
-  return `<div class="para fmt-${fmt}" data-para="${par.id}" data-author="${par.authorId}">
+  return `<div class="para fmt-${fmt} align-${par.align || 'start'}" data-para="${par.id}" data-author="${par.authorId}">
     <div class="ptext" contenteditable="${editable}" spellcheck="false">${U.esc(par.text)}</div>
     <button class="pmenu" data-menu="${par.id}" aria-label="خيارات الفقرة">⋯</button>
     <div class="pmeta">
@@ -241,6 +245,23 @@ function bindEditor(r, n) {
       target.className = target.className.replace(/fmt-\S+/g, '').trim() + ' fmt-' + b.dataset.fmtp;
     });
   }
+  // Alignment belongs to the paragraph the cursor is in, like the formats.
+  if (!r.dataset.alignBound) {
+    r.dataset.alignBound = '1';
+    r.addEventListener('mousedown', async (e) => {
+      const b = e.target.closest && e.target.closest('[data-align]');
+      if (!b) return;
+      e.preventDefault();
+      const host = document.activeElement && document.activeElement.closest && document.activeElement.closest('.para');
+      const target = host || r.querySelector('.para');
+      if (!target) return;
+      await S.setParagraphAlign(n.id, target.dataset.para, b.dataset.align);
+      target.className = target.className.replace(/align-\S+/g, '').trim() + ' align-' + b.dataset.align;
+    });
+  }
+  const emojiBtn = U.el('#bar-emoji', r);
+  if (emojiBtn) emojiBtn.addEventListener('mousedown', (e) => { e.preventDefault(); openEmojiSheet(n); });
+
   // formatting bar
   U.els('[data-fmt]', r).forEach(b => b.addEventListener('mousedown', e => {
     e.preventDefault();
@@ -253,6 +274,27 @@ function bindEditor(r, n) {
 
   // note menu
   U.el('#note-menu', r).addEventListener('click', () => openNoteMenu(n));
+}
+
+const EMOJI = ['😀','😄','😊','🙂','😉','😍','🤝','👏','👍','🙏','💪','🎉','🔥','✨','⭐','❤️','🧡','💚','💙','💡','📌','📎','📝','📅','⏰','✅','❌','⚠️','📣','🎯','🚀','☕','🍽️','🏛️','🎨','🎵','☀️','🌙','🌍','📈','💬','🤔','😅','🙌','👌','🫶'];
+
+function openEmojiSheet(n) {
+  const host = document.activeElement && document.activeElement.closest && document.activeElement.closest('.para');
+  const paraId = host ? host.dataset.para : null;
+  U.openSheet(`<h2>رموز</h2>
+    <p class="small muted">تنزل في المكان اللي فيه المؤشر.</p>
+    <div class="emoji-grid">${EMOJI.map(e => `<button class="emoji-pick" data-emoji="${e}">${e}</button>`).join('')}</div>`, (sheet) => {
+      U.els('[data-emoji]', sheet).forEach(b => b.addEventListener('click', () => {
+        const node = paraId ? document.querySelector(`[data-para="${paraId}"] .ptext`) : document.querySelector('.ptext[contenteditable="true"]');
+        if (!node) { U.toast('افتح فقرة الأول'); return; }
+        node.focus();
+        document.execCommand('insertText', false, b.dataset.emoji);
+        node.dispatchEvent(new Event('input', { bubbles: true }));
+        U.closeSheet();
+        // The idle save waits 30s; a picked symbol should reach the server now.
+        node.blur();
+      }));
+    });
 }
 
 function openParaMenu(n, paraId) {
