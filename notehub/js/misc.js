@@ -29,16 +29,19 @@ export function viewNotifications() {
     groups[groups.length - 1].rows.push(n);
   }
 
+  const FILTERS = [['all', 'الكل'], ['projects', 'المشاريع'], ['comments', 'التعليقات']];
   const body = `${U.topBar('الإشعارات', {
     right: `<button class="iconbtn" id="notif-settings">${U.ico('gear', 20)}</button>`,
     sub: unread ? `${unread} جديد` : 'لا جديد'
   })}
   <div class="page">
+    <div class="sortrow" id="notif-filters" style="margin-bottom:10px">${FILTERS.map(([k, l], i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-nfilter="${k}">${l}</button>`).join('')}</div>
+    <div id="notif-list">
     ${visible.length ? groups.map(g => `<div class="notif-day">${U.esc(g.label)}</div>
       <div class="card">${g.rows.map(n => {
         const u = S.user(n.userId);
         const p = n.projectId ? S.project(n.projectId) : null;
-        return `<button class="menu-item notif-row" data-open="${n.projectId || ''}" data-para="${n.paraId || ''}" data-target="${n.targetId || ''}"
+        return `<button class="menu-item notif-row" data-kind="${U.esc(n.type || '')}" data-open="${n.projectId || ''}" data-para="${n.paraId || ''}" data-target="${n.targetId || ''}"
           style="align-items:flex-start;${p ? 'border-inline-start:3px solid ' + p.color + ';' : ''}">
           ${U.avatar(u, 'sm')}
           <div class="grow">
@@ -48,11 +51,31 @@ export function viewNotifications() {
           ${n.unread ? '<span class="dot" style="background:var(--orange);margin-top:6px"></span>' : ''}
         </button>`;
       }).join('')}</div>`).join('') : U.emptyState('bell', 'لا إشعارات', 'كل جديد في مشاريعك يظهر هنا.')}
+    </div>
+    ${visible.length ? `<button class="btn ghost" id="notif-read-all" style="margin-top:12px">تحديد الكل كمقروء</button>` : ''}
   </div>`;
   return {
     html: body + U.navHTML('notifications'),
     mount(r) {
       U.el('#notif-settings', r).addEventListener('click', openNotifSettings);
+      const list = U.el('#notif-list', r);
+      U.on('[data-nfilter]', 'click', e => {
+        const rows = U.els('.notif-row', list || r);
+        U.els('[data-nfilter]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on');
+        const f = e.currentTarget.dataset.nfilter;
+        rows.forEach(row => {
+          const kind = row.dataset.kind || '';
+          const show = f === 'all' || (f === 'comments' && (kind === 'comment.add' || kind === 'comment.reply' || kind === 'mention'))
+            || (f === 'projects' && !(kind === 'comment.add' || kind === 'comment.reply' || kind === 'mention'));
+          row.style.display = show ? '' : 'none';
+        });
+      }, r);
+      const readAll = U.el('#notif-read-all', r);
+      if (readAll) readAll.addEventListener('click', async () => {
+        await S.markNotificationsSeen();
+        U.updateBadge(); render();
+      });
       U.els('[data-open]', r).forEach(b => b.addEventListener('click', () => {
         const pid = b.dataset.open, paraId = b.dataset.para, target = b.dataset.target;
         // Straight to the paragraph the notification is about, when we know it.
@@ -63,7 +86,8 @@ export function viewNotifications() {
         if (target && S.note(target)) { U.go('#/note/' + target); return; }
         if (pid) U.go('#/project/' + pid + '?tab=activity');
       }));
-      setTimeout(() => { S.markNotificationsSeen().then(() => U.updateBadge()); }, 600);
+      // Give the eye a moment to see what is new before it is marked read.
+      setTimeout(() => { S.markNotificationsSeen().then(() => U.updateBadge()); }, 2500);
     }
   };
 }
