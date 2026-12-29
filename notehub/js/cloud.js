@@ -455,6 +455,7 @@ export async function flushAll() {
   await chain.catch(() => {});
   const items = await readOutbox();
   const done = new Set();
+  const sentAt = new Map();   // the version that actually went up
   const failed = new Set();
   let pushed = 0;
   const me = session() && session().user ? session().user.id : null;
@@ -462,6 +463,7 @@ export async function flushAll() {
     // Rows written by another account on this device stay queued for that
     // account instead of being pushed (and rejected) under this session.
     if (item.row && item.row.user_id && me && item.row.user_id !== me) { failed.add(item.id); continue; }
+    sentAt.set(item.id, item.at || 0);
     try {
       if (item.op === 'delete') {
         const q = item.filter ? item.filter : `id=eq.${item.row.id}`;
@@ -484,7 +486,9 @@ export async function flushAll() {
   }
   await serial(async () => {
     const now = await readOutbox();
-    await writeOutbox(now.filter(x => !done.has(x.id)));
+    // A newer write of the same row may have arrived while this one was in the
+    // air. Keep it: dropping it by id alone loses the last change silently.
+    await writeOutbox(now.filter(x => !(done.has(x.id) && (x.at || 0) <= (sentAt.get(x.id) || 0))));
   });
   return { pushed, pending: failed.size + (await readOutbox()).length };
 }
@@ -527,6 +531,7 @@ export const map = {
   }),
   paragraph: (p, noteId, position) => ({
     id: p.id, note_id: noteId, author_id: p.authorId, body: p.text,
+    format: p.format || 'normal',
     position, updated_at: new Date(p.updatedAt).toISOString()
   }),
   version: (v, paragraphId) => ({
@@ -748,7 +753,7 @@ export function toLocal(data) {
     createdBy: n.created_by, createdAt: Date.parse(n.created_at), updatedAt: Date.parse(n.updated_at),
     deletedAt: n.deleted_at ? Date.parse(n.deleted_at) : null,
     paragraphs: (byNote[n.id] || []).map(par => ({
-      id: par.id, text: par.body, authorId: par.author_id,
+      id: par.id, text: par.body, authorId: par.author_id, format: par.format || 'normal',
       createdAt: Date.parse(par.created_at), updatedAt: Date.parse(par.updated_at),
       versions: (versionsByPar[par.id] || []).map(v => ({
         id: v.id, at: Date.parse(v.created_at), userId: v.user_id,

@@ -75,9 +75,12 @@ export function viewNote(id) {
     <button data-fmt="bold" title="عريض"><b>B</b></button>
     <button data-fmt="italic" title="مائل"><i>I</i></button>
     <button data-fmt="underline" title="تسطير"><u>U</u></button>
-    <button data-insert="• " title="قائمة نقط">•</button>
-    <button data-insert="1. " title="قائمة مرقمة"><span style="font-size:11px;font-weight:700">1.</span></button>
-    <button data-insert="[ ] " title="مهمة"><span style="font-size:10px;font-weight:700">[ ]</span></button>
+    <button data-fmtp="heading" title="عنوان"><span style="font-size:11px;font-weight:800">H</span></button>
+    <button data-fmtp="quote" title="اقتباس">❝</button>
+    <button data-fmtp="bullet" title="قائمة نقط">•</button>
+    <button data-fmtp="number" title="قائمة مرقمة"><span style="font-size:11px;font-weight:700">1.</span></button>
+    <button data-fmtp="task" title="مهمة"><span style="font-size:10px;font-weight:700">[ ]</span></button>
+    <button data-fmtp="normal" title="نص عادي">¶</button>
     <button data-insert="«" title="اقتباس">❝</button>
     <button data-insert="@" title="إشارة">@</button>
     <button id="bar-para" title="فقرة جديدة">¶+</button>
@@ -105,7 +108,8 @@ export function viewNote(id) {
 function paraHTML(par, n, canWrite) {
   const mine = par.authorId === S.currentUser().id;
   const editable = canWrite && mine;
-  return `<div class="para" data-para="${par.id}" data-author="${par.authorId}">
+  const fmt = par.format || 'normal';
+  return `<div class="para fmt-${fmt}" data-para="${par.id}" data-author="${par.authorId}">
     <div class="ptext" contenteditable="${editable}" spellcheck="false">${U.esc(par.text)}</div>
     <button class="pmenu" data-menu="${par.id}" aria-label="خيارات الفقرة">⋯</button>
     <div class="pmeta">
@@ -221,6 +225,21 @@ function bindEditor(r, n) {
     e.preventDefault();
     document.execCommand(b.dataset.cmd === 'undo' ? 'undo' : 'redo', false, null);
   }));
+  // Paragraph formats belong to the paragraph the cursor is in. One delegated
+  // listener, so a repaint can never leave a dead format button behind.
+  if (!r.dataset.fmtBound) {
+    r.dataset.fmtBound = '1';
+    r.addEventListener('mousedown', async (e) => {
+      const b = e.target.closest && e.target.closest('[data-fmtp]');
+      if (!b) return;
+      e.preventDefault();
+      const host = document.activeElement && document.activeElement.closest && document.activeElement.closest('.para');
+      const target = host || r.querySelector('.para');
+      if (!target) return;
+      await S.setParagraphFormat(n.id, target.dataset.para, b.dataset.fmtp);
+      target.className = target.className.replace(/fmt-\S+/g, '').trim() + ' fmt-' + b.dataset.fmtp;
+    });
+  }
   // formatting bar
   U.els('[data-fmt]', r).forEach(b => b.addEventListener('mousedown', e => {
     e.preventDefault();

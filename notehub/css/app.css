@@ -426,3 +426,8 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 #q-filters .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap}
 #q-filters .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .wico{color:var(--navy);display:flex;justify-content:center;margin-bottom:10px}
+.fmt-heading .ptext{font-size:20px;font-weight:800;line-height:1.5}
+.fmt-quote .ptext{border-inline-start:3px solid var(--orange);padding-inline-start:10px;color:#4A5468;font-style:normal}
+.fmt-bullet .ptext::before{content:'•  ';color:var(--orange);font-weight:800}
+.fmt-number .ptext::before{content:'1.  ';color:var(--orange);font-weight:700}
+.fmt-task .ptext::before{content:'☐  ';color:var(--muted)}

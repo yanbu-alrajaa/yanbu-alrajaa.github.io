@@ -258,13 +258,36 @@ function viewLogin() {
     html: authShell(`<div class="card">
       <div class="field"><label>اسم المستخدم</label><input class="input" id="li-user" autocomplete="username" dir="ltr"></div>
       <div class="field"><label>كلمة المرور</label><input class="input" id="li-pass" type="password" autocomplete="current-password"></div>
+      <label class="check-row" style="border:0;padding:0 0 6px"><span class="check ${localStorage.getItem('nh.remember') ? 'on' : ''}" id="li-remember">${localStorage.getItem('nh.remember') ? U.ico('check', 14) : ''}</span>
+        <span class="grow small">تذكّرني على هذا الجهاز</span></label>
       <div id="li-err"></div>
       <button class="btn orange" id="li-go">دخول</button>
-      <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المشرف ويُسلّمها لك.</p>
-      <p class="note">نسيت كلمة المرور؟ اطلبها من المشرف ليضع لك واحدة جديدة.</p>
+      <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المالك ويُسلّمها لك.</p>
+      <p class="note"><a href="#" id="li-forgot" style="color:#FFC178">نسيت كلمة المرور؟</a></p>
     </div>
     <p class="note">أول تشغيل على هذا الجهاز؟ <a href="#/setup" style="color:#FFC178">إنشاء حساب المالك</a></p>`),
     mount(r) {
+      // Remembering is a convenience on this device only: the username stays,
+      // the password never does.
+      const remembered = localStorage.getItem('nh.remember_user');
+      if (remembered && !U.el('#li-user', r).value) U.el('#li-user', r).value = remembered;
+      const rem = U.el('#li-remember', r);
+      if (rem) rem.addEventListener('click', () => {
+        const on = !rem.classList.contains('on');
+        rem.classList.toggle('on', on);
+        rem.innerHTML = on ? U.ico('check', 14) : '';
+        localStorage.setItem('nh.remember', on ? '1' : '');
+        if (!on) localStorage.removeItem('nh.remember_user');
+      });
+      const forgot = U.el('#li-forgot', r);
+      if (forgot) forgot.addEventListener('click', (e) => {
+        e.preventDefault();
+        U.openSheet(`<h2>نسيت كلمة المرور</h2>
+          <p class="small muted">الحسابات هنا يعملها المالك، فمفيش استرجاع تلقائي. كلّم بيتر وهو يعمل لك كلمة مرور جديدة من لوحة التحكم، وتدخل بيها.</p>
+          <button class="btn" id="fg-ok" style="margin-top:10px">تمام</button>`, (sheet) => {
+          sheet.querySelector('#fg-ok').addEventListener('click', () => U.closeSheet());
+        });
+      });
       const submit = async () => {
         const err = U.el('#li-err', r);
         err.innerHTML = '';
@@ -311,6 +334,10 @@ function viewLogin() {
         }
         U.unlockAudio();
         announce();
+        if (localStorage.getItem('nh.remember')) {
+          const uname = U.el('#li-user', r).value.trim();
+          if (uname) localStorage.setItem('nh.remember_user', uname);
+        }
         C.beat().catch(() => {});
         const pending = localStorage.getItem('nh.join_pending');
         U.go(pending ? '#/join/' + pending : '#/home');
