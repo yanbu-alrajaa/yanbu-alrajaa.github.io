@@ -1587,7 +1587,9 @@ async function askPushOnce() {
     const { VAPID_PUBLIC } = await import('./config.js');
     if (!P.supported()) return;
     const st = await P.status();
-    if (st === 'on') return;
+    // Already on: still hand the server this device's subscription, so a row it
+    // dropped is put back instead of the phone going quiet without a word.
+    if (st === 'on') { await P.sync(VAPID_PUBLIC); return; }
     if (Notification.permission === 'granted') { await P.enable(VAPID_PUBLIC); return; }
     if (Notification.permission === 'denied') return;
     const last = Number(localStorage.getItem(PUSH_ASKED) || 0);

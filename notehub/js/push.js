@@ -36,6 +36,31 @@ export async function enable(publicKey) {
   return { ok: true };
 }
 
+// Called every time the app opens: keeps the server's copy of this device in
+// step. Apple drops a device's subscription when it reports it gone, and the
+// app used to stop at "I already have a subscription", so that device went
+// quiet for good. This re-saves it, and replaces it if the key has changed.
+export async function sync(publicKey) {
+  if (!supported()) return { error: 'unsupported' };
+  if (Notification.permission !== 'granted') return { error: 'no-permission' };
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const want = b64ToU8(publicKey);
+      const got = sub.options && sub.options.applicationServerKey ? new Uint8Array(sub.options.applicationServerKey) : null;
+      const same = got && got.length === want.length && got.every((b, i) => b === want[i]);
+      if (same) { await C.savePush(sub.toJSON()); return { ok: true, kept: true }; }
+      // A subscription made with another key can never be signed for again.
+      await sub.unsubscribe();
+      sub = null;
+    }
+    const fresh = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) });
+    await C.savePush(fresh.toJSON());
+    return { ok: true, fresh: true };
+  } catch (e) { return { error: String(e && e.message || e) }; }
+}
+
 export async function disable() {
   try {
     const reg = await navigator.serviceWorker.ready;

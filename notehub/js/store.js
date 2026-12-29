@@ -373,7 +373,7 @@ export async function setUserProjects(id, projectIds) {
   for (const p of state.projects) {
     const has = (p.memberIds || []).includes(id);
     const want = projectIds.includes(p.id);
-    if (want && !has) p.memberIds = [...(p.memberIds || []), id];
+    if (want && !has) { p.memberIds = [...(p.memberIds || []), id]; phoneNote(p.id, 'invite', '#/project/' + p.id); }
     if (!want && has) p.memberIds = p.memberIds.filter(x => x !== id);
     await db.put('projects', p);
   }
@@ -434,6 +434,7 @@ export async function createNote({ projectId, folderId = null, title, firstText 
   const p = project(projectId);
   if (p) { p.updatedAt = now; await db.put('projects', p); }
   await log(projectId, 'note.create', `أنشأ ملاحظة «${note.title}»`, note.id);
+  if (p) phoneNote(projectId, 'note', '#/note/' + note.id);
   return note;
 }
 export function newParagraph(text = '') {
@@ -523,6 +524,28 @@ export async function saveReport(projectId, day, fields) {
   await log(projectId, 'report.save', 'كتب تقرير اليوم', r.id);
   return { report: r };
 }
+// A notification that reaches the phone carries no private words: a plain line
+// about what kind of thing happened, and a link that opens the right screen
+// after signing in. The content stays in the app.
+function phoneNote(projectId, kind, url) {
+  const p = project(projectId);
+  const where = p ? p.name : '';
+  const lines = {
+    message: 'رسالة جديدة',
+    voice: 'رسالة صوتية جديدة',
+    file: 'ملف جديد',
+    note: 'ملاحظة جديدة',
+    edit: 'تعديل في ملاحظة',
+    comment: 'تعليق جديد',
+    mention: 'حد ذكرك في تعليق',
+    task: 'مهمة جديدة',
+    meeting: 'اجتماع مجدول',
+    invite: 'دعوة لمشروع',
+    role: 'تغيير صلاحية'
+  };
+  const body = lines[kind] || 'جديد في NoteHub';
+  return C.notifyProject(projectId, where ? `${body} · ${where}` : body, body, url).catch(() => {});
+}
 export async function createTask({ projectId, title, assigneeId = null, dueDate = null, remindAt = null,
   status = 'todo', priority = 'normal', description = '' }) {
   const now = Date.now();
@@ -542,6 +565,11 @@ export async function createTask({ projectId, title, assigneeId = null, dueDate 
     t.assigneeId && t.assigneeId !== state.user.id
       ? `أسند مهمة «${t.title}» إلى ${who}`
       : `أضاف مهمة «${t.title}»`, t.id);
+  // A task given to someone reaches their phone, like a room message does.
+  const pj = project(projectId);
+  if (pj && t.assigneeId && t.assigneeId !== state.user.id) {
+    phoneNote(projectId, 'task', '#/project/' + projectId + '?tab=tasks');
+  }
   return t;
 }
 export async function setTaskStatus(id, status) {
@@ -759,12 +787,19 @@ export async function addComment(noteId, paraId, text, parentId = null) {
   // @name in a comment reaches that person as a notification.
   const p = project(n.projectId);
   const members = ((p && p.memberIds) || []).map(user).filter(Boolean);
+  let mentioned = false;
   for (const u of members) {
     if (u.id === state.user.id) continue;
     const first = (u.name || '').split(' ')[0];
     if (first && text.includes('@' + first)) {
       await log(n.projectId, 'mention', `ذكرك في تعليق على «${n.title}»`, n.id, paraId);
+      mentioned = true;
     }
+  }
+  // A comment reaches the phone only when someone was named in it: a note with
+  // many comments would otherwise ring the whole team on every line.
+  if (mentioned && p) {
+    phoneNote(n.projectId, 'mention', '#/note/' + n.id + '?para=' + paraId);
   }
   return { paragraph: par, comment: c };
 }
@@ -835,7 +870,8 @@ export async function postMessage(projectId, { type = 'idea', text = '', audioId
   const me = state.user;
   const pj = project(projectId);
   if (me && pj) {
-    C.notifyProject(projectId, `${me.name} · ${pj.name}`, type === 'voice' ? 'رسالة صوتية جديدة' : (text || '').slice(0, 90), '#/project/' + projectId + '?tab=room').catch(() => {});
+    const kind = type === 'voice' ? 'voice' : (type === 'file' || type === 'image') ? 'file' : 'message';
+    phoneNote(projectId, kind, '#/project/' + projectId + '?tab=room');
   }
   return m;
 }
@@ -914,6 +950,7 @@ export async function createMeeting(projectId, { title, agenda, at, attendeeIds 
   await db.put('meetings', m);
   state.meetings.push(m);
   await log(projectId, 'meeting.create', `جدول اجتماع «${m.title}»`, m.id);
+  if (project(projectId)) phoneNote(projectId, 'meeting', '#/meeting/' + m.id);
   return m;
 }
 export async function updateMeeting(id, patch) {
