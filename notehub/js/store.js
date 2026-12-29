@@ -4,9 +4,18 @@ import * as C from './cloud.js';
 
 export const ROLES = {
   owner: { ar: 'مالك', en: 'Owner' },
+  manager: { ar: 'مدير', en: 'Manager' },
   editor: { ar: 'محرر', en: 'Editor' },
   viewer: { ar: 'مشاهد', en: 'Viewer' },
   advisor: { ar: 'مستشار', en: 'Advisor' }
+};
+// What each role can do, in the words the person sees in the panel.
+export const ROLE_WHAT = {
+  owner: 'كل حاجة: الحسابات، المشاريع، الإعدادات، والسلة.',
+  manager: 'يدير مشاريعه: الإعدادات والأعضاء والملاحظات والملفات، من غير حذف المشروع.',
+  editor: 'يكتب ملاحظاته ومهامه ويرد في النقاش، من غير إدارة المشروع.',
+  viewer: 'يقرأ ويتابع بس، ما يكتبش ولا يعدّل.',
+  advisor: 'يكتب ملاحظاته ويشارك في النقاش، من غير إدارة المشروع.'
 };
 export const COLORS = ['#16233F', '#F2870E', '#1FA463', '#7C5CFC', '#2F6FE4', '#EF5C8B', '#0FA0A8', '#B4453F'];
 export const ICONS = ['doc', 'note', 'idea', 'folder', 'calendar', 'users', 'sparkle', 'chat', 'gear', 'lock', 'projects', 'ai'];
@@ -127,16 +136,18 @@ export function can(action, ctx = {}) {
   const r = u.role;
   switch (action) {
     case 'manageUsers': return r === 'owner';
-    case 'manageProject': return r === 'owner';
-    case 'createProject': return r === 'owner';
-    case 'writeNote': return r === 'owner' || r === 'editor' || r === 'advisor';
+    case 'manageProject': return r === 'owner' || r === 'manager';
+    case 'manageMembers': return r === 'owner' || r === 'manager';
+    case 'createProject': return r === 'owner' || r === 'manager';
+    case 'deleteProject': return r === 'owner';
+    case 'writeNote': return r === 'owner' || r === 'manager' || r === 'editor' || r === 'advisor';
     case 'comment': return r !== 'viewer';
     case 'postRoom': return r !== 'viewer';
     case 'approveIdea': return r === 'owner';
     // Nobody edits another person's words, the owner included.
     case 'editParagraph': return ctx.authorId === u.id;
     case 'restoreVersion': return ctx.authorId === u.id;
-    case 'trash': return r === 'owner';
+    case 'trash': return r === 'owner' || r === 'manager';
     default: return false;
   }
 }

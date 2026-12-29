@@ -1336,6 +1336,11 @@ function viewAdmin() {
       </div>` : ''}
       <button class="btn orange" data-nav="#/add-user" style="margin-top:14px">إضافة مستخدم جديد</button>
       <p class="small muted center" style="margin-top:12px">اضغط على أي مستخدم لتغيير دوره أو مشاريعه، أو لإيقافه، أو لإعادة تعيين كلمة مروره.</p>
+      <div class="card" style="margin-top:12px">
+        <b>الأدوار</b>
+        ${Object.entries(S.ROLES).filter(([k]) => k !== 'advisor').map(([k, v]) => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)">
+          <span class="chip">${v.ar}</span><span class="small muted grow">${S.ROLE_WHAT[k]}</span></div>`).join('')}
+      </div>
     </div>`, 'me'),
     mount(r) {
       U.els('[data-uid]', r).forEach(row => row.addEventListener('click', () => openUserSheet(row.dataset.uid)));
