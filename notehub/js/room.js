@@ -6,6 +6,7 @@ import * as C from './cloud.js';
 import { meetingCardHTML, bindMeetingCard, openCreateMeeting } from './meeting.js';
 
 let typesOpen = false;
+let fmtOpen = false;
 let replyToId = null;   // stays open across a repaint
 const TYPES = [
   ['idea', 'فكرة', '💡'],
@@ -43,14 +44,18 @@ export function viewRoom(p) {
         <button class="chip" id="new-meeting">${U.ico('calendar', 14)} اجتماع</button>
         ${S.can('approveIdea') ? `<button class="chip navy" id="approve-btn">اعتماد الفكرة النهائية</button>` : ''}
       </div>
+      <div id="fmt-row" class="fmtrow" ${fmtOpen ? '' : 'hidden'}>
+        <button class="chip" data-wrap="**" aria-label="عريض"><b>B</b></button>
+        <button class="chip" data-wrap="_" aria-label="مائل"><i>I</i></button>
+        <button class="chip" data-wrap="__" aria-label="تسطير"><u>U</u></button>
+        <span class="tiny muted" style="margin-inline-start:4px">حدّد كلام واختار التنسيق</span>
+      </div>
       <div id="reply-bar" hidden></div>
       <div id="rec-slot"></div>
       <div class="box">
         <button class="more" id="composer-attach" aria-label="إرفاق ملف">${U.ico('doc', 16)}</button>
         <button class="more" id="composer-more" aria-label="خيارات">+</button>
-        <button class="fmt" data-wrap="**" aria-label="عريض"><b>B</b></button>
-        <button class="fmt" data-wrap="_" aria-label="مائل"><i>I</i></button>
-        <button class="fmt" data-wrap="__" aria-label="تسطير"><u>U</u></button>
+        <button class="more" id="composer-fmt" aria-label="تنسيق">Aa</button>
         <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
         <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
         <button class="send" id="send" aria-label="إرسال">➤</button>
@@ -356,6 +361,18 @@ function bindRoom(r, p) {
     input.click();
   });
   bindMedia(r);
+  // Formatting lives behind one small button, so the message field keeps its
+  // width on a phone instead of being squeezed to a sliver.
+  const fmtBtn = r.querySelector('#composer-fmt');
+  const fmtRow = r.querySelector('#fmt-row');
+  if (fmtBtn && fmtRow) {
+    fmtBtn.classList.toggle('on', fmtOpen);
+    fmtBtn.addEventListener('click', () => {
+      fmtOpen = !fmtOpen;
+      fmtRow.hidden = !fmtOpen;
+      fmtBtn.classList.toggle('on', fmtOpen);
+    });
+  }
   const moreBtn = r.querySelector('#composer-more');
   const typesRow = r.querySelector('#types-row');
   if (moreBtn && typesRow) {
@@ -377,6 +394,16 @@ function bindRoom(r, p) {
   }));
 
   const text = U.el('#msg-text', r);
+  // The field grows with what is typed, up to a point, so a three-line message
+  // is readable while it is being written instead of scrolling inside one row.
+  if (text) {
+    const grow = () => {
+      text.style.height = 'auto';
+      text.style.height = Math.min(120, Math.max(44, text.scrollHeight)) + 'px';
+    };
+    text.addEventListener('input', grow);
+    grow();
+  }
   const send = async () => {
     const body = text.value.trim();
     if (!body) return;
