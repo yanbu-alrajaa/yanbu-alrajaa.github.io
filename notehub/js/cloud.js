@@ -237,6 +237,33 @@ export async function setVote(projectId, messageId, on) {
 // ---------- presence ----------
 // A beat while the app is open. Presence in the room is derived from this and
 // nothing else, so a green dot always means the app was open seconds ago.
+// A stable id for this browser, so the device list does not grow a row a day.
+function deviceId() {
+  let id = localStorage.getItem('nh.device');
+  if (!id) { id = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('nh.device', id); }
+  return id;
+}
+function deviceLabel() {
+  const ua = navigator.userAgent;
+  const os = /iPhone|iPad/.test(ua) ? 'iPhone / iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'جهاز';
+  const br = /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : /Firefox/.test(ua) ? 'Firefox' : '';
+  return br ? `${os} · ${br}` : os;
+}
+
+export async function listDevices() {
+  const s = session();
+  if (!s || !s.user) return [];
+  try {
+    const rows = await call(`/rest/v1/devices?select=id,label,last_seen&user_id=eq.${s.user.id}&order=last_seen.desc`);
+    return (rows || []).map(r => ({ id: r.id, label: r.label || 'جهاز', lastSeen: Date.parse(r.last_seen), current: r.id === deviceId() }));
+  } catch (e) { return []; }
+}
+
+export async function forgetDevice(id) {
+  try { await call(`/rest/v1/devices?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' }); return { ok: true }; }
+  catch (e) { return { error: 'مش عارف أشيله' }; }
+}
+
 export async function beat() {
   const s = session();
   if (!s || !navigator.onLine) return false;
@@ -247,6 +274,12 @@ export async function beat() {
       body: { last_seen: new Date().toISOString() },
       prefer: 'return=minimal'
     });
+    // This device is one of the ones he is signed in on.
+    await call('/rest/v1/devices', {
+      method: 'POST',
+      body: [{ id: deviceId(), user_id: s.user.id, label: deviceLabel(), last_seen: new Date().toISOString() }],
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    }).catch((e) => { console.warn('device beat failed', e && e.message); });
     return true;
   } catch (e) { return false; }
 }

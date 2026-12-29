@@ -169,24 +169,29 @@ function showSplash() {
     </div>`;
   document.body.appendChild(el);
 }
+const SPLASH_MIN_MS = 1200;   // long enough to read the name, short enough not to wait
+const splashStarted = Date.now();
 function hideSplash() {
   const el = document.getElementById('splash');
   if (!el) return;
-  el.classList.add('out');
-  setTimeout(() => el.remove(), 320);
+  const left = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashStarted));
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 320);
+  }, left);
 }
 
 // Three short slides the first time this device opens the app.
 function viewWelcome() {
   const slides = [
-    { icon: '🗂', title: 'كل مشروع في مكانه', text: 'مشاريع بألوان وأيقونات، وملاحظات مرتبة جوه كل مشروع، وتقدر توصل لأي حاجة في ثانية.' },
-    { icon: '👥', title: 'شغل الفريق مع بعض', text: 'كل واحد بيكتب بكلماته، ومحدش يعدّل كلام غيره. غرفة نقاش لكل مشروع، نص وصوت.' },
-    { icon: '🕘', title: 'مفيش حاجة بتضيع', text: 'كل تعديل بيتسجل باسم صاحبه ووقته، وتقدر تقارن الإصدارات وترجع لأي نسخة.' }
+    { icon: 'projects', title: 'كل مشروع في مكانه', text: 'مشاريع بألوان وأيقونات، وملاحظات مرتبة جوه كل مشروع، وتقدر توصل لأي حاجة في ثانية.' },
+    { icon: 'users', title: 'شغل الفريق مع بعض', text: 'كل واحد بيكتب بكلماته، ومحدش يعدّل كلام غيره. غرفة نقاش لكل مشروع، نص وصوت.' },
+    { icon: 'history', title: 'مفيش حاجة بتضيع', text: 'كل تعديل بيتسجل باسم صاحبه ووقته، وتقدر تقارن الإصدارات وترجع لأي نسخة.' }
   ];
   return {
     html: `<div class="welcome">
       ${slides.map((s, i) => `<div class="wslide ${i === 0 ? 'on' : ''}" data-slide="${i}">
-        <div class="wico">${s.icon}</div>
+        <div class="wico">${U.ico(s.icon, 34)}</div>
         <h2>${s.title}</h2>
         <p class="small muted">${s.text}</p>
       </div>`).join('')}
@@ -306,6 +311,7 @@ function viewLogin() {
         }
         U.unlockAudio();
         announce();
+        C.beat().catch(() => {});
         const pending = localStorage.getItem('nh.join_pending');
         U.go(pending ? '#/join/' + pending : '#/home');
       };
@@ -1209,12 +1215,12 @@ function startHeartbeat() {
   if (!location.hash) {
     if (S.currentUser()) location.hash = '#/home';
     else if (S.isSetupNeeded() && !navigator.onLine) location.hash = '#/setup';
-    // onboarding waits for his approval of the design before it greets anyone
-    else if (localStorage.getItem('nh.welcome_on') === '1' && !localStorage.getItem('nh.onboarded')) location.hash = '#/welcome';
+    // Three slides, once per device. Set nh.welcome_on to 0 to keep it away.
+    else if (localStorage.getItem('nh.welcome_on') !== '0' && !localStorage.getItem('nh.onboarded')) location.hash = '#/welcome';
     else location.hash = '#/login';
   }
   await render();
-  setTimeout(hideSplash, 400);
+  hideSplash();
   U.updateBadge();
   setInterval(() => U.updateBadge(), 30000);
   watchUpdates();

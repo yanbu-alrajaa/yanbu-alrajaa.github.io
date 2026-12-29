@@ -216,6 +216,9 @@ export function viewSettings() {
     <div class="section-title"><h2>الإشعارات</h2></div>
     <div class="card"><button class="menu-item" id="set-notif"><span class="ico">🔔</span> إشعارات المشاريع وساعات الهدوء</button></div>
 
+    <div class="section-title"><h2>الأجهزة المتصلة</h2></div>
+    <div class="card" id="devices"><p class="small muted">بنجيب الأجهزة…</p></div>
+
     <div class="section-title"><h2>البيانات</h2></div>
     <div class="card"><button class="menu-item" id="set-refresh"><span class="ico">⟳</span> تحديث البيانات من الخادم</button></div>
 
@@ -252,6 +255,28 @@ export function viewSettings() {
         U.els('[data-theme]', r).forEach(x => x.classList.toggle('navy', x.dataset.theme === b.dataset.theme));
       }));
       U.el('#set-notif', r).addEventListener('click', openNotifSettings);
+      // Connected devices: every browser he signed in on, and which one this is.
+      (async () => {
+        const box = U.el('#devices', r);
+        if (!box) return;
+        const list = await C.listDevices();
+        if (!list.length) { box.innerHTML = '<p class="small muted">مفيش أجهزة مسجلة بعد. هتظهر أول ما يتصل نت.</p>'; return; }
+        box.innerHTML = list.map(d => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <span class="ico">${U.ico('phone', 18)}</span>
+          <div class="grow"><div class="small"><b>${U.esc(d.label)}</b> ${d.current ? '<span class="chip ok">هذا الجهاز</span>' : ''}</div>
+          <div class="tiny muted">آخر ظهور ${U.esc(S.fmtWhen(d.lastSeen))}</div></div>
+          ${d.current ? '' : `<button class="btn sm ghost" data-forget="${d.id}">إزالة</button>`}
+        </div>`).join('');
+        // Delegated, so a repaint cannot leave a dead button behind.
+        box.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-forget]');
+          if (!b) return;
+          const res = await C.forgetDevice(b.dataset.forget);
+          if (res.error) return U.toast(res.error);
+          U.toast('اتشال من القائمة');
+          render();
+        });
+      })();
       const rf = U.el('#set-refresh', r);
       if (rf) rf.addEventListener('click', async () => {
         U.toast('بنحدّث البيانات…');
@@ -295,11 +320,13 @@ function changePassword(me) {
 
 // ---------- search ----------
 export function viewSearch() {
+  const FILTERS = [['all', 'الكل'], ['project', 'المشاريع'], ['note', 'الملاحظات'], ['paragraph', 'الفقرات'], ['room', 'الغرف'], ['user', 'الناس']];
   return {
     html: `${U.topBar('البحث', { back: '#/home' })}
     <div class="page">
       <input class="input" id="q" placeholder="ابحث في المشاريع والملاحظات والغرف والأعضاء" autofocus>
-      <label class="check-row" style="border:0"><span class="check on" id="norm">✓</span>
+      <div class="sortrow" id="q-filters" style="margin:10px 0">${FILTERS.map(([k, l], i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-filter="${k}">${l}</button>`).join('')}</div>
+      <label class="check-row" style="border:0"><span class="check on" id="norm">${U.ico('check', 14)}</span>
         <span class="grow small">تجاهل التشكيل والهمزات</span></label>
       <div id="results"></div>
     </div>`,
@@ -307,16 +334,29 @@ export function viewSearch() {
       const input = U.el('#q', r);
       const norm = U.el('#norm', r);
       const out = U.el('#results', r);
+      let filter = 'all';
+      // The matched word is marked in the result, so the eye lands on it.
+      const mark = (text, q) => {
+        const esc = U.esc(text || '');
+        const term = (q || '').trim();
+        if (!term) return esc;
+        const plain = esc.replace(/[\u064B-\u0652]/g, '');
+        const t = term.replace(/[\u064B-\u0652]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (!t) return esc;
+        return plain.replace(new RegExp(t, 'gi'), m => `<mark>${m}</mark>`);
+      };
       const run = () => {
         const q = input.value.trim();
         if (!q) { out.innerHTML = '<p class="small muted center" style="margin-top:24px">اكتب كلمة للبحث.</p>'; return; }
-        const rows = S.searchAll(q, { ignoreDiacritics: norm.classList.contains('on') });
-        if (!rows.length) { out.innerHTML = U.emptyState('🔍', 'لا نتائج', 'جرّب كلمة أقصر أو شيل التشكيل.'); return; }
+        let rows = S.searchAll(q, { ignoreDiacritics: norm.classList.contains('on') });
+        // A paragraph hit is still a note hit for the person filtering.
+        if (filter !== 'all') rows = rows.filter(x => x.kind === filter || (filter === 'note' && x.kind === 'paragraph'));
+        if (!rows.length) { out.innerHTML = U.emptyState('search', 'لا نتائج', 'جرّب كلمة أقصر أو شيل التشكيل.'); return; }
         out.innerHTML = `<div class="card" style="margin-top:12px">${rows.map(x => `
           <button class="menu-item" data-kind="${x.kind}" data-id="${x.id}" data-proj="${x.projectId || ''}">
-            <span class="ico">${x.kind === 'project' ? '▦' : x.kind === 'note' ? '📝' : x.kind === 'room' ? '💬' : x.kind === 'user' ? '☺' : '¶'}</span>
-            <div class="grow"><div class="small"><b>${U.esc(x.title)}</b></div>
-            <div class="tiny muted ellipsis">${U.esc(x.sub || '')}</div></div>
+            <span class="ico">${U.ico(x.kind === 'project' ? 'projects' : x.kind === 'note' ? 'doc' : x.kind === 'room' ? 'chat' : x.kind === 'user' ? 'users' : 'note', 18)}</span>
+            <div class="grow"><div class="small"><b>${mark(x.title, q)}</b></div>
+            <div class="tiny muted ellipsis">${mark(x.sub || '', q)}</div></div>
           </button>`).join('')}</div>`;
         U.els('[data-kind]', out).forEach(b => b.addEventListener('click', () => {
           const k = b.dataset.kind;
@@ -327,7 +367,11 @@ export function viewSearch() {
         }));
       };
       input.addEventListener('input', run);
-      norm.addEventListener('click', () => { norm.classList.toggle('on'); run(); });
+      norm.addEventListener('click', () => { norm.classList.toggle('on'); norm.innerHTML = norm.classList.contains('on') ? U.ico('check', 14) : ''; run(); });
+      U.on('[data-filter]', 'click', e => {
+        U.els('[data-filter]', r).forEach(b => b.classList.remove('on'));
+        e.currentTarget.classList.add('on'); filter = e.currentTarget.dataset.filter; run();
+      }, r);
       run();
     }
   };
