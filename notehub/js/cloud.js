@@ -662,6 +662,7 @@ export const map = {
     done: !!t.done, done_at: t.doneAt ? new Date(t.doneAt).toISOString() : null,
     status: t.status || (t.done ? 'done' : 'todo'), priority: t.priority || 'normal',
     description: t.description || '',
+    reminded_at: t.remindedAt ? new Date(t.remindedAt).toISOString() : null,
     created_by: t.createdBy || null,
     created_at: new Date(t.createdAt || Date.now()).toISOString(),
     updated_at: new Date(t.updatedAt || Date.now()).toISOString(),
@@ -719,7 +720,8 @@ export const map = {
     reminder_minutes: m.reminderMinutes || 15, status: m.status,
     started_at: m.startedAt ? new Date(m.startedAt).toISOString() : null,
     ended_at: m.endedAt ? new Date(m.endedAt).toISOString() : null,
-    summary: m.summary || null, created_by: m.createdBy, note_id: m.noteId || null
+    summary: m.summary || null, created_by: m.createdBy, note_id: m.noteId || null,
+    reminded_at: m.remindedAt ? new Date(m.remindedAt).toISOString() : null
   }),
   activity: (a) => ({
     id: a.id, project_id: a.projectId, user_id: a.userId, type: a.type,
@@ -959,7 +961,7 @@ export function toLocal(data) {
   const meetings = (data.meetings || []).map(m => ({
     id: m.id, projectId: m.project_id, title: m.title, agenda: m.agenda,
     at: Date.parse(m.starts_at), attendeeIds: m.attendee_ids || [],
-    reminderMinutes: m.reminder_minutes, status: m.status,
+    reminderMinutes: m.reminder_minutes, status: m.status, remindedAt: m.reminded_at ? Date.parse(m.reminded_at) : null,
     startedAt: m.started_at ? Date.parse(m.started_at) : null,
     endedAt: m.ended_at ? Date.parse(m.ended_at) : null,
     summary: m.summary, createdBy: m.created_by, noteId: m.note_id || null

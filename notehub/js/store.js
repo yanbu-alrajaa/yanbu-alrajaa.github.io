@@ -586,6 +586,11 @@ export async function setTaskStatus(id, status) {
 export async function updateTask(id, patch) {
   const t = state.tasks.find(x => x.id === id);
   if (!t) return;
+  // Moving a task's reminder or date means it should ring again at the new
+  // time, so the server's "already told them" mark is cleared.
+  if (('remindAt' in patch && patch.remindAt !== t.remindAt) || ('dueDate' in patch && patch.dueDate !== t.dueDate)) {
+    patch = { ...patch, remindedAt: null };
+  }
   Object.assign(t, patch, { updatedAt: Date.now() });
   await db.put('tasks', t);
 }
