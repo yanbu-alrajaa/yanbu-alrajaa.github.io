@@ -438,7 +438,7 @@ export const catName = (k) => (FILE_CATS.find(c => c[0] === k) || [, 'أخرى']
 export function projectFiles(projectId) {
   return (state.files || []).filter(f => f.projectId === projectId && !f.deletedAt);
 }
-export async function addFile({ projectId, name, category, path, size, mime }) {
+export async function addFile({ projectId, name, category, path, size, mime, reportDay = null }) {
   const me = state.user;
   if (!me) return { error: 'لازم تسجل الدخول' };
   const groupKey = `${(name || '').trim().toLowerCase()}|${category || 'other'}`;
@@ -447,12 +447,22 @@ export async function addFile({ projectId, name, category, path, size, mime }) {
   const f = {
     id: uid('f_'), projectId, name: (name || '').trim(), category: category || 'other',
     path, size: size || 0, mime: mime || '', version, groupKey,
-    uploadedBy: me.id, createdAt: Date.now(), deletedAt: null
+    uploadedBy: me.id, createdAt: Date.now(), deletedAt: null, reportDay: reportDay || null
   };
   await db.put('files', f);
   state.files.unshift(f);
   await log(projectId, 'file.add', `رفع ملف «${f.name}»${version > 1 ? ' (نسخة ' + version + ')' : ''}`, f.id);
   return f;
+}
+export function trashedFiles(projectId) {
+  return (state.files || []).filter(f => f.projectId === projectId && f.deletedAt);
+}
+export async function restoreFile(id) {
+  const f = (state.files || []).find(x => x.id === id);
+  if (!f) return;
+  f.deletedAt = null;
+  await db.put('files', f);
+  state.files.unshift(f);
 }
 export async function trashFile(id) {
   const f = (state.files || []).find(x => x.id === id);

@@ -884,6 +884,7 @@ let fileQuery = '';
 function viewProjectFiles(p) {
   const rows = S.projectFiles(p.id);
   const voice = S.roomMessages(p.id).filter(m => m.type === 'voice' && m.audioPath).sort((a, b) => b.at - a.at);
+  const trash = S.trashedFiles(p.id).sort((a, b) => b.deletedAt - a.deletedAt);
   const canWrite = S.can('writeNote');
   const shown = rows.filter(f =>
     (fileCat === 'all' || f.category === fileCat) &&
@@ -898,18 +899,43 @@ function viewProjectFiles(p) {
         <button class="chip ${fileCat === 'all' ? 'navy' : ''}" data-fcat="all">الكل</button>
         ${S.FILE_CATS.map(([k, label]) => `<button class="chip ${fileCat === k ? 'navy' : ''}" data-fcat="${k}">${label}</button>`).join('')}
       </div>
-      ${shown.length ? `<div class="card">${shown.map(f => {
-        const u = S.user(f.uploadedBy);
-        return `<div class="filerow" data-file="${f.id}">
+      ${shown.length ? `<div class="card">${(() => {
+        // One row per file name+category; older uploads fold under it.
+        const groups = {};
+        for (const f of shown) (groups[f.groupKey || f.id] = groups[f.groupKey || f.id] || []).push(f);
+        return Object.values(groups).map(list => {
+          list.sort((a, b) => (b.version || 1) - (a.version || 1));
+          const f = list[0];
+          const older = list.slice(1);
+          const u = S.user(f.uploadedBy);
+          return `<div class="filerow" data-file="${f.id}">
           <span class="file-ico">${U.ico('doc', 18)}</span>
           <div class="grow" style="min-width:0">
             <div class="small ellipsis"><b>${U.esc(f.name)}</b>${f.version > 1 ? ` <span class="chip">نسخة ${f.version}</span>` : ''}</div>
             <div class="tiny muted">${S.catName(f.category)} · ${Math.round((f.size || 0) / 1024)} كيلوبايت · ${U.esc(u ? u.name : '')} · ${S.fmtWhen(f.createdAt)}</div>
+            ${older.length ? `<button class="tiny linkish" data-fold="${f.groupKey || f.id}">عرض النسخ القديمة (${older.length})</button>
+            <div class="col" id="old-${f.groupKey || f.id}" hidden style="margin-top:6px">${older.map(o => `<div class="row between" style="gap:8px">
+              <span class="tiny muted">نسخة ${o.version} · ${S.fmtWhen(o.createdAt)}</span>
+              <button class="btn sm ghost" data-fopen="${o.id}">فتح</button>
+            </div>`).join('')}</div>` : ''}
           </div>
           <button class="btn sm ghost" data-fopen="${f.id}">فتح</button>
           ${canWrite ? `<button class="btn sm ghost" data-ftrash="${f.id}" style="color:var(--danger)">حذف</button>` : ''}
         </div>`;
-      }).join('')}</div>` : U.emptyState('folder', rows.length ? 'مفيش ملفات بالفلتر ده' : 'لا ملفات بعد', canWrite ? 'ارفع أول ملف للمشروع.' : '')}
+        }).join('');
+      })()}</div>` : U.emptyState('folder', rows.length ? 'مفيش ملفات بالفلتر ده' : 'لا ملفات بعد', canWrite ? 'ارفع أول ملف للمشروع.' : '')}
+      ${trash.length ? `<div class="section-title"><h2>المحذوفات</h2></div>
+      <div class="card">${trash.map(f => {
+        const left = Math.max(0, 30 - Math.floor((Date.now() - f.deletedAt) / 86400000));
+        return `<div class="filerow">
+          <span class="file-ico">${U.ico('trash', 18)}</span>
+          <div class="grow" style="min-width:0">
+            <div class="small ellipsis"><b>${U.esc(f.name)}</b></div>
+            <div class="tiny muted">${S.catName(f.category)} · متبقي ${left} يوم</div>
+          </div>
+          ${canWrite ? `<button class="btn sm ghost" data-frestore="${f.id}">استعادة</button>` : ''}
+        </div>`;
+      }).join('')}</div>` : ''}
       ${voice.length ? `<div class="section-title"><h2>تسجيلات الغرفة</h2></div>
       <div class="card">${voice.map(m => {
         const u = S.user(m.userId);
@@ -940,6 +966,16 @@ function viewProjectFiles(p) {
         const url = await C.fileLink(f.path, 300).catch(() => '');
         if (!url) { U.toast('مش قادر أفتح الملف دلوقتي'); return; }
         window.open(url, '_blank', 'noopener');
+      }));
+      U.els('[data-fold]', r).forEach(b => b.addEventListener('click', () => {
+        const box = document.getElementById('old-' + b.dataset.fold);
+        if (!box) return;
+        box.hidden = !box.hidden;
+      }));
+      U.els('[data-frestore]', r).forEach(b => b.addEventListener('click', async () => {
+        await S.restoreFile(b.dataset.frestore);
+        U.toast('الملف رجع');
+        render();
       }));
       U.els('[data-ftrash]', r).forEach(b => b.addEventListener('click', async () => {
         await S.trashFile(b.dataset.ftrash);
@@ -1034,7 +1070,15 @@ function viewProjectReport(p) {
       <div class="field"><label>ما توقف</label><textarea class="input" id="rp-blocked" rows="2" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.blocked) || '')}</textarea></div>
       <div class="field"><label>سبب التوقف</label><textarea class="input" id="rp-reason" rows="2" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.reason) || '')}</textarea></div>
       <div class="field"><label>ملاحظات الغد</label><textarea class="input" id="rp-tomorrow" rows="2" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.tomorrow) || '')}</textarea></div>
-      ${mineIsMine ? `<button class="btn" id="rp-save">حفظ التقرير</button>` : `<p class="small muted">التقرير ده مكتوب بواسطة ${U.esc(S.userName(mine.userId))} — تقدر تقراه بس.</p>`}`
+      ${mineIsMine ? `<button class="btn" id="rp-save">حفظ التقرير</button>` : `<p class="small muted">التقرير ده مكتوب بواسطة ${U.esc(S.userName(mine.userId))} — تقدر تقراه بس.</p>`}
+      <div class="divider"></div>
+      ${[['before', 'صور قبل'], ['after', 'صور بعد']].map(([cat, label]) => {
+        const photos = S.projectFiles(p.id).filter(f => f.category === cat && f.reportDay === today);
+        return `<div class="field"><label>${label}</label>
+          <div class="pill-row">${photos.map(ph => `<img class="rp-thumb" data-fpath="${U.esc(ph.path)}" alt="" style="width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--bg)">`).join('')}
+            <button class="btn sm ghost" data-rp-photo="${cat}">${U.ico('plus', 13)} صورة</button></div>
+        </div>`;
+      }).join('')}`
       : `<p class="small muted">دورك مشاهد — تقدر تقرأ التقرير فقط.</p>`}
     </div>
 
@@ -1061,6 +1105,27 @@ function viewProjectReport(p) {
         if (res.error) { U.toast(res.error); return; }
         U.toast('التقرير اتحفظ');
         render();
+      });
+      // Photos for today's report: they are project files with the before/after
+      // category and the day on them, so they show in the files tab too.
+      const photoInput = document.createElement('input');
+      photoInput.type = 'file'; photoInput.accept = 'image/*'; photoInput.hidden = true;
+      r.appendChild(photoInput);
+      let photoCat = 'before';
+      U.els('[data-rp-photo]', r).forEach(b => b.addEventListener('click', () => { photoCat = b.dataset.rpPhoto; photoInput.click(); }));
+      photoInput.addEventListener('change', async () => {
+        const file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        U.toast('بنرفع الصورة…');
+        try {
+          const path = await C.uploadFile(p.id, file, 'photo-' + today);
+          await S.addFile({ projectId: p.id, name: 'صورة ' + (photoCat === 'before' ? 'قبل' : 'بعد') + ' ' + today, category: photoCat, path, size: file.size, mime: file.type, reportDay: today });
+          render();
+        } catch (e) { U.toast('الصورة مش راضية تترفع'); }
+      });
+      U.els('[data-fpath]', r).forEach(async (img) => {
+        const url = await C.fileLink(img.dataset.fpath, 600).catch(() => '');
+        if (url) img.src = url;
       });
       const find = U.el('#rp-find', r);
       if (find) find.addEventListener('input', () => {

@@ -93,7 +93,7 @@ function messageHTML(m, p) {
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
-      ${m.text ? `<button class="editmsg" data-to-task="${m.id}">إلى مهمة</button>` : ''}
+      ${m.text ? `<button class="totask" data-to-task="${m.id}">إلى مهمة</button>` : ''}
       ${mine && m.text ? `<button class="editmsg" data-edit-msg="${m.id}">تعديل</button>` : ''}
       ${voteHTML(m)}
       ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}

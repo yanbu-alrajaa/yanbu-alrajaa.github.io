@@ -664,7 +664,7 @@ export const map = {
   fileRow: (f) => ({
     id: f.id, project_id: f.projectId, name: f.name, category: f.category || 'other',
     path: f.path, size: f.size || 0, mime: f.mime || '', version: f.version || 1,
-    group_key: f.groupKey || '', uploaded_by: f.uploadedBy || null,
+    group_key: f.groupKey || '', uploaded_by: f.uploadedBy || null, report_day: f.reportDay || null,
     created_at: new Date(f.createdAt || Date.now()).toISOString(),
     deleted_at: f.deletedAt ? new Date(f.deletedAt).toISOString() : null
   }),
@@ -909,7 +909,7 @@ export function toLocal(data) {
   const files = (data.project_files || []).map(f => ({
     id: f.id, projectId: f.project_id, name: f.name, category: f.category || 'other',
     path: f.path, size: Number(f.size || 0), mime: f.mime || '', version: f.version || 1,
-    groupKey: f.group_key || '', uploadedBy: f.uploaded_by,
+    groupKey: f.group_key || '', uploadedBy: f.uploaded_by, reportDay: f.report_day || null,
     createdAt: Date.parse(f.created_at), deletedAt: f.deleted_at ? Date.parse(f.deleted_at) : null
   }));
   const reports = (data.daily_reports || []).map(r => ({
