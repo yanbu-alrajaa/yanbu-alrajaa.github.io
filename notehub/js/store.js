@@ -1073,11 +1073,38 @@ export async function markVisit() { await setSetting('lastVisit', Date.now()); }
 
 // ---------- search ----------
 export function normalizeAr(s = '') {
-  return s
-    .replace(/[\u0617-\u061A\u064B-\u0652\u0670\u0640]/g, '')
+  return String(s)
+    .replace(/[\u0617-\u061A\u064B-\u0652\u0670\u0640\u200C-\u200F\uFEFF]/g, '')
     .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
     .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/ک/g, 'ك').replace(/ی/g, 'ي')
+    // Arabic-Indic and Persian digits count as the same digits as Latin ones, so
+    // «٢٠٢٦» is found by «2026» and the other way round.
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
     .toLowerCase();
+}
+
+// Every Arabic letter has shapes people type without meaning any difference:
+// hamza forms of alef, alef maqsura and yaa, taa marbuta and haa, the two kaafs,
+// Arabic-Indic digits. This turns a search word into a pattern that matches all
+// of them, so a highlight lands on the word as it was actually written.
+const AR_CLASS = {
+  'ا': 'اأإآٱ', 'أ': 'اأإآٱ', 'إ': 'اأإآٱ', 'آ': 'اأإآٱ', 'ٱ': 'اأإآٱ',
+  'ي': 'يىیئ', 'ى': 'يىیئ', 'ی': 'يىیئ', 'ئ': 'يىیئ',
+  'ه': 'هة', 'ة': 'هة',
+  'و': 'وؤ', 'ؤ': 'وؤ',
+  'ك': 'كک', 'ک': 'كک'
+};
+export function arPattern(q = '') {
+  const clean = normalizeAr(q);
+  let out = '';
+  for (const ch of clean) {
+    if (AR_CLASS[ch]) out += '[' + AR_CLASS[ch] + ']';
+    else if (/[0-9]/.test(ch)) out += '[' + ch + String.fromCharCode(0x0660 + +ch) + String.fromCharCode(0x06F0 + +ch) + ']';
+    else out += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return out;
 }
 export function searchAll(q, { ignoreDiacritics = true } = {}) {
   const raw = q.trim();

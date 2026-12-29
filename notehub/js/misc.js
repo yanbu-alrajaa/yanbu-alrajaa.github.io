@@ -378,10 +378,9 @@ export function viewSearch() {
         const esc = U.esc(text || '');
         const term = (q || '').trim();
         if (!term) return esc;
-        const plain = esc.replace(/[\u064B-\u0652]/g, '');
-        const t = term.replace(/[\u064B-\u0652]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const t = S.arPattern(term);
         if (!t) return esc;
-        return plain.replace(new RegExp(t, 'gi'), m => `<mark>${m}</mark>`);
+        try { return esc.replace(new RegExp(t, 'gi'), m => `<mark>${m}</mark>`); } catch (e) { return esc; }
       };
       const run = () => {
         const q = input.value.trim();

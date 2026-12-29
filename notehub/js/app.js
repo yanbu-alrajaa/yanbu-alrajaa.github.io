@@ -757,9 +757,9 @@ function mountProjectNotes(p, root, folderId = null) {
     const term = (q && q.value || '').trim();
     let rows = folderId ? S.folderNotes(folderId) : S.projectNotes(p.id).filter(n => !n.folderId);
     if (term) {
-      const t = term.replace(/[\u064B-\u0652]/g, '');
-      rows = rows.filter(n => (n.title || '').replace(/[\u064B-\u0652]/g, '').includes(t)
-        || (n.paragraphs || []).some(par => (par.text || '').replace(/[\u064B-\u0652]/g, '').includes(t)));
+      const t = S.normalizeAr(term);
+      rows = rows.filter(n => S.normalizeAr(n.title || '').includes(t)
+        || (n.paragraphs || []).some(par => S.normalizeAr(par.text || '').includes(t) || S.normalizeAr(par.html || '').includes(t)));
     }
     if (sort === 'old') rows = rows.slice().sort((a, b) => a.updatedAt - b.updatedAt);
     else if (sort === 'name') rows = rows.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
@@ -924,7 +924,7 @@ function viewProjectFiles(p) {
   const canWrite = S.can('writeNote');
   const shown = rows.filter(f =>
     (fileCat === 'all' || f.category === fileCat) &&
-    (!fileQuery || f.name.toLowerCase().includes(fileQuery.toLowerCase())));
+    (!fileQuery || S.normalizeAr(f.name).includes(S.normalizeAr(fileQuery))));
   return {
     html: `<div class="section-title"><h2>الملفات</h2>
         ${canWrite ? `<button class="btn sm orange" id="file-add">${U.ico('plus', 14)} رفع ملف</button>` : ''}
