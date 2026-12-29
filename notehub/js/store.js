@@ -582,7 +582,16 @@ export async function saveParagraph(noteId, paraId, text, opts = {}) {
   const par = n.paragraphs.find(p => p.id === paraId);
   if (!par) return { error: 'الفقرة غير موجودة' };
   const next = text.replace(/\u00a0/g, ' ');
-  if (next === par.text) return { unchanged: true };
+  const nextHtml = typeof opts.html === 'string' ? opts.html : (par.html || '');
+  if (next === par.text) {
+    // Same words, new look: save the formatting without a new version.
+    if (nextHtml !== (par.html || '')) {
+      par.html = nextHtml;
+      par.updatedAt = Date.now();
+      await touchNote(n);
+    }
+    return { unchanged: true };
+  }
   if (!can('editParagraph', { authorId: par.authorId }) && !opts.force) {
     return { error: 'هذه الفقرة كتبها ' + userName(par.authorId) + '. لا يمكن تعديل كلام غيرك.' };
   }
@@ -591,6 +600,7 @@ export async function saveParagraph(noteId, paraId, text, opts = {}) {
     before: par.text, after: next, kind: opts.kind || 'edit'
   });
   par.text = next;
+  par.html = nextHtml;
   par.updatedAt = Date.now();
   await touchNote(n);
   await log(n.projectId, 'para.edit', `عدّل فقرة في «${n.title}»`, n.id, paraId);

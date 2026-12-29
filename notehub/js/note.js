@@ -75,18 +75,9 @@ export function viewNote(id) {
     <button data-fmt="bold" title="عريض"><b>B</b></button>
     <button data-fmt="italic" title="مائل"><i>I</i></button>
     <button data-fmt="underline" title="تسطير"><u>U</u></button>
-    <button data-fmtp="heading" title="عنوان"><span style="font-size:11px;font-weight:800">H</span></button>
-    <button data-fmtp="quote" title="اقتباس">❝</button>
-    <button data-fmtp="bullet" title="قائمة نقط">•</button>
-    <button data-fmtp="number" title="قائمة مرقمة"><span style="font-size:11px;font-weight:700">1.</span></button>
-    <button data-fmtp="task" title="مهمة"><span style="font-size:10px;font-weight:700">[ ]</span></button>
-    <button data-fmtp="normal" title="نص عادي">¶</button>
-    <button data-align="start" title="محاذاة البداية">${U.ico('alignStart', 17)}</button>
-    <button data-align="center" title="توسيط">${U.ico('alignCenter', 17)}</button>
-    <button data-align="end" title="محاذاة النهاية">${U.ico('alignEnd', 17)}</button>
-    <button id="bar-emoji" title="رموز">${U.ico('smile', 17)}</button>
-    <button data-insert="«" title="اقتباس">❝</button>
-    <button data-insert="@" title="إشارة">@</button>
+    <button data-fmt="strikeThrough" title="شطب"><s>S</s></button>
+    <button id="bar-format" title="تنسيق الفقرة">${U.ico('alignStart', 17)}<span class="bar-more">▾</span></button>
+    <button id="bar-insert" title="إدراج">${U.ico('plus', 17)}<span class="bar-more">▾</span></button>
     <button id="bar-para" title="فقرة جديدة">¶+</button>
   </div>` : ''}`;
 
@@ -114,7 +105,7 @@ function paraHTML(par, n, canWrite) {
   const editable = canWrite && mine && !par.locked;
   const fmt = par.format || 'normal';
   return `<div class="para fmt-${fmt} align-${par.align || 'start'}" data-para="${par.id}" data-author="${par.authorId}">
-    <div class="ptext" contenteditable="${editable}" spellcheck="false">${U.esc(par.text)}</div>
+    <div class="ptext" contenteditable="${editable}" spellcheck="false">${par.html ? cleanHtml(par.html) : U.esc(par.text)}</div>
     <button class="pmenu" data-menu="${par.id}" aria-label="خيارات الفقرة">⋯</button>
     <div class="pmeta">
       ${par.locked ? `<span class="chip lock">${U.ico('lock', 11)} مقفولة</span>` : ''}
@@ -146,8 +137,8 @@ function bindPara(r, n, paraNode) {
   const save = async () => {
     clearTimeout(timer); timer = null;
     const text = node.innerText.replace(/\n+$/, '');
-    if (text === original) return;
-    const res = await S.saveParagraph(n.id, paraId, text);
+    const html = cleanHtml(node.innerHTML);
+    const res = await S.saveParagraph(n.id, paraId, text, { html });
     if (res.error) { U.toast(res.error); node.innerText = original; node.dataset.dirty = ''; return; }
     original = text;
     node.dataset.dirty = '';
@@ -259,8 +250,10 @@ function bindEditor(r, n) {
       target.className = target.className.replace(/align-\S+/g, '').trim() + ' align-' + b.dataset.align;
     });
   }
-  const emojiBtn = U.el('#bar-emoji', r);
-  if (emojiBtn) emojiBtn.addEventListener('mousedown', (e) => { e.preventDefault(); openEmojiSheet(n); });
+  const fmtBtn = U.el('#bar-format', r);
+  if (fmtBtn) fmtBtn.addEventListener('mousedown', (e) => { e.preventDefault(); openFormatSheet(n, r); });
+  const insBtn = U.el('#bar-insert', r);
+  if (insBtn) insBtn.addEventListener('mousedown', (e) => { e.preventDefault(); openInsertSheet(n, r); });
 
   // formatting bar
   U.els('[data-fmt]', r).forEach(b => b.addEventListener('mousedown', e => {
@@ -274,6 +267,129 @@ function bindEditor(r, n) {
 
   // note menu
   U.el('#note-menu', r).addEventListener('click', () => openNoteMenu(n));
+}
+
+const COLORS = ['#16233F', '#2563EB', '#12A150', '#F2870E', '#D93025', '#7C5CFC'];
+const HILITES = ['#FFF3C4', '#DBEAFE', '#DCFCE7', '#FFE4E6', '#F3E8FF', 'transparent'];
+
+function openFormatSheet(n, r) {
+  const host = document.activeElement && document.activeElement.closest && document.activeElement.closest('.para');
+  const paraId = host ? host.dataset.para : null;
+  U.openSheet(`<h2>تنسيق الفقرة</h2>
+    <div class="field"><label>النوع</label>
+      <div class="pill-row">
+        <button class="chip" data-fp="heading">H عنوان</button>
+        <button class="chip" data-fp="quote">❝ اقتباس</button>
+        <button class="chip" data-fp="bullet">• نقط</button>
+        <button class="chip" data-fp="number">1. مرقمة</button>
+        <button class="chip" data-fp="task">[ ] مهمة</button>
+        <button class="chip" data-fp="normal">¶ نص عادي</button>
+      </div>
+    </div>
+    <div class="field"><label>المحاذاة</label>
+      <div class="pill-row">
+        <button class="chip" data-fa="start">${U.ico('alignStart', 16)} البداية</button>
+        <button class="chip" data-fa="center">${U.ico('alignCenter', 16)} وسط</button>
+        <button class="chip" data-fa="end">${U.ico('alignEnd', 16)} النهاية</button>
+      </div>
+    </div>
+    <div class="field"><label>لون النص (للمحدد)</label>
+      <div class="swatches">${COLORS.map(c => `<button class="swatch" data-color="${c}" style="background:${c}"></button>`).join('')}</div>
+    </div>
+    <div class="field"><label>تظليل</label>
+      <div class="swatches">${HILITES.map(c => `<button class="swatch" data-hilite="${c}" style="background:${c}"></button>`).join('')}</div>
+    </div>
+    <p class="tiny muted">اللون والتظليل بيطبقوا على الكلام المحدد جوه الفقرة. لو مفيش تحديد، حدد الأول.</p>`, (sheet) => {
+    const apply = (cmd, val) => {
+      const node = paraId ? document.querySelector(`[data-para="${paraId}"] .ptext`) : document.querySelector('.ptext[contenteditable="true"]');
+      if (!node) { U.toast('افتح فقرة الأول'); return; }
+      node.focus();
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand(cmd, false, val);
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      U.closeSheet();
+    };
+    U.els('[data-fp]', sheet).forEach(b => b.addEventListener('click', async () => {
+      const target = paraId ? document.querySelector(`[data-para="${paraId}"]`) : document.querySelector('.para');
+      if (!target) { U.toast('افتح فقرة الأول'); return; }
+      await S.setParagraphFormat(n.id, target.dataset.para, b.dataset.fp);
+      target.className = target.className.replace(/fmt-\S+/g, '').trim() + ' fmt-' + b.dataset.fp;
+      U.closeSheet();
+    }));
+    U.els('[data-fa]', sheet).forEach(b => b.addEventListener('click', async () => {
+      const target = paraId ? document.querySelector(`[data-para="${paraId}"]`) : document.querySelector('.para');
+      if (!target) { U.toast('افتح فقرة الأول'); return; }
+      await S.setParagraphAlign(n.id, target.dataset.para, b.dataset.fa);
+      target.className = target.className.replace(/align-\S+/g, '').trim() + ' align-' + b.dataset.fa;
+      U.closeSheet();
+    }));
+    U.els('[data-color]', sheet).forEach(b => b.addEventListener('click', () => apply('foreColor', b.dataset.color)));
+    U.els('[data-hilite]', sheet).forEach(b => b.addEventListener('click', () => apply('hiliteColor', b.dataset.hilite)));
+  });
+}
+
+function openInsertSheet(n, r) {
+  U.openSheet(`<h2>إدراج</h2>
+    <button class="menu-item" id="ins-link"><span class="ico">${U.ico('link', 18)}</span> رابط</button>
+    <button class="menu-item" id="ins-emoji"><span class="ico">${U.ico('smile', 18)}</span> رموز</button>
+    <button class="menu-item" id="ins-quote"><span class="ico">❝</span> علامة اقتباس</button>
+    <button class="menu-item" id="ins-at"><span class="ico">@</span> إشارة لعضو</button>`, (sheet) => {
+    const insert = (txt) => {
+      const node = document.querySelector('.ptext[contenteditable="true"]');
+      if (!node) { U.toast('افتح فقرة الأول'); return; }
+      node.focus();
+      document.execCommand('insertText', false, txt);
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      node.blur();
+    };
+    sheet.querySelector('#ins-quote').addEventListener('click', () => { U.closeSheet(); insert('«»'); });
+    sheet.querySelector('#ins-at').addEventListener('click', () => { U.closeSheet(); insert('@'); });
+    sheet.querySelector('#ins-emoji').addEventListener('click', () => { U.closeSheet(); openEmojiSheet(n); });
+    sheet.querySelector('#ins-link').addEventListener('click', () => {
+      const url = prompt('الرابط (يبدأ بـ https://)');
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) { U.toast('الرابط لازم يبدأ بـ http أو https'); return; }
+      U.closeSheet();
+      const node = document.querySelector('.ptext[contenteditable="true"]');
+      if (!node) { U.toast('افتح فقرة الأول'); return; }
+      node.focus();
+      document.execCommand('styleWithCSS', false, true);
+      document.execCommand('createLink', false, url);
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      node.blur();
+    });
+  });
+}
+
+// Only the tags the editor can make survive a save: bold, italic, underline,
+// strike, line breaks, links and coloured/highlighted spans. Everything else is
+// flattened to its text, so nothing unexpected can come back from a paste.
+function cleanHtml(html) {
+  if (!html) return '';
+  const box = document.createElement('div');
+  box.innerHTML = html;
+  const allowed = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, BR: 1, DIV: 1, SPAN: 1, A: 1 };
+  const walk = (node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3) continue;
+      if (child.nodeType !== 1) { child.remove(); continue; }
+      const tag = child.tagName;
+      if (!allowed[tag]) {
+        const text = document.createTextNode(child.textContent || '');
+        child.replaceWith(text);
+        continue;
+      }
+      for (const attr of Array.from(child.attributes)) {
+        const name = attr.name.toLowerCase();
+        if (tag === 'A' && name === 'href' && /^https?:\/\//i.test(attr.value)) continue;
+        if (name === 'style' && /^(color|background-color):/i.test(attr.value.replace(/\s+/g, ''))) continue;
+        child.removeAttribute(attr.name);
+      }
+      walk(child);
+    }
+  };
+  walk(box);
+  return box.innerHTML;
 }
 
 const EMOJI = ['😀','😄','😊','🙂','😉','😍','🤝','👏','👍','🙏','💪','🎉','🔥','✨','⭐','❤️','🧡','💚','💙','💡','📌','📎','📝','📅','⏰','✅','❌','⚠️','📣','🎯','🚀','☕','🍽️','🏛️','🎨','🎵','☀️','🌙','🌍','📈','💬','🤔','😅','🙌','👌','🫶'];
