@@ -11,7 +11,7 @@ const EN = {
   'مرحباً بعودتك': 'Welcome back', 'أهلاً بك في NoteHub': 'Good to see you on NoteHub',
   'تذكّرني على هذا الجهاز': 'Remember me on this device',
   'نسيت كلمة المرور؟': 'Forgot your password?',
-  'لا يوجد تسجيل ذاتي — الحسابات ينشئها المالك ويُسلّمها لك.': 'No self sign-up — the owner creates accounts and hands them to you.',
+  'لا يوجد تسجيل ذاتي — الحسابات ينشئها المسؤول ويُسلّمها لك.': 'No self sign-up — the admin creates accounts and hands them to you.',
   'أول تشغيل بدون إنترنت؟': 'First run without a connection?', 'تهيئة الجهاز': 'Set up this device',
   // onboarding
   'التالي': 'Next', 'ابدأ الآن': 'Start now', 'تخطي': 'Skip',
@@ -32,7 +32,7 @@ const EN = {
   'الأحدث': 'Newest', 'الأقدم': 'Oldest', 'الاسم': 'Name',
   'لا ملاحظات بعد': 'No notes yet', 'لا مهام بعد': 'No tasks yet', 'لا ملفات بعد': 'No files yet',
   'لا نشاط بعد': 'No activity yet', 'الغرفة فاضية': 'The room is empty',
-  'مهمة': 'Task', 'المسؤول': 'Owner', 'التاريخ': 'Date', 'بدون': 'None',
+  'مهمة': 'Task', 'المسند إليه': 'Assigned to', 'التاريخ': 'Date', 'بدون': 'None',
   'إضافة المهمة': 'Add task', 'إنشاء المهام': 'Create tasks', 'مهام من الفكرة المعتمدة': 'Tasks from the approved idea',
   'الموضوع': 'Topic',
   // editor
@@ -59,8 +59,8 @@ const EN = {
   // generic
   'حفظ': 'Save', 'حفظ التعديلات': 'Save changes', 'إلغاء': 'Cancel', 'تمام': 'OK',
   'رجوع': 'Back', 'بحث': 'Search', 'لا نتائج': 'No results', 'مشروع': 'Project',
-  'الملف الشخصي': 'Profile', 'المالك': 'Owner', 'عضو': 'Member', 'أعضاء': 'members',
-  'ملاحظة': 'note', 'مهمة مفتوحة': 'open tasks', 'بدون مسؤول': 'No owner',
+  'الملف الشخصي': 'Profile', 'المسؤول': 'Admin', 'عضو': 'Member', 'أعضاء': 'members',
+  'ملاحظة': 'note', 'مهمة مفتوحة': 'open tasks', 'بدون إسناد': 'Not assigned',
   // greetings and the language card
   'سهرة موفقة': 'Good evening', 'صباح الخير': 'Good morning',
   'نهارك سعيد': 'Good afternoon', 'مساء الخير': 'Good evening',
@@ -69,8 +69,8 @@ const EN = {
 };
 
 const PREFIX = [
-  ['المالك: ', 'Owner: '], ['آخر تعديل: ', 'Last edited: '], ['بواسطة ', 'by '],
-  ['مسؤول: ', 'Owner: '], ['مجلد: ', 'Folder: '],
+  ['المسؤول: ', 'Admin: '], ['آخر تعديل: ', 'Last edited: '], ['بواسطة ', 'by '],
+  ['مسند إلى: ', 'Assigned to: '], ['مجلد: ', 'Folder: '],
 ];
 const COUNT = { 'ملاحظة': 'notes', 'مهمة': 'tasks', 'عضو': 'member', 'أعضاء': 'members', 'ملف': 'files', 'تعليق': 'comments' };
 
@@ -102,7 +102,7 @@ export function translate(root) {
     if (!text) continue;
     let hit = EN[text];
     if (!hit) {
-      // Text the render builds around a value: "المالك: بيتر", "0 ملاحظة".
+      // Text the render builds around a value: "المسؤول: بيتر", "0 ملاحظة".
       for (const [ar, en] of PREFIX) {
         if (text.startsWith(ar)) { hit = en + text.slice(ar.length); break; }
       }

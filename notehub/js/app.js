@@ -119,7 +119,7 @@ async function render() {
     // Accounts are made by the owner. The setup form only exists for a device
     // that has never been online and has no copy of the team on it.
     out = ((navigator.onLine && localStorage.getItem('nh.setup_ok') !== '1') || !S.isSetupNeeded())
-      ? { html: page(U.topBar('تهيئة الجهاز', { back: '#/login' }) + `<div class="page">${U.emptyState('lock', 'الحسابات يعملها المالك', 'مفيش إنشاء حساب من هنا. كلّم بيتر وهو يعمل لك حساب ويديك اسم المستخدم وكلمة المرور.')}</div>`, 'home') }
+      ? { html: page(U.topBar('تهيئة الجهاز', { back: '#/login' }) + `<div class="page">${U.emptyState('lock', 'الحسابات يعملها المسؤول', 'مفيش إنشاء حساب من هنا. كلّم بيتر وهو يعمل لك حساب ويديك اسم المستخدم وكلمة المرور.')}</div>`, 'home') }
       : viewSetup();
   }
   else if (route === 'welcome') out = viewWelcome();
@@ -316,7 +316,7 @@ function viewLogin() {
         <span class="grow small">تذكّرني على هذا الجهاز</span></label>
       <div id="li-err"></div>
       <button class="btn navy" id="li-go">دخول</button>
-      <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المالك ويُسلّمها لك.</p>
+      <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المسؤول ويُسلّمها لك.</p>
       <p class="note"><a href="#" id="li-forgot" style="color:#FFC178">نسيت كلمة المرور؟</a></p>
     </div>
     ${((!navigator.onLine || localStorage.getItem('nh.setup_ok') === '1') && S.isSetupNeeded()) ? `<p class="note">أول تشغيل بدون إنترنت؟ <a href="#/setup" style="color:#FFC178">تهيئة الجهاز</a></p>` : ''}`),
@@ -342,7 +342,7 @@ function viewLogin() {
       if (forgot) forgot.addEventListener('click', (e) => {
         e.preventDefault();
         U.openSheet(`<h2>نسيت كلمة المرور</h2>
-          <p class="small muted">الحسابات هنا يعملها المالك، فمفيش استرجاع تلقائي. كلّم بيتر وهو يعمل لك كلمة مرور جديدة من لوحة التحكم، وتدخل بيها.</p>
+          <p class="small muted">الحسابات هنا يعملها المسؤول، فمفيش استرجاع تلقائي. كلّم بيتر وهو يعمل لك كلمة مرور جديدة من لوحة التحكم، وتدخل بيها.</p>
           <button class="btn" id="fg-ok" style="margin-top:10px">تمام</button>`, (sheet) => {
           sheet.querySelector('#fg-ok').addEventListener('click', () => U.closeSheet());
         });
@@ -559,7 +559,7 @@ function viewProjects() {
 }
 
 function viewNewProject() {
-  if (!S.can('createProject')) return { html: page(U.topBar('مشروع جديد', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'إنشاء المشاريع للمالك فقط.')}</div>`, 'projects') };
+  if (!S.can('createProject')) return { html: page(U.topBar('مشروع جديد', { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'إنشاء المشاريع للمسؤول فقط.')}</div>`, 'projects') };
   const others = S.state.users.filter(u => !u.isAI);
   return {
     html: page(`${U.topBar('مشروع جديد', { back: '#/projects' })}
@@ -582,7 +582,7 @@ function viewNewProject() {
         <div class="field"><label>الأعضاء</label>
           ${others.map(u => `<label class="check-row"><span class="check" data-uid="${u.id}"></span>${U.avatar(u, 'sm')}<span class="grow">${U.esc(u.name)}</span><span class="chip">${S.ROLES[u.role].ar}</span></label>`).join('')}
         </div>
-        <p class="small muted">أنت مالك المشروع تلقائياً.</p>
+        <p class="small muted">أنت المسؤول عن المشروع تلقائياً.</p>
         <button class="btn orange" id="p-save" style="margin-top:12px">إنشاء المشروع</button>
       </div>
     </div>`, 'projects'),
@@ -649,7 +649,7 @@ function viewProject(id, tab, folderId) {
     </div>
     <div class="row" style="margin-top:12px;gap:8px">
       <div class="stack">${members.slice(0, 4).map(u => U.avatar(u, 'sm')).join('')}</div>
-      <span class="small" style="opacity:.9">${st.members} أعضاء · المالك ${U.esc(S.userName(p.ownerId))}</span>
+      <span class="small" style="opacity:.9">${st.members} أعضاء · المسؤول ${U.esc(S.userName(p.ownerId))}</span>
     </div>
     <div class="row" style="margin-top:10px;gap:12px;flex-wrap:wrap">
       <span class="small"><b>${st.notes}</b> ملاحظة</span>
@@ -847,7 +847,7 @@ function viewProjectTasks(p) {
           <div class="t-title">${t.priority === 'high' ? '<span class="prio high" title="عالية"></span>' : t.priority === 'low' ? '<span class="prio low"></span>' : ''}${U.esc(t.title)}</div>
           ${t.description ? `<div class="tiny muted" style="margin-top:2px">${U.esc(t.description)}</div>` : ''}
           <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
-            ${u ? `<span class="tiny" style="color:${S.userColor(u.id)};font-weight:700">${U.esc(u.name)}</span>` : '<span class="tiny muted">بدون مسؤول</span>'}
+            ${u ? `<span class="tiny" style="color:${S.userColor(u.id)};font-weight:700">${U.esc(u.name)}</span>` : '<span class="tiny muted">بدون إسناد</span>'}
             ${t.dueDate ? `<span class="tiny ${late ? 'late' : 'muted'}">${U.esc(t.dueDate)}</span>` : ''}
             ${t.remindAt ? `<span class="tiny muted">تذكير ${S.fmtWhen(t.remindAt)}</span>` : ''}
           </div>
@@ -864,7 +864,7 @@ function openTaskSheet(p, prefill = {}) {
   const today = new Date().toISOString().slice(0, 10);
   U.openSheet(`<h2>مهمة جديدة</h2>
     <div class="field"><label>المهمة</label><input class="input" id="tk-title" placeholder="مثلاً: تجهيز الأوراق للسفارة" value="${U.esc(prefill.title || '')}"></div>
-    <div class="field"><label>المسؤول</label>
+    <div class="field"><label>المسند إليه</label>
       <select class="input" id="tk-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
     <div class="field"><label>وصف (اختياري)</label><input class="input" id="tk-desc" placeholder="تفاصيل قصيرة" value="${U.esc(prefill.desc || '')}"></div>
     <div class="field"><label>الأولوية</label>
@@ -1236,7 +1236,7 @@ function viewProjectSettings(p) {
       </div>
       <button class="btn" id="s-save">حفظ التعديلات</button>
       <button class="btn ghost" id="s-invite" style="margin-top:8px">${U.ico('link', 15)} رابط دعوة للمشروع</button>
-      <p class="tiny muted" style="margin-top:6px">الرابط يدخّل حساباً انت عملته للمشروع، ولا ينشئ حساباً جديداً.</p>` : `<p class="small muted">الإعدادات للمالك فقط.</p>`}
+      <p class="tiny muted" style="margin-top:6px">الرابط يدخّل حساباً انت عملته للمشروع، ولا ينشئ حساباً جديداً.</p>` : `<p class="small muted">الإعدادات للمسؤول فقط.</p>`}
     </div>`,
     mount(r) {
       if (!isOwner) return;
@@ -1341,7 +1341,7 @@ function viewJoin(token) {
 
 // ---------- admin ----------
 function viewAdmin() {
-  if (!S.can('manageUsers')) return { html: page(U.topBar('لوحة التحكم', { back: '#/me' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'لوحة التحكم للمالك فقط.')}</div>`, 'me') };
+  if (!S.can('manageUsers')) return { html: page(U.topBar('لوحة التحكم', { back: '#/me' }) + `<div class="page">${U.emptyState('🔒', 'غير مسموح', 'لوحة التحكم للمسؤول فقط.')}</div>`, 'me') };
   const users = S.state.users;
   const active = users.filter(u => !u.disabled).length;
   const ai = users.find(u => u.isAI);
@@ -1465,7 +1465,7 @@ function viewAddUser() {
             <option value="editor">محرر — يكتب ويعلّق</option>
             <option value="viewer">مشاهد — يقرأ فقط</option>
             <option value="advisor">مستشار — رأي وأفكار بدون تعديل كلام الآخرين</option>
-            <option value="owner">مالك — تحكم كامل</option>
+            <option value="owner">المسؤول — تحكم كامل</option>
           </select>
         </div>
         <div class="field"><label>كلمة المرور</label>

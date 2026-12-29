@@ -3,7 +3,7 @@ import { db, uid, newSalt, hashPassword, genPassword } from './db.js';
 import * as C from './cloud.js';
 
 export const ROLES = {
-  owner: { ar: 'مالك', en: 'Owner' },
+  owner: { ar: 'المسؤول', en: 'Admin' },
   manager: { ar: 'مدير', en: 'Manager' },
   editor: { ar: 'محرر', en: 'Editor' },
   viewer: { ar: 'مشاهد', en: 'Viewer' },

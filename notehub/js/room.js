@@ -222,9 +222,9 @@ function paint(r, p) {
     const members = (p.memberIds || []).map(S.user).filter(Boolean);
     const today = new Date().toISOString().slice(0, 10);
     U.openSheet(`<h2>مهام من الفكرة المعتمدة</h2>
-      <p class="small muted" style="margin-bottom:10px">كل سطر مهمة. حدد المسؤول والتاريخ لكل المهام، وتقدر تعدلهم بعدين.</p>
+      <p class="small muted" style="margin-bottom:10px">كل سطر مهمة. حدد المسند إليه والتاريخ لكل المهام، وتقدر تعدلهم بعدين.</p>
       <div class="field"><label>المهام</label><textarea class="input" id="it-lines" rows="4">${U.esc(pinned.text || pinned.transcript || '')}</textarea></div>
-      <div class="field"><label>المسؤول</label><select class="input" id="it-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>المسند إليه</label><select class="input" id="it-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
       <div class="field"><label>التاريخ</label><input class="input" id="it-date" type="date" value="${today}"></div>
       <button class="btn orange" id="it-save" style="margin-top:12px">إنشاء المهام</button>`, (sheet) => {
       sheet.querySelector('#it-save').addEventListener('click', async () => {

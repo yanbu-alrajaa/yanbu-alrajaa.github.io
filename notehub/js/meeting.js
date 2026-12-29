@@ -299,7 +299,7 @@ function viewSummary(m, p) {
       U.el('#add-task', r).addEventListener('click', () => {
         U.openSheet(`<h2>مهمة</h2>
           <div class="field"><input class="input" id="t-text" placeholder="المهمة"></div>
-          <div class="field"><label>المسؤول</label><select class="input" id="t-owner">
+          <div class="field"><label>المسند إليه</label><select class="input" id="t-owner">
             ${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
           <div class="field"><label>المدة بالأيام</label><input class="input" id="t-days" type="number" value="3" min="1"></div>
           <button class="btn orange" id="t-ok">إضافة</button>`, (sheet) => {
