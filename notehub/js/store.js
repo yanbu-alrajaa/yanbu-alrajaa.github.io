@@ -22,7 +22,7 @@ export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BAN
 
 export const state = {
   user: null, users: [], projects: [], folders: [], notes: [], tasks: [], messages: [],
-  meetings: [], activity: [], votes: [], settings: {}
+  meetings: [], activity: [], votes: [], reports: [], settings: {}
 };
 
 const SESSION_KEY = 'nh.session';
@@ -78,9 +78,9 @@ export function colorFor(id = '') {
 
 // ---------- session / boot ----------
 export async function load() {
-  const [users, projects, folders, notes, tasks, messages, meetings, activity, settings] = await Promise.all([
+  const [users, projects, folders, notes, tasks, messages, meetings, activity, reports, settings] = await Promise.all([
     db.all('users'), db.all('projects'), db.all('folders'), db.all('notes'), db.all('tasks'),
-    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('settings')
+    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('reports'), db.all('settings')
   ]);
   state.users = users;
   state.projects = projects.filter(p => !p.deletedAt);
@@ -90,6 +90,7 @@ export async function load() {
   state.messages = messages;
   state.meetings = meetings;
   state.activity = activity.sort((a, b) => b.at - a.at);
+  state.reports = (reports || []).sort((a, b) => (a.day < b.day ? 1 : -1));
   state.settings = Object.fromEntries(settings.map(s => [s.key, s.value]));
   const sid = localStorage.getItem(SESSION_KEY);
   state.user = sid ? state.users.find(u => u.id === sid && !u.disabled) || null : null;
@@ -238,6 +239,7 @@ export async function applyCloudRows(rows, queued) {
   await write('messages', rows.messages);
   await write('meetings', rows.meetings);
   await write('activity', rows.activity);
+  await write('reports', rows.reports);
   // Votes are small and only meaningful live: keep them in memory for this run.
   if (rows.votes) state.votes = rows.votes;
   return load();
@@ -427,6 +429,40 @@ export function projectTasks(projectId, { includeDone = true } = {}) {
   return state.tasks
     .filter(t => t.projectId === projectId && !t.deletedAt && (includeDone || !t.done))
     .sort((a, b) => (a.done - b.done) || ((a.dueDate || '9999') < (b.dueDate || '9999') ? -1 : 1) || a.createdAt - b.createdAt);
+}
+// ---------- daily reports ----------
+export function reportFor(projectId, day) {
+  return (state.reports || []).find(r => r.projectId === projectId && r.day === day) || null;
+}
+export function reportsFor(projectId, limit = 14) {
+  return (state.reports || []).filter(r => r.projectId === projectId).slice(0, limit);
+}
+export const todayKey = () => new Date().toISOString().slice(0, 10);
+export async function saveReport(projectId, day, fields) {
+  const me = state.user;
+  if (!me) return { error: 'لازم تسجل الدخول' };
+  if (!isMember(project(projectId))) return { error: 'لست عضواً في هذا المشروع' };
+  let r = reportFor(projectId, day);
+  if (r && r.userId !== me.id) {
+    // One report per project per day: a teammate's report is theirs to edit,
+    // unless this person owns the project.
+    const p = project(projectId);
+    if (!p || p.ownerId !== me.id) return { error: 'التقرير ده مكتوب بواسطة ' + userName(r.userId) };
+  }
+  if (!r) {
+    r = { id: uid('r_'), projectId, userId: me.id, day, createdAt: Date.now(), updatedAt: Date.now() };
+    state.reports.unshift(r);
+  }
+  Object.assign(r, {
+    done: (fields.done || '').trim(),
+    blocked: (fields.blocked || '').trim(),
+    reason: (fields.reason || '').trim(),
+    tomorrow: (fields.tomorrow || '').trim(),
+    updatedAt: Date.now()
+  });
+  await db.put('reports', r);
+  await log(projectId, 'report.save', 'كتب تقرير اليوم', r.id);
+  return { report: r };
 }
 export async function createTask({ projectId, title, assigneeId = null, dueDate = null, remindAt = null }) {
   const now = Date.now();

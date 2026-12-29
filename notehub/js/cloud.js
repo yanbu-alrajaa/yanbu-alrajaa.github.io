@@ -424,7 +424,7 @@ export async function adminUsers(payload) {
 
 // ---------- reading ----------
 const TABLES = ['profiles', 'projects', 'project_members', 'folders', 'notes', 'paragraphs', 'tasks',
-  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes'];
+  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes', 'daily_reports'];
 
 export async function pull() {
   // Never pull without a session: an anonymous request returns empty rows,
@@ -612,6 +612,12 @@ export const map = {
     format: p.format || 'normal', locked: !!p.locked, align: p.align || 'start', html: p.html || null,
     position, updated_at: new Date(p.updatedAt).toISOString()
   }),
+  report: (r) => ({
+    id: r.id, project_id: r.projectId, user_id: r.userId, day: r.day,
+    done: r.done || '', blocked: r.blocked || '', reason: r.reason || '', tomorrow: r.tomorrow || '',
+    created_at: new Date(r.createdAt || Date.now()).toISOString(),
+    updated_at: new Date(r.updatedAt || Date.now()).toISOString()
+  }),
   version: (v, paragraphId) => ({
     id: v.id, paragraph_id: paragraphId, user_id: v.userId,
     before: v.before || '', after: v.after || '', kind: v.kind || 'edit',
@@ -681,7 +687,7 @@ import { hooks } from './db.js';
 
 const STORE_TABLE = {
   projects: 'projects', folders: 'folders', notes: 'notes', tasks: 'tasks',
-  messages: 'messages', meetings: 'meetings', activity: 'activity'
+  messages: 'messages', meetings: 'meetings', activity: 'activity', reports: 'daily_reports'
 };
 
 let suspended = false;
@@ -708,7 +714,7 @@ export function hookWrites() {
 }
 
 function singular(store) {
-  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity' }[store];
+  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity', reports: 'report' }[store];
 }
 
 // Saving a project writes the project row and nothing else. Membership is added
@@ -842,6 +848,11 @@ export function toLocal(data) {
       }))
     }))
   }));
+  const reports = (data.daily_reports || []).map(r => ({
+    id: r.id, projectId: r.project_id, userId: r.user_id, day: r.day,
+    done: r.done || '', blocked: r.blocked || '', reason: r.reason || '', tomorrow: r.tomorrow || '',
+    createdAt: Date.parse(r.created_at), updatedAt: Date.parse(r.updated_at)
+  }));
   const messages = (data.messages || []).map(m => ({
     id: m.id, projectId: m.project_id, meetingId: m.meeting_id, userId: m.user_id,
     type: m.type, text: m.body, transcript: m.transcript, at: Date.parse(m.created_at),
@@ -864,5 +875,5 @@ export function toLocal(data) {
   const votes = (data.votes || []).map(v => ({
     messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
   }));
-  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes };
+  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes, reports };
 }

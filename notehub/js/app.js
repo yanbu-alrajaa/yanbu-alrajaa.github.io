@@ -585,7 +585,7 @@ function viewProject(id, tab, folderId) {
   if (!S.isMember(p)) return { html: page(U.topBar(p.name, { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'لا وصول', 'لست عضواً في هذا المشروع.')}</div>`, 'projects') };
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
-  const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
+  const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['report', 'تقرير اليوم'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
   const cover = projPhoto(p) || S.coverSrc(p);
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
     ${cover ? `<img class="proj-cover" src="${cover}" alt="">` : ''}
@@ -629,6 +629,7 @@ function viewProject(id, tab, folderId) {
   let body = '', mount = null;
   if (tab === 'room') { const v = viewRoom(p); body = v.html; mount = v.mount; }
   else if (tab === 'tasks') { body = viewProjectTasks(p); mount = (r) => mountProjectTasks(p, r); }
+  else if (tab === 'report') { const v = viewProjectReport(p); body = v.html; mount = v.mount; }
   else if (tab === 'files') { const v = viewProjectFiles(p); body = v.html; mount = v.mount; }
   else if (tab === 'activity') body = viewProjectActivity(p);
   else if (tab === 'members') body = viewProjectMembers(p);
@@ -890,6 +891,66 @@ function viewProjectMembers(p) {
     </div>`).join('')}
   </div>
   <p class="small muted" style="margin-top:12px">كل عضو يكتب فقراته بنفسه. لا أحد يعدّل كلام غيره، والتاريخ يحفظ من غيّر ماذا.</p>`;
+}
+
+// ---------- daily report ----------
+function viewProjectReport(p) {
+  const today = S.todayKey();
+  const mine = S.reportFor(p.id, today);
+  const canWrite = S.can('writeNote') || S.isMember(p);
+  const mineIsMine = !mine || mine.userId === S.currentUser().id || p.ownerId === S.currentUser().id;
+  const history = S.reportsFor(p.id, 14);
+  const dayLabel = (d) => {
+    const dt = new Date(d + 'T00:00:00');
+    return dt.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  };
+  return {
+    html: `<div class="card">
+      <div class="row between" style="margin-bottom:10px">
+        <b>تقرير ${dayLabel(today)}</b>
+        ${mine ? `<span class="chip">${U.esc(S.userName(mine.userId))}</span>` : ''}
+      </div>
+      ${canWrite ? `<div class="field"><label>ما تم</label><textarea class="input" id="rp-done" rows="3" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.done) || '')}</textarea></div>
+      <div class="field"><label>ما توقف</label><textarea class="input" id="rp-blocked" rows="2" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.blocked) || '')}</textarea></div>
+      <div class="field"><label>سبب التوقف</label><textarea class="input" id="rp-reason" rows="2" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.reason) || '')}</textarea></div>
+      <div class="field"><label>ملاحظات الغد</label><textarea class="input" id="rp-tomorrow" rows="2" ${mineIsMine ? '' : 'disabled'}>${U.esc((mine && mine.tomorrow) || '')}</textarea></div>
+      ${mineIsMine ? `<button class="btn" id="rp-save">حفظ التقرير</button>` : `<p class="small muted">التقرير ده مكتوب بواسطة ${U.esc(S.userName(mine.userId))} — تقدر تقراه بس.</p>`}`
+      : `<p class="small muted">دورك مشاهد — تقدر تقرأ التقرير فقط.</p>`}
+    </div>
+
+    <div class="section-title"><h2>آخر ١٤ يوم</h2></div>
+    <div class="field"><input class="input" id="rp-find" placeholder="ابحث بالتاريخ (مثال 2026-12-28)"></div>
+    <div id="rp-list">${history.length ? history.map(r => `<div class="card" data-day="${r.day}" style="margin-bottom:8px">
+      <div class="row between"><b class="small">${dayLabel(r.day)}</b><span class="tiny muted">${U.esc(S.userName(r.userId))}</span></div>
+      ${r.done ? `<div class="small" style="margin-top:6px"><b>ما تم: </b>${U.esc(r.done)}</div>` : ''}
+      ${r.blocked ? `<div class="small" style="margin-top:4px"><b>ما توقف: </b>${U.esc(r.blocked)}</div>` : ''}
+      ${r.reason ? `<div class="small muted" style="margin-top:2px">السبب: ${U.esc(r.reason)}</div>` : ''}
+      ${r.tomorrow ? `<div class="small" style="margin-top:4px"><b>بكرة: </b>${U.esc(r.tomorrow)}</div>` : ''}
+    </div>`).join('') : '<p class="small muted">مفيش تقارير لسه.</p>'}</div>`,
+    mount(r) {
+      const save = U.el('#rp-save', r);
+      if (save) save.addEventListener('click', async () => {
+        const fields = {
+          done: U.el('#rp-done', r).value,
+          blocked: U.el('#rp-blocked', r).value,
+          reason: U.el('#rp-reason', r).value,
+          tomorrow: U.el('#rp-tomorrow', r).value
+        };
+        if (!fields.done && !fields.blocked && !fields.tomorrow) { U.toast('اكتب حاجة في التقرير الأول'); return; }
+        const res = await S.saveReport(p.id, today, fields);
+        if (res.error) { U.toast(res.error); return; }
+        U.toast('التقرير اتحفظ');
+        render();
+      });
+      const find = U.el('#rp-find', r);
+      if (find) find.addEventListener('input', () => {
+        const q = find.value.trim();
+        U.els('[data-day]', r).forEach(card => {
+          card.style.display = !q || card.dataset.day.includes(q) ? '' : 'none';
+        });
+      });
+    }
+  };
 }
 
 function viewProjectSettings(p) {
