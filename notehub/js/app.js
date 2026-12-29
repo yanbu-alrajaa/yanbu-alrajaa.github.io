@@ -152,15 +152,7 @@ function showSplash() {
   el.id = 'splash';
   el.innerHTML = `
     <div class="splash-sky"></div>
-    <svg class="splash-city" viewBox="0 0 390 190" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="#DCE6F5">
-        <path d="M0 190V120h18v70zM26 190V104h14v86zM48 190V128h22v62zM78 190V96h12v94zM96 190V118h20v72zM124 190V84h10v106zM140 190V112h26v78zM174 190V70l14-26 14 26v120zM206 190V110h22v80zM236 190V92h12v98zM254 190V120h24v70zM286 190V100h12v90zM304 190V116h22v74zM334 190V88h10v102zM352 190V110h20v80zM378 190V124h12v66z"/>
-      </g>
-      <g fill="#C9D8EE">
-        <path d="M174 190V70l14-26 14 26v120z" opacity=".65"/>
-        <path d="M96 190V118h20v72z" opacity=".55"/>
-      </g>
-    </svg>
+    <img class="splash-city" src="./icons/duomo.svg" alt="">
     <div class="splash-flag"><i></i><i></i><i></i></div>
     <div class="splash-in">
       ${logoLockup('splash-logo')}
@@ -184,14 +176,14 @@ function hideSplash() {
 // Three short slides the first time this device opens the app.
 function viewWelcome() {
   const slides = [
-    { icon: 'projects', title: 'كل مشروع في مكانه', text: 'مشاريع بألوان وأيقونات، وملاحظات مرتبة جوه كل مشروع، وتقدر توصل لأي حاجة في ثانية.' },
+    { icon: 'projects', img: './icons/welcome-1.svg', title: 'كل مشروع في مكانه', text: 'مشاريع بألوان وأيقونات، وملاحظات مرتبة جوه كل مشروع، وتقدر توصل لأي حاجة في ثانية.' },
     { icon: 'users', title: 'شغل الفريق مع بعض', text: 'كل واحد بيكتب بكلماته، ومحدش يعدّل كلام غيره. غرفة نقاش لكل مشروع، نص وصوت.' },
     { icon: 'history', title: 'مفيش حاجة بتضيع', text: 'كل تعديل بيتسجل باسم صاحبه ووقته، وتقدر تقارن الإصدارات وترجع لأي نسخة.' }
   ];
   return {
     html: `<div class="welcome">
       ${slides.map((s, i) => `<div class="wslide ${i === 0 ? 'on' : ''}" data-slide="${i}">
-        <div class="wico">${U.ico(s.icon, 34)}</div>
+        ${s.img ? `<img class="wimg" src="${s.img}" alt="">` : `<div class="wico">${U.ico(s.icon, 34)}</div>`}
         <h2>${s.title}</h2>
         <p class="small muted">${s.text}</p>
       </div>`).join('')}
@@ -256,12 +248,13 @@ function viewSetup() {
 function viewLogin() {
   return {
     html: authShell(`<div class="card">
-      <div class="field"><label>اسم المستخدم</label><input class="input" id="li-user" autocomplete="username" dir="ltr"></div>
-      <div class="field"><label>كلمة المرور</label><input class="input" id="li-pass" type="password" autocomplete="current-password"></div>
+      <div class="login-head"><h2>مرحباً بعودتك</h2><p class="small muted">أهلاً بك في NoteHub</p></div>
+      <div class="field"><label>اسم المستخدم</label><div class="input-ico">${U.ico('users', 17)}<input class="input" id="li-user" autocomplete="username" dir="ltr" placeholder="اسم المستخدم"></div></div>
+      <div class="field"><label>كلمة المرور</label><div class="input-ico">${U.ico('lock', 17)}<input class="input" id="li-pass" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button class="eye" id="li-eye" type="button" aria-label="إظهار كلمة المرور">${U.ico('eye', 17)}</button></div></div>
       <label class="check-row" style="border:0;padding:0 0 6px"><span class="check ${localStorage.getItem('nh.remember') ? 'on' : ''}" id="li-remember">${localStorage.getItem('nh.remember') ? U.ico('check', 14) : ''}</span>
         <span class="grow small">تذكّرني على هذا الجهاز</span></label>
       <div id="li-err"></div>
-      <button class="btn orange" id="li-go">دخول</button>
+      <button class="btn navy" id="li-go">دخول</button>
       <p class="note" style="margin-top:14px">لا يوجد تسجيل ذاتي — الحسابات ينشئها المالك ويُسلّمها لك.</p>
       <p class="note"><a href="#" id="li-forgot" style="color:#FFC178">نسيت كلمة المرور؟</a></p>
     </div>
@@ -278,6 +271,11 @@ function viewLogin() {
         rem.innerHTML = on ? U.ico('check', 14) : '';
         localStorage.setItem('nh.remember', on ? '1' : '');
         if (!on) localStorage.removeItem('nh.remember_user');
+      });
+      const eye = U.el('#li-eye', r);
+      if (eye) eye.addEventListener('click', () => {
+        const f = U.el('#li-pass', r);
+        f.type = f.type === 'password' ? 'text' : 'password';
       });
       const forgot = U.el('#li-forgot', r);
       if (forgot) forgot.addEventListener('click', (e) => {

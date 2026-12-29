@@ -327,11 +327,11 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 /* splash screen */
 #splash{background:#EAF2FC}
 .splash-sky{position:absolute;inset:0;background:linear-gradient(180deg,#F4F8FE 0%,#E3EEFB 55%,#D7E6F8 100%)}
-.splash-city{position:absolute;left:0;right:0;bottom:64px;width:100%;height:190px}
+.splash-city{position:absolute;left:0;right:0;bottom:70px;width:100%;height:158px;object-fit:contain;object-position:bottom}
 .splash-flag{position:absolute;left:0;right:0;bottom:0;height:10px;display:flex}
 .splash-flag i{flex:1}
 .splash-flag i:nth-child(1){background:#1FA463}
-.splash-flag i:nth-child(2){background:#FFFFFF}
+.splash-flag i:nth-child(2){background:#F2F5FA}
 .splash-flag i:nth-child(3){background:#B4453F}
 .splash-in{position:relative;z-index:2;text-align:center;padding:0 24px}
 .splash-logo{width:240px;height:auto;margin:0 auto 14px;display:block}
@@ -431,3 +431,11 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .fmt-bullet .ptext::before{content:'•  ';color:var(--orange);font-weight:800}
 .fmt-number .ptext::before{content:'1.  ';color:var(--orange);font-weight:700}
 .fmt-task .ptext::before{content:'☐  ';color:var(--muted)}
+.wimg{display:block;width:100%;max-width:320px;margin:0 auto 12px;border-radius:18px}
+.login-head{text-align:center;margin-bottom:14px}
+.login-head h2{font-size:20px;margin-bottom:2px}
+.input-ico{position:relative;display:flex;align-items:center}
+.input-ico .ico-svg{position:absolute;inset-inline-start:12px;color:var(--muted)}
+.input-ico .input{padding-inline-start:38px;padding-inline-end:46px}
+.input-ico .eye{position:absolute;left:20px;background:transparent;border:0;color:var(--muted);padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn.navy{background:var(--navy);color:#fff}

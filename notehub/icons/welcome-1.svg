@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" aria-hidden="true">
+  <rect width="320" height="200" rx="24" fill="#F3F7FD"/>
+  <circle cx="160" cy="96" r="78" fill="#E6EEFA"/>
+
+  <!-- floating cards -->
+  <g>
+    <rect x="34" y="30" width="58" height="40" rx="8" fill="#fff" stroke="#D9E4F4"/>
+    <rect x="42" y="40" width="26" height="5" rx="2.5" fill="#B9CBEA"/>
+    <rect x="42" y="50" width="40" height="5" rx="2.5" fill="#DCE6F5"/>
+    <circle cx="78" cy="40" r="7" fill="#1FA463"/>
+    <path d="M75 40l2.4 2.4 4-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+  <g>
+    <rect x="232" y="24" width="54" height="36" rx="8" fill="#fff" stroke="#D9E4F4"/>
+    <path d="M258 32a6 6 0 1 1 6 6c-1 2-3 3-6 3s-5-1-6-3a6 6 0 0 1 6-6z" fill="#F2870E" opacity=".9"/>
+    <rect x="240" y="46" width="38" height="5" rx="2.5" fill="#DCE6F5"/>
+  </g>
+
+  <!-- people -->
+  <!-- left -->
+  <g>
+    <circle cx="92" cy="104" r="17" fill="#F0C9A8"/>
+    <path d="M75 104a17 17 0 0 1 34 0z" fill="#16233F"/>
+    <path d="M70 168c0-18 10-30 22-30s22 12 22 30z" fill="#1FA463"/>
+    <rect x="86" y="140" width="12" height="14" rx="6" fill="#F0C9A8"/>
+  </g>
+  <!-- right -->
+  <g>
+    <circle cx="228" cy="104" r="17" fill="#E8B98F"/>
+    <path d="M211 104a17 17 0 0 1 34 0z" fill="#5B3A2A"/>
+    <path d="M206 168c0-18 10-30 22-30s22 12 22 30z" fill="#F2870E"/>
+    <rect x="222" y="140" width="12" height="14" rx="6" fill="#E8B98F"/>
+  </g>
+  <!-- middle -->
+  <g>
+    <circle cx="160" cy="92" r="18" fill="#F3D0B0"/>
+    <path d="M142 92a18 18 0 0 1 36 0z" fill="#2F6FE4"/>
+    <path d="M137 168c0-20 10-32 23-32s23 12 23 32z" fill="#16233F"/>
+    <rect x="154" y="132" width="12" height="14" rx="6" fill="#F3D0B0"/>
+  </g>
+
+  <!-- laptop -->
+  <g>
+    <rect x="122" y="150" width="76" height="12" rx="3" fill="#C9D8EE"/>
+    <path d="M128 150l8-34h48l8 34z" fill="#DCE6F5"/>
+    <rect x="140" y="124" width="40" height="18" rx="3" fill="#fff"/>
+    <rect x="145" y="129" width="20" height="3" rx="1.5" fill="#B9CBEA"/>
+    <rect x="145" y="135" width="28" height="3" rx="1.5" fill="#DCE6F5"/>
+  </g>
+
+  <!-- lightbulb -->
+  <g transform="translate(196 66)">
+    <circle r="10" fill="#FFD166"/>
+    <rect x="-4" y="9" width="8" height="4" rx="2" fill="#C9A227"/>
+  </g>
+</svg>
