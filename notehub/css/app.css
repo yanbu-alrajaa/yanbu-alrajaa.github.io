@@ -447,3 +447,6 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .cover-pick .none{font-size:11px;color:var(--muted)}
 .note-item{display:flex;gap:10px;align-items:center}
 .note-thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+.pmeta .chip{font-size:10px;padding:1px 6px;border-radius:8px;display:inline-flex;align-items:center;gap:3px}
+.pmeta .chip.lock{background:#EEF2F9;color:var(--muted);border:1px solid var(--line)}
+.pmeta .chip.ver{background:var(--orange-soft);color:#8A4B06}

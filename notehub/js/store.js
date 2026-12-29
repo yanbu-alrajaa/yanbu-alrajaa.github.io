@@ -393,7 +393,7 @@ export async function createNote({ projectId, folderId = null, title, firstText 
 }
 export function newParagraph(text = '') {
   return {
-    id: uid('par_'), text, format: 'normal', authorId: state.user.id, createdAt: Date.now(),
+    id: uid('par_'), text, format: 'normal', locked: false, authorId: state.user.id, createdAt: Date.now(),
     updatedAt: Date.now(), versions: [], comments: []
   };
 }
@@ -519,6 +519,17 @@ export async function addParagraph(noteId, text = '', afterParaId = null) {
   await touchNote(n);
   await log(n.projectId, 'para.add', `أضاف فقرة في «${n.title}»`, n.id);
   return par;
+}
+export async function setParagraphLock(noteId, paraId, locked) {
+  const apply = (n) => { const p = n && n.paragraphs.find(x => x.id === paraId); if (p) p.locked = !!locked; };
+  const n = note(noteId);
+  if (!n) return;
+  apply(n);
+  await db.put('notes', n);
+  const live = note(noteId);
+  if (live && live !== n) { apply(live); await db.put('notes', live); }
+  await touchNote(note(noteId) || n);
+  await log(n.projectId, 'para.lock', `${locked ? 'قفل' : 'فتح'} فقرة في «${n.title}»`, n.id, paraId);
 }
 export async function setParagraphFormat(noteId, paraId, format) {
   // A sync can replace the note object under us; always write the live one.

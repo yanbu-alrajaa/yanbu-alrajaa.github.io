@@ -107,13 +107,14 @@ export function viewNote(id) {
 
 function paraHTML(par, n, canWrite) {
   const mine = par.authorId === S.currentUser().id;
-  const editable = canWrite && mine;
+  const editable = canWrite && mine && !par.locked;
   const fmt = par.format || 'normal';
   return `<div class="para fmt-${fmt}" data-para="${par.id}" data-author="${par.authorId}">
     <div class="ptext" contenteditable="${editable}" spellcheck="false">${U.esc(par.text)}</div>
     <button class="pmenu" data-menu="${par.id}" aria-label="خيارات الفقرة">⋯</button>
     <div class="pmeta">
-      ${par.versions.length ? `<span>${par.versions.length} إصدار</span>` : ''}
+      ${par.locked ? `<span class="chip lock">${U.ico('lock', 11)} مقفولة</span>` : ''}
+      ${par.versions.length ? `<span class="chip ver">v${par.versions.length}</span>` : ''}
       ${!mine ? `<span>· كتبها ${U.esc(S.userName(par.authorId))}</span>` : ''}
       ${par.comments.length ? `<span>· 💬 ${par.comments.length}</span>` : ''}
     </div>
@@ -265,6 +266,7 @@ function openParaMenu(n, paraId) {
     par.versions.length ? `<button class="menu-item" data-act="compare"><span class="ico">⇄</span> مقارنة الإصدارات</button>` : '',
     `<button class="menu-item" data-act="comment"><span class="ico">💬</span> إضافة تعليق</button>`,
     `<button class="menu-item" data-act="link"><span class="ico">🔗</span> نسخ رابط الفقرة</button>`,
+    mine ? `<button class="menu-item" data-act="lock"><span class="ico">${U.ico('lock', 18)}</span> ${par.locked ? 'فتح الفقرة للتعديل' : 'قفل الفقرة'}</button>` : '',
     par.versions.length && canEdit ? `<button class="menu-item" data-act="restore"><span class="ico">↩︎</span> استعادة إصدار سابق</button>` : ''
   ].join('');
   const hint = !mine ? `<p class="small muted" style="margin-bottom:10px">هذه الفقرة كتبها ${U.esc(S.userName(par.authorId))}. لا أحد يعدّل كلام غيره — تقدر تعلّق أو تضيف فقرة جديدة، وصاحب الفقرة وحده يعدّلها.</p>` : '';
@@ -280,6 +282,14 @@ function openParaMenu(n, paraId) {
       } else if (act === 'compare') {
         const last = par.versions[par.versions.length - 1];
         U.go(`#/note/${n.id}/compare/${paraId}/${last.id}`);
+      } else if (act === 'lock') {
+        const want = !par.locked;
+        await S.setParagraphLock(n.id, paraId, want);
+        U.toast(want ? 'الفقرة اتقفلت' : 'الفقرة اتفتحت');
+        // Repaint twice: once now, once after the write settles, so the lock
+        // shows immediately and still shows after the sync.
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 700);
       } else if (act === 'comment') {
         openComment(n, paraId);
       } else if (act === 'link') {
