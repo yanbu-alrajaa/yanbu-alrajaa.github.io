@@ -20,10 +20,60 @@
 <div id="app" class="app" aria-live="polite"></div>
 <div id="sheet-root"></div>
 <div id="toast" class="toast" hidden></div>
+<script>
+// Runs before the app module, so it works even when the app cannot start.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var mode = q.get('reset');            // ?reset=1  -> fresh files, keep the device copy
+                                        // ?reset=all-> fresh files and a clean device
+  var clean = function () {
+    var jobs = [];
+    try {
+      if ('serviceWorker' in navigator) {
+        jobs.push(navigator.serviceWorker.getRegistrations()
+          .then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })
+          .catch(function () {}));
+      }
+    } catch (e) {}
+    try { if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {})); } catch (e) {}
+    if (mode === 'all') {
+      try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+      try { indexedDB.deleteDatabase('notehub'); } catch (e) {}
+    }
+    return Promise.all(jobs);
+  };
+  if (mode) {
+    var go = function () { location.replace(location.pathname + (mode === 'all' ? '#/login' : '')); };
+    clean().then(go, go);
+    setTimeout(go, 1500);
+    return;
+  }
+  // If the app has not painted after a while, offer a way out instead of a
+  // spinner that never ends.
+  setTimeout(function () {
+    var app = document.getElementById('app');
+    if (!app || app.children.length) return;
+    var box = document.createElement('div');
+    box.setAttribute('style', 'position:fixed;inset:0;z-index:9999;display:grid;place-content:center;gap:12px;padding:24px;background:#F7F8FB;font-family:Cairo,system-ui,sans-serif;text-align:center');
+    box.innerHTML = '<div style="font-weight:800;font-size:18px;color:#16233F">التطبيق مش بيفتح</div>'
+      + '<div style="font-size:14px;color:#5A6577;max-width:280px;line-height:1.7">اضغط «إصلاح» — بينضّف النسخة القديمة ويفتح من جديد بدون ما يمسح شغلك.</div>'
+      + '<a href="./reset.html?all=1" style="display:block;padding:13px 18px;border-radius:12px;background:#F2870E;color:#fff;font-weight:700;text-decoration:none">إصلاح التطبيق</a>'
+      + '<a href="./?reset=1" style="display:block;padding:13px 18px;border-radius:12px;background:#16233F;color:#fff;font-weight:700;text-decoration:none">تحديث الملفات بس</a>';
+    document.body.appendChild(box);
+  }, 9000);
+})();
+</script>
 <script type="module" src="./js/app.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  window.addEventListener('load', () => {
+    // updateViaCache 'none': the browser must ask the server for sw.js itself,
+    // otherwise a cached copy of it can keep the phone on an old build for
+    // hours. A new worker installs and takes over; the page in front of the
+    // user is not reloaded under their hands, the next open gets the new files.
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
+    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(()=>{});
+  });
 }
 </script>
 </body>

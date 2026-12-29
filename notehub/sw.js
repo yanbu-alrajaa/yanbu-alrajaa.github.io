@@ -1,7 +1,8 @@
-const CACHE = 'notehub-v35';
+const CACHE = 'notehub-v36';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
-  './js/app.js', './js/store.js', './js/db.js', './js/diff.js', './js/ui.js', './js/note.js', './js/room.js', './js/misc.js', './js/meeting.js', './js/cloud.js', './js/push.js',
+  './reset.html',
+  './js/app.js', './js/store.js', './js/db.js', './js/diff.js', './js/ui.js', './js/note.js', './js/room.js', './js/misc.js', './js/meeting.js', './js/cloud.js', './js/push.js', './js/i18n.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/mark.svg', './icons/logo.svg'
 ];
 self.addEventListener('install', e => {
@@ -21,6 +22,18 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // A navigation asks the network first, so the next open gets the new build
+  // instead of a page from the cache. Offline it falls back to the shell.
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(new Request(req, { cache: 'reload' })).then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       const copy = res.clone();
