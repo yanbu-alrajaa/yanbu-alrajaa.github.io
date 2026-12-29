@@ -128,6 +128,10 @@ async function render() {
   setTimeout(() => { if (document.documentElement.dir === 'ltr') L.translate(root); }, 700);
   U.updateBadge();
   window.scrollTo(0, 0);
+  // The project tabs scroll sideways on a phone; bring the open tab into view
+  // so it never sits half off the edge.
+  const onTab = root.querySelector('.tabs .tab.on');
+  if (onTab && onTab.scrollIntoView) { try { onTab.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
   // Any screen that shows a project needs the signed link for its photo. Sign
   // what is missing, then repaint once.
   if (!window.__coverPass && S.state.projects.some(p => p.photo && !C.coverUrlNow(p.photo))) {
@@ -588,7 +592,7 @@ function viewProject(id, tab, folderId) {
   if (!S.isMember(p)) return { html: page(U.topBar(p.name, { back: '#/projects' }) + `<div class="page">${U.emptyState('🔒', 'لا وصول', 'لست عضواً في هذا المشروع.')}</div>`, 'projects') };
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
-  const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['report', 'تقرير اليوم'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
+  const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['report', 'تقرير اليوم'], ['files', 'الملفات'], ['trash', 'المحذوفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
   const cover = projPhoto(p) || S.coverSrc(p);
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
     ${cover ? `<img class="proj-cover" src="${cover}" alt="">` : ''}
@@ -634,6 +638,7 @@ function viewProject(id, tab, folderId) {
   else if (tab === 'tasks') { body = viewProjectTasks(p); mount = (r) => mountProjectTasks(p, r); }
   else if (tab === 'report') { const v = viewProjectReport(p); body = v.html; mount = v.mount; }
   else if (tab === 'files') { const v = viewProjectFiles(p); body = v.html; mount = v.mount; }
+  else if (tab === 'trash') { const v = viewProjectTrash(p); body = v.html; mount = v.mount; }
   else if (tab === 'activity') body = viewProjectActivity(p);
   else if (tab === 'members') body = viewProjectMembers(p);
   else if (tab === 'settings') { const v = viewProjectSettings(p); body = v.html; mount = v.mount; }
@@ -882,6 +887,35 @@ function mountProjectTasks(p, root) {
 // actually holds rather than an empty promise.
 let fileCat = 'all';
 let fileQuery = '';
+
+// Deleted notes stay 30 days, with the days left on every row.
+function viewProjectTrash(p) {
+  const rows = S.state.notes.filter(n => n.projectId === p.id && n.deletedAt)
+    .sort((a, b) => b.deletedAt - a.deletedAt);
+  const canRestore = S.can('trash') || S.isMember(p);
+  return {
+    html: `<div class="section-title"><h2>المحذوفات</h2><span class="chip">${rows.length}</span></div>
+      <p class="tiny muted" style="margin:-6px 0 10px">المحذوف يفضل ٣٠ يوم وبعدها بيتشال نهائياً.</p>
+      ${rows.length ? `<div class="card">${rows.map(n => {
+        const left = Math.max(0, 30 - Math.floor((Date.now() - n.deletedAt) / 86400000));
+        return `<div class="filerow" data-trash-note="${n.id}">
+          <span class="file-ico">${U.ico('trash', 18)}</span>
+          <div class="grow" style="min-width:0">
+            <div class="small ellipsis"><b>${U.esc(n.title)}</b></div>
+            <div class="tiny muted">${n.paragraphs.length} فقرة · متبقي ${left} يوم</div>
+          </div>
+          ${canRestore ? `<button class="btn sm ghost" data-restore-note="${n.id}">استعادة</button>` : ''}
+        </div>`;
+      }).join('')}</div>` : U.emptyState('trash', 'المحذوفات فاضية', 'أي ملاحظة تحذفها تظهر هنا ٣٠ يوم.')}`,
+    mount(r) {
+      U.els('[data-restore-note]', r).forEach(b => b.addEventListener('click', async () => {
+        await S.trashNote(b.dataset.restoreNote, false);
+        U.toast('الملاحظة رجعت');
+        render();
+      }));
+    }
+  };
+}
 
 function viewProjectFiles(p) {
   const rows = S.projectFiles(p.id);

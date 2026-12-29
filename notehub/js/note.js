@@ -349,6 +349,7 @@ function openInsertSheet(n, r) {
     <button class="menu-item" id="ins-image"><span class="ico">${U.ico('doc', 18)}</span> صورة من الجهاز</button>
     <button class="menu-item" id="ins-link"><span class="ico">${U.ico('link', 18)}</span> رابط</button>
     <button class="menu-item" id="ins-emoji"><span class="ico">${U.ico('smile', 18)}</span> رموز</button>
+    <button class="menu-item" id="ins-table"><span class="ico">${U.ico('list', 18)}</span> جدول</button>
     <button class="menu-item" id="ins-quote"><span class="ico">❝</span> علامة اقتباس</button>
     <button class="menu-item" id="ins-at"><span class="ico">@</span> إشارة لعضو</button>`, (sheet) => {
     const insert = (txt) => {
@@ -363,6 +364,7 @@ function openInsertSheet(n, r) {
       U.closeSheet();
       openImageInsert(n, r);
     });
+    sheet.querySelector('#ins-table').addEventListener('click', () => { U.closeSheet(); openTableSheet(n); });
     sheet.querySelector('#ins-quote').addEventListener('click', () => { U.closeSheet(); insert('«»'); });
     sheet.querySelector('#ins-at').addEventListener('click', () => { U.closeSheet(); insert('@'); });
     sheet.querySelector('#ins-emoji').addEventListener('click', () => { U.closeSheet(); openEmojiSheet(n); });
@@ -378,6 +380,50 @@ function openInsertSheet(n, r) {
       document.execCommand('createLink', false, url);
       node.dispatchEvent(new Event('input', { bubbles: true }));
       node.blur();
+    });
+  });
+}
+
+// A table goes inside the paragraph the cursor is in, as real rows and cells, so
+// the words around it keep flowing and it stays editable cell by cell.
+function tableHtml(rows, cols) {
+  const head = '<tr>' + Array.from({ length: cols }, (_, c) => `<th>عنوان ${c + 1}</th>`).join('') + '</tr>';
+  const body = Array.from({ length: Math.max(0, rows - 1) }, () =>
+    '<tr>' + Array.from({ length: cols }, () => '<td><br></td>').join('') + '</tr>').join('');
+  return `<table><thead>${head}</thead><tbody>${body}</tbody></table><br>`;
+}
+
+function openTableSheet(n) {
+  const host = document.activeElement && document.activeElement.closest && document.activeElement.closest('.para');
+  const paraId = host ? host.dataset.para : null;
+  const opts = (max, sel) => Array.from({ length: max }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
+  U.openSheet(`<h2>جدول</h2>
+    <p class="small muted">الصفوف والأعمدة، وتقدر تزوّد أو تقلل بعدين.</p>
+    <div class="row-2">
+      <label class="field"><span>صفوف</span><select id="tb-rows">${opts(8, 3)}</select></label>
+      <label class="field"><span>أعمدة</span><select id="tb-cols">${opts(5, 2)}</select></label>
+    </div>
+    <button class="btn primary wide" id="tb-go">إدراج الجدول</button>`, (sheet) => {
+    sheet.querySelector('#tb-go').addEventListener('click', () => {
+      const rows = +sheet.querySelector('#tb-rows').value;
+      const cols = +sheet.querySelector('#tb-cols').value;
+      const node = paraId ? document.querySelector(`[data-para="${paraId}"] .ptext`) : document.querySelector('.ptext[contenteditable="true"]');
+      if (!node) { U.toast('افتح فقرة الأول'); return; }
+      node.focus();
+      const html = tableHtml(rows, cols);
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount && node.contains(sel.anchorNode)) {
+        const r = sel.getRangeAt(0);
+        r.deleteContents();
+        const frag = r.createContextualFragment(html);
+        r.insertNode(frag);
+        sel.removeAllRanges();
+      } else {
+        node.insertAdjacentHTML('beforeend', html);
+      }
+      node.dispatchEvent(new Event('input', { bubbles: true }));
+      U.closeSheet();
+      U.toast('الجدول اتضاف');
     });
   });
 }
@@ -425,7 +471,7 @@ function cleanHtml(html) {
   if (!html) return '';
   const box = document.createElement('div');
   box.innerHTML = html;
-  const allowed = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, BR: 1, DIV: 1, SPAN: 1, A: 1 };
+  const allowed = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, BR: 1, DIV: 1, SPAN: 1, A: 1, TABLE: 1, TBODY: 1, THEAD: 1, TR: 1, TD: 1, TH: 1 };
   const walk = (node) => {
     for (const child of Array.from(node.childNodes)) {
       if (child.nodeType === 3) continue;
@@ -439,6 +485,7 @@ function cleanHtml(html) {
       for (const attr of Array.from(child.attributes)) {
         const name = attr.name.toLowerCase();
         if (tag === 'A' && name === 'href' && /^https?:\/\//i.test(attr.value)) continue;
+        if ((tag === 'TD' || tag === 'TH') && (name === 'colspan' || name === 'rowspan') && /^[1-9]\d?$/.test(attr.value)) continue;
         if (name === 'style' && /^(color|background-color):/i.test(attr.value.replace(/\s+/g, ''))) continue;
         child.removeAttribute(attr.name);
       }
