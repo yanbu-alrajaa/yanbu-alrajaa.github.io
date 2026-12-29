@@ -53,12 +53,15 @@ export function viewRoom(p) {
       <div id="reply-bar" hidden></div>
       <div id="rec-slot"></div>
       <div class="box">
-        <button class="more" id="composer-attach" aria-label="إرفاق ملف">${U.ico('doc', 16)}</button>
-        <button class="more" id="composer-more" aria-label="خيارات">+</button>
-        <button class="more" id="composer-fmt" aria-label="تنسيق">Aa</button>
+        <div class="brow">
+          <button class="more" id="composer-attach" aria-label="إرفاق ملف">${U.ico('doc', 16)}</button>
+          <button class="more" id="composer-more" aria-label="خيارات">+</button>
+          <button class="more" id="composer-fmt" aria-label="تنسيق">Aa</button>
+          <span class="grow"></span>
+          <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
+          <button class="send" id="send" aria-label="إرسال">➤</button>
+        </div>
         <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
-        <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
-        <button class="send" id="send" aria-label="إرسال">➤</button>
       </div>
     </div>` : `<div class="composer inpage"><p class="small muted center">دورك مشاهد — تقدر تقرأ الغرفة فقط.</p></div>`}`,
     mount(r) { bindRoom(r, p); }
