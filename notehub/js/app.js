@@ -371,30 +371,30 @@ function viewHome() {
   const changes = S.changesSinceVisit();
 
   const body = `
-  <div class="hero">
-    <div class="row">
-      <img class="hdr-mark" src="./icons/mark.svg" alt="NoteHub" width="32" height="27">
-      ${U.avatar(me, 'lg')}
-      <div class="grow">
-        <div class="hello">${L.t(greeting())}</div>
-        <h1>${U.esc(me.name)}</h1>
-      </div>
-      <button class="iconbtn" style="color:#fff;position:relative" data-nav="#/notifications">${U.bellIcon}
-        ${unread ? `<span class="badge" style="position:absolute;top:-2px;inset-inline-end:-2px">${unread}</span>` : ''}
+  <div class="hero2">
+    <div class="hrow">
+      <button class="avatar-btn" data-nav="#/me">${U.avatar(me, 'md')}</button>
+      <button class="iconbtn navy" id="home-more">${U.ico('more', 21)}</button>
+      <span class="grow"></span>
+      <button class="iconbtn navy" data-nav="#/search">${U.ico('search', 21)}</button>
+      <button class="iconbtn navy" data-nav="#/notifications" style="position:relative">${U.bellIcon}
+        ${unread ? `<span class="badge red" style="position:absolute;top:-3px;inset-inline-end:-3px">${unread}</span>` : ''}
       </button>
     </div>
-    <button class="searchbar" data-nav="#/search">🔍 <span>ابحث في المشاريع والملاحظات والغرف</span></button>
+    <div class="greet">
+      <span class="wave">${U.ico('wave', 36)}</span>
+      <h1>مرحبًا <span class="gname">${U.esc(me.name.split(' ')[0])}</span></h1>
+      <p class="gsub">أهلاً بك في NoteHub</p>
+    </div>
+    <button class="searchbar2" data-nav="#/search">
+      <span>البحث في المشاريع والملاحظات…</span>${U.ico('search', 19)}
+    </button>
   </div>
   <div class="page">
 
-    <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="small">الكل</a></div>
-    ${projects.length ? `<div class="${NEW_HOME_CARDS ? 'pgrid' : 'col'}">${projects.map(projectCard).join('')}</div>`
+    <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="seeall">عرض الكل</a></div>
+    ${projects.length ? `<div class="pgrid2">${projects.map(projectCard).join('')}</div>`
       : U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`)}
-
-    ${projects.length ? `<button class="newproj" data-nav="#/new-project">${U.ico('plus', 16)} مشروع جديد</button>` : ''}
-
-    ${recentNotes.length ? `<div class="section-title"><h2>آخر الملاحظات</h2></div>
-      <div class="col">${recentNotes.map(noteRow).join('')}</div>` : ''}
 
     ${activity.length ? `<div class="section-title"><h2>آخر النشاطات</h2></div>
       <div class="card">${activity.map(activityRow).join('')}</div>` : ''}
@@ -402,8 +402,12 @@ function viewHome() {
   return {
     html: page(body, 'home'),
     mount(r) {
-      const b = U.el('#home-new-meeting', r);
-      if (b) b.addEventListener('click', () => pickProjectForMeeting());
+      const more = U.el('#home-more', r);
+      if (more) more.addEventListener('click', () => U.openSheet(`<h2>NoteHub</h2>
+        <button class="menu-item" data-nav="#/new-project"><span class="ico">${U.ico('plus', 18)}</span> مشروع جديد</button>
+        <button class="menu-item" data-nav="#/meeting/new"><span class="ico">${U.ico('calendar', 18)}</span> اجتماع جديد</button>
+        <button class="menu-item" data-nav="#/search"><span class="ico">${U.ico('search', 18)}</span> بحث</button>
+        <button class="menu-item" data-nav="#/settings"><span class="ico">${U.ico('gear', 18)}</span> الإعدادات</button>`));
     }
   };
 }
@@ -457,15 +461,15 @@ function projectCard(p) {
 function coloredProjectCard(p) {
   const st = S.projectStats(p);
   const faces = (p.memberIds || []).slice(0, 3).map(S.user).filter(Boolean);
-  return `<button class="pcard banner bn-${S.bannerOf(p)}" data-nav="#/project/${p.id}" style="background-color:${p.color}">
-    <span class="pc-top"><span class="pc-ico">${U.ico(p.icon || 'doc', 16)}</span><span class="pc-name">${U.esc(p.name)}</span></span>
-    ${p.desc ? `<span class="pc-desc">${U.esc(p.desc)}</span>` : ''}
-    <span class="pc-own">المالك: ${U.esc(S.userName(p.ownerId))}</span>
-    <span class="pc-meta">
-      <span class="pc-notes">${st.notes} ملاحظة</span>
-      <span class="pc-avs">${faces.map(u => U.avatar(u, 'xs')).join('')}${(p.memberIds || []).length > 3 ? `<span class="pc-more">+${(p.memberIds || []).length - 3}</span>` : ''}</span>
+  return `<button class="hcard" data-nav="#/project/${p.id}">
+    <span class="hc-top" style="background:${p.color}">
+      <span class="hc-ico">${U.ico(p.icon || 'doc', 30)}</span>
+      <span class="hc-name">${U.esc(p.name)}</span>
     </span>
-    <span class="pc-when">${st.last ? 'آخر تعديل: ' + S.fmtWhen(st.last) : 'جديد'}</span>
+    <span class="hc-foot" style="background:${p.color}1A">
+      <span class="hc-count">${st.notes} ملاحظة</span>
+      <span class="hc-avs">${faces.map(u => U.avatar(u, 'xs')).join('')}<span class="hc-plus">${U.ico('plus', 12)}</span></span>
+    </span>
   </button>`;
 }
 function noteRow(n) {

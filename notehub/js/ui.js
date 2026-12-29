@@ -120,7 +120,7 @@ export function navHTML(active) {
     ['projects', 'مشاريعي', NAV_ICONS.projects],
     ['create', '', '+'],
     ['notifications', 'الإشعارات', NAV_ICONS.notifications],
-    ['me', 'حسابي', NAV_ICONS.me]
+    ['me', 'الملف الشخصي', NAV_ICONS.me]
   ];
   return `<nav class="nav">
     ${items.map(([key, label, ico]) => key === 'create'
@@ -135,6 +135,8 @@ export function navHTML(active) {
 // One inline SVG set for every icon in the interface: no emoji, so nothing
 // depends on the device having an emoji font.
 const P = {
+  more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+  wave: '<path d="M8.6 12.4V6.3a1.25 1.25 0 0 1 2.5 0v5.2M11.1 11.4V5.2a1.25 1.25 0 0 1 2.5 0v6.2M13.6 11.8V6.5a1.25 1.25 0 0 1 2.5 0v7M16.1 13.4v-1.6a1.25 1.25 0 0 1 2.5 0v4.4c0 2.7-2 4.8-4.7 4.8h-1c-1.6 0-2.8-.7-3.7-2.1l-2-3.2a1.35 1.35 0 0 1 2.2-1.6l1.2 1.4"/>',
   alignStart: '<path d="M4 6h16M4 12h10M4 18h13"/>',
   alignCenter: '<path d="M4 6h16M7 12h10M6 18h12"/>',
   alignEnd: '<path d="M4 6h16M10 12h10M7 18h13"/>',

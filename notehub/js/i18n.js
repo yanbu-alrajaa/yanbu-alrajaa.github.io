@@ -19,7 +19,8 @@ const EN = {
   'شغل الفريق مع بعض': 'The team working together',
   'مفيش حاجة بتضيع': 'Nothing gets lost',
   // home
-  'الكل': 'All', 'مشروع جديد': 'New project', 'آخر الملاحظات': 'Latest notes',
+  'الكل': 'All', 'عرض الكل': 'See all', 'مرحبًا': 'Welcome', 'أهلاً بك في NoteHub': 'Good to see you on NoteHub',
+  'البحث في المشاريع والملاحظات…': 'Search projects and notes…', 'الملف الشخصي': 'Profile', 'مشروع جديد': 'New project', 'آخر الملاحظات': 'Latest notes',
   'آخر النشاطات': 'Latest activity', 'ابحث في المشاريع والملاحظات والغرف': 'Search projects, notes and rooms',
   'لا مشروع بعد': 'No projects yet', 'أنشئ أول مشروع وابدأ بملاحظة.': 'Create your first project and start with a note.',
   // project
