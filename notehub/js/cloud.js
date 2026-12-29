@@ -193,6 +193,30 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// Reactions are small and only meaningful live, so they go straight to the
+// server instead of through the offline outbox.
+export async function addReaction(messageId, emoji) {
+  const s = session();
+  if (!s || !s.user) return;
+  await fetch(`${CLOUD.url}/rest/v1/message_reactions?on_conflict=message_id,user_id,emoji`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key, Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates'
+    },
+    body: JSON.stringify([{ message_id: messageId, user_id: s.user.id, emoji }])
+  }).catch(() => {});
+}
+
+export async function removeReaction(messageId, emoji) {
+  const s = session();
+  if (!s || !s.user) return;
+  await fetch(`${CLOUD.url}/rest/v1/message_reactions?message_id=eq.${messageId}&user_id=eq.${s.user.id}&emoji=eq.${encodeURIComponent(emoji)}`, {
+    method: 'DELETE',
+    headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + s.access_token }
+  }).catch(() => {});
+}
+
 // ---------- project files ----------
 const FILES_BUCKET = 'files';
 const fileCache = new Map();
@@ -471,7 +495,7 @@ export async function adminUsers(payload) {
 
 // ---------- reading ----------
 const TABLES = ['profiles', 'projects', 'project_members', 'folders', 'notes', 'paragraphs', 'tasks',
-  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes', 'daily_reports', 'project_files'];
+  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes', 'daily_reports', 'project_files', 'message_reactions'];
 
 export async function pull() {
   // Never pull without a session: an anonymous request returns empty rows,
@@ -661,6 +685,7 @@ export const map = {
     format: p.format || 'normal', locked: !!p.locked, align: p.align || 'start', html: p.html || null, image: p.image || null,
     position, updated_at: new Date(p.updatedAt).toISOString()
   }),
+  reaction: (r) => ({ message_id: r.messageId, user_id: r.userId, emoji: r.emoji }),
   fileRow: (f) => ({
     id: f.id, project_id: f.projectId, name: f.name, category: f.category || 'other',
     path: f.path, size: f.size || 0, mime: f.mime || '', version: f.version || 1,
@@ -682,7 +707,7 @@ export const map = {
   message: (m) => ({
     id: m.id, project_id: m.projectId, meeting_id: m.meetingId || null,
     user_id: m.userId, type: m.type, body: m.text || '', transcript: m.transcript || '',
-    approved: !!m.approved, edited_at: m.editedAt ? new Date(m.editedAt).toISOString() : null,
+    approved: !!m.approved, reply_to: m.replyTo || null, edited_at: m.editedAt ? new Date(m.editedAt).toISOString() : null,
     approved_by: m.approval ? m.approval.byId : null,
     approved_at: m.approval ? new Date(m.approval.at).toISOString() : null,
     audio_path: m.audioPath || null,
@@ -743,7 +768,7 @@ import { hooks } from './db.js';
 
 const STORE_TABLE = {
   projects: 'projects', folders: 'folders', notes: 'notes', tasks: 'tasks',
-  messages: 'messages', meetings: 'meetings', activity: 'activity', reports: 'daily_reports', files: 'project_files'
+  messages: 'messages', meetings: 'meetings', activity: 'activity', reports: 'daily_reports', files: 'project_files', reactions: 'message_reactions'
 };
 
 let suspended = false;
@@ -770,7 +795,7 @@ export function hookWrites() {
 }
 
 function singular(store) {
-  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity', reports: 'report', files: 'fileRow' }[store];
+  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity', reports: 'report', files: 'fileRow', reactions: 'reaction' }[store];
 }
 
 // Saving a project writes the project row and nothing else. Membership is added
@@ -906,6 +931,9 @@ export function toLocal(data) {
       }))
     }))
   }));
+  const reactions = (data.message_reactions || []).map(r => ({
+    messageId: r.message_id, userId: r.user_id, emoji: r.emoji
+  }));
   const files = (data.project_files || []).map(f => ({
     id: f.id, projectId: f.project_id, name: f.name, category: f.category || 'other',
     path: f.path, size: Number(f.size || 0), mime: f.mime || '', version: f.version || 1,
@@ -921,6 +949,7 @@ export function toLocal(data) {
     id: m.id, projectId: m.project_id, meetingId: m.meeting_id, userId: m.user_id,
     type: m.type, text: m.body, transcript: m.transcript, at: Date.parse(m.created_at),
     approved: !!m.approved,
+    replyTo: m.reply_to || null,
     audioPath: m.audio_path || null,
     approval: m.approved_by ? { byId: m.approved_by, at: Date.parse(m.approved_at) } : null
   }));
@@ -939,5 +968,5 @@ export function toLocal(data) {
   const votes = (data.votes || []).map(v => ({
     messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
   }));
-  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes, reports, files };
+  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes, reports, files, reactions };
 }

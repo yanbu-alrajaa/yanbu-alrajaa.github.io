@@ -22,7 +22,7 @@ export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BAN
 
 export const state = {
   user: null, users: [], projects: [], folders: [], notes: [], tasks: [], messages: [],
-  meetings: [], activity: [], votes: [], reports: [], files: [], settings: {}
+  meetings: [], activity: [], votes: [], reports: [], files: [], reactions: [], settings: {}
 };
 
 const SESSION_KEY = 'nh.session';
@@ -78,9 +78,9 @@ export function colorFor(id = '') {
 
 // ---------- session / boot ----------
 export async function load() {
-  const [users, projects, folders, notes, tasks, messages, meetings, activity, reports, files, settings] = await Promise.all([
+  const [users, projects, folders, notes, tasks, messages, meetings, activity, reports, files, reactions, settings] = await Promise.all([
     db.all('users'), db.all('projects'), db.all('folders'), db.all('notes'), db.all('tasks'),
-    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('reports'), db.all('files'), db.all('settings')
+    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('reports'), db.all('files'), db.all('reactions'), db.all('settings')
   ]);
   state.users = users;
   state.projects = projects.filter(p => !p.deletedAt);
@@ -92,6 +92,7 @@ export async function load() {
   state.activity = activity.sort((a, b) => b.at - a.at);
   state.reports = (reports || []).sort((a, b) => (a.day < b.day ? 1 : -1));
   state.files = (files || []).sort((a, b) => b.createdAt - a.createdAt);
+  state.reactions = reactions || [];
   state.settings = Object.fromEntries(settings.map(s => [s.key, s.value]));
   const sid = localStorage.getItem(SESSION_KEY);
   state.user = sid ? state.users.find(u => u.id === sid && !u.disabled) || null : null;
@@ -242,6 +243,7 @@ export async function applyCloudRows(rows, queued) {
   await write('activity', rows.activity);
   await write('reports', rows.reports);
   await write('files', rows.files);
+  if (rows.reactions) state.reactions = rows.reactions;
   // Votes are small and only meaningful live: keep them in memory for this run.
   if (rows.votes) state.votes = rows.votes;
   return load();
@@ -787,9 +789,25 @@ export async function toggleVote(projectId, messageId, on) {
 export function roomMessages(projectId) {
   return state.messages.filter(m => m.projectId === projectId).sort((a, b) => a.at - b.at);
 }
-export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null }) {
+export function reactionsFor(messageId) {
+  return (state.reactions || []).filter(r => r.messageId === messageId);
+}
+export async function toggleReaction(messageId, emoji) {
+  const me = state.user;
+  if (!me) return;
+  const have = (state.reactions || []).find(r => r.messageId === messageId && r.userId === me.id && r.emoji === emoji);
+  if (have) {
+    state.reactions = state.reactions.filter(r => r !== have);
+    await db.del('reactions', [messageId, me.id, emoji].join('|'));
+    return;
+  }
+  const r = { id: [messageId, me.id, emoji].join('|'), messageId, userId: me.id, emoji };
+  state.reactions.push(r);
+  await db.put('reactions', r);
+}
+export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null, replyTo = null }) {
   const m = {
-    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId,
+    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId, replyTo,
     userId: state.user.id, at: Date.now(), approved: false, approval: null
   };
   await db.put('messages', m);

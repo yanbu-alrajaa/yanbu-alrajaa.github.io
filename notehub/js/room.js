@@ -2,9 +2,11 @@
 // and the pinned final idea.
 import * as S from './store.js';
 import * as U from './ui.js';
+import * as C from './cloud.js';
 import { meetingCardHTML, bindMeetingCard, openCreateMeeting } from './meeting.js';
 
-let typesOpen = false;   // stays open across a repaint
+let typesOpen = false;
+let replyToId = null;   // stays open across a repaint
 const TYPES = [
   ['idea', 'فكرة', '💡'],
   ['question', 'سؤال', '❓'],
@@ -37,6 +39,7 @@ export function viewRoom(p) {
         <button class="chip" id="new-meeting">${U.ico('calendar', 14)} اجتماع</button>
         ${S.can('approveIdea') ? `<button class="chip navy" id="approve-btn">اعتماد الفكرة النهائية</button>` : ''}
       </div>
+      <div id="reply-bar" hidden></div>
       <div id="rec-slot"></div>
       <div class="box">
         <button class="more" id="composer-more" aria-label="خيارات">+</button>
@@ -87,12 +90,23 @@ function messageHTML(m, p) {
         ${typeChip(m.type)}
         <span>${S.fmtTime(m.at)}</span>
       </div>
+      ${m.replyTo ? (() => {
+        const orig = S.state.messages.find(x => x.id === m.replyTo);
+        const ou = orig ? S.user(orig.userId) : null;
+        return `<div class="quoted" data-jump="${m.replyTo}"><b style="color:${ou ? S.userColor(ou.id) : 'inherit'}">${U.esc(ou ? ou.name : '')}</b> ${U.esc(((orig && orig.text) || 'رسالة صوتية').slice(0, 70))}</div>`;
+      })() : ''}
       ${m.text ? `<div class="body">${U.esc(m.text)}</div>` : ''}
       ${isVoice ? `<div class="voice">
         <span>▶︎</span>
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
+      <div class="react-row">
+        ${Object.entries(S.reactionsFor(m.id).reduce((acc, r) => { acc[r.emoji] = (acc[r.emoji] || 0) + 1; return acc; }, {}))
+          .map(([emo, n]) => `<button class="react ${S.reactionsFor(m.id).some(r => r.emoji === emo && r.userId === S.currentUser().id) ? 'on' : ''}" data-react="${m.id}" data-emoji="${emo}">${emo} ${n}</button>`).join('')}
+        <button class="react add" data-react-pick="${m.id}">+</button>
+      </div>
+      <button class="replymsg" data-reply-msg="${m.id}">رد</button>
       ${m.text ? `<button class="totask" data-to-task="${m.id}">إلى مهمة</button>` : ''}
       ${mine && m.text ? `<button class="editmsg" data-edit-msg="${m.id}">تعديل</button>` : ''}
       ${voteHTML(m)}
@@ -182,6 +196,38 @@ function paint(r, p) {
     }, { once: true });
   });
 
+  U.els('[data-react]', r).forEach(b => b.addEventListener('click', async () => {
+    await S.toggleReaction(b.dataset.react, b.dataset.emoji);
+    const still = S.reactionsFor(b.dataset.react).some(x => x.emoji === b.dataset.emoji && x.userId === S.currentUser().id);
+    if (still) C.addReaction(b.dataset.react, b.dataset.emoji);
+    else C.removeReaction(b.dataset.react, b.dataset.emoji);
+    repaintRoom(p.id);
+  }));
+  U.els('[data-react-pick]', r).forEach(b => b.addEventListener('click', () => {
+    const set = ['👍', '❤️', '😂', '🎉', '👏', '🙏'];
+    U.openSheet(`<h2>تفاعل</h2><div class="emoji-grid">${set.map(e => `<button class="emoji-pick" data-pick="${e}" data-msg-id="${b.dataset.reactPick}">${e}</button>`).join('')}</div>`, (sheet) => {
+      U.els('[data-pick]', sheet).forEach(x => x.addEventListener('click', async () => {
+        await S.toggleReaction(x.dataset.msgId, x.dataset.pick);
+        const on = S.reactionsFor(x.dataset.msgId).some(r => r.emoji === x.dataset.pick && r.userId === S.currentUser().id);
+        if (on) C.addReaction(x.dataset.msgId, x.dataset.pick);
+        else C.removeReaction(x.dataset.msgId, x.dataset.pick);
+        U.closeSheet();
+        repaintRoom(p.id);
+      }));
+    });
+  }));
+  U.els('[data-reply-msg]', r).forEach(b => b.addEventListener('click', () => {
+    replyToId = b.dataset.replyMsg;
+    const m = S.state.messages.find(x => x.id === replyToId);
+    const bar = document.getElementById('reply-bar');
+    if (bar && m) {
+      bar.hidden = false;
+      bar.innerHTML = `<span class="grow ellipsis">رد على: ${U.esc((m.text || 'رسالة صوتية').slice(0, 50))}</span><button id="reply-cancel">✕</button>`;
+      bar.querySelector('#reply-cancel').addEventListener('click', () => { replyToId = null; bar.hidden = true; });
+    }
+    const box = document.getElementById('msg-text');
+    if (box) box.focus();
+  }));
   U.els('[data-to-task]', r).forEach(btn => btn.addEventListener('click', () => {
     const m = S.state.messages.find(x => x.id === btn.dataset.toTask);
     const proj = S.project(p.id);
@@ -247,7 +293,10 @@ function bindRoom(r, p) {
   const send = async () => {
     const body = text.value.trim();
     if (!body) return;
-    await S.postMessage(p.id, { type, text: body });
+    await S.postMessage(p.id, { type, text: body, replyTo: replyToId });
+    replyToId = null;
+    const rb = document.getElementById('reply-bar');
+    if (rb) { rb.hidden = true; rb.innerHTML = ''; }
     text.value = '';
     paint(r, p);
     U.chime('send');

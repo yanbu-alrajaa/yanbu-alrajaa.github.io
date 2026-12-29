@@ -513,3 +513,14 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .pimg img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:var(--bg);display:block}
 .pimg-del{position:absolute;top:6px;inset-inline-end:6px;width:26px;height:26px;border-radius:50%;
   background:rgba(10,16,28,.6);color:#fff;border:0;font-size:13px}
+
+.quoted{border-inline-start:3px solid var(--orange);background:rgba(22,35,63,.05);border-radius:8px;
+  padding:6px 8px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.react-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.react{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--text)}
+.react.on{background:rgba(37,99,235,.12);border-color:#2563EB}
+.react.add{font-weight:700;color:var(--muted)}
+.replymsg,.totask,.editmsg{font-size:11px;color:var(--muted);background:none;border:0;padding:2px 4px}
+#reply-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:12px;color:var(--muted)}
+#reply-bar button{background:none;border:0;color:var(--muted);font-size:14px}
