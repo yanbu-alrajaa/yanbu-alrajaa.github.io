@@ -735,7 +735,9 @@ export function startSync(onChange, everyMs = 20000) {
   // In the discussion room we poll quickly so a live conversation keeps up;
   // everywhere else the slower poll is enough and cheaper.
   const inRoom = () => /#\/project\/[^?]+\?tab=room/.test(location.hash || '');
-  const schedule = () => { clearTimeout(timer); timer = setTimeout(tick, inRoom() ? 5000 : everyMs); };
+  // An open room checks every 3 seconds so messages land live; elsewhere the
+  // slower poll is enough and cheaper.
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(tick, inRoom() ? 3000 : everyMs); };
   const tick = async () => {
     if (signedIn() && navigator.onLine) {
       try {

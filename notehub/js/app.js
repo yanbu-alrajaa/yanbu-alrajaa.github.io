@@ -62,11 +62,13 @@ function requireUser() {
 // manual reload, but never under the user's hands: skip while a sheet is open or
 // while a paragraph/field is being edited, and keep the reading position.
 function repaintFromRemote() {
-  if (document.querySelector('.sheet-back')) return;
   // In the discussion room only the message list is redrawn, so an open
-  // keyboard or a half-written message never blocks an incoming one.
+  // keyboard, a sheet or a half-written message never blocks an incoming one.
+  // This check comes before the sheet guard on purpose: a sheet left open used
+  // to stop the room from updating at all.
   const room = location.hash.match(/^#\/project\/([^?]+)\?tab=room/);
   if (room && repaintRoom(room[1])) return;
+  if (document.querySelector('.sheet-back')) return;
   const a = document.activeElement;
   if (a) {
     if (a.isContentEditable && a.dataset.dirty === '1') return;

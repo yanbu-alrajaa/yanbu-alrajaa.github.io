@@ -43,6 +43,9 @@ export function viewRoom(p) {
       <div id="rec-slot"></div>
       <div class="box">
         <button class="more" id="composer-more" aria-label="خيارات">+</button>
+        <button class="fmt" data-wrap="**" aria-label="عريض"><b>B</b></button>
+        <button class="fmt" data-wrap="_" aria-label="مائل"><i>I</i></button>
+        <button class="fmt" data-wrap="__" aria-label="تسطير"><u>U</u></button>
         <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
         <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
         <button class="send" id="send" aria-label="إرسال">➤</button>
@@ -77,6 +80,16 @@ function voteHTML(m) {
   </div>`;
 }
 
+// Room text is plain, with three markers: **bold**, _italic_, __underline__.
+// Everything is escaped first, so nothing a member types can become markup.
+function formatRoomText(text) {
+  let out = U.esc(text || '');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  out = out.replace(/__([^_]+)__/g, '<u>$1</u>');
+  out = out.replace(/(^|[^_])_([^_]+)_/g, '$1<i>$2</i>');
+  return out.replace(/\n/g, '<br>');
+}
+
 function messageHTML(m, p) {
   const u = S.user(m.userId);
   const mine = m.userId === S.currentUser().id;
@@ -95,7 +108,7 @@ function messageHTML(m, p) {
         const ou = orig ? S.user(orig.userId) : null;
         return `<div class="quoted" data-jump="${m.replyTo}"><b style="color:${ou ? S.userColor(ou.id) : 'inherit'}">${U.esc(ou ? ou.name : '')}</b> ${U.esc(((orig && orig.text) || 'رسالة صوتية').slice(0, 70))}</div>`;
       })() : ''}
-      ${m.text ? `<div class="body">${U.esc(m.text)}</div>` : ''}
+      ${m.text ? `<div class="body">${formatRoomText(m.text)}</div>` : ''}
       ${isVoice ? `<div class="voice">
         <span>▶︎</span>
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
@@ -269,6 +282,19 @@ function paint(r, p) {
 }
 
 function bindRoom(r, p) {
+  // Opening the room lands on the newest message, the way a chat should.
+  requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+  U.els('[data-wrap]', r).forEach(b => b.addEventListener('click', () => {
+    const box = r.querySelector('#msg-text');
+    if (!box) return;
+    const mark = b.dataset.wrap;
+    const start = box.selectionStart || 0, end = box.selectionEnd || 0;
+    const sel = box.value.slice(start, end) || 'نص';
+    box.value = box.value.slice(0, start) + mark + sel + mark + box.value.slice(end);
+    box.focus();
+    box.selectionStart = start + mark.length;
+    box.selectionEnd = start + mark.length + sel.length;
+  }));
   const moreBtn = r.querySelector('#composer-more');
   const typesRow = r.querySelector('#types-row');
   if (moreBtn && typesRow) {

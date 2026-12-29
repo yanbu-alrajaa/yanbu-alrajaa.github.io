@@ -524,3 +524,6 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 #reply-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);
   border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:12px;color:var(--muted)}
 #reply-bar button{background:none;border:0;color:var(--muted);font-size:14px}
+
+.composer .box .fmt{width:28px;height:28px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+  color:#16233F;font-size:12px;display:grid;place-items:center;flex:none}
