@@ -238,8 +238,8 @@ function hideSplash() {
 function viewWelcome() {
   const slides = [
     { icon: 'projects', img: './icons/welcome-1.svg', title: 'كل مشروع في مكانه', text: 'مشاريع بألوان وأيقونات، وملاحظات مرتبة جوه كل مشروع، وتقدر توصل لأي حاجة في ثانية.' },
-    { icon: 'users', title: 'شغل الفريق مع بعض', text: 'كل واحد بيكتب بكلماته، ومحدش يعدّل كلام غيره. غرفة نقاش لكل مشروع، نص وصوت.' },
-    { icon: 'history', title: 'مفيش حاجة بتضيع', text: 'كل تعديل بيتسجل باسم صاحبه ووقته، وتقدر تقارن الإصدارات وترجع لأي نسخة.' }
+    { icon: 'users', img: './icons/welcome-2.svg', title: 'شغل الفريق مع بعض', text: 'كل واحد بيكتب بكلماته، ومحدش يعدّل كلام غيره. غرفة نقاش لكل مشروع، نص وصوت.' },
+    { icon: 'history', img: './icons/welcome-3.svg', title: 'مفيش حاجة بتضيع', text: 'كل تعديل بيتسجل باسم صاحبه ووقته، وتقدر تقارن الإصدارات وترجع لأي نسخة.' }
   ];
   return {
     html: `<div class="welcome">
@@ -1131,7 +1131,7 @@ function viewProjectReport(p) {
   const history = S.reportsFor(p.id, 14);
   const dayLabel = (d) => {
     const dt = new Date(d + 'T00:00:00');
-    return dt.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    return dt.toLocaleDateString(S.locale(), { weekday: 'long', day: 'numeric', month: 'long' });
   };
   return {
     html: `<div class="card">

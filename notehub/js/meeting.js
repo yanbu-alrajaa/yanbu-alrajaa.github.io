@@ -13,7 +13,7 @@ export function meetingCardHTML(m, projectId) {
         <span class="chip ${live ? 'orange' : 'navy'}">${live ? 'الاجتماع جارٍ' : 'اجتماع مجدول'}</span>
         ${soon && !live ? '<span class="chip">قريب</span>' : ''}
       </div>
-      <span class="tiny muted">${U.esc(when.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' }))} · ${U.esc(when.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }))}</span>
+      <span class="tiny muted">${U.esc(when.toLocaleDateString(S.locale(), { weekday: 'short', day: 'numeric', month: 'short' }))} · ${U.esc(when.toLocaleTimeString(S.locale(), { hour: '2-digit', minute: '2-digit' }))}</span>
     </div>
     <h3 style="margin-top:8px">${U.esc(m.title)}</h3>
     ${m.agenda ? `<p class="small muted" style="margin-top:4px">${U.esc(m.agenda)}</p>` : ''}

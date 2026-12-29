@@ -136,7 +136,7 @@ function noteMeetingsBlock(n) {
         <span class="ico">${U.ico('calendar', 18)}</span>
         <div class="grow" style="text-align:start">
           <div class="small"><b>${U.esc(m.title)}</b></div>
-          <div class="tiny muted">${U.esc(when.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' }))} · ${U.esc(when.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }))}</div>
+          <div class="tiny muted">${U.esc(when.toLocaleDateString(S.locale(), { weekday: 'short', day: 'numeric', month: 'short' }))} · ${U.esc(when.toLocaleTimeString(S.locale(), { hour: '2-digit', minute: '2-digit' }))}</div>
         </div>
         <span class="chip ${live ? 'orange' : done ? '' : 'navy'}">${live ? 'جارٍ' : done ? 'خلص' : 'مجدول'}</span>
       </button>`;
@@ -828,14 +828,15 @@ export function viewCompare(noteId, paraId, versionId) {
         <div class="row between small muted"><span>قبل · ${U.esc(S.fmtFull(v.at))}</span><span>${U.esc(S.userName(v.userId))}</span></div>
         <div class="divider"></div>
         <div class="side">
-          <div class="side-box"><div class="tiny muted">قبل</div><div class="side-text">${U.esc(v.before || '—')}</div></div>
-          <div class="side-box"><div class="tiny muted">بعد</div><div class="side-text">${U.esc(v.after || '—')}</div></div>
+          <div class="side-box before"><div class="side-head"><span class="chip">قبل</span><span class="tiny muted">${U.esc(S.userName(v.userId))}</span></div><div class="side-text">${U.esc(v.before || '—')}</div></div>
+          <div class="side-box after"><div class="side-head"><span class="chip ok">بعد</span><span class="tiny muted">${U.esc(S.fmtWhen(v.at))}</span></div><div class="side-text">${U.esc(v.after || '—')}</div></div>
         </div>
         <div class="divider"></div>
-        <div style="line-height:2;font-size:15px">${tokens.map(t =>
+        <div class="diffline">${tokens.map(t =>
           t.op === 'same' ? U.esc(t.text)
             : t.op === 'add' ? `<span class="diff-add">${U.esc(t.text)}</span>`
               : `<span class="diff-del">${U.esc(t.text)}</span>`).join('')}</div>
+        ${!stats.added && !stats.removed ? '<p class="small muted" style="margin-top:8px">الإصدار ده زي اللي قبله بالحرف.</p>' : ''}
       </div>
       <div class="card flat"><p class="small muted">الأخضر مضاف والأحمر محذوف، وعلامة +/− موجودة أيضاً لمن لا يميّز الألوان. الاستعادة تخصّ هذه الفقرة وحدها وتُسجَّل كتعديل جديد.</p></div>
       ${S.can('restoreVersion', { authorId: par.authorId }) ? `<button class="btn" id="do-restore" style="margin-top:12px">استعادة النص السابق لهذا الإصدار</button>` : ''}

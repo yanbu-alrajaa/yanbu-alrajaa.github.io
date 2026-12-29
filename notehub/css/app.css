@@ -238,8 +238,8 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   background-size:200% 100%;animation:sh 1.3s infinite;border-radius:10px}
 @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .divider{height:1px;background:var(--line);margin:14px 0}
-.diff-add{background:#DFF3E6;color:#175E3C;border-radius:3px;padding:0 2px}
-.diff-del{background:#FBE0DD;color:#8E2A20;text-decoration:line-through;border-radius:3px;padding:0 2px}
+.diff-add{background:#DFF3E6;color:#175E3C;border-radius:3px;padding:0 2px;box-shadow:inset 0 -2px 0 #9FD9B6}
+.diff-del{background:#FBE0DD;color:#8E2A20;text-decoration:line-through;border-radius:3px;padding:0 2px;box-shadow:inset 0 -2px 0 #F0B3AA}
 [data-theme="dark"] .diff-add{background:#1D3B2C;color:#9FE0BC}
 [data-theme="dark"] .diff-del{background:#3D1F1B;color:#F3B4AC}
 .ver{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -258,9 +258,20 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .page.has-composer{padding-bottom:190px}
 
 /* presence in the room: green = app open in the last minute */
-.presence{display:flex;flex-wrap:wrap;gap:8px 12px;padding:10px 12px;margin-bottom:8px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px}
-.presence .who{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted,#6b7280)}
-.presence .who.on{color:inherit;font-weight:600}
+/* The presence line: one row, 24px tall, no wrapping. It sits at the very top
+   of the room, above the messages, and scrolls sideways when the team is big. */
+.presence{display:flex;align-items:center;gap:10px;height:24px;padding:0 10px;margin:0 0 6px;
+  background:#fff;border:1px solid var(--line);border-radius:8px;
+  font-size:11.5px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.presence::-webkit-scrollbar{display:none}
+.presence .plabel{display:inline-flex;align-items:center;gap:4px;color:#8A93A5;font-weight:700;flex:none}
+.presence .pwho{display:inline-flex;align-items:center;gap:5px;flex:none;color:#6b7280;line-height:1}
+.presence .pwho.on{color:#16233F;font-weight:600}
+.presence .plamp{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.presence .plamp.on{background:#1FA463;box-shadow:0 0 0 2px rgba(31,164,99,.16)}
+.presence .plamp.off{background:#C7CDD8}
+.presence .pwho b{font-weight:700;font-size:11.5px}
 .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
 .pdot.on{background:#1FA463;box-shadow:0 0 0 3px rgba(31,164,99,.18)}
 .pdot.off{background:#B4453F}
@@ -409,9 +420,15 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .verpick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
 .verpick .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap}
 .verpick .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.side-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
-.side-text{font-size:13px;line-height:1.7;margin-top:4px;word-break:break-word}
+.side{display:grid;grid-template-columns:1fr;gap:8px}
+.side-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.side-box.before{border-color:#E1E6F0}
+.side-box.after{border-color:#C6EBD3;background:#F5FBF7}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.side-text{font-size:13.5px;line-height:1.8;word-break:break-word;white-space:pre-wrap;max-height:210px;overflow:auto}
+.diffline{line-height:2.1;font-size:15px;white-space:pre-wrap}
+.diff-add::before{content:'+\200E';font-weight:800;margin-inline-end:1px;opacity:.8}
+.diff-del::before{content:'−\200E';font-weight:800;margin-inline-end:1px;opacity:.8}
 .summary{background:#FFFDF7;border:1px solid #F3E4C8}
 .sum-block{margin-top:8px}
 .sum-block .small{line-height:1.7}

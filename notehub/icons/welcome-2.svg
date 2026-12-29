@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" aria-hidden="true">
+  <rect width="320" height="200" rx="24" fill="#F3F7FD"/>
+  <circle cx="160" cy="98" r="78" fill="#E6EEFA"/>
+
+  <!-- two speech bubbles: text and voice -->
+  <g>
+    <rect x="36" y="34" width="104" height="52" rx="12" fill="#fff" stroke="#D9E4F4"/>
+    <path d="M56 86l-6 12 18-12z" fill="#fff" stroke="#D9E4F4"/>
+    <rect x="48" y="46" width="62" height="5" rx="2.5" fill="#B9CBEA"/>
+    <rect x="48" y="58" width="78" height="5" rx="2.5" fill="#DCE6F5"/>
+    <rect x="48" y="70" width="40" height="5" rx="2.5" fill="#DCE6F5"/>
+  </g>
+  <g>
+    <rect x="186" y="42" width="98" height="46" rx="12" fill="#16233F"/>
+    <path d="M266 88l8 11-20-11z" fill="#16233F"/>
+    <g fill="#F2870E">
+      <rect x="198" y="62" width="4" height="8" rx="2"/>
+      <rect x="206" y="56" width="4" height="20" rx="2"/>
+      <rect x="214" y="50" width="4" height="32" rx="2"/>
+      <rect x="222" y="58" width="4" height="16" rx="2"/>
+      <rect x="230" y="54" width="4" height="24" rx="2"/>
+      <rect x="238" y="60" width="4" height="12" rx="2"/>
+    </g>
+    <circle cx="262" cy="66" r="9" fill="#F2870E"/>
+    <path d="M262 61v6l4 2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- people around a table -->
+  <g>
+    <circle cx="104" cy="118" r="16" fill="#F0C9A8"/>
+    <path d="M88 118a16 16 0 0 1 32 0z" fill="#16233F"/>
+    <path d="M84 178c0-17 9-28 20-28s20 11 20 28z" fill="#1FA463"/>
+    <rect x="98" y="152" width="11" height="13" rx="5.5" fill="#F0C9A8"/>
+  </g>
+  <g>
+    <circle cx="216" cy="118" r="16" fill="#E8B98F"/>
+    <path d="M200 118a16 16 0 0 1 32 0z" fill="#5B3A2A"/>
+    <path d="M196 178c0-17 9-28 20-28s20 11 20 28z" fill="#F2870E"/>
+    <rect x="210" y="152" width="11" height="13" rx="5.5" fill="#E8B98F"/>
+  </g>
+
+  <!-- table with a note between them -->
+  <rect x="118" y="150" width="84" height="8" rx="4" fill="#C9D8EE"/>
+  <rect x="128" y="160" width="10" height="20" rx="3" fill="#DCE6F5"/>
+  <rect x="182" y="160" width="10" height="20" rx="3" fill="#DCE6F5"/>
+  <rect x="134" y="126" width="52" height="24" rx="5" fill="#fff" stroke="#D9E4F4"/>
+  <rect x="140" y="132" width="26" height="4" rx="2" fill="#B9CBEA"/>
+  <rect x="140" y="140" width="36" height="4" rx="2" fill="#DCE6F5"/>
+</svg>

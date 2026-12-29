@@ -14,14 +14,18 @@ const TYPES = [
   ['note', 'ملاحظة', '📝']
 ];
 
-// Who is in the room: a dot per member, green only while their app has been
-// open in the last minute (heartbeat), red otherwise.
+// Who is in the room: one thin line of names, each with a lamp that is green
+// only while that person's app has been open in the last minute. It costs the
+// room 24 pixels and never wraps; many members scroll sideways.
 function presenceInner(p) {
-  return S.projectMembers(p.id).map(u => {
-    const on = S.isOnline(u);
-    // The dot says whether they are here; the name colour says who they are.
-    return `<span class="who${on ? ' on' : ''}"><i class="pdot ${on ? 'on' : 'off'}"></i><b style="color:${u.isAI ? 'inherit' : S.userColor(u.id)}">${U.esc(u.name)}</b>${u.isAI ? ' · AI' : ''}</span>`;
-  }).join('');
+  const list = S.projectMembers(p.id);
+  const on = list.filter(u => S.isOnline(u)).length;
+  return `<span class="plabel">${U.ico('users', 12)} ${on}/${list.length}</span>` +
+    list.map(u => {
+      const live = S.isOnline(u);
+      // The lamp says whether they are here; the name colour says who they are.
+      return `<span class="pwho${live ? ' on' : ''}"><i class="plamp ${live ? 'on' : 'off'}"></i><b style="color:${u.isAI ? 'inherit' : S.userColor(u.id)}">${U.esc(u.name)}</b></span>`;
+    }).join('');
 }
 
 export function viewRoom(p) {
@@ -394,11 +398,19 @@ function bindRoom(r, p) {
   // ----- presence strip -----
   const strip = U.el('#presence-strip', r);
   if (strip) {
-    const timer = setInterval(async () => {
-      if (!document.body.contains(strip)) { clearInterval(timer); return; }
+    const paint = async () => {
+      if (!document.body.contains(strip)) return;
       await S.refreshPresence(S.projectMembers(p.id).map(u => u.id));
       strip.innerHTML = presenceInner(p);
+    };
+    // Paint at once (the local heartbeat may be a few seconds old), then keep it
+    // fresh while the room is open, and again the moment the app comes back.
+    paint();
+    const timer = setInterval(() => {
+      if (!document.body.contains(strip)) { clearInterval(timer); return; }
+      paint();
     }, 12000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') paint(); });
   }
 
   // ----- voice notes -----

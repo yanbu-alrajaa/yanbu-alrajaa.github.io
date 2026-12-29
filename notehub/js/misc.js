@@ -25,7 +25,7 @@ export function viewNotifications() {
     if (same(d, now)) return 'اليوم';
     const y = new Date(now.getTime() - 86400000);
     if (same(d, y)) return 'أمس';
-    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(S.locale(), { day: 'numeric', month: 'long' });
   };
   const groups = [];
   for (const n of visible.slice(0, 80)) {

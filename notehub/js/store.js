@@ -39,9 +39,13 @@ const THEME_KEY = 'nh.theme';
 const LANG_KEY = 'nh.lang';
 
 // ---------- helpers ----------
+// One way to write a date anywhere in the app: Arabic names with Latin digits in
+// Arabic (people read ٢٠٢٦ and 2026 the same way, but mixing them in one screen
+// looks broken), and English names in English.
+export function locale() { return lang() === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn'; }
 export function fmtTime(ts) {
   const d = new Date(ts);
-  return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 }
 export function fmtWhen(ts) {
   const now = Date.now(), diff = now - ts;
@@ -51,7 +55,7 @@ export function fmtWhen(ts) {
     const d = new Date(ts), today = new Date();
     if (d.toDateString() === today.toDateString()) return `اليوم ${fmtTime(ts)}`;
     if (d.toDateString() === new Date(now + day).toDateString()) return `غداً ${fmtTime(ts)}`;
-    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+    return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
   }
   if (diff < 60000) return 'الآن';
   if (diff < 3600000) return `قبل ${Math.round(diff / 60000)} دقيقة`;
@@ -60,11 +64,11 @@ export function fmtWhen(ts) {
   if (sameDay) return `اليوم ${fmtTime(ts)}`;
   const y = new Date(now - day);
   if (d.toDateString() === y.toDateString()) return `أمس ${fmtTime(ts)}`;
-  if (diff < 7 * day) return d.toLocaleDateString('ar-EG', { weekday: 'long' });
-  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+  if (diff < 7 * day) return d.toLocaleDateString(locale(), { weekday: 'long' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }
 export function fmtFull(ts) {
-  return new Date(ts).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(ts).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 export function initials(name = '') {
   const parts = name.trim().split(/\s+/);
