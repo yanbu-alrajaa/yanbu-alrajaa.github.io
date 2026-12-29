@@ -356,9 +356,11 @@ export async function pull() {
   if (!signedIn()) return null;
   if (!(await ensureSession())) return null;
   const out = {};
-  for (const t of TABLES) {
+  // One round trip per table, all at once: one after another took long enough
+  // on a phone network that the app sat on the loading line.
+  await Promise.all(TABLES.map(async (t) => {
     out[t] = await call(`/rest/v1/${t}?select=*`);
-  }
+  }));
   return out;
 }
 

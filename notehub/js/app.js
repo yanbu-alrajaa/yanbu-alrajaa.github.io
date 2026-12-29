@@ -1246,12 +1246,22 @@ function startHeartbeat() {
   C.hookWrites();
   if (C.signedIn() && navigator.onLine) {
     try {
-      const rows = C.toLocal(await C.pull());
-      const queued = await C.outboxIds();
-      C.suspend(true);
-      await S.applyCloudRows(rows, queued);
-      await S.pruneToServer(rows, queued);
-      C.suspend(false);
+      // The first screen comes from the copy on this device; the server copy
+      // arrives behind it. Waiting for every table here left the phone on the
+      // loading line for as long as the network took.
+      const pulled = await Promise.race([
+        C.pull(),
+        new Promise(res => setTimeout(() => res(null), 2500))
+      ]);
+      if (pulled) {
+        const rows = C.toLocal(pulled);
+        const queued = await C.outboxIds();
+        C.suspend(true);
+        await S.applyCloudRows(rows, queued);
+        await S.pruneToServer(rows, queued);
+        C.suspend(false);
+        C.hookWrites();
+      }
       C.hookWrites();
       C.startSync(async (data) => {
         C.suspend(true);
@@ -1275,7 +1285,8 @@ function startHeartbeat() {
     else if (localStorage.getItem('nh.welcome_on') !== '0' && !localStorage.getItem('nh.onboarded')) location.hash = '#/welcome';
     else location.hash = '#/login';
   }
-  await render();
+  try { await render(); }
+  catch (e) { console.error('first render failed', e); }
   hideSplash();
   U.updateBadge();
   setInterval(() => U.updateBadge(), 30000);
