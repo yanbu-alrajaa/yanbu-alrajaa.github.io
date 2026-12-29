@@ -500,3 +500,7 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .composer .box .more{width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--line);
   color:#16233F;font-size:19px;font-weight:700;display:grid;place-items:center;flex:none}
 .composer .box .more.on{background:#2563EB;color:#fff;border-color:#2563EB}
+.prio{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.prio.high{background:#D93025}
+.prio.low{background:#9AA3B2}
+.chip.sm{padding:4px 9px;font-size:11.5px}

@@ -589,6 +589,8 @@ export const map = {
     id: t.id, project_id: t.projectId, title: t.title, assignee_id: t.assigneeId || null,
     due_date: t.dueDate || null, remind_at: t.remindAt ? new Date(t.remindAt).toISOString() : null,
     done: !!t.done, done_at: t.doneAt ? new Date(t.doneAt).toISOString() : null,
+    status: t.status || (t.done ? 'done' : 'todo'), priority: t.priority || 'normal',
+    description: t.description || '',
     created_by: t.createdBy || null,
     created_at: new Date(t.createdAt || Date.now()).toISOString(),
     updated_at: new Date(t.updatedAt || Date.now()).toISOString(),
@@ -814,7 +816,9 @@ export function toLocal(data) {
   const tasks = (data.tasks || []).map(t => ({
     id: t.id, projectId: t.project_id, title: t.title, assigneeId: t.assignee_id || null,
     dueDate: t.due_date || null, remindAt: t.remind_at ? Date.parse(t.remind_at) : null,
-    done: !!t.done, doneAt: t.done_at ? Date.parse(t.done_at) : null, createdBy: t.created_by,
+    done: !!t.done, doneAt: t.done_at ? Date.parse(t.done_at) : null,
+    status: t.status || (t.done ? 'done' : 'todo'), priority: t.priority || 'normal',
+    description: t.description || '', createdBy: t.created_by,
     createdAt: Date.parse(t.created_at), updatedAt: Date.parse(t.updated_at),
     deletedAt: t.deleted_at ? Date.parse(t.deleted_at) : null
   }));

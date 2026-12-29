@@ -464,17 +464,37 @@ export async function saveReport(projectId, day, fields) {
   await log(projectId, 'report.save', 'كتب تقرير اليوم', r.id);
   return { report: r };
 }
-export async function createTask({ projectId, title, assigneeId = null, dueDate = null, remindAt = null }) {
+export async function createTask({ projectId, title, assigneeId = null, dueDate = null, remindAt = null,
+  status = 'todo', priority = 'normal', description = '' }) {
   const now = Date.now();
   const t = {
     id: uid('t_'), projectId, title: (title || '').trim() || 'مهمة',
+    description: (description || '').trim(),
     assigneeId: assigneeId || null, dueDate: dueDate || null, remindAt: remindAt || null,
-    done: false, doneAt: null, createdBy: state.user.id, createdAt: now, updatedAt: now, deletedAt: null
+    status: status === 'doing' || status === 'done' ? status : 'todo',
+    priority: priority === 'high' || priority === 'low' ? priority : 'normal',
+    done: status === 'done', doneAt: status === 'done' ? now : null,
+    createdBy: state.user.id, createdAt: now, updatedAt: now, deletedAt: null
   };
   await db.put('tasks', t);
   state.tasks.push(t);
-  await log(projectId, 'task.create', `أضاف مهمة «${t.title}»`, t.id);
+  const who = t.assigneeId ? userName(t.assigneeId) : '';
+  await log(projectId, 'task.create',
+    t.assigneeId && t.assigneeId !== state.user.id
+      ? `أسند مهمة «${t.title}» إلى ${who}`
+      : `أضاف مهمة «${t.title}»`, t.id);
   return t;
+}
+export async function setTaskStatus(id, status) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.status = status === 'doing' || status === 'done' ? status : 'todo';
+  t.done = t.status === 'done';
+  t.doneAt = t.done ? (t.doneAt || Date.now()) : null;
+  t.updatedAt = Date.now();
+  await db.put('tasks', t);
+  await log(t.projectId, 'task.status',
+    t.status === 'done' ? `أنهى مهمة «${t.title}»` : t.status === 'doing' ? `بدأ العمل على «${t.title}»` : `أعاد مهمة «${t.title}» إلى لم تبدأ`, t.id);
 }
 export async function updateTask(id, patch) {
   const t = state.tasks.find(x => x.id === id);
@@ -485,9 +505,7 @@ export async function updateTask(id, patch) {
 export async function toggleTask(id) {
   const t = state.tasks.find(x => x.id === id);
   if (!t) return;
-  t.done = !t.done; t.doneAt = t.done ? Date.now() : null; t.updatedAt = Date.now();
-  await db.put('tasks', t);
-  await log(t.projectId, 'task.done', `${t.done ? 'أنجز' : 'أعاد فتح'} مهمة «${t.title}»`, t.id);
+  await setTaskStatus(id, t.done ? 'todo' : 'done');
 }
 export async function deleteTask(id) {
   const t = state.tasks.find(x => x.id === id);

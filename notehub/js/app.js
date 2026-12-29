@@ -767,29 +767,51 @@ function mountProjectNotes(p, root, folderId = null) {
 }
 
 // Tasks: a person, a date and a reminder. Anyone in the project can tick one off.
+let taskFilter = 'all';
+const TASK_STATES = [['todo', 'لم تبدأ'], ['doing', 'قيد التنفيذ'], ['done', 'تمت']];
+const PRIORITIES = [['high', 'عالية'], ['normal', 'عادية'], ['low', 'منخفضة']];
+
 function viewProjectTasks(p) {
   const rows = S.projectTasks(p.id);
+  const me = S.currentUser();
+  const today = new Date().toISOString().slice(0, 10);
   const open = rows.filter(t => !t.done).length;
   const canWrite = S.can('writeNote');
+  const filters = [['all', 'الكل'], ['mine', 'مهامي'], ['today', 'اليوم'], ['late', 'المتأخرة'], ['done', 'المنجزة']];
+  const shown = rows.filter(t => {
+    if (taskFilter === 'mine') return t.assigneeId === me.id && !t.done;
+    if (taskFilter === 'today') return !t.done && t.dueDate === today;
+    if (taskFilter === 'late') return !t.done && t.dueDate && t.dueDate < today;
+    if (taskFilter === 'done') return t.done;
+    return true;
+  });
   return `<div class="section-title"><h2>المهام</h2>
       ${canWrite ? `<button class="btn sm orange" id="task-add">${U.ico('plus', 14)} مهمة</button>` : ''}
     </div>
+    <div class="pill-row" style="margin-bottom:10px">
+      ${filters.map(([k, label]) => `<button class="chip ${taskFilter === k ? 'navy' : ''}" data-tfilter="${k}">${label}</button>`).join('')}
+    </div>
     ${open ? `<p class="tiny muted" style="margin:-6px 0 10px">${open} مهمة مفتوحة</p>` : ''}
-    ${rows.length ? `<div class="col">${rows.map(t => {
+    ${shown.length ? `<div class="col">${shown.map(t => {
       const u = t.assigneeId ? S.user(t.assigneeId) : null;
-      const late = t.dueDate && !t.done && t.dueDate < new Date().toISOString().slice(0, 10);
+      const late = t.dueDate && !t.done && t.dueDate < today;
+      const status = t.status || (t.done ? 'done' : 'todo');
       return `<div class="task ${t.done ? 'done' : ''}" data-task="${t.id}">
         <button class="check ${t.done ? 'on' : ''}" data-toggle="${t.id}" aria-label="إنهاء المهمة">${t.done ? U.ico('check', 14) : ''}</button>
         <div class="grow" style="min-width:0">
-          <div class="t-title">${U.esc(t.title)}</div>
-          <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap">
+          <div class="t-title">${t.priority === 'high' ? '<span class="prio high" title="عالية"></span>' : t.priority === 'low' ? '<span class="prio low"></span>' : ''}${U.esc(t.title)}</div>
+          ${t.description ? `<div class="tiny muted" style="margin-top:2px">${U.esc(t.description)}</div>` : ''}
+          <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
             ${u ? `<span class="tiny" style="color:${S.userColor(u.id)};font-weight:700">${U.esc(u.name)}</span>` : '<span class="tiny muted">بدون مسؤول</span>'}
             ${t.dueDate ? `<span class="tiny ${late ? 'late' : 'muted'}">${U.esc(t.dueDate)}</span>` : ''}
             ${t.remindAt ? `<span class="tiny muted">تذكير ${S.fmtWhen(t.remindAt)}</span>` : ''}
           </div>
+          <div class="pill-row" style="margin-top:6px">
+            ${TASK_STATES.map(([k, label]) => `<button class="chip sm ${status === k ? 'navy' : ''}" data-tstatus="${k}" data-task-id="${t.id}">${label}</button>`).join('')}
+          </div>
         </div>
       </div>`;
-    }).join('')}</div>` : U.emptyState('check', 'لا مهام بعد', canWrite ? 'أضف مهمة وحدد لها شخصاً وتاريخاً.' : 'لا يوجد شيء بعد.')}`;
+    }).join('')}</div>` : U.emptyState('check', 'لا مهام هنا', canWrite ? 'أضف مهمة وحدد لها شخصاً وتاريخاً.' : 'لا يوجد شيء بعد.')}`;
 }
 
 function openTaskSheet(p) {
@@ -799,6 +821,11 @@ function openTaskSheet(p) {
     <div class="field"><label>المهمة</label><input class="input" id="tk-title" placeholder="مثلاً: تجهيز الأوراق للسفارة"></div>
     <div class="field"><label>المسؤول</label>
       <select class="input" id="tk-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>وصف (اختياري)</label><input class="input" id="tk-desc" placeholder="تفاصيل قصيرة"></div>
+    <div class="field"><label>الأولوية</label>
+      <div class="pill-row" id="tk-prio">${PRIORITIES.map(([k, label], i) => `<button class="chip ${i === 1 ? 'navy' : ''}" data-prio="${k}">${label}</button>`).join('')}</div></div>
+    <div class="field"><label>الحالة</label>
+      <div class="pill-row" id="tk-state">${TASK_STATES.map(([k, label], i) => `<button class="chip ${i === 0 ? 'navy' : ''}" data-state="${k}">${label}</button>`).join('')}</div></div>
     <div class="field"><label>التاريخ</label><input class="input" id="tk-date" type="date" value="${today}"></div>
     <label class="check-row"><span class="check on" id="tk-remind-on">${U.ico('check', 14)}</span><span class="grow">تذكير في نفس اليوم صباحاً</span></label>
     <button class="btn orange" id="tk-save" style="margin-top:12px">إضافة المهمة</button>`, (sheet) => {
@@ -807,12 +834,23 @@ function openTaskSheet(p) {
       remind = !remind; e.currentTarget.classList.toggle('on', remind);
       e.currentTarget.innerHTML = remind ? U.ico('check', 14) : '';
     });
+    let priority = 'normal', status = 'todo';
+    sheet.querySelectorAll('[data-prio]').forEach(b => b.addEventListener('click', () => {
+      sheet.querySelectorAll('[data-prio]').forEach(x => x.classList.remove('navy'));
+      b.classList.add('navy'); priority = b.dataset.prio;
+    }));
+    sheet.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click', () => {
+      sheet.querySelectorAll('[data-state]').forEach(x => x.classList.remove('navy'));
+      b.classList.add('navy'); status = b.dataset.state;
+    }));
     sheet.querySelector('#tk-save').addEventListener('click', async () => {
       const title = sheet.querySelector('#tk-title').value.trim();
       if (!title) return U.toast('اكتب المهمة');
       const due = sheet.querySelector('#tk-date').value || null;
       await S.createTask({
         projectId: p.id, title,
+        description: sheet.querySelector('#tk-desc').value,
+        priority, status,
         assigneeId: sheet.querySelector('#tk-who').value || null,
         dueDate: due,
         remindAt: remind && due ? new Date(due + 'T09:00:00').getTime() : null
@@ -825,6 +863,12 @@ function openTaskSheet(p) {
 function mountProjectTasks(p, root) {
   const add = U.el('#task-add', root);
   if (add) add.addEventListener('click', () => openTaskSheet(p));
+  U.els('[data-tfilter]', root).forEach(b => b.addEventListener('click', () => { taskFilter = b.dataset.tfilter; render(); }));
+  U.els('[data-tstatus]', root).forEach(b => b.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    await S.setTaskStatus(b.dataset.taskId, b.dataset.tstatus);
+    render();
+  }));
   U.els('[data-toggle]', root).forEach(b => b.addEventListener('click', async () => {
     await S.toggleTask(b.dataset.toggle);
     render();
