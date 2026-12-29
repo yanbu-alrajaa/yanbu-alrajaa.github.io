@@ -67,9 +67,19 @@ export async function updateBadge() {
     if (n > 0 && navigator.setAppBadge) await navigator.setAppBadge(n);
     else if (n === 0 && navigator.clearAppBadge) await navigator.clearAppBadge();
   } catch (e) { /* badge not supported on this browser */ }
+  // The installed app's icon shows the same number, and keeps it while closed.
+  try {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (sw) sw.postMessage({ type: 'badge', n });
+  } catch (e) { /* no service worker yet */ }
   const nav = el('.nav .nav-badge');
   if (nav) { nav.textContent = n || ''; nav.hidden = !n; }
 }
+
+// Coming back to the app is the moment the number is most likely to be stale.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') updateBadge();
+});
 
 // ---------- bits of markup ----------
 const NAV_ICONS = {

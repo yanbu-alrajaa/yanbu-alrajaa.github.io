@@ -1,4 +1,4 @@
-const CACHE = 'notehub-v53';
+const CACHE = 'notehub-v54';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './reset.html',
@@ -15,7 +15,8 @@ self.addEventListener('install', e => {
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // The badge number is data, not a build: a new version must not wipe it.
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'notehub-badge').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -43,19 +44,58 @@ self.addEventListener('fetch', e => {
   );
 });
 
+// ---------- the number on the app icon ----------
+// The app writes the exact unread count here whenever it paints, and a push
+// that arrives while the app is closed adds one. The next time the app opens it
+// replaces the number with the exact count again.
+const BADGE_CACHE = 'notehub-badge';
+async function badgeGet() {
+  try {
+    const c = await caches.open(BADGE_CACHE);
+    const r = await c.match('./badge');
+    return r ? (parseInt(await r.text(), 10) || 0) : 0;
+  } catch (e) { return 0; }
+}
+async function badgeSet(n) {
+  const v = Math.max(0, Math.min(99, n | 0));
+  try {
+    const c = await caches.open(BADGE_CACHE);
+    await c.put('./badge', new Response(String(v)));
+  } catch (e) { /* no cache room */ }
+  try {
+    if (v > 0 && self.navigator.setAppBadge) await self.navigator.setAppBadge(v);
+    else if (v === 0 && self.navigator.clearAppBadge) await self.navigator.clearAppBadge();
+  } catch (e) { /* this browser has no icon badge */ }
+  return v;
+}
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'badge') e.waitUntil(badgeSet(d.n));
+});
+
 // Phone notifications: the edge function sends a small JSON payload.
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   const title = d.title || 'NoteHub';
-  e.waitUntil(self.registration.showNotification(title, {
-    body: d.body || '',
-    icon: './icons/icon-192.png',
-    badge: './icons/icon-192.png',
-    dir: 'rtl',
-    lang: 'ar',
-    data: { url: d.url || './' }
-  }));
+  e.waitUntil((async () => {
+    // Showing the notification can be refused (permission revoked, no icon
+    // cache). The number on the icon must not depend on it.
+    try {
+      await self.registration.showNotification(title, {
+        body: d.body || '',
+        icon: './icons/icon-192.png',
+        badge: './icons/icon-192.png',
+        dir: 'rtl',
+        lang: 'ar',
+        data: { url: d.url || './' }
+      });
+    } catch (err) { /* the badge below still goes up */ }
+    // A push that says how many are waiting wins; otherwise one more than the
+    // number already on the icon.
+    const n = typeof d.badge === 'number' ? d.badge : (await badgeGet()) + 1;
+    await badgeSet(n);
+  })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
