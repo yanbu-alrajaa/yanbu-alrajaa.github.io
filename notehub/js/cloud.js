@@ -193,6 +193,53 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// ---------- project files ----------
+const FILES_BUCKET = 'files';
+const fileCache = new Map();
+
+export async function uploadFile(projectId, file, name) {
+  const s = session();
+  if (!s) throw new Error('offline');
+  // The storage path stays ASCII: a name in Arabic is kept in the database row,
+  // but an encoded path is rejected by the storage API.
+  const raw = String(name || file.name || 'file');
+  const ext = (raw.match(/\.([A-Za-z0-9]{1,6})$/) || [, ''])[1].toLowerCase();
+  const path = `${projectId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}${ext ? '.' + ext : ''}`;
+  const res = await fetch(`${CLOUD.url}/storage/v1/object/${FILES_BUCKET}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key,
+      Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+  if (!res.ok) throw new Error('upload ' + res.status);
+  fileCache.delete(path);
+  return path;
+}
+
+export async function fileLink(path, expires = 300) {
+  if (!path) return '';
+  const hit = fileCache.get(path);
+  if (hit && hit.until > Date.now()) return hit.url;
+  const s = session();
+  if (!s) return '';
+  const res = await fetch(`${CLOUD.url}/storage/v1/object/sign/${FILES_BUCKET}/${path}`, {
+    method: 'POST',
+    headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expiresIn: expires })
+  });
+  if (!res.ok) return '';
+  const data = await res.json();
+  if (!data || !data.signedURL) return '';
+  const url = CLOUD.url + '/storage/v1' + data.signedURL;
+  // Sign again well before it expires, so a list opened later still works.
+  fileCache.set(path, { url, until: Date.now() + Math.max(60, expires - 60) * 1000 });
+  return url;
+}
+
 // ---------- project cover photos ----------
 // The picture lives in the private "covers" bucket, one folder per project, so
 // only that project's members can read it.
@@ -424,7 +471,7 @@ export async function adminUsers(payload) {
 
 // ---------- reading ----------
 const TABLES = ['profiles', 'projects', 'project_members', 'folders', 'notes', 'paragraphs', 'tasks',
-  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes', 'daily_reports'];
+  'paragraph_versions', 'comments', 'meetings', 'messages', 'activity', 'votes', 'daily_reports', 'project_files'];
 
 export async function pull() {
   // Never pull without a session: an anonymous request returns empty rows,
@@ -614,6 +661,13 @@ export const map = {
     format: p.format || 'normal', locked: !!p.locked, align: p.align || 'start', html: p.html || null,
     position, updated_at: new Date(p.updatedAt).toISOString()
   }),
+  fileRow: (f) => ({
+    id: f.id, project_id: f.projectId, name: f.name, category: f.category || 'other',
+    path: f.path, size: f.size || 0, mime: f.mime || '', version: f.version || 1,
+    group_key: f.groupKey || '', uploaded_by: f.uploadedBy || null,
+    created_at: new Date(f.createdAt || Date.now()).toISOString(),
+    deleted_at: f.deletedAt ? new Date(f.deletedAt).toISOString() : null
+  }),
   report: (r) => ({
     id: r.id, project_id: r.projectId, user_id: r.userId, day: r.day,
     done: r.done || '', blocked: r.blocked || '', reason: r.reason || '', tomorrow: r.tomorrow || '',
@@ -689,7 +743,7 @@ import { hooks } from './db.js';
 
 const STORE_TABLE = {
   projects: 'projects', folders: 'folders', notes: 'notes', tasks: 'tasks',
-  messages: 'messages', meetings: 'meetings', activity: 'activity', reports: 'daily_reports'
+  messages: 'messages', meetings: 'meetings', activity: 'activity', reports: 'daily_reports', files: 'project_files'
 };
 
 let suspended = false;
@@ -716,7 +770,7 @@ export function hookWrites() {
 }
 
 function singular(store) {
-  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity', reports: 'report' }[store];
+  return { users: 'profile', projects: 'project', folders: 'folder', notes: 'note', tasks: 'task', messages: 'message', meetings: 'meeting', activity: 'activity', reports: 'report', files: 'fileRow' }[store];
 }
 
 // Saving a project writes the project row and nothing else. Membership is added
@@ -852,6 +906,12 @@ export function toLocal(data) {
       }))
     }))
   }));
+  const files = (data.project_files || []).map(f => ({
+    id: f.id, projectId: f.project_id, name: f.name, category: f.category || 'other',
+    path: f.path, size: Number(f.size || 0), mime: f.mime || '', version: f.version || 1,
+    groupKey: f.group_key || '', uploadedBy: f.uploaded_by,
+    createdAt: Date.parse(f.created_at), deletedAt: f.deleted_at ? Date.parse(f.deleted_at) : null
+  }));
   const reports = (data.daily_reports || []).map(r => ({
     id: r.id, projectId: r.project_id, userId: r.user_id, day: r.day,
     done: r.done || '', blocked: r.blocked || '', reason: r.reason || '', tomorrow: r.tomorrow || '',
@@ -879,5 +939,5 @@ export function toLocal(data) {
   const votes = (data.votes || []).map(v => ({
     messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
   }));
-  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes, reports };
+  return { users, projects, folders, notes, tasks, messages, meetings, activity, votes, reports, files };
 }

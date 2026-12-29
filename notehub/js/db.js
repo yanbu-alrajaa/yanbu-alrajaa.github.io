@@ -5,10 +5,10 @@
 // views do not change.
 
 const DB_NAME = 'notehub';
-const VER = 3;
+const VER = 4;
 const STORES = {
   users: 'id', projects: 'id', notes: 'id', messages: 'id', folders: 'id', tasks: 'id',
-  meetings: 'id', activity: 'id', settings: 'key', blobs: 'id', outbox: 'id', reports: 'id'
+  meetings: 'id', activity: 'id', settings: 'key', blobs: 'id', outbox: 'id', reports: 'id', files: 'id'
 };
 
 let dbp = null;

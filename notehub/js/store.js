@@ -22,7 +22,7 @@ export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BAN
 
 export const state = {
   user: null, users: [], projects: [], folders: [], notes: [], tasks: [], messages: [],
-  meetings: [], activity: [], votes: [], reports: [], settings: {}
+  meetings: [], activity: [], votes: [], reports: [], files: [], settings: {}
 };
 
 const SESSION_KEY = 'nh.session';
@@ -78,9 +78,9 @@ export function colorFor(id = '') {
 
 // ---------- session / boot ----------
 export async function load() {
-  const [users, projects, folders, notes, tasks, messages, meetings, activity, reports, settings] = await Promise.all([
+  const [users, projects, folders, notes, tasks, messages, meetings, activity, reports, files, settings] = await Promise.all([
     db.all('users'), db.all('projects'), db.all('folders'), db.all('notes'), db.all('tasks'),
-    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('reports'), db.all('settings')
+    db.all('messages'), db.all('meetings'), db.all('activity'), db.all('reports'), db.all('files'), db.all('settings')
   ]);
   state.users = users;
   state.projects = projects.filter(p => !p.deletedAt);
@@ -91,6 +91,7 @@ export async function load() {
   state.meetings = meetings;
   state.activity = activity.sort((a, b) => b.at - a.at);
   state.reports = (reports || []).sort((a, b) => (a.day < b.day ? 1 : -1));
+  state.files = (files || []).sort((a, b) => b.createdAt - a.createdAt);
   state.settings = Object.fromEntries(settings.map(s => [s.key, s.value]));
   const sid = localStorage.getItem(SESSION_KEY);
   state.user = sid ? state.users.find(u => u.id === sid && !u.disabled) || null : null;
@@ -240,6 +241,7 @@ export async function applyCloudRows(rows, queued) {
   await write('meetings', rows.meetings);
   await write('activity', rows.activity);
   await write('reports', rows.reports);
+  await write('files', rows.files);
   // Votes are small and only meaningful live: keep them in memory for this run.
   if (rows.votes) state.votes = rows.votes;
   return load();
@@ -430,6 +432,36 @@ export function projectTasks(projectId, { includeDone = true } = {}) {
     .filter(t => t.projectId === projectId && !t.deletedAt && (includeDone || !t.done))
     .sort((a, b) => (a.done - b.done) || ((a.dueDate || '9999') < (b.dueDate || '9999') ? -1 : 1) || a.createdAt - b.createdAt);
 }
+// ---------- project files ----------
+export const FILE_CATS = [['drawing', 'مخطط'], ['contract', 'عقد'], ['photo', 'صورة'], ['invoice', 'فاتورة'], ['before', 'قبل'], ['after', 'بعد'], ['other', 'أخرى']];
+export const catName = (k) => (FILE_CATS.find(c => c[0] === k) || [, 'أخرى'])[1];
+export function projectFiles(projectId) {
+  return (state.files || []).filter(f => f.projectId === projectId && !f.deletedAt);
+}
+export async function addFile({ projectId, name, category, path, size, mime }) {
+  const me = state.user;
+  if (!me) return { error: 'لازم تسجل الدخول' };
+  const groupKey = `${(name || '').trim().toLowerCase()}|${category || 'other'}`;
+  const prev = (state.files || []).filter(f => f.projectId === projectId && f.groupKey === groupKey && !f.deletedAt);
+  const version = prev.length ? Math.max(...prev.map(f => f.version || 1)) + 1 : 1;
+  const f = {
+    id: uid('f_'), projectId, name: (name || '').trim(), category: category || 'other',
+    path, size: size || 0, mime: mime || '', version, groupKey,
+    uploadedBy: me.id, createdAt: Date.now(), deletedAt: null
+  };
+  await db.put('files', f);
+  state.files.unshift(f);
+  await log(projectId, 'file.add', `رفع ملف «${f.name}»${version > 1 ? ' (نسخة ' + version + ')' : ''}`, f.id);
+  return f;
+}
+export async function trashFile(id) {
+  const f = (state.files || []).find(x => x.id === id);
+  if (!f) return;
+  f.deletedAt = Date.now();
+  await db.put('files', f);
+  state.files = state.files.filter(x => x.id !== id);
+}
+
 // ---------- daily reports ----------
 export function reportFor(projectId, day) {
   return (state.reports || []).find(r => r.projectId === projectId && r.day === day) || null;

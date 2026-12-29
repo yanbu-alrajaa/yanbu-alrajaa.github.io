@@ -878,14 +878,40 @@ function mountProjectTasks(p, root) {
 
 // Files live in the room today (voice notes), so the tab lists what the project
 // actually holds rather than an empty promise.
+let fileCat = 'all';
+let fileQuery = '';
+
 function viewProjectFiles(p) {
-  const rows = S.roomMessages(p.id)
-    .filter(m => m.type === 'voice' && m.audioPath)
-    .sort((a, b) => b.at - a.at);
-  if (!rows.length) return { html: U.emptyState('folder', 'لا ملفات بعد', 'التسجيلات الصوتية في غرفة النقاش تظهر هنا.') };
+  const rows = S.projectFiles(p.id);
+  const voice = S.roomMessages(p.id).filter(m => m.type === 'voice' && m.audioPath).sort((a, b) => b.at - a.at);
+  const canWrite = S.can('writeNote');
+  const shown = rows.filter(f =>
+    (fileCat === 'all' || f.category === fileCat) &&
+    (!fileQuery || f.name.toLowerCase().includes(fileQuery.toLowerCase())));
   return {
-    html: `<div class="section-title"><h2>الملفات</h2><span class="chip">${rows.length} ملف</span></div>
-      <div class="card">${rows.map(m => {
+    html: `<div class="section-title"><h2>الملفات</h2>
+        ${canWrite ? `<button class="btn sm orange" id="file-add">${U.ico('plus', 14)} رفع ملف</button>` : ''}
+      </div>
+      <input type="file" id="file-input" hidden>
+      <div class="field"><input class="input" id="file-find" placeholder="ابحث باسم الملف" value="${U.esc(fileQuery)}"></div>
+      <div class="pill-row" style="margin-bottom:10px">
+        <button class="chip ${fileCat === 'all' ? 'navy' : ''}" data-fcat="all">الكل</button>
+        ${S.FILE_CATS.map(([k, label]) => `<button class="chip ${fileCat === k ? 'navy' : ''}" data-fcat="${k}">${label}</button>`).join('')}
+      </div>
+      ${shown.length ? `<div class="card">${shown.map(f => {
+        const u = S.user(f.uploadedBy);
+        return `<div class="filerow" data-file="${f.id}">
+          <span class="file-ico">${U.ico('doc', 18)}</span>
+          <div class="grow" style="min-width:0">
+            <div class="small ellipsis"><b>${U.esc(f.name)}</b>${f.version > 1 ? ` <span class="chip">نسخة ${f.version}</span>` : ''}</div>
+            <div class="tiny muted">${S.catName(f.category)} · ${Math.round((f.size || 0) / 1024)} كيلوبايت · ${U.esc(u ? u.name : '')} · ${S.fmtWhen(f.createdAt)}</div>
+          </div>
+          <button class="btn sm ghost" data-fopen="${f.id}">فتح</button>
+          ${canWrite ? `<button class="btn sm ghost" data-ftrash="${f.id}" style="color:var(--danger)">حذف</button>` : ''}
+        </div>`;
+      }).join('')}</div>` : U.emptyState('folder', rows.length ? 'مفيش ملفات بالفلتر ده' : 'لا ملفات بعد', canWrite ? 'ارفع أول ملف للمشروع.' : '')}
+      ${voice.length ? `<div class="section-title"><h2>تسجيلات الغرفة</h2></div>
+      <div class="card">${voice.map(m => {
         const u = S.user(m.userId);
         return `<div class="filerow">
           ${U.avatar(u, 'sm')}
@@ -895,22 +921,71 @@ function viewProjectFiles(p) {
             <audio controls preload="metadata" playsinline data-audio-msg="${m.id}" style="width:100%;margin-top:6px"></audio>
           </div>
         </div>`;
-      }).join('')}</div>`,
+      }).join('')}</div>` : ''}`,
     mount(r) {
+      const input = U.el('#file-input', r);
+      const add = U.el('#file-add', r);
+      if (add && input) add.addEventListener('click', () => input.click());
+      if (input) input.addEventListener('change', () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        openFileUpload(p, file);
+      });
+      const find = U.el('#file-find', r);
+      if (find) find.addEventListener('input', () => { fileQuery = find.value; render(); });
+      U.els('[data-fcat]', r).forEach(b => b.addEventListener('click', () => { fileCat = b.dataset.fcat; render(); }));
+      U.els('[data-fopen]', r).forEach(b => b.addEventListener('click', async () => {
+        const f = S.projectFiles(p.id).find(x => x.id === b.dataset.fopen);
+        if (!f) return;
+        const url = await C.fileLink(f.path, 300).catch(() => '');
+        if (!url) { U.toast('مش قادر أفتح الملف دلوقتي'); return; }
+        window.open(url, '_blank', 'noopener');
+      }));
+      U.els('[data-ftrash]', r).forEach(b => b.addEventListener('click', async () => {
+        await S.trashFile(b.dataset.ftrash);
+        U.toast('الملف راح للمحذوفات');
+        render();
+      }));
       U.els('[data-audio-msg]', r).forEach(async (audio) => {
         const m = S.state.messages.find(x => x.id === audio.dataset.audioMsg);
         if (!m) return;
         const url = await S.messageAudioURL(m);
         if (url) audio.src = url;
-        audio.addEventListener('error', () => {
-          const note = document.createElement('div');
-          note.className = 'tiny muted';
-          note.textContent = 'التسجيل ده مش بيتشغل على الجهاز ده (صيغته مش مدعومة هنا).';
-          audio.after(note);
-        }, { once: true });
       });
     }
   };
+}
+
+// The upload sheet asks for the category and the name before the file leaves the
+// device, so the row is complete the moment it lands.
+function openFileUpload(p, file) {
+  const guessed = (file.name || 'ملف').replace(/\.[^.]+$/, '');
+  U.openSheet(`<h2>رفع ملف</h2>
+    <div class="field"><label>اسم الملف</label><input class="input" id="fu-name" value="${U.esc(guessed)}"></div>
+    <div class="field"><label>النوع</label>
+      <div class="pill-row" id="fu-cats">${S.FILE_CATS.map(([k, label], i) => `<button class="chip ${i === S.FILE_CATS.length - 1 ? 'navy' : ''}" data-fu-cat="${k}">${label}</button>`).join('')}</div>
+    </div>
+    <p class="tiny muted">الحجم: ${Math.round((file.size || 0) / 1024)} كيلوبايت</p>
+    <button class="btn orange" id="fu-save" style="margin-top:10px">رفع</button>`, (sheet) => {
+    let cat = 'other';
+    sheet.querySelectorAll('[data-fu-cat]').forEach(b => b.addEventListener('click', () => {
+      sheet.querySelectorAll('[data-fu-cat]').forEach(x => x.classList.remove('navy'));
+      b.classList.add('navy'); cat = b.dataset.fuCat;
+    }));
+    sheet.querySelector('#fu-save').addEventListener('click', async () => {
+      const name = sheet.querySelector('#fu-name').value.trim() || guessed;
+      const btn = sheet.querySelector('#fu-save');
+      btn.disabled = true; btn.textContent = 'بنرفع…';
+      try {
+        const path = await C.uploadFile(p.id, file, name);
+        await S.addFile({ projectId: p.id, name, category: cat, path, size: file.size, mime: file.type });
+        U.closeSheet(); U.toast('الملف اترفع'); render();
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'رفع';
+        U.toast('الملف مش راضي يترفع. جرّب تاني.');
+      }
+    });
+  });
 }
 
 function viewProjectActivity(p) {
