@@ -93,6 +93,7 @@ function messageHTML(m, p) {
         <audio controls preload="metadata" playsinline data-audio-msg="${m.id}"></audio>
       </div>
       ${m.transcript ? `<details class="transcript"><summary>النص المستخرج</summary><div>${U.esc(m.transcript)}</div></details>` : ''}` : ''}
+      ${m.text ? `<button class="editmsg" data-to-task="${m.id}">إلى مهمة</button>` : ''}
       ${mine && m.text ? `<button class="editmsg" data-edit-msg="${m.id}">تعديل</button>` : ''}
       ${voteHTML(m)}
       ${m.approved ? '<div style="margin-top:8px"><span class="chip ok">✓ الفكرة المعتمدة</span></div>' : ''}
@@ -181,6 +182,11 @@ function paint(r, p) {
     }, { once: true });
   });
 
+  U.els('[data-to-task]', r).forEach(btn => btn.addEventListener('click', () => {
+    const m = S.state.messages.find(x => x.id === btn.dataset.toTask);
+    const proj = S.project(p.id);
+    if (m && proj && window.__nhTaskSheet) window.__nhTaskSheet(proj, { title: (m.text || '').slice(0, 80), desc: 'من غرفة النقاش' });
+  }));
   U.els('[data-edit-msg]', r).forEach(btn => btn.addEventListener('click', () => {
     const m = S.state.messages.find(x => x.id === btn.dataset.editMsg);
     if (!m) return;

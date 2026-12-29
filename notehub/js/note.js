@@ -423,6 +423,7 @@ function openParaMenu(n, paraId) {
     `<button class="menu-item" data-act="history"><span class="ico">🕘</span> سجل التعديلات${par.versions.length ? ` (${par.versions.length})` : ''}</button>`,
     par.versions.length ? `<button class="menu-item" data-act="compare"><span class="ico">⇄</span> مقارنة الإصدارات</button>` : '',
     `<button class="menu-item" data-act="comment"><span class="ico">💬</span> إضافة تعليق</button>`,
+    `<button class="menu-item" data-act="task"><span class="ico">${U.ico('check', 18)}</span> قرار إلى مهمة</button>`,
     `<button class="menu-item" data-act="link"><span class="ico">🔗</span> نسخ رابط الفقرة</button>`,
     mine ? `<button class="menu-item" data-act="lock"><span class="ico">${U.ico('lock', 18)}</span> ${par.locked ? 'فتح الفقرة للتعديل' : 'قفل الفقرة'}</button>` : '',
     par.versions.length && canEdit ? `<button class="menu-item" data-act="restore"><span class="ico">↩︎</span> استعادة إصدار سابق</button>` : ''
@@ -440,6 +441,9 @@ function openParaMenu(n, paraId) {
       } else if (act === 'compare') {
         const last = par.versions[par.versions.length - 1];
         U.go(`#/note/${n.id}/compare/${paraId}/${last.id}`);
+      } else if (act === 'task') {
+        const p = S.project(n.projectId);
+        if (p && window.__nhTaskSheet) window.__nhTaskSheet(p, { title: (par.text || '').slice(0, 80), desc: 'من ملاحظة: ' + n.title });
       } else if (act === 'lock') {
         const want = !par.locked;
         await S.setParagraphLock(n.id, paraId, want);

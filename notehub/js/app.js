@@ -135,6 +135,7 @@ async function render() {
 }
 
 window.__nhRender = render;
+window.__nhTaskSheet = openTaskSheet;
 window.addEventListener('hashchange', render);
 window.addEventListener('pointerdown', U.unlockAudio, { once: true });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme() === 'auto') applyTheme(); });
@@ -814,14 +815,14 @@ function viewProjectTasks(p) {
     }).join('')}</div>` : U.emptyState('check', 'لا مهام هنا', canWrite ? 'أضف مهمة وحدد لها شخصاً وتاريخاً.' : 'لا يوجد شيء بعد.')}`;
 }
 
-function openTaskSheet(p) {
+function openTaskSheet(p, prefill = {}) {
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
   const today = new Date().toISOString().slice(0, 10);
   U.openSheet(`<h2>مهمة جديدة</h2>
-    <div class="field"><label>المهمة</label><input class="input" id="tk-title" placeholder="مثلاً: تجهيز الأوراق للسفارة"></div>
+    <div class="field"><label>المهمة</label><input class="input" id="tk-title" placeholder="مثلاً: تجهيز الأوراق للسفارة" value="${U.esc(prefill.title || '')}"></div>
     <div class="field"><label>المسؤول</label>
       <select class="input" id="tk-who"><option value="">بدون</option>${members.map(u => `<option value="${u.id}">${U.esc(u.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>وصف (اختياري)</label><input class="input" id="tk-desc" placeholder="تفاصيل قصيرة"></div>
+    <div class="field"><label>وصف (اختياري)</label><input class="input" id="tk-desc" placeholder="تفاصيل قصيرة" value="${U.esc(prefill.desc || '')}"></div>
     <div class="field"><label>الأولوية</label>
       <div class="pill-row" id="tk-prio">${PRIORITIES.map(([k, label], i) => `<button class="chip ${i === 1 ? 'navy' : ''}" data-prio="${k}">${label}</button>`).join('')}</div></div>
     <div class="field"><label>الحالة</label>
