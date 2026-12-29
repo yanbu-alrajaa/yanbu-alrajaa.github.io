@@ -126,6 +126,12 @@ async function render() {
   setTimeout(() => { if (document.documentElement.dir === 'ltr') L.translate(root); }, 700);
   U.updateBadge();
   window.scrollTo(0, 0);
+  // Any screen that shows a project needs the signed link for its photo. Sign
+  // what is missing, then repaint once.
+  if (!window.__coverPass && S.state.projects.some(p => p.photo && !C.coverUrlNow(p.photo))) {
+    window.__coverPass = true;
+    C.ensureCoverLinks(S.state.projects).then(ok => { if (ok) render(); }).catch(() => {});
+  }
 }
 
 window.__nhRender = render;
@@ -428,6 +434,9 @@ function pickProjectForMeeting() {
   });
 }
 
+// The project's own photo when it has one, otherwise the drawn cover.
+function projPhoto(p) { return p && p.photo ? C.coverUrlNow(p.photo) : ''; }
+
 function greeting() {
   const h = new Date().getHours();
   if (h < 5) return 'سهرة موفقة';
@@ -474,7 +483,7 @@ function coloredProjectCard(p) {
 }
 function noteRow(n) {
   const p = S.project(n.projectId);
-  const cover = S.coverSrc(p || {});
+  const cover = projPhoto(p) || S.coverSrc(p || {});
   return `<button class="note-item" data-nav="#/note/${n.id}">
     ${cover ? `<img class="note-thumb" src="${cover}" alt="">` : ''}
     <div class="grow">
@@ -577,7 +586,7 @@ function viewProject(id, tab, folderId) {
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
   const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['files', 'الملفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
-  const cover = S.coverSrc(p);
+  const cover = projPhoto(p) || S.coverSrc(p);
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
     ${cover ? `<img class="proj-cover" src="${cover}" alt="">` : ''}
     <div class="row" style="gap:8px">
@@ -606,6 +615,17 @@ function viewProject(id, tab, folderId) {
   </div>
   <div class="tabs">${tabs.map(([k, label]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#/project/${p.id}?tab=${k}">${label}</a>`).join('')}</div>`;
 
+  // In the discussion the project chrome goes away: the room is chat, so only a
+  // slim bar with the project's colour and name stays at the top.
+  const slimHead = `<div class="room-head" style="background:${p.color}">
+    <button class="iconbtn" style="color:#fff" data-nav="#/project/${p.id}" aria-label="رجوع">‹</button>
+    <div class="grow" style="min-width:0">
+      <div class="rh-name ellipsis">${U.esc(p.name)}</div>
+      <div class="rh-sub">${U.esc(st.members)} أعضاء · ${S.roomMessages(p.id).length} رسالة</div>
+    </div>
+    <button class="iconbtn" style="color:#fff" id="room-menu" aria-label="خيارات">${U.ico('more', 20)}</button>
+  </div>`;
+
   let body = '', mount = null;
   if (tab === 'room') { const v = viewRoom(p); body = v.html; mount = v.mount; }
   else if (tab === 'tasks') { body = viewProjectTasks(p); mount = (r) => mountProjectTasks(p, r); }
@@ -616,8 +636,15 @@ function viewProject(id, tab, folderId) {
   else { body = viewProjectNotes(p, folderId); mount = (r) => mountProjectNotes(p, r, folderId); }
 
   return {
-    html: page(head + `<div class="page${tab === 'room' ? ' has-composer' : ''}">${body}</div>`, 'projects'),
+    html: page((tab === 'room' ? slimHead : head) + `<div class="page${tab === 'room' ? ' has-composer room-page' : ''}">${body}</div>`, 'projects'),
     mount(r) {
+      const rm = U.el('#room-menu', r);
+      if (rm) rm.addEventListener('click', () => U.openSheet(`<h2>${U.esc(p.name)}</h2>
+        <button class="menu-item" data-nav="#/project/${p.id}?tab=notes"><span class="ico">${U.ico('note', 18)}</span> الملاحظات</button>
+        <button class="menu-item" data-nav="#/project/${p.id}?tab=tasks"><span class="ico">${U.ico('check', 18)}</span> المهام</button>
+        <button class="menu-item" data-nav="#/project/${p.id}?tab=files"><span class="ico">${U.ico('folder', 18)}</span> الملفات</button>
+        <button class="menu-item" data-nav="#/project/${p.id}?tab=members"><span class="ico">${U.ico('users', 18)}</span> الأعضاء</button>
+        <button class="menu-item" data-nav="#/project/${p.id}?tab=settings"><span class="ico">${U.ico('gear', 18)}</span> الإعدادات</button>`));
       const nm = U.el('#proj-new-meeting', r);
       if (nm) nm.addEventListener('click', () => openCreateMeeting(p.id, () => render()));
       const nn = U.el('#proj-new-note', r);
@@ -873,7 +900,16 @@ function viewProjectSettings(p) {
       <div class="field"><label>اسم المشروع</label><input class="input" id="s-name" value="${U.esc(p.name)}" ${isOwner ? '' : 'disabled'}></div>
       <div class="field"><label>الوصف</label><input class="input" id="s-desc" value="${U.esc(p.desc || '')}" ${isOwner ? '' : 'disabled'}></div>
       ${isOwner ? `<div class="field"><label>اللون</label><div class="swatches" id="s-colors">${S.COLORS.map(c => `<button class="swatch ${c === p.color ? 'on' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}</div></div>
-      <div class="field"><label>غلاف المشروع</label><div class="covers" id="s-covers">${S.COVERS.map(c => `<button class="cover-pick ${c === S.coverOf(p) ? 'on' : ''}" data-cover="${c}">${c ? `<img src="./icons/cover-${c}.svg" alt="">` : '<span class="none">بدون</span>'}</button>`).join('')}</div></div>
+      <div class="field"><label>صورة الغلاف</label>
+        <div class="row" style="gap:10px;align-items:center">
+          <img id="s-photo-prev" src="${projPhoto(p)}" alt="" style="width:96px;height:64px;border-radius:10px;object-fit:cover;${projPhoto(p) ? '' : 'display:none'}">
+          <input type="file" id="s-photo" accept="image/*" hidden>
+          <button class="btn sm" id="s-photo-pick">${U.ico('plus', 14)} اختيار صورة</button>
+          <button class="btn sm ghost" id="s-photo-clear">إزالة</button>
+        </div>
+        <p class="tiny muted" style="margin-top:6px">تظهر صورة المشروع في رأس المشروع وفي صفوف الملاحظات.</p>
+      </div>
+      <div class="field"><label>غلاف المشروع (رسم)</label><div class="covers" id="s-covers">${S.COVERS.map(c => `<button class="cover-pick ${c === S.coverOf(p) ? 'on' : ''}" data-cover="${c}">${c ? `<img src="./icons/cover-${c}.svg" alt="">` : '<span class="none">بدون</span>'}</button>`).join('')}</div></div>
       <div class="field"><label>بنر المشروع</label><div class="banners" id="s-banners">${S.BANNERS.map(b => `<button class="bn-pick banner bn-${b} ${b === S.bannerOf(p) ? 'on' : ''}" data-banner="${b}" style="background-color:${p.color}" aria-label="${b}"></button>`).join('')}</div></div>
       <div class="field"><label>أيقونة المشروع</label><div class="icons-grid" id="s-icons">${S.ICONS.map(ic => `<button class="${ic === (p.icon || 'doc') ? 'on' : ''}" data-icon="${ic}">${U.ico(ic, 20)}</button>`).join('')}</div></div>
       <div class="field"><label>الأعضاء</label>
@@ -886,6 +922,33 @@ function viewProjectSettings(p) {
     mount(r) {
       if (!isOwner) return;
       let color = p.color, banner = S.bannerOf(p), icon = p.icon || 'doc', cover = S.coverOf(p);
+      const photoInput = U.el('#s-photo', r);
+      const pick = U.el('#s-photo-pick', r);
+      if (pick) pick.addEventListener('click', () => photoInput.click());
+      if (photoInput) photoInput.addEventListener('change', async () => {
+        const file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        U.toast('بنرفع الصورة…');
+        try {
+          const blob = await shrinkImage(file);
+          const path = await C.uploadCover(p.id, blob);
+          await S.setProjectPhoto(p.id, path);
+          await C.ensureCoverLinks(S.state.projects);
+          U.toast('صورة الغلاف اتحفظت');
+          render();
+        } catch (e) {
+          U.toast('الصورة مش راضية تترفع. جرّب صورة تانية.');
+        }
+      });
+      const clear = U.el('#s-photo-clear', r);
+      if (clear) clear.addEventListener('click', async () => {
+        await S.setProjectPhoto(p.id, '');
+        const prev = U.el('#s-photo-prev', r);
+        if (prev) prev.style.display = 'none';
+        U.toast('اتشالت');
+        render();
+      });
+
       U.on('[data-color]', 'click', e => {
         U.els('[data-color]', r).forEach(b => b.classList.remove('on'));
         e.currentTarget.classList.add('on'); color = e.currentTarget.dataset.color;
@@ -1276,6 +1339,8 @@ function startHeartbeat() {
         C.suspend(false);
         S.retryAudioUploads().catch(() => {});
         repaintFromRemote();
+        C.ensureCoverLinks(S.state.projects).then(ok => { if (ok) repaintFromRemote(); }).catch(() => {});
+        C.ensureCoverLinks(S.state.projects).then(ok => { if (ok) repaintFromRemote(); }).catch(() => {});
       });
     } catch (e) {
       // stay on the device copy; the next login or reload retries
@@ -1291,6 +1356,9 @@ function startHeartbeat() {
   }
   try { await render(); }
   catch (e) { console.error('first render failed', e); }
+  // Cover photos are private, so their links are signed on demand; repaint once
+  // when the first batch comes back.
+  C.ensureCoverLinks(S.state.projects).then(ok => { if (ok) render(); }).catch(() => {});
   hideSplash();
   U.updateBadge();
   setInterval(() => U.updateBadge(), 30000);
@@ -1317,3 +1385,20 @@ function startHeartbeat() {
 })();
 
 export { render, announce as refresh };
+
+// A phone photo is several megabytes; the cover only needs to look sharp on a
+// phone screen, so it is scaled down before it leaves the device.
+async function shrinkImage(file, max = 1400) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.85));
+    return blob || file;
+  } catch (e) {
+    return file;
+  }
+}

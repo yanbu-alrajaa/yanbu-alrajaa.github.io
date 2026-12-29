@@ -4,6 +4,7 @@ import * as S from './store.js';
 import * as U from './ui.js';
 import { meetingCardHTML, bindMeetingCard, openCreateMeeting } from './meeting.js';
 
+let typesOpen = false;   // stays open across a repaint
 const TYPES = [
   ['idea', 'فكرة', '💡'],
   ['question', 'سؤال', '❓'],
@@ -31,14 +32,15 @@ export function viewRoom(p) {
       <div class="room" id="room-list"></div>
     </div>
     ${canPost ? `<div class="composer inpage">
-      <div class="types">
+      <div class="types" id="types-row" ${typesOpen ? '' : 'hidden'}>
         ${TYPES.map(([k, label, ico], i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-type="${k}">${ico} ${label}</button>`).join('')}
         <button class="chip" id="new-meeting">${U.ico('calendar', 14)} اجتماع</button>
         ${S.can('approveIdea') ? `<button class="chip navy" id="approve-btn">اعتماد الفكرة النهائية</button>` : ''}
       </div>
       <div id="rec-slot"></div>
       <div class="box">
-        <textarea id="msg-text" rows="1" placeholder="اكتب فكرة أو رداً…"></textarea>
+        <button class="more" id="composer-more" aria-label="خيارات">+</button>
+        <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
         <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
         <button class="send" id="send" aria-label="إرسال">➤</button>
       </div>
@@ -48,6 +50,9 @@ export function viewRoom(p) {
 }
 
 function typeChip(t) {
+  // A note is a plain message: documents and reports read as text, with no chip
+  // and no vote button.
+  if (t === 'note') return '';
   const found = TYPES.find(x => x[0] === t);
   if (t === 'voice') return `<span class="chip orange">🎙 صوتية</span>`;
   return found ? `<span class="chip">${found[2]} ${found[1]}</span>` : '';
@@ -212,6 +217,16 @@ function paint(r, p) {
 }
 
 function bindRoom(r, p) {
+  const moreBtn = r.querySelector('#composer-more');
+  const typesRow = r.querySelector('#types-row');
+  if (moreBtn && typesRow) {
+    moreBtn.classList.toggle('on', typesOpen);
+    moreBtn.addEventListener('click', () => {
+      typesOpen = !typesOpen;
+      typesRow.hidden = !typesOpen;
+      moreBtn.classList.toggle('on', typesOpen);
+    });
+  }
   paint(r, p);
   const canPost = S.can('postRoom');
   if (!canPost) return;

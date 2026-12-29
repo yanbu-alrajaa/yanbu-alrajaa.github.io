@@ -16,6 +16,8 @@ export const BANNERS = ['waves', 'dots', 'grid', 'arcs', 'stripes', 'plain'];
 export const COVERS = ['', 'duomo', 'colosseum', 'venice'];
 export const coverOf = (p) => (p && COVERS.includes(p.cover) ? p.cover : '');
 export const coverSrc = (p) => (coverOf(p) ? './icons/cover-' + coverOf(p) + '.svg' : '');
+// The photo, when a project has one, wins over the drawn cover everywhere.
+export const photoOf = (p) => (p && p.photo) || '';
 export const bannerOf = (p) => (p && BANNERS.includes(p.banner) ? p.banner : BANNERS[0]);
 
 export const state = {
@@ -357,6 +359,13 @@ export async function setUserProjects(id, projectIds) {
 }
 
 // ---------- projects ----------
+export async function setProjectPhoto(projectId, path) {
+  const p = project(projectId);
+  if (!p) return { error: 'المشروع غير موجود' };
+  p.photo = path || '';
+  await db.put('projects', p);
+  return { ok: true };
+}
 export async function createProject({ name, desc, color, icon, banner, cover, memberIds = [] }) {
   const p = {
     id: uid('p_'), name, desc, color: color || COLORS[0], icon: icon || ICONS[0], banner: banner || BANNERS[0], cover: cover || '',

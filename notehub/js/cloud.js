@@ -193,6 +193,82 @@ export async function audioLink(path) {
   return CLOUD.url + '/storage/v1' + data.signedURL;
 }
 
+// ---------- project cover photos ----------
+// The picture lives in the private "covers" bucket, one folder per project, so
+// only that project's members can read it.
+const COVERS = 'covers';
+const coverCache = new Map();   // path -> { url, until }
+
+export async function uploadCover(projectId, blob) {
+  const s = session();
+  if (!s) throw new Error('offline');
+  const raw = String(blob.type || 'image/jpeg');
+  const type = raw.indexOf('image/png') === 0 ? 'image/png'
+    : raw.indexOf('image/webp') === 0 ? 'image/webp' : 'image/jpeg';
+  const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${projectId}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const res = await fetch(`${CLOUD.url}/storage/v1/object/${COVERS}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key,
+      Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': type,
+      'x-upsert': 'true'
+    },
+    body: blob
+  });
+  if (!res.ok) throw new Error('upload ' + res.status);
+  coverCache.delete(path);
+  return path;
+}
+
+export async function coverLink(path) {
+  if (!path) return '';
+  const hit = coverCache.get(path);
+  if (hit && hit.until > Date.now()) return hit.url;
+  const s = session();
+  if (!s) return '';
+  const res = await fetch(`${CLOUD.url}/storage/v1/object/sign/${COVERS}/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: CLOUD.key,
+      Authorization: 'Bearer ' + s.access_token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ expiresIn: 60 * 60 * 6 })
+  });
+  if (!res.ok) return '';
+  const data = await res.json();
+  if (!data || !data.signedURL) return '';
+  const url = CLOUD.url + '/storage/v1' + data.signedURL;
+  coverCache.set(path, { url, until: Date.now() + 5 * 60 * 60 * 1000 });
+  return url;
+}
+
+// Signs every cover this device does not have a live link for yet. Returns true
+// when something new came back, so the caller can repaint once.
+const coverPending = new Set();
+export async function ensureCoverLinks(projects) {
+  let changed = false;
+  const list = (projects || []).filter(p => p.photo);
+  await Promise.all(list.map(async (p) => {
+    const hit = coverCache.get(p.photo);
+    if (hit && hit.until > Date.now()) return;
+    if (coverPending.has(p.photo)) return;
+    coverPending.add(p.photo);
+    try {
+      const url = await coverLink(p.photo).catch(() => '');
+      if (url) changed = true;
+    } finally { coverPending.delete(p.photo); }
+  }));
+  return changed;
+}
+
+export function coverUrlNow(path) {
+  const hit = path && coverCache.get(path);
+  return hit && hit.until > Date.now() ? hit.url : '';
+}
+
 // ---------- avatars ----------
 // Everyone has a picture: a chosen symbol, or their initials on a colour when
 // they have not picked one. The choice is a column on the profile, so it reaches
@@ -503,7 +579,7 @@ export const map = {
   }),
   project: (p) => ({
     id: p.id, name: p.name, description: p.desc || '', color: p.color, icon: p.icon,
-    banner: p.banner || 'waves', cover: p.cover || null,
+    banner: p.banner || 'waves', cover: p.cover || null, photo: p.photo || null,
     agreed: p.agreed || null, open_points: p.openPoints || null,
     owner_id: p.ownerId, created_at: new Date(p.createdAt).toISOString(),
     updated_at: new Date(p.updatedAt).toISOString(),
@@ -724,7 +800,7 @@ export function toLocal(data) {
   for (const m of data.project_members || []) (members[m.project_id] = members[m.project_id] || []).push(m.user_id);
   const projects = (data.projects || []).map(p => ({
     id: p.id, name: p.name, desc: p.description || '', color: p.color, icon: p.icon,
-    banner: p.banner || 'waves', cover: p.cover || '', agreed: p.agreed || '', openPoints: p.open_points || '',
+    banner: p.banner || 'waves', cover: p.cover || '', photo: p.photo || '', agreed: p.agreed || '', openPoints: p.open_points || '',
     ownerId: p.owner_id, memberIds: members[p.id] || [p.owner_id],
     createdAt: Date.parse(p.created_at), updatedAt: Date.parse(p.updated_at),
     deletedAt: p.deleted_at ? Date.parse(p.deleted_at) : null
