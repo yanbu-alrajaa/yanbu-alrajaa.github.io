@@ -878,18 +878,24 @@ export async function ideaToNote(projectId, message, title) {
 
 // ---------- meetings ----------
 export function meeting(id) { return state.meetings.find(m => m.id === id); }
+export function noteMeetings(noteId) {
+  return state.meetings.filter(m => m.noteId === noteId).sort((a, b) => a.at - b.at);
+}
 export function projectMeetings(projectId) {
   return state.meetings.filter(m => m.projectId === projectId).sort((a, b) => a.at - b.at);
 }
 export function nextMeeting(projectId) {
   return projectMeetings(projectId).find(m => m.status === 'scheduled' || m.status === 'live') || null;
 }
-export async function createMeeting(projectId, { title, agenda, at, attendeeIds = [], reminderMinutes = 15 }) {
+export async function createMeeting(projectId, { title, agenda, at, attendeeIds = [], reminderMinutes = 15, noteId = null }) {
   const m = {
     id: uid('mt_'), projectId, title: title || 'اجتماع', agenda: agenda || '', at,
     attendeeIds: attendeeIds.length ? attendeeIds : (project(projectId).memberIds || []),
     reminderMinutes, status: 'scheduled', createdBy: state.user.id,
-    createdAt: Date.now(), startedAt: null, endedAt: null, summary: null
+    createdAt: Date.now(), startedAt: null, endedAt: null, summary: null,
+    // A meeting can belong to a note, so the note keeps its own record of what
+    // was decided about it.
+    noteId: noteId || null
   };
   await db.put('meetings', m);
   state.meetings.push(m);

@@ -37,15 +37,21 @@ export function bindMeetingCard(root) {
   }));
 }
 
-export function openCreateMeeting(projectId, onDone) {
+export function openCreateMeeting(projectId, onDone, opts = {}) {
   const p = S.project(projectId);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
   const now = new Date(Date.now() + 3600000);
   const dateVal = now.toISOString().slice(0, 10);
   const timeVal = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  U.openSheet(`<h2>اجتماع جديد</h2>
-    <div class="field"><label>عنوان الاجتماع</label><input class="input" id="mt-title" placeholder="مراجعة الأسبوع"></div>
-    <div class="field"><label>جدول الأعمال</label><textarea class="input" id="mt-agenda" placeholder="ما الذي نناقشه؟"></textarea></div>
+  // Coming from a note: the meeting is about that note, so both fields start
+  // filled from it and the meeting remembers which note it belongs to.
+  const note = opts.note || null;
+  const defTitle = note ? 'اجتماع: ' + (note.title || 'ملاحظة') : '';
+  const defAgenda = note ? 'مراجعة «' + (note.title || '') + '»' : '';
+  U.openSheet(`<h2>${note ? 'اجتماع من الملاحظة' : 'اجتماع جديد'}</h2>
+    ${note ? `<p class="small muted" style="margin:-6px 0 10px">الاجتماع هيتسجل تحت الملاحظة «${U.esc(note.title || '')}».</p>` : ''}
+    <div class="field"><label>عنوان الاجتماع</label><input class="input" id="mt-title" placeholder="مراجعة الأسبوع" value="${U.esc(defTitle)}"></div>
+    <div class="field"><label>جدول الأعمال</label><textarea class="input" id="mt-agenda" placeholder="ما الذي نناقشه؟">${U.esc(defAgenda)}</textarea></div>
     <div class="row" style="gap:10px">
       <div class="field grow"><label>التاريخ</label><input class="input" type="date" id="mt-date" value="${dateVal}"></div>
       <div class="field grow"><label>الوقت</label><input class="input" type="time" id="mt-time" value="${timeVal}"></div>
@@ -65,7 +71,7 @@ export function openCreateMeeting(projectId, onDone) {
       const at = new Date(`${d}T${t}`).getTime();
       const attendeeIds = Array.from(sheet.querySelectorAll('[data-mt-user].on')).map(x => x.dataset.mtUser);
       const reminderMinutes = sheet.querySelector('#mt-remind').classList.contains('on') ? 15 : 0;
-      const m = await S.createMeeting(projectId, { title, agenda: sheet.querySelector('#mt-agenda').value.trim(), at, attendeeIds, reminderMinutes });
+      const m = await S.createMeeting(projectId, { title, agenda: sheet.querySelector('#mt-agenda').value.trim(), at, attendeeIds, reminderMinutes, noteId: note ? note.id : null });
       U.closeSheet();
       if (onDone) onDone(m);
     });
@@ -92,7 +98,9 @@ export function viewMeeting(id, part) {
     ${live ? `<button class="btn sm danger" id="end-meeting">إنهاء</button>` : ''}
   </header>`;
 
+  const fromNote = m.noteId ? S.note(m.noteId) : null;
   const body = `<div class="page has-composer">
+    ${fromNote ? `<button class="chip" data-nav="#/note/${fromNote.id}" style="margin-bottom:10px">${U.ico('note', 14)} من ملاحظة: ${U.esc(fromNote.title)}</button>` : ''}
     ${m.agenda ? `<div class="card flat"><b class="small">جدول الأعمال</b><p class="small muted">${U.esc(m.agenda)}</p></div>` : ''}
     ${!live && m.status === 'scheduled' ? `<button class="btn orange" id="start-now" style="margin-top:12px">بدء الاجتماع الآن</button>` : ''}
     <div class="row" style="gap:8px;margin:14px 0 6px">

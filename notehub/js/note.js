@@ -69,6 +69,7 @@ export function viewNote(id) {
       ${n.paragraphs.map(par => paraHTML(par, n, canWrite)).join('')}
     </div>
     ${canWrite ? `<button class="btn ghost" id="add-para" style="margin-top:14px">+ فقرة جديدة</button>` : ''}
+    ${noteMeetingsBlock(n)}
   </div>
   ${canWrite ? `<div class="editor-bar">
     <button data-cmd="undo" title="تراجع">${U.ico('restore', 17)}</button>
@@ -88,6 +89,13 @@ export function viewNote(id) {
       bindEditor(r, n);
       // Photo paragraphs: the link is signed per device, so it is fetched here.
       paintFileChips(r);
+      const nm = U.el('#note-meeting-new', r);
+      if (nm) nm.addEventListener('click', () => {
+        import('./meeting.js').then(M => M.openCreateMeeting(n.projectId, (m) => {
+          U.toast('الاجتماع اتجدول');
+          U.go('#/meeting/' + m.id);
+        }, { note: n }));
+      });
       U.els('[data-para-img]', r).forEach(async (img) => {
         const url = await C.fileLink(img.dataset.paraImg, 3600).catch(() => '');
         if (url) img.src = url;
@@ -109,6 +117,31 @@ export function viewNote(id) {
       }
     }
   };
+}
+
+// The meetings that belong to this note: scheduled from here, opened from here.
+function noteMeetingsBlock(n) {
+  const rows = S.noteMeetings(n.id);
+  const canWrite = S.can('writeNote');
+  return `<div class="card" id="note-meetings" style="margin-top:18px">
+    <div class="row between">
+      <b>اجتماعات الملاحظة</b>
+      ${canWrite ? `<button class="chip" id="note-meeting-new">${U.ico('calendar', 14)} اجتماع من الملاحظة</button>` : ''}
+    </div>
+    ${rows.length ? rows.map(m => {
+      const when = new Date(m.at);
+      const live = m.status === 'live';
+      const done = m.status === 'done';
+      return `<button class="menu-item" data-nav="#/meeting/${m.id}${done ? '/summary' : ''}" style="border-bottom:1px solid var(--line)">
+        <span class="ico">${U.ico('calendar', 18)}</span>
+        <div class="grow" style="text-align:start">
+          <div class="small"><b>${U.esc(m.title)}</b></div>
+          <div class="tiny muted">${U.esc(when.toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' }))} · ${U.esc(when.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }))}</div>
+        </div>
+        <span class="chip ${live ? 'orange' : done ? '' : 'navy'}">${live ? 'جارٍ' : done ? 'خلص' : 'مجدول'}</span>
+      </button>`;
+    }).join('') : `<p class="small muted" style="margin-top:8px">مفيش اجتماعات على الملاحظة دي لسه. لو محتاجين نتكلم فيها، اعمله من هنا وهو هيفضل مربوط بيها.</p>`}
+  </div>`;
 }
 
 function paraHTML(par, n, canWrite) {

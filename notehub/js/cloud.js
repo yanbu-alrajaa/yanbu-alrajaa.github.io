@@ -719,7 +719,7 @@ export const map = {
     reminder_minutes: m.reminderMinutes || 15, status: m.status,
     started_at: m.startedAt ? new Date(m.startedAt).toISOString() : null,
     ended_at: m.endedAt ? new Date(m.endedAt).toISOString() : null,
-    summary: m.summary || null, created_by: m.createdBy
+    summary: m.summary || null, created_by: m.createdBy, note_id: m.noteId || null
   }),
   activity: (a) => ({
     id: a.id, project_id: a.projectId, user_id: a.userId, type: a.type,
@@ -962,7 +962,7 @@ export function toLocal(data) {
     reminderMinutes: m.reminder_minutes, status: m.status,
     startedAt: m.started_at ? Date.parse(m.started_at) : null,
     endedAt: m.ended_at ? Date.parse(m.ended_at) : null,
-    summary: m.summary, createdBy: m.created_by
+    summary: m.summary, createdBy: m.created_by, noteId: m.note_id || null
   }));
   const activity = (data.activity || []).map(a => ({
     id: a.id, projectId: a.project_id, userId: a.user_id, type: a.type,
