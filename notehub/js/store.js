@@ -876,6 +876,16 @@ export async function ideaToNote(projectId, message, title) {
 }
 
 
+// How much of this device's work is still waiting to reach the server. The
+// strip on every screen reads this, so nobody has to wonder whether a write
+// landed.
+export async function pendingWrites() {
+  try { return (await C.outbox()).length; } catch (e) { return 0; }
+}
+export async function flushNow() {
+  try { return await C.flushAll(); } catch (e) { return { pushed: 0, pending: 0 }; }
+}
+
 // ---------- meetings ----------
 export function meeting(id) { return state.meetings.find(m => m.id === id); }
 export function noteMeetings(noteId) {

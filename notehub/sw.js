@@ -1,4 +1,4 @@
-const CACHE = 'notehub-v56';
+const CACHE = 'notehub-v57';
 const SHELL = [
   './', './index.html', './css/app.css', './manifest.webmanifest',
   './reset.html',

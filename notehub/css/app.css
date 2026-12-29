@@ -551,3 +551,11 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .lockbox img{margin-bottom:8px}
 .lockbox h1{font-size:20px;margin:4px 0 6px}
 .lockbox .btn{margin-top:14px}
+
+/* The sync strip: quiet when all is well, loud only when something is waiting. */
+.syncbar{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:12.5px;font-weight:600;line-height:1.5}
+.syncbar.off{background:#16233F;color:#fff}
+.syncbar.wait{background:#FFF3E2;color:#8A4B00;border-bottom:1px solid #F7D9AE}
+.syncbar.ok{background:#E9F7EE;color:#14683A;border-bottom:1px solid #C6EBD3}
+.syncbar .sync-retry{background:#F2870E;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;font-family:inherit}
+.syncbar .sync-retry:disabled{opacity:.6}

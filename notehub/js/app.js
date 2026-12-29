@@ -3,7 +3,7 @@ import * as S from './store.js';
 import * as U from './ui.js';
 import { viewNote, viewNewNote, viewHistory, viewCompare } from './note.js';
 import { viewRoom, bindRoom, repaintRoom } from './room.js';
-import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges } from './misc.js';
+import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges, viewStatus } from './misc.js';
 import { viewMeeting, openCreateMeeting } from './meeting.js';
 import * as C from './cloud.js';
 import * as L from './i18n.js';
@@ -148,6 +148,7 @@ async function render() {
       case 'join': out = viewJoin(seg[1]); break;
       case 'search': out = viewSearch(); break;
       case 'changes': out = viewChanges(); break;
+      case 'status': out = viewStatus(); break;
       default: out = viewHome();
     }
   }
@@ -161,6 +162,7 @@ async function render() {
   // Some screens fill in after their data arrives; translate that too.
   setTimeout(() => { if (document.documentElement.dir === 'ltr') L.translate(root); }, 700);
   U.updateBadge();
+  U.paintSync(root);
   window.scrollTo(0, 0);
   // The project tabs scroll sideways on a phone; bring the open tab into view
   // so it never sits half off the edge.
@@ -175,6 +177,7 @@ async function render() {
 }
 
 window.__nhRender = render;
+U.watchSync();
 window.__nhTaskSheet = openTaskSheet;
 window.addEventListener('hashchange', render);
 window.addEventListener('pointerdown', U.unlockAudio, { once: true });

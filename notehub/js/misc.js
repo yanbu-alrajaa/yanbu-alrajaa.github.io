@@ -254,6 +254,9 @@ export function viewSettings() {
     <div class="section-title"><h2>الأجهزة المتصلة</h2></div>
     <div class="card" id="devices"><p class="small muted">بنجيب الأجهزة…</p></div>
 
+    <div class="section-title"><h2>حالة التطبيق</h2></div>
+    <div class="card"><button class="menu-item" id="set-status"><span class="ico">${U.ico('check', 18)}</span> قائمة اللي خلص واللي لسه</button></div>
+
     <div class="section-title"><h2>قفل الجهاز</h2></div>
     <div class="card" id="lock-card"><p class="small muted">بنجيب حالة القفل…</p></div>
 
@@ -298,6 +301,8 @@ export function viewSettings() {
       }));
       U.el('#set-notif', r).addEventListener('click', openNotifSettings);
       paintLockCard(r);
+      const st = U.el('#set-status', r);
+      if (st) st.addEventListener('click', () => U.go('#/status'));
       // Connected devices: every browser he signed in on, and which one this is.
       (async () => {
         const box = U.el('#devices', r);
@@ -443,6 +448,57 @@ async function paintLockCard(r) {
     } catch (e) { U.toast(String(e.message || 'ما قدرناش نفعّل القفل')); }
     paintLockCard(r);
   });
+}
+
+// ---------- the acceptance list ----------
+// One line per thing the app is supposed to do, with what is actually true of
+// it today. Kept in one place so it is easy to correct as work lands.
+const ACCEPT = [
+  ['done', 'الحسابات', 'المالك وحده ينشئ الحسابات، ولا يوجد تسجيل ذاتي.'],
+  ['done', 'المشاريع', 'ألوان وأيقونات وأغلفة وصورة غلاف، وملخص مكتوب.'],
+  ['done', 'الملاحظات والفقرات', 'كل عضو يكتب فقراته، ولا أحد يعدّل كلام غيره، والتاريخ محفوظ.'],
+  ['done', 'التنسيق داخل الفقرة', 'عريض ومائل وتسطير وعناوين وقوائم وروابط وألوان.'],
+  ['done', 'الإدراج داخل الملاحظة', 'صورة من الجهاز، جدول، وملف من ملفات المشروع.'],
+  ['done', 'سلة المحذوفات', 'للملاحظات والملفات، ٣٠ يوم وعدّاد واستعادة.'],
+  ['done', 'المهام', 'حالات وأولوية وفلاتر وإسناد وتنبيه لصاحب المهمة.'],
+  ['done', 'تقرير اليوم', 'تقرير لكل عضو قبل وبعد، مع صور.'],
+  ['done', 'ملفات المشروع', 'رفع وتصنيف وبحث ونسخ متعددة وروابط موقّعة.'],
+  ['done', 'غرفة النقاش', 'نص وصوت ورد مقتبس وتفاعلات وملفات وتحديث لحظي وفتح على آخر رسالة.'],
+  ['done', 'الاجتماعات', 'جدولة من الغرفة أو من داخل ملاحظة، وملخص بعد الاجتماع.'],
+  ['done', 'البحث العربي', 'يتسامح مع الهمزات والتاء المربوطة والأرقام العربية.'],
+  ['done', 'الأدوار', 'مالك ومدير ومحرر ومشاهد، والقواعد مطبقة في التطبيق والخادم.'],
+  ['done', 'شارة الأيقونة', 'عدد غير المقروء يظهر على أيقونة التطبيق.'],
+  ['done', 'قفل الجهاز', 'فتح بالبصمة أو الوش على الجهاز اللي تفعّله.'],
+  ['done', 'العمل دون اتصال', 'الشغل محفوظ على الجهاز، وشريط يقول إن كان اتزامن أو لسه.'],
+  ['part', 'الأرقام والتواريخ بالإنجليزي', 'الأرقام مخلوطة بين عربي ولاتيني، وجاري توحيدها.'],
+  ['part', 'الترجمة الإنجليزية', 'شاشات التطبيق مترجمة، وبعض نصوص المحتوى لسه عربي.'],
+  ['part', 'رسومات شاشات الترحيب', 'الشاشة الأولى برسمة، والباقي ناقص رسومات.'],
+  ['later', 'تحويل الرسائل الصوتية لنص', 'مؤجل بطلبك لحد ما البرنامج يخلص.'],
+  ['later', 'غرفة فريق عامة', 'مؤجلة بطلبك.'],
+  ['off', 'القوالب', 'ملغية بطلبك.']
+];
+const ACCEPT_LABEL = { done: ['خلص', 'ok'], part: ['جزئي', 'orange'], later: ['مؤجل', ''], off: ['ملغي', ''] };
+
+export function viewStatus() {
+  const counts = ACCEPT.reduce((a, [k]) => (a[k] = (a[k] || 0) + 1, a), {});
+  return {
+    html: `${U.topBar('حالة التطبيق', { back: '#/settings' })}
+    <div class="page">
+      <div class="row" style="gap:8px;margin-bottom:12px">
+        <span class="chip ok">خلص ${counts.done || 0}</span>
+        <span class="chip orange">جزئي ${counts.part || 0}</span>
+        <span class="chip">مؤجل ${counts.later || 0}</span>
+        <span class="chip">ملغي ${counts.off || 0}</span>
+      </div>
+      <div class="card">
+        ${ACCEPT.map(([k, title, line]) => `<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start">
+          <span class="chip ${ACCEPT_LABEL[k][1]}" style="flex:none">${ACCEPT_LABEL[k][0]}</span>
+          <div class="grow"><b class="small">${U.esc(title)}</b><div class="tiny muted">${U.esc(line)}</div></div>
+        </div>`).join('')}
+      </div>
+      <p class="tiny muted" style="margin-top:10px">آخر تحديث مع نسخة التطبيق اللي على الجهاز. أي بند «جزئي» مكتوب فيه اللي ناقص بالضبط.</p>
+    </div>`
+  };
 }
 
 // ---------- what changed since last visit ----------

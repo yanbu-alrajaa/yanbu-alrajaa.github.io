@@ -76,6 +76,60 @@ export async function updateBadge() {
   if (nav) { nav.textContent = n || ''; nav.hidden = !n; }
 }
 
+// ---------- is my work saved? ----------
+// A thin strip under the header says one of three things and nothing else:
+// no connection, changes still on the way up, or everything is up. It is silent
+// when all is well, so it never becomes furniture people stop reading.
+let syncWasPending = false;
+let syncFlashUntil = 0;
+
+export async function paintSync(root) {
+  const host = root || document.getElementById('app');
+  if (!host) return;
+  const online = navigator.onLine;
+  let pending = 0;
+  try { pending = (await S.pendingWrites()); } catch (e) { pending = 0; }
+  // Two paints can overlap (the queue is read asynchronously), and a second bar
+  // is worse than none: look again once the count is in.
+  let bar = host.querySelector('#syncbar');
+  let kind = '', text = '', action = '';
+  if (!online) { kind = 'off'; text = 'مفيش نت — اللي بتكتبه محفوظ على الجهاز وهيطير لما النت يرجع'; }
+  else if (pending > 0) { kind = 'wait'; text = pending === 1 ? 'تغيير واحد لسه بيطلع…' : pending + ' تغييرات لسه بتطلع…'; action = 'retry'; syncWasPending = true; }
+  else if (syncWasPending || Date.now() < syncFlashUntil) {
+    // One short confirmation after a real wait, then the strip gets out of the way.
+    if (syncWasPending) { syncWasPending = false; syncFlashUntil = Date.now() + 3000; }
+    if (Date.now() < syncFlashUntil) { kind = 'ok'; text = 'كل حاجة اتزامنت'; }
+  }
+  if (!kind) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'syncbar';
+    host.insertBefore(bar, host.firstChild);
+    host.querySelectorAll('#syncbar').forEach((b, i) => { if (i > 0) b.remove(); });
+  }
+  bar.className = 'syncbar ' + kind;
+  bar.innerHTML = '<span class="grow">' + text + '</span>' + (action === 'retry' ? '<button class="sync-retry">جرّب دلوقتي</button>' : '');
+  if (kind === 'ok') setTimeout(() => paintSync(host), Math.max(500, syncFlashUntil - Date.now() + 100));
+  const btn = bar.querySelector('.sync-retry');
+  if (btn) btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try { await S.flushNow(); } catch (e) { /* still offline */ }
+    paintSync(host);
+  });
+}
+
+// The strip is worth re-checking when the connection changes or a write lands,
+// not on a fast timer.
+let syncTimer = null;
+export function watchSync() {
+  const kick = () => { paintSync(); };
+  window.addEventListener('online', kick);
+  window.addEventListener('offline', kick);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kick(); });
+  if (syncTimer) clearInterval(syncTimer);
+  syncTimer = setInterval(kick, 20000);
+}
+
 // Coming back to the app is the moment the number is most likely to be stale.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') updateBadge();
