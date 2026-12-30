@@ -1424,7 +1424,9 @@ function openUserSheet(uid) {
       const role = sheet.querySelector('#us-role').value;
       const pids = Array.from(sheet.querySelectorAll('[data-usp].on')).map(x => x.dataset.usp);
       if (role !== u.role) await S.setUserRole(u.id, role);
-      await S.setUserProjects(u.id, pids);
+      // The project list is hidden for the Instinct account, so saving its sheet
+      // used to send an empty list and quietly untick it from every project.
+      if (!u.isAI) await S.setUserProjects(u.id, pids);
       U.closeSheet(); announce(); U.toast('تم الحفظ'); render();
     });
     const pass = sheet.querySelector('#us-pass');
