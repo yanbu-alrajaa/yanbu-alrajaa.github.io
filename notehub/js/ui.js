@@ -24,6 +24,14 @@ export function openSheet(html, mount) {
   back.className = 'sheet-back';
   back.innerHTML = `<div class="sheet" role="dialog"><div class="handle"></div>${html}</div>`;
   back.addEventListener('click', e => { if (e.target === back) closeSheet(); });
+  // Menu items inside a sheet are buttons, and the sheet has no router of its
+  // own: without this, tapping «الأعضاء» in the room's ⋯ menu did nothing.
+  back.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-nav]');
+    if (!b) return;
+    closeSheet();
+    go(b.dataset.nav);
+  });
   document.getElementById('sheet-root').appendChild(back);
   if (mount) mount(back.querySelector('.sheet'));
   return back;
