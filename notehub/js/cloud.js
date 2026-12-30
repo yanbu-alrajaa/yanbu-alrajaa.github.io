@@ -611,7 +611,10 @@ export async function flushAll() {
   for (const item of items) {
     // Rows written by another account on this device stay queued for that
     // account instead of being pushed (and rejected) under this session.
-    if (item.row && item.row.user_id && me && item.row.user_id !== me) { failed.add(item.id); continue; }
+    // A membership row is the exception: its user_id is the member being added,
+    // not the person adding them, so the owner's save was being skipped here and
+    // members never landed on the server.
+    if (item.table !== 'project_members' && item.row && item.row.user_id && me && item.row.user_id !== me) { failed.add(item.id); continue; }
     sentAt.set(item.id, item.at || 0);
     try {
       if (item.op === 'delete') {
