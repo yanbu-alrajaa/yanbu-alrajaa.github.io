@@ -63,8 +63,8 @@ p{margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .pizza{font-size:46px;line-height:1}
 .price{color:var(--accent);font-weight:900}
-button.act{background:var(--cta);color:var(--cta-ink);border:0;border-radius:var(--radius-s);padding:11px 16px;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
-button.ghost{background:var(--chip);color:var(--chip-ink);border:0;border-radius:var(--radius-s);padding:11px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+button.act{background:var(--cta);color:var(--cta-ink);border:0;border-radius:var(--radius-s);padding:11px 16px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.ghost{background:var(--chip);color:var(--chip-ink);border:0;border-radius:var(--radius-s);padding:11px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 button.small{padding:6px 10px;font-size:12px;border-radius:9px}
 input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);width:100%;max-width:100%}
 label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px;letter-spacing:.02em}
@@ -161,6 +161,18 @@ html[data-look="notte"] .tiles button{background:none;border:0}html[data-look="n
 .pop3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pop3 button{font:inherit;font-size:13px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;cursor:pointer}
 .pop3 img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;margin:0 0 9px}.pop3 b{display:block;color:var(--accent)}
+.pophead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}
+.pophead h2{margin:0;font-size:19px}
+.linkmore{display:inline-flex;align-items:center;gap:3px;background:none;border:0;padding:4px 0;color:var(--accent);font:inherit;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
+[dir="rtl"] .linkmore svg{transform:scaleX(-1)}
+.poprow{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 16px 8px;margin:0 -16px}
+.poprow::-webkit-scrollbar{display:none}
+.popcard{flex:0 0 62%;max-width:62%;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 10px;display:flex;flex-direction:column;gap:6px}
+.popimg{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:12px;overflow:hidden}
+.popimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.popname{font-weight:900;font-size:14.5px;line-height:1.2;padding:0 2px}
+.popprice{color:var(--accent);font-weight:900;font-size:15px;padding:0 2px}
+.popcard .act{width:100%;margin-top:2px}
 #nav{position:fixed;bottom:0;inset-inline:0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 #nav button{flex:none;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-align:center;min-height:44px}#nav button.on{background:none;color:var(--accent)}
 #nav.n5 button{font-size:11px;gap:2px;padding:0 1px}
@@ -324,6 +336,9 @@ const dayLabel=key=>{const d=new Date(key+'T12:00:00');const today=dayKey(new Da
  if(key===today)return t('today');if(key===dayKey(y))return t('yesterday');
  return d.toLocaleDateString(state.lang==='ar'?'ar-EG':state.lang==='en'?'en-GB':'it-IT',{weekday:'short',day:'numeric',month:'short'})};
 const slotDate=o=>new Date(o.day+'T'+(o.slot||'12:00')+':00');
+const IC_PLUS='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5.5v13M5.5 12h13"/></svg>';
+const IC_CHECK='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 12.8l5 5L19.5 6.6"/></svg>';
+const IC_CHEV='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>';
 const sum=()=>state.cart.reduce((a,x)=>a+x.price*x.qty,0);
 const grand=()=>Math.round((sum()+((state.checkout&&state.checkout.method==='delivery')?(Number(state.fee)||0):0))*100)/100;
 
@@ -427,7 +442,7 @@ function cards(){
     <div class="row spread"><span></span><button class="x" style="color:var(--accent);font-size:28px" aria-label="${name(F.fav)}" aria-pressed="${state.favs.includes(p.id)}" onclick="fav(${p.id})">${state.favs.includes(p.id)?'♥':'♡'}</button></div>
     <h2 style="margin:6px 0 2px">${esc(p.name)}</h2>
     <p class="muted">${esc(name(p.desc))}</p>
-    <div class="row spread"><span class="price">${euro(p.price)}</span><button class="act small" onclick="openItem(${p.id})">${t('add')} +</button></div>
+    <div class="row spread"><span class="price">${euro(p.price)}</span><button class="act small" onclick="openItem(${p.id})">${IC_PLUS}<span>${t('add')}</span></button></div>
     </div>
   </article>`).join('')||'<div class="empty">—</div>';
 }
@@ -464,7 +479,7 @@ function openItem(id){
   <label>${t('extras')}</label><div class="chips">${extHtml}</div>
   <label>${t('qty')}</label><div class="row"><button class="ghost small" onclick="qty(-1)">−</button><b id="qtyv">1</b><button class="ghost small" onclick="qty(1)">+</button></div>
   <label>${t('notes')}</label><input id="notein" placeholder="${state.lang==='ar'?'مثال: مقطعة، بدون بصل':state.lang==='en'?'e.g. sliced, no onion':'es. tagliata, senza cipolla'}">
-  <div class="row spread dlgfoot"><b id="itemtotal">${euro(p.price)}</b><button class="act" onclick="addItem()">${t('add')}</button></div>`;
+  <div class="row spread dlgfoot"><b id="itemtotal">${euro(p.price)}</b><button class="act" onclick="addItem()">${IC_PLUS}<span>${t('add')}</span></button></div>`;
  document.getElementById('modal').showModal();
  itemTotal();updatePreview();
 }
@@ -499,7 +514,7 @@ function viewCart(){
    <div class="row spread"><span class="muted">${TX('Consegna','التوصيل','Delivery')}</span><span class="note">+${euro(Number(state.fee)||0)} ${TX('solo se scegli la consegna','لو اخترت التوصيل','only if you choose delivery')}</span></div></div>
   <p class="note">${TX('Indirizzo, consegna o ritiro e orario: si chiedono una volta sola alla conferma.','العنوان والتوصيل أو الاستلام والساعة: بيتسألوا مرة واحدة عند التأكيد.','Address, delivery or pickup and time: asked once, at confirmation.')}</p>
   <p class="note">${TX('Le pizze restano qui finché non confermi: puoi aggiungerne quante vuoi.','البيتزا بتفضل هنا لحد ما تأكد: ضيف اللي تحبه.','Pizzas stay here until you confirm: add as many as you like.')}</p>
-  <div class="bar"><button class="ghost" onclick="go('menu')">${TX('Aggiungi pizze','ضيف بيتزا','Add pizzas')}</button><button class="act" onclick="startCheckout()">${t('checkout')}</button></div>`;
+  <div class="bar"><button class="ghost" onclick="go('menu')">${IC_PLUS}<span>${TX('Aggiungi pizze','ضيف بيتزا','Add pizzas')}</span></button><button class="act" onclick="startCheckout()">${IC_CHECK}<span>${t('checkout')}</span></button></div>`;
 }
 function chg(i,n){state.cart[i].qty+=n;if(state.cart[i].qty<=0)state.cart.splice(i,1);save();render()}
 function rm(i){state.cart.splice(i,1);save();render()}
@@ -554,7 +569,7 @@ function openCheckout(){
       ${c.method==='delivery'?`<div class="it"><span>${TX('Consegna','التوصيل','Delivery')}</span><span>${euro(Number(state.fee)||0)}</span></div>`:''}
       <div class="tot"><span>${t('pay')}: ${c.method==='delivery'?t('cod'):t('cash')}</span><b class="price">${euro(grand())}</b></div>
     </div>
-    <div class="row spread dlgfoot"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="placeOrder()">${t('checkout')}</button></div>
+    <div class="row spread dlgfoot"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="placeOrder()">${IC_CHECK}<span>${t('checkout')}</span></button></div>
   `:''}`;
  if(!document.getElementById('modal').open)document.getElementById('modal').showModal();
 }
@@ -856,11 +871,18 @@ function openFav(){state.filter='fav';state.q='';go('menu')}
 function openMenu(){state.filter='all';go('menu')}
 function viewHome(){
  const tile=(i,l,f)=>`<button onclick="${f}"><span>${i}</span>${l}</button>`;
- const pops=[26,13,16].map((id,n)=>{const p=state.menu.find(m=>m.id===id);return `<button onclick="openItem(${id})"><img src="${THUMBS[n]}" alt="">${esc(p.name)}<b>${euro(p.price)}</b></button>`}).join('');
+ const pops=[[26,0],[13,1],[16,2]].filter(([id,n])=>!!THUMBS[n]).map(([id,n])=>{const p=state.menu.find(m=>m.id===id);if(!p)return '';
+   return `<article class="popcard">
+    <button class="popimg" onclick="openItem(${id})" aria-label="${esc(p.name)}"><img src="${THUMBS[n]}" alt="${esc(p.name)}" loading="lazy"></button>
+    <div class="popname">${esc(p.name)}</div>
+    <div class="popprice">${euro(p.price)}</div>
+    <button class="act small" onclick="openItem(${id})">${IC_PLUS}<span>${t('add')}</span></button>
+   </article>`}).join('');
  return `<img class="hero" src="${HERO[state.look]||HERO.classic}" alt="La vera Pizza Italiana">
  <div class="tiles">${tile(SVG_PIZZA,t('menu'),'openMenu()')}${tile('％',TX('Offerte','العروض','Offers'),"notify(TX('Nessuna offerta al momento','مفيش عروض حالياً','No offers right now'))")}${tile(SVG_SCOOT,t('delivery'),"notify(TX('Scegli Consegna quando confermi l’ordine','اختار «توصيل» وانت بتأكد الطلب','Choose Delivery at checkout'))")}${tile(SVG_SHOP,TX('Chi siamo','عن المطعم','About us'),'notify(SHOP_ADDR)')}</div>
  <button class="act cta" onclick="openMenu()">${SVG_FORK} <span>${t('order')}</span></button>
- <h2 class="center">${TX('Le più famose','أشهر البيتزا','Most popular')}</h2><div class="pop3">${pops}</div>`;
+ <div class="pophead"><h2>${TX('Le più famose','أشهر البيتزا','Most popular')}</h2><button class="linkmore" onclick="openMenu()"><span>${TX('Vedi tutti','شوف الكل','See all')}</span>${IC_CHEV}</button></div>
+ <div class="poprow" id="poprow">${pops}</div>`;
 }
 const baseRender=render;
 render=function(){
