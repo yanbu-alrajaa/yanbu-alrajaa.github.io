@@ -166,6 +166,14 @@ export function inQuietHours() {
 }
 
 // ---------- profile ----------
+// What the phone reports about its own screen, in one short line: it turns a
+// screenshot of this screen into a measurement instead of a guess.
+function deviceLine() {
+  const i = window.__nhInsets || {};
+  const n = (v) => (typeof v === 'number' ? v : '?');
+  return `screen ${n(i.screenH)} · inner ${n(i.innerH)} · sat ${n(i.sat)} · sab ${n(i.sab)}${i.standalone ? ' · standalone' : ''}`;
+}
+
 export function viewProfile() {
   const me = S.currentUser();
   const mine = S.myProjects();
@@ -189,6 +197,7 @@ export function viewProfile() {
     </div>
     <p class="small muted center" style="margin-top:16px">NoteHub — نسخة الويب الأولى</p>
     <p class="tiny muted center" style="margin-top:4px">الإصدار <b dir="ltr">${U.esc(BUILD)}</b></p>
+    <p class="tiny muted center" style="margin-top:2px" dir="ltr">${U.esc(deviceLine())}</p>
   </div>`;
   return {
     html: body + U.navHTML('me'),

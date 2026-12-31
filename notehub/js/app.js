@@ -67,6 +67,14 @@ function fitInsets() {
   const root = document.documentElement.style;
   root.setProperty('--sat', sat + 'px');
   root.setProperty('--sab', sab + 'px');
+  // Kept for the «حسابي» screen: one screenshot then says whether the phone is
+  // reporting its insets or not, and how much shorter its viewport is.
+  window.__nhInsets = {
+    sat: Math.round(sat), sab: Math.round(sab),
+    screenH: Math.round((window.screen && screen.height) || 0),
+    innerH: Math.round(window.innerHeight || 0),
+    standalone: navigator.standalone === true
+  };
 }
 
 function fitShell() {
