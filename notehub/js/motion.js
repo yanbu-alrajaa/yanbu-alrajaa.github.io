@@ -169,11 +169,17 @@ function bindTilt(scroller) {
   const items = () => scroller.querySelectorAll('.htile, .hrow-p, .note-item, .card.tilt');
   scroller.addEventListener('scroll', () => {
     if (!on()) return;
+    // A screen change resets the scroll box, and that reset is not a throw: the
+    // list must not lean when the page is swapped under it, or every tab press
+    // reads as a wobble.
+    if (window.__nhRouteAt && Date.now() - window.__nhRouteAt < 600) { last = scroller.scrollTop; return; }
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
       const now = scroller.scrollTop;
-      const v = Math.max(-30, Math.min(30, now - last));
+      const raw = now - last;
       last = now;
+      if (Math.abs(raw) > 60) { items().forEach(el => { el.style.transform = ''; }); return; }
+      const v = Math.max(-30, Math.min(30, raw));
       const deg = Math.max(-1.2, Math.min(1.2, v * 0.06));
       items().forEach(el => { el.style.transform = `perspective(600px) rotateX(${deg}deg)`; });
       clearTimeout(scroller._tiltTimer);

@@ -160,6 +160,7 @@ function repaintFromRemote() {
 }
 
 async function render() {
+  window.__nhRouteAt = Date.now();
   applyTheme();
   const { seg, q } = parse();
   const route = seg[0] || 'home';
