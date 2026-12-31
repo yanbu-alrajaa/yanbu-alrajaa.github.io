@@ -162,7 +162,12 @@ function bindSearchExpand(root) {
 // ---------- 9. velocity tilt ----------
 // Lists lean a hair in the direction they are being thrown, then settle. 1.2deg
 // is enough to feel; more makes text swim.
+// OFF for now: this is the only one of the ten that moves content while the
+// screen is being used, and a shake on a real phone is a real defect. Kept in
+// the file so it can come back in a safer form once the shake is confirmed gone.
+const TILT_ON = false;
 function bindTilt(scroller) {
+  if (!TILT_ON) return;
   if (!scroller || scroller.dataset.tiltBound) return;
   scroller.dataset.tiltBound = '1';
   let last = scroller.scrollTop, raf = null;
