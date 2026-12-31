@@ -88,6 +88,14 @@ export async function updateBadge() {
 // A thin strip under the header says one of three things and nothing else:
 // no connection, changes still on the way up, or everything is up. It is silent
 // when all is well, so it never becomes furniture people stop reading.
+// Arabic names for the tables a queued change can belong to, so the pending
+// sheet reads like the app and not like a database.
+const PENDING_NAMES = {
+  activity: 'النشاط', notes: 'الملاحظات', paragraphs: 'فقرات الملاحظات', paragraph_versions: 'نسخ الفقرات',
+  comments: 'التعليقات', messages: 'رسايل الغرفة', votes: 'التصويت', message_reactions: 'تفاعلات الرسايل',
+  tasks: 'المهام', meetings: 'الاجتماعات', daily_reports: 'التقارير اليومية', project_files: 'الملفات',
+  projects: 'المشاريع', project_members: 'أعضاء المشاريع', profiles: 'الحسابات', folders: 'المجلدات'
+};
 let syncWasPending = false;
 let syncFlashUntil = 0;
 
@@ -118,6 +126,24 @@ export async function paintSync(root) {
   bar.className = 'syncbar ' + kind;
   bar.innerHTML = '<span class="grow">' + text + '</span>' + (action === 'retry' ? '<button class="sync-retry">جرّب دلوقتي</button>' : '');
   if (kind === 'ok') setTimeout(() => paintSync(host), Math.max(500, syncFlashUntil - Date.now() + 100));
+  // The number alone tells nobody why it does not move. One tap says which
+  // tables are still waiting and the exact answer the server gave each one.
+  if (kind === 'wait') {
+    bar.style.cursor = 'pointer';
+    bar.addEventListener('click', async (e) => {
+      if (e.target.closest && e.target.closest('.sync-retry')) return;
+      let rows = [];
+      try { rows = await S.pendingBreakdown(); } catch (err) { rows = []; }
+      const total = rows.reduce((n, r) => n + r.count, 0);
+      const name = (t) => PENDING_NAMES[t] || t;
+      openSheet(`<h2>تغييرات لسه بتطلع</h2>
+        <p class="small muted" style="margin:0 0 12px">${total} تغيير على الجهاز مستني السيرفر. تحت كل نوع عدد الصفوف، ولو السيرفر رفض حاجة السبب مكتوب.</p>
+        <div class="col" style="gap:8px">${rows.length ? rows.map(r => `<div class="card" style="padding:10px 12px;border-radius:14px">
+            <div class="row between"><b>${esc(name(r.table))}</b><span class="chip">${r.count}</span></div>
+            ${r.err ? `<div class="tiny" style="margin-top:6px;color:#8A4B00">${esc(r.err)}</div>` : ''}
+          </div>`).join('') : '<p class="small muted">مفيش حاجة مستنية.</p>'}</div>`);
+    });
+  }
   const btn = bar.querySelector('.sync-retry');
   if (btn) btn.addEventListener('click', async () => {
     btn.disabled = true;

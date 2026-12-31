@@ -592,6 +592,23 @@ export async function outboxIds() {
   return out;
 }
 
+// What is still queued, grouped by table, with the last reason each table's
+// rows were refused. The strip on every screen shows the total; this is what it
+// answers when someone taps it instead of guessing why the number does not move.
+export async function outboxSummary() {
+  await chain.catch(() => {});
+  const items = await readOutbox();
+  const by = new Map();
+  for (const it of items) {
+    const k = it.table || '?';
+    const cur = by.get(k) || { table: k, count: 0, err: '' };
+    cur.count++;
+    if (it.err && !cur.err) cur.err = it.err;
+    by.set(k, cur);
+  }
+  return [...by.values()].sort((a, b) => b.count - a.count);
+}
+
 export async function outbox() {
   await chain.catch(() => {});
   return readOutbox();
@@ -606,6 +623,7 @@ export async function flushAll() {
   const done = new Set();
   const sentAt = new Map();   // the version that actually went up
   const failed = new Set();
+  const errs = new Map();     // why an item is still here, so the app can say it
   let pushed = 0;
   const me = session() && session().user ? session().user.id : null;
   for (const item of items) {
@@ -614,7 +632,11 @@ export async function flushAll() {
     // A membership row is the exception: its user_id is the member being added,
     // not the person adding them, so the owner's save was being skipped here and
     // members never landed on the server.
-    if (item.table !== 'project_members' && item.row && item.row.user_id && me && item.row.user_id !== me) { failed.add(item.id); continue; }
+    if (item.table !== 'project_members' && item.row && item.row.user_id && me && item.row.user_id !== me) {
+      failed.add(item.id);
+      errs.set(item.id, 'مكتوب باسم عضو تاني — مش هيتطلع من الجهاز ده');
+      continue;
+    }
     sentAt.set(item.id, item.at || 0);
     try {
       if (item.op === 'delete') {
@@ -633,6 +655,7 @@ export async function flushAll() {
         done.add(item.id);
       } else {
         failed.add(item.id);
+        errs.set(item.id, whyFailed(e));
       }
     }
   }
@@ -640,7 +663,9 @@ export async function flushAll() {
     const now = await readOutbox();
     // A newer write of the same row may have arrived while this one was in the
     // air. Keep it: dropping it by id alone loses the last change silently.
-    await writeOutbox(now.filter(x => !(done.has(x.id) && (x.at || 0) <= (sentAt.get(x.id) || 0))));
+    await writeOutbox(now
+      .filter(x => !(done.has(x.id) && (x.at || 0) <= (sentAt.get(x.id) || 0)))
+      .map(x => errs.has(x.id) ? { ...x, err: errs.get(x.id) } : (x.err ? { ...x, err: '' } : x)));
   });
   return { pushed, pending: failed.size + (await readOutbox()).length };
 }
@@ -732,6 +757,16 @@ export const map = {
     created_at: new Date(a.at).toISOString()
   })
 };
+
+// The server's own words are English and mean nothing to the person holding the
+// phone, so the three cases that actually happen get a sentence in Arabic.
+function whyFailed(e) {
+  const msg = String(e && e.message || '');
+  if (e && e.status === 401) return 'الجلسة خلصت — لازم تدخل تاني';
+  if (/row-level security|42501/i.test(msg) || (e && e.status === 403)) return 'السيرفر رفض: صلاحية ناقصة على الجدول (403)';
+  if (e && e.status >= 500) return 'السيرفر مش رادّ دلوقتي (' + e.status + ')';
+  return (e && e.status ? e.status + ' · ' : '') + (msg || 'مش عارف يطلع');
+}
 
 // ---------- keeping two devices in step ----------
 let timer = null;

@@ -30,6 +30,40 @@
     } catch (e) {}
   })();
   </script>
+  <script>
+  // A new build must never run beside files from the old one. That mix is what
+  // showed a white header on a white page: the page came from the network, its
+  // scripts and styles from the cache. If the build this page carries is not the
+  // one the device last ran, drop the old copies once and come back in clean.
+  // Guarded twice, and skipped while offline, so it can never loop or strand a
+  // phone with no files.
+  (function () {
+    var BUILD = 'v78';
+    try {
+      var seen = localStorage.getItem('nh.build');
+      if (!seen) { localStorage.setItem('nh.build', BUILD); return; }
+      if (seen === BUILD) return;
+      if (!navigator.onLine) return;
+      if (sessionStorage.getItem('nh.healed') === BUILD) return;
+      sessionStorage.setItem('nh.healed', BUILD);
+      localStorage.setItem('nh.build', BUILD);
+      var jobs = [];
+      if ('serviceWorker' in navigator) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }).catch(function () {}));
+      }
+      if (window.caches) {
+        jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k !== 'notehub-badge'; })
+            .map(function (k) { return caches.delete(k); }));
+        }).catch(function () {}));
+      }
+      var go = function () { location.reload(); };
+      Promise.all(jobs).then(go, go);
+    } catch (e) {}
+  })();
+  </script>
 </head>
 <body>
 <div id="app" class="app" aria-live="polite"></div>

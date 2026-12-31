@@ -1,4 +1,4 @@
-const CACHE = 'notehub-v77';
+const CACHE = 'notehub-v78';
 const SHELL = [
   './', './index.html', './css/app.css', './css/design.css', './css/theme.css', './manifest.webmanifest',
   './reset.html',
@@ -35,12 +35,18 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+  // Network first for the app's own files. Cache-first here is how a phone ended
+  // up running an old app.js next to a new theme.css: the page came from the
+  // network while its scripts came from the cache. The cache is now only the
+  // offline copy, never the winner while there is a connection.
   e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+    fetch(new Request(req, { cache: 'reload' })).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
       return res;
-    }).catch(() => caches.match('./index.html')))
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
   );
 });
 

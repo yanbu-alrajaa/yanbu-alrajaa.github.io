@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/app.css">
+<style>
+  body{background:#E9EEF7;margin:0;padding:24px;font-family:'Cairo',sans-serif}
+  .row3{display:flex;gap:20px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .phone{width:390px;height:844px;background:#fff;border-radius:40px;box-shadow:0 22px 50px rgba(22,35,63,.2);
+    overflow:hidden;position:relative;border:9px solid #101a2e}
+  .screen{width:100%;height:100%;overflow:hidden;position:relative;background:#F5F6F9}
+  .cap{text-align:center;font-size:13px;color:#44506B;margin-top:10px;font-weight:700}
+  .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .ic.sm{width:16px;height:16px}
+  .ic.lg{width:26px;height:26px}
+  /* avatars: initials, always render */
+  .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto}
+  .av.sm{width:22px;height:22px;font-size:10.5px}
+  .av.xs{width:20px;height:20px;font-size:9.5px;border:1.5px solid rgba(255,255,255,.85);margin-inline-start:-6px}
+  .av.xs:first-child{margin-inline-start:0}
+  /* ---------- home ---------- */
+  .h-top{background:linear-gradient(135deg,#16233F,#22355C 60%,#2C4A7C);color:#fff;padding:12px 16px 13px;border-radius:0 0 22px 22px}
+  .h-row{display:flex;align-items:center;gap:10px}
+  .h-hello{font-size:11px;opacity:.82}
+  .h-name{font-size:17px;font-weight:800;line-height:1.2}
+  .h-bell{margin-inline-start:auto;position:relative;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.14)}
+  .h-bell b{position:absolute;top:-3px;inset-inline-end:-3px;background:#F2870E;color:#fff;font-size:9.5px;border-radius:99px;padding:1px 4.5px;font-weight:800}
+  .h-search{margin-top:12px;background:rgba(255,255,255,.16);border-radius:13px;padding:10px 12px;font-size:12.5px;color:#E9EEF8;display:flex;gap:8px;align-items:center}
+  .sec{display:flex;justify-content:space-between;align-items:center;padding:9px 16px 5px}
+  .sec b{font-size:13.5px}
+  .sec a{font-size:11.5px;color:#F2870E;text-decoration:none;font-weight:700}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px}
+  .pcard{border-radius:16px;padding:10px 11px;color:#fff;display:flex;flex-direction:column;gap:4px;min-height:124px}
+  .pc-top{display:flex;align-items:center;gap:7px}
+  .pc-ico{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+  .pc-name{font-weight:800;font-size:13px;line-height:1.25}
+  .pc-desc{font-size:10.5px;opacity:.92;line-height:1.3}
+  .pc-own{font-size:10px;opacity:.9;margin-top:auto}
+  .pc-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;margin-top:2px}
+  .pc-avs{display:flex}
+  .lst{margin:0 14px;background:#fff;border-radius:14px;box-shadow:0 5px 16px rgba(22,35,63,.06);overflow:hidden}
+  .li{display:flex;gap:9px;align-items:center;padding:8px 11px;border-bottom:1px solid #EEF1F7}
+  .li:last-child{border-bottom:0}
+  .li .box{width:30px;height:30px;border-radius:9px;background:#F1F4FA;display:grid;place-items:center;color:#44506B}
+  .li .t{flex:1;min-width:0}
+  .li .t b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li .t span{font-size:10.5px;color:#6B7690}
+  .newproj{margin:10px 14px 0;border:1.5px dashed #C9D5E8;border-radius:14px;padding:11px;text-align:center;color:#2F6FE4;font-size:12.5px;font-weight:800;background:#fff;display:flex;gap:7px;align-items:center;justify-content:center}
+  .nav{position:absolute;bottom:0;left:0;right:0;height:70px;background:#fff;border-top:1px solid #EDF1F8;display:flex;align-items:center;justify-content:space-around;font-size:10px;color:#7A859B}
+  .nav span{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .nav .on{color:#16233F;font-weight:800}
+  .nav .fab{width:50px;height:50px;border-radius:50%;background:#F2870E;color:#fff;display:grid;place-items:center;margin-top:-20px;box-shadow:0 10px 22px rgba(242,135,14,.4)}
+  /* ---------- project ---------- */
+  .p-head{padding:12px 16px 10px;color:#fff;background:#7C5CFC;border-radius:0 0 20px 20px}
+  .p-head .ttl{display:flex;align-items:center;gap:10px}
+  .p-head .ttl .ic-wrap{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+  .p-head h2{margin:0;font-size:16px}
+  .p-head .sub{font-size:10.5px;opacity:.92}
+  .p-tabs{display:flex;gap:6px;margin-top:11px;font-size:11.5px;overflow:hidden}
+  .p-tabs span{padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.18);white-space:nowrap}
+  .p-tabs span.on{background:#fff;color:#16233F;font-weight:800}
+  .p-tools{display:flex;gap:7px;padding:11px 14px 2px}
+  .p-tools .inp{flex:1;background:#fff;border:1px solid #E6E9F0;border-radius:11px;padding:8px 11px;font-size:11.5px;color:#8A94A8;display:flex;gap:6px;align-items:center}
+  .p-tools .srt{background:#fff;border:1px solid #E6E9F0;border-radius:11px;padding:8px 9px;font-size:11.5px;color:#44506B;display:flex;gap:5px;align-items:center}
+  .fold{display:flex;align-items:center;gap:8px;padding:10px 12px;margin:8px 14px 0;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(22,35,63,.05);font-size:12.5px;color:#16233F}
+  .fold .cnt{margin-inline-start:auto;color:#6B7690;font-size:10.5px}
+  .fold.sub{margin-inline-start:32px;background:#F7F9FD}
+  .note-li{display:flex;gap:9px;align-items:center;padding:10px 12px;margin:7px 14px 0;background:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(22,35,63,.05)}
+  .note-li .box{width:30px;height:30px;border-radius:9px;background:#F1F4FA;display:grid;place-items:center;color:#44506B}
+  .note-li .t{flex:1;min-width:0}
+  .note-li b{font-size:12.5px;display:block}
+  .note-li span{font-size:10.5px;color:#6B7690}
+  .p-fab{position:absolute;bottom:84px;inset-inline-start:14px;background:#2F6FE4;color:#fff;border-radius:99px;padding:10px 15px;font-size:12.5px;font-weight:800;box-shadow:0 10px 22px rgba(47,111,228,.35);display:flex;gap:6px;align-items:center}
+  /* ---------- editor ---------- */
+  .e-head{padding:11px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #EEF1F7;background:#fff}
+  .e-title{flex:1;min-width:0}
+  .e-title b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .e-title span{font-size:10.5px;color:#6B7690}
+  .e-save{font-size:10.5px;color:#1FA463;background:#EAF7F0;border-radius:99px;padding:4px 8px;display:flex;gap:4px;align-items:center;white-space:nowrap}
+  .e-body{padding:12px 14px 12px;background:#fff}
+  .para{border:1px solid #EDF1F8;border-radius:13px;padding:11px;margin-bottom:10px}
+  .para .pm{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#6B7690;margin-bottom:5px}
+  .para .ver{margin-inline-start:auto;background:#F1F4FA;border-radius:99px;padding:2px 7px;color:#44506B}
+  .para p{margin:0;font-size:13.5px;line-height:1.7;color:#16233F}
+  .para.locked{border-color:#F2C79A;background:#FFFBF5}
+  .lockbadge{font-size:9.5px;color:#B4610A;background:#FFF1DF;border-radius:99px;padding:2px 6px;display:flex;gap:3px;align-items:center}
+  .toolwrap{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #EDF1F8;padding:7px 9px 10px}
+  .tools{display:flex;gap:5px;overflow:hidden;padding-bottom:5px}
+  .tools button{min-width:36px;height:36px;border-radius:9px;border:1px solid #E6E9F0;background:#fff;font-size:12px;color:#16233F;display:grid;place-items:center;font-family:'Cairo'}
+  .tools button.on{background:#EEF3FF;border-color:#2F6FE4;color:#2F6FE4}
+  .slash{background:#F7F9FD;border-radius:10px;padding:7px 9px;font-size:10.5px;color:#6B7690;margin-bottom:5px;display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 16V11a6 6 0 1 0-12 0v5l-1.5 2h15z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.5h8A1.5 1.5 0 0 1 20.5 10v8A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a4.5 4.5 0 0 1-6.4-6.4l8-8a3 3 0 0 1 4.3 4.3l-8 8a1.5 1.5 0 0 1-2.1-2.1l7.3-7.3"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 7h16M6 12h12M9 17h6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M8 5h5a3.5 3.5 0 0 1 0 7H8zM8 12h6a3.5 3.5 0 0 1 0 7H8z"/></symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24"><path d="M10 5h7M7 19h7M14 5l-4 14"/></symbol>
+  <symbol id="i-underline" viewBox="0 0 24 24"><path d="M7 5v6a5 5 0 0 0 10 0V5M5 20h14"/></symbol>
+  <symbol id="i-strike" viewBox="0 0 24 24"><path d="M6 8a4 4 0 0 1 4-3h4a4 4 0 0 1 4 3M6 16a4 4 0 0 0 4 3h4a4 4 0 0 0 4-3M4 12h16"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 7c-2.5 1-4 3-4 5.5V17h5v-5H7c0-1.5.8-2.6 2-3.2zM19 7c-2.5 1-4 3-4 5.5V17h5v-5h-3c0-1.5.8-2.6 2-3.2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 7h12M8 12h12M8 17h12"/><circle cx="4.5" cy="7" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="17" r="1.2"/></symbol>
+  <symbol id="i-ol" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4 6h1v4M4 15h2l-2 2h2"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="6" height="6" rx="1.6"/><path d="m4.6 7.4 1.4 1.4 2-2.4M13 7.5h8M13 16.5h8"/><rect x="3.5" y="13.5" width="6" height="6" rx="1.6"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 2-2s-.7-2-2-2h-.5a2 2 0 0 1 0-4H16a4.5 4.5 0 0 0 4.5-4.5c0-2.5-3.6-4.5-8.5-4.5z"/><circle cx="8" cy="9" r="1.2"/><circle cx="11" cy="7" r="1.2"/></symbol>
+  <symbol id="i-highlight" viewBox="0 0 24 24"><path d="M4 20h16M7 16l6-6 3 3-6 6H7zM14 9l2.5-2.5a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L17.5 12"/></symbol>
+  <symbol id="i-align" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11 7.3"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.6-1.6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3l1.5-2h7L17 8.5h3a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5z"/><circle cx="12" cy="14" r="3"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5h9a5 5 0 0 1 0 10H9"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 4.5 4.5L15 16"/><path d="M19.5 11.5h-9a5 5 0 0 0 0 10H15"/></symbol>
+  <symbol id="i-h1" viewBox="0 0 24 24"><path d="M5 6v12M13 6v12M5 12h8M17 18v-6l-2 1.5"/></symbol>
+</svg>
+
+<div class="row3">
+
+  <!-- HOME -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="h-top">
+        <div class="h-row">
+          <span style="width:36px;height:36px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:0 0 auto"><img src="./icons/mark.svg" width="28" height="24" alt=""></span>
+          <span class="av" style="background:#7C5CFC">ب</span>
+          <div>
+            <div class="h-hello">مساء الخير</div>
+            <div class="h-name">بيتر عياد</div>
+          </div>
+          <div class="h-bell"><svg class="ic"><use href="#i-bell"/></svg><b>3</b></div>
+        </div>
+        <div class="h-search"><svg class="ic sm"><use href="#i-search"/></svg> ابحث في المشاريع والملاحظات والغرف</div>
+      </div>
+
+      <div class="sec"><b>مشاريعي</b><a>عرض الكل</a></div>
+      <div class="pgrid">
+        <div class="pcard" style="background:#7C5CFC">
+          <div class="pc-top"><span class="pc-ico"><svg class="ic sm"><use href="#i-spark"/></svg></span><span class="pc-name">خطة إيطاليا</span></div>
+          <span class="pc-desc">اللغة والسفر والدراسة</span>
+          <span class="pc-own">المالك: بيتر</span>
+          <span class="pc-foot"><span>12 ملاحظة</span><span class="pc-avs"><span class="av xs" style="background:#F2870E">ب</span><span class="av xs" style="background:#1FA463">م</span></span></span>
+          <span class="pc-own" style="opacity:.8">آخر تعديل: 5 دقائق</span>
+        </div>
+        <div class="pcard" style="background:#1FA463">
+          <div class="pc-top"><span class="pc-ico"><svg class="ic sm"><use href="#i-folder"/></svg></span><span class="pc-name">مشاريع السنة</span></div>
+          <span class="pc-desc">أهداف ومراجعة شهرية</span>
+          <span class="pc-own">المالك: بيتر</span>
+          <span class="pc-foot"><span>8 ملاحظات</span><span class="pc-avs"><span class="av xs" style="background:#7C5CFC">ب</span><span class="av xs" style="background:#2F6FE4">أ</span></span></span>
+          <span class="pc-own" style="opacity:.8">آخر تعديل: ساعة</span>
+        </div>
+        <div class="pcard" style="background:#F2870E">
+          <div class="pc-top"><span class="pc-ico"><svg class="ic sm"><use href="#i-doc"/></svg></span><span class="pc-name">أفكار مستقبلية</span></div>
+          <span class="pc-desc">أفكار للشغل والدخل</span>
+          <span class="pc-own">المالك: بيتر</span>
+          <span class="pc-foot"><span>6 ملاحظات</span><span class="pc-avs"><span class="av xs" style="background:#7C5CFC">ب</span><span class="av xs" style="background:#1FA463">م</span></span></span>
+          <span class="pc-own" style="opacity:.8">آخر تعديل: أمس</span>
+        </div>
+        <div class="pcard" style="background:#2F6FE4">
+          <div class="pc-top"><span class="pc-ico"><svg class="ic sm"><use href="#i-cal"/></svg></span><span class="pc-name">قناة ينبوع الرجاء</span></div>
+          <span class="pc-desc">حلقات ومحتوى</span>
+          <span class="pc-own">المالك: بيتر</span>
+          <span class="pc-foot"><span>25 ملاحظة</span><span class="pc-avs"><span class="av xs" style="background:#7C5CFC">ب</span><span class="av xs" style="background:#B4453F">م</span></span></span>
+          <span class="pc-own" style="opacity:.8">آخر تعديل: 3 أيام</span>
+        </div>
+      </div>
+
+      <div class="newproj"><svg class="ic sm"><use href="#i-plus"/></svg> مشروع جديد</div>
+
+      <div class="sec"><b>آخر الملاحظات</b><a>الكل</a></div>
+      <div class="lst">
+        <div class="li"><span class="box"><svg class="ic sm"><use href="#i-doc"/></svg></span><div class="t"><b>خطوات الدراسة في إيطاليا</b><span>خطة إيطاليا · 5 دقائق</span></div></div>
+        <div class="li"><span class="box"><svg class="ic sm"><use href="#i-doc"/></svg></span><div class="t"><b>قائمة مهام الأسبوع</b><span>مشاريع السنة · ساعة</span></div></div>
+      </div>
+
+      <div class="sec"><b>آخر التعديلات</b><a>الكل</a></div>
+      <div class="lst" style="margin-bottom:78px">
+        <div class="li"><span class="av sm" style="background:#1FA463">م</span><div class="t"><b>مريم عدّلت فقرة في «خطة إيطاليا»</b><span>منذ دقيقتين</span></div></div>
+      </div>
+
+      <div class="nav">
+        <span class="on"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span>
+        <span><svg class="ic"><use href="#i-grid"/></svg>مشاريعي</span>
+        <span class="fab"><svg class="ic lg"><use href="#i-plus"/></svg></span>
+        <span><svg class="ic"><use href="#i-bell"/></svg>الإشعارات</span>
+        <span><svg class="ic"><use href="#i-user"/></svg>حسابي</span>
+      </div>
+    </div></div>
+    <div class="cap">١ — الرئيسية</div>
+  </div>
+
+  <!-- PROJECT -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="p-head">
+        <div class="ttl">
+          <span class="ic-wrap"><svg class="ic"><use href="#i-spark"/></svg></span>
+          <div style="flex:1">
+            <h2>خطة إيطاليا</h2>
+            <div class="sub">المالك: بيتر · 3 أعضاء</div>
+          </div>
+          <svg class="ic"><use href="#i-dots"/></svg>
+        </div>
+        <div class="p-tabs">
+          <span class="on">الملاحظات</span><span>النشاط</span><span>الأعضاء</span><span>الملفات</span><span>الإعدادات</span>
+        </div>
+      </div>
+
+      <div class="p-tools">
+        <div class="inp"><svg class="ic sm"><use href="#i-search"/></svg> ابحث في ملاحظات المشروع</div>
+        <div class="srt"><svg class="ic sm"><use href="#i-sort"/></svg> ترتيب</div>
+      </div>
+
+      <div class="fold"><svg class="ic sm"><use href="#i-folder"/></svg> التقديم والجامعات <span class="cnt">4 ملاحظات</span></div>
+      <div class="fold sub"><svg class="ic sm"><use href="#i-folder"/></svg> ملفات الشهادات <span class="cnt">2</span></div>
+      <div class="fold sub"><svg class="ic sm"><use href="#i-folder"/></svg> رسائل الجامعات <span class="cnt">2</span></div>
+
+      <div class="note-li"><span class="box"><svg class="ic sm"><use href="#i-doc"/></svg></span><div class="t"><b>خطوات الدراسة في إيطاليا</b><span>بيتر · منذ 5 دقائق</span></div></div>
+      <div class="note-li"><span class="box"><svg class="ic sm"><use href="#i-doc"/></svg></span><div class="t"><b>مصاريف المعيشة في ميلانو</b><span>مريم · أمس</span></div></div>
+      <div class="note-li"><span class="box"><svg class="ic sm"><use href="#i-doc"/></svg></span><div class="t"><b>قائمة المستندات المطلوبة</b><span>اندرو · 3 أيام</span></div></div>
+
+      <div class="sec"><b>الملفات والصور</b><a>الكل</a></div>
+      <div class="lst">
+        <div class="li"><span class="box"><svg class="ic sm"><use href="#i-clip"/></svg></span><div class="t"><b>passport.pdf</b><span>2.1 ميجا · رفعه بيتر</span></div></div>
+        <div class="li"><span class="box"><svg class="ic sm"><use href="#i-image"/></svg></span><div class="t"><b>شهادة-التخرج.jpg</b><span>1.4 ميجا · رفعتها مريم</span></div></div>
+      </div>
+
+      <div style="height:96px"></div>
+      <div class="p-fab"><svg class="ic sm"><use href="#i-plus"/></svg> ملاحظة جديدة</div>
+      <div class="nav">
+        <span><svg class="ic"><use href="#i-home"/></svg>الرئيسية</span>
+        <span class="on"><svg class="ic"><use href="#i-grid"/></svg>مشاريعي</span>
+        <span class="fab"><svg class="ic lg"><use href="#i-plus"/></svg></span>
+        <span><svg class="ic"><use href="#i-bell"/></svg>الإشعارات</span>
+        <span><svg class="ic"><use href="#i-user"/></svg>حسابي</span>
+      </div>
+    </div></div>
+    <div class="cap">٢ — صفحة المشروع</div>
+  </div>
+
+  <!-- EDITOR -->
+  <div>
+    <div class="phone"><div class="screen">
+      <div class="e-head">
+        <svg class="ic"><use href="#i-back"/></svg>
+        <div class="e-title"><b>خطوات الدراسة في إيطاليا</b><span>خطة إيطاليا · 5 فقرات</span></div>
+        <span class="e-save"><svg class="ic sm"><use href="#i-check"/></svg> محفوظ 11:42</span>
+      </div>
+
+      <div class="e-body">
+        <div class="para">
+          <div class="pm"><span class="av sm" style="background:#7C5CFC">ب</span> بيتر · 11:38 <span class="ver">النسخة 3</span></div>
+          <p>نبدأ بخطوات بسيطة لتحقيق هدفنا: تعلم اللغة الإيطالية يومياً، وممارسة المحادثة أسبوعياً، وزيارة ميلانو قبل نهاية العام.</p>
+        </div>
+
+        <div class="para locked">
+          <div class="pm"><span class="av sm" style="background:#1FA463">م</span> مريم · 11:40 <span class="ver">النسخة 2</span> <span class="lockbadge"><svg class="ic sm" style="width:12px;height:12px"><use href="#i-lock"/></svg> بتعدّل الفقرة</span></div>
+          <p>تجميع المستندات: الشهادة، وجواز السفر، وكشف الحساب البنكي، وصور شخصية حديثة.</p>
+        </div>
+
+        <div class="para">
+          <div class="pm"><span class="av sm" style="background:#2F6FE4">أ</span> اندرو · أمس <span class="ver">النسخة 1</span></div>
+          <p>الجدول الأسبوعي: 3 ساعات إيطالي + ساعة مراجعة، وكل جمعة اختبار قصير.</p>
+        </div>
+
+        <div class="para">
+          <div class="pm"><span class="av sm" style="background:#7C5CFC">ب</span> بيتر · أمس <span class="ver">النسخة 1</span></div>
+          <p>المستندات المطلوبة: شهادة التخرج مترجمة، وإثبات القدرة المالية، وتأمين صحي.</p>
+        </div>
+
+        <div class="para">
+          <div class="pm"><span class="av sm" style="background:#1FA463">م</span> مريم · أمس <span class="ver">النسخة 1</span></div>
+          <p>ملاحظة: موعد تقديم الجامعات في ميلانو يبدأ في يناير، فلازم نخلص الملف قبل ديسمبر.</p>
+        </div>
+      </div>
+
+      <div class="toolwrap">
+        <div class="slash"><svg class="ic sm"><use href="#i-plus"/></svg> اكتب / لإدراج صورة أو جدول أو ملاحظة أخرى</div>
+        <div class="tools">
+          <button class="on"><svg class="ic sm"><use href="#i-bold"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-italic"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-underline"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-strike"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-h1"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-quote"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-list"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-ol"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-task"/></svg></button>
+        </div>
+        <div class="tools">
+          <button><svg class="ic sm"><use href="#i-palette"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-highlight"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-align"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-link"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-image"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-camera"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-smile"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-clip"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-undo"/></svg></button>
+          <button><svg class="ic sm"><use href="#i-redo"/></svg></button>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap">٣ — المحرر</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -930,6 +930,9 @@ export async function ideaToNote(projectId, message, title) {
 export async function pendingWrites() {
   try { return (await C.outbox()).length; } catch (e) { return 0; }
 }
+export async function pendingBreakdown() {
+  try { return await C.outboxSummary(); } catch (e) { return []; }
+}
 export async function flushNow() {
   try { return await C.flushAll(); } catch (e) { return { pushed: 0, pending: 0 }; }
 }
