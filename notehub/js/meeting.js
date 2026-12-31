@@ -95,6 +95,7 @@ export function viewMeeting(id, part) {
       <h1 class="ellipsis">${U.esc(m.title)}</h1>
       <div class="small muted">${live ? `جارٍ الآن · الدور: ${U.esc(turn ? turn.name : '—')}` : (m.status === 'done' ? 'انتهى' : 'لم يبدأ بعد')}</div>
     </div>
+    ${m.createdBy === S.currentUser().id ? `<button class="iconbtn" id="mt-edit" aria-label="تعديل الاجتماع" style="color:#fff">✎</button>` : ''}
     ${live ? `<button class="btn sm danger" id="end-meeting">إنهاء</button>` : ''}
   </header>`;
 
@@ -152,6 +153,33 @@ function bindMeeting(r, m) {
     const url = m ? await S.messageAudioURL(m) : '';
     if (url) a.src = url;
   });
+  // The title and the time belong to whoever created the meeting: everyone else
+  // can add to the meeting, nobody moves it.
+  const editBtn = U.el('#mt-edit', r);
+  if (editBtn) editBtn.addEventListener('click', () => {
+    const d = new Date(m.at);
+    const dateVal = d.toISOString().slice(0, 10);
+    const timeVal = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    U.openSheet(`<h2>تعديل الاجتماع</h2>
+      <div class="field"><label>عنوان الاجتماع</label><input class="input" id="me-title" value="${U.esc(m.title)}"></div>
+      <div class="row" style="gap:10px">
+        <div class="field grow"><label>التاريخ</label><input class="input" type="date" id="me-date" value="${dateVal}"></div>
+        <div class="field grow"><label>الوقت</label><input class="input" type="time" id="me-time" value="${timeVal}"></div>
+      </div>
+      <p class="tiny muted" style="margin:-4px 0 10px">العنوان والوقت بيتغيروا من صاحب الاجتماع بس. أي حد يقدر يضيف نصوص ومداخلات.</p>
+      <button class="btn orange" id="me-save">حفظ</button>`, (sheet) => {
+      sheet.querySelector('#me-save').addEventListener('click', async () => {
+        const title = sheet.querySelector('#me-title').value.trim();
+        const dv = sheet.querySelector('#me-date').value;
+        const tv = sheet.querySelector('#me-time').value;
+        const at = new Date(dv + 'T' + tv).getTime();
+        await S.updateMeeting(m.id, { title: title || m.title, at: at || m.at });
+        U.closeSheet();
+        U.go('#/meeting/' + m.id);
+      });
+    });
+  });
+
   const startBtn = U.el('#start-now', r);
   if (startBtn) startBtn.addEventListener('click', async () => { await S.startMeeting(m.id); location.reload(); });
   const startFromCard = U.el('#start-meeting', r);
@@ -249,6 +277,23 @@ function viewSummary(m, p) {
   const s = m.summary || { text: '', decisions: [], tasks: [] };
   const msgs = S.meetingMessages(m.id);
   const members = (m.attendeeIds || []).map(S.user).filter(Boolean);
+  // Every decision and task carries who wrote it. Only that person can tick it,
+  // edit it or take it off; everyone else sees it with their name on it. Items
+  // written before this rule have no author and stay open to the room.
+  const me = S.currentUser().id;
+  const mine = (it) => !it.by || it.by === me;
+  const byLine = (it) => (it.by ? `<div class="tiny muted">${U.esc(S.userName(it.by))}</div>` : '');
+  const decHTML = (list) => list.length ? list.map((d, i) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start;gap:8px">
+        <span class="check ${d.done ? 'on' : ''}" data-dec="${i}"${mine(d) ? '' : ' style="opacity:.5"'}>✓</span>
+        <div class="grow"><div class="small">${U.esc(d.text)}</div>${byLine(d)}</div>
+        ${mine(d) ? `<button class="iconbtn" data-dedit="${i}" aria-label="تعديل">✎</button><button class="iconbtn" data-ddel="${i}" aria-label="حذف">✕</button>` : ''}
+      </div>`).join('') : '<p class="small muted">لا قرارات بعد.</p>';
+  const taskHTML = (list) => list.length ? list.map((t, i) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);align-items:flex-start;gap:8px">
+        ${U.avatar(S.user(t.ownerId), 'sm')}
+        <div class="grow"><div class="small">${U.esc(t.text)}</div>${byLine(t)}</div>
+        <span class="chip">${U.esc(S.userName(t.ownerId))} · ${t.days || 1} يوم</span>
+        ${mine(t) ? `<button class="iconbtn" data-tedit="${i}" aria-label="تعديل">✎</button><button class="iconbtn" data-tdel="${i}" aria-label="حذف">✕</button>` : ''}
+      </div>`).join('') : '<p class="small muted">لا مهام بعد.</p>';
   return {
     html: `${U.topBar('ملخص الاجتماع', { back: '#/meeting/' + m.id })}
     <div class="page">
@@ -270,14 +315,9 @@ function viewSummary(m, p) {
         <p class="tiny muted" style="margin-top:6px">ملخص Instinct التلقائي يحتاج ربط الخادم؛ لحد ساعتها الملخص مكتوب بإيدك من النصوص فوق.</p>
       </div>
       <div class="section-title"><h2>القرارات</h2><button class="btn sm ghost" id="add-dec">+ قرار</button></div>
-      <div class="card" id="dec-list">${(s.decisions || []).map((d, i) => `<label class="check-row">
-        <span class="check ${d.done ? 'on' : ''}" data-dec="${i}">✓</span>
-        <span class="grow small">${U.esc(d.text)}</span></label>`).join('') || '<p class="small muted">لا قرارات بعد.</p>'}</div>
+      <div class="card" id="dec-list">${decHTML(s.decisions || [])}</div>
       <div class="section-title"><h2>المهام</h2><button class="btn sm ghost" id="add-task">+ مهمة</button></div>
-      <div class="card" id="task-list">${(s.tasks || []).map(t => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
-        ${U.avatar(S.user(t.ownerId), 'sm')}
-        <div class="grow small">${U.esc(t.text)}</div>
-        <span class="chip">${U.esc(S.userName(t.ownerId))} · ${t.days || 1} يوم</span></div>`).join('') || '<p class="small muted">لا مهام بعد.</p>'}</div>
+      <div class="card" id="task-list">${taskHTML(s.tasks || [])}</div>
       <button class="btn orange" id="sum-save" style="margin-top:16px">حفظ الملخص</button>
       <button class="btn" id="sum-note" style="margin-top:10px">تحويل القرارات إلى ملاحظة</button>
       <button class="btn ghost" id="sum-room" style="margin-top:10px">إرسال الملخص إلى الغرفة</button>
@@ -286,21 +326,68 @@ function viewSummary(m, p) {
       let decisions = (s.decisions || []).map(d => ({ ...d }));
       let tasks = (s.tasks || []).map(t => ({ ...t }));
       const paintDec = () => {
-        U.el('#dec-list', r).innerHTML = decisions.length ? decisions.map((d, i) => `<label class="check-row">
-          <span class="check ${d.done ? 'on' : ''}" data-dec="${i}">✓</span>
-          <span class="grow small">${U.esc(d.text)}</span></label>`).join('') : '<p class="small muted">لا قرارات بعد.</p>';
+        U.el('#dec-list', r).innerHTML = decHTML(decisions);
         U.els('[data-dec]', r).forEach(c => c.addEventListener('click', () => {
-          decisions[Number(c.dataset.dec)].done = !decisions[Number(c.dataset.dec)].done;
+          const d = decisions[Number(c.dataset.dec)];
+          if (!d || !mine(d)) { U.toast('القرار ده مش بتاعك'); return; }
+          d.done = !d.done;
           paintDec();
         }));
+        U.els('[data-ddel]', r).forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.ddel);
+          if (!decisions[i] || !mine(decisions[i])) return;
+          decisions.splice(i, 1);
+          paintDec();
+        }));
+        U.els('[data-dedit]', r).forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.dedit);
+          const d = decisions[i];
+          if (!d || !mine(d)) return;
+          U.openSheet(`<h2>تعديل القرار</h2><div class="field"><input class="input" id="d-text2" value="${U.esc(d.text)}"></div>
+            <button class="btn orange" id="d-save2">حفظ</button>`, (sheet) => {
+            sheet.querySelector('#d-save2').addEventListener('click', () => {
+              const v = sheet.querySelector('#d-text2').value.trim();
+              if (v) d.text = v;
+              U.closeSheet(); paintDec();
+            });
+          });
+        }));
       };
-      paintDec();
+      const paintTask = () => {
+        U.el('#task-list', r).innerHTML = taskHTML(tasks);
+        U.els('[data-tdel]', r).forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.tdel);
+          if (!tasks[i] || !mine(tasks[i])) return;
+          tasks.splice(i, 1);
+          paintTask();
+        }));
+        U.els('[data-tedit]', r).forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.tedit);
+          const t = tasks[i];
+          if (!t || !mine(t)) return;
+          U.openSheet(`<h2>تعديل المهمة</h2>
+            <div class="field"><input class="input" id="t-text2" value="${U.esc(t.text)}"></div>
+            <div class="field"><label>المسند إليه</label><select class="input" id="t-owner2">
+              ${members.map(u => `<option value="${u.id}"${u.id === t.ownerId ? ' selected' : ''}>${U.esc(u.name)}</option>`).join('')}</select></div>
+            <div class="field"><label>المدة بالأيام</label><input class="input" id="t-days2" type="number" min="1" value="${t.days || 1}"></div>
+            <button class="btn orange" id="t-save2">حفظ</button>`, (sheet) => {
+            sheet.querySelector('#t-save2').addEventListener('click', () => {
+              const v = sheet.querySelector('#t-text2').value.trim();
+              if (v) t.text = v;
+              t.ownerId = sheet.querySelector('#t-owner2').value;
+              t.days = Number(sheet.querySelector('#t-days2').value) || 1;
+              U.closeSheet(); paintTask();
+            });
+          });
+        }));
+      };
+      paintDec(); paintTask();
       U.el('#add-dec', r).addEventListener('click', () => {
         U.openSheet(`<h2>قرار</h2><div class="field"><input class="input" id="d-text" placeholder="نص القرار"></div>
           <button class="btn orange" id="d-ok">إضافة</button>`, (sheet) => {
           sheet.querySelector('#d-ok').addEventListener('click', () => {
             const v = sheet.querySelector('#d-text').value.trim();
-            if (v) decisions.push({ text: v, done: false });
+            if (v) decisions.push({ text: v, done: false, by: me });
             U.closeSheet(); paintDec();
           });
         });
@@ -314,11 +401,8 @@ function viewSummary(m, p) {
           <button class="btn orange" id="t-ok">إضافة</button>`, (sheet) => {
           sheet.querySelector('#t-ok').addEventListener('click', () => {
             const text = sheet.querySelector('#t-text').value.trim();
-            if (text) tasks.push({ text, ownerId: sheet.querySelector('#t-owner').value, days: Number(sheet.querySelector('#t-days').value) || 1 });
-            U.closeSheet();
-            U.el('#task-list', r).innerHTML = tasks.map(t => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
-              ${U.avatar(S.user(t.ownerId), 'sm')}<div class="grow small">${U.esc(t.text)}</div>
-              <span class="chip">${U.esc(S.userName(t.ownerId))} · ${t.days} يوم</span></div>`).join('');
+            if (text) tasks.push({ text, ownerId: sheet.querySelector('#t-owner').value, days: Number(sheet.querySelector('#t-days').value) || 1, by: me });
+            U.closeSheet(); paintTask();
           });
         });
       });

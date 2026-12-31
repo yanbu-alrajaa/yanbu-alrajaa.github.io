@@ -54,6 +54,16 @@ export function closeSheet() {
   while (root.firstChild) root.removeChild(root.firstChild);
 }
 
+// A backdrop with nothing inside it is an invisible wall: the screen looks
+// normal and every tap lands on it. It happened when a sheet's contents were
+// cleared instead of the sheet being closed, and it makes the whole app feel
+// dead. Swept on every route change and whenever the app comes back.
+export function sweepGhostSheets() {
+  document.querySelectorAll('.sheet-back').forEach(b => {
+    if (!b.querySelector('.sheet') || !b.querySelector('.sheet').children.length) b.remove();
+  });
+}
+
 // ---------- sound ----------
 let actx = null;
 export function unlockAudio() {
@@ -143,7 +153,13 @@ export async function paintSync(root) {
   // tables are still waiting and the exact answer the server gave each one.
   if (kind === 'wait') {
     bar.style.cursor = 'pointer';
-    bar.addEventListener('click', async (e) => {
+    // Bound once on the host, not on the bar: the bar's contents are rewritten
+    // on every repaint, and a listener added per paint fired once per paint.
+    if (!host.dataset.syncTap) {
+      host.dataset.syncTap = '1';
+      host.addEventListener('click', async (e) => {
+      const barEl = e.target.closest && e.target.closest('#syncbar');
+      if (!barEl) return;
       if (e.target.closest && e.target.closest('.sync-retry')) return;
       let rows = [];
       try { rows = await S.pendingBreakdown(); } catch (err) { rows = []; }
@@ -155,12 +171,15 @@ export async function paintSync(root) {
             <div class="row between"><b>${esc(name(r.table))}</b><span class="chip">${r.count}</span></div>
             ${r.err ? `<div class="tiny" style="margin-top:6px;color:#8A4B00">${esc(r.err)}</div>` : ''}
           </div>`).join('') : '<p class="small muted">مفيش حاجة مستنية.</p>'}</div>`);
-    });
+      });
+    }
   }
   const btn = bar.querySelector('.sync-retry');
-  if (btn) btn.addEventListener('click', async () => {
+  if (btn) btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
     btn.disabled = true;
-    try { await S.flushNow(); } catch (e) { /* still offline */ }
+    toast('بحاول أطلع التغييرات…');
+    try { await S.flushNow(); } catch (err) { toast('لسه مش عارف يطلع — جرّب تاني بعد شوية'); }
     paintSync(host);
   });
 }
@@ -180,8 +199,9 @@ export function watchSync() {
 
 // Coming back to the app is the moment the number is most likely to be stale.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') updateBadge();
+  if (document.visibilityState === 'visible') { updateBadge(); sweepGhostSheets(); }
 });
+window.addEventListener('hashchange', () => sweepGhostSheets());
 
 // ---------- bits of markup ----------
 const NAV_ICONS = {

@@ -39,7 +39,7 @@
   // Guarded twice, and skipped while offline, so it can never loop or strand a
   // phone with no files.
   (function () {
-    var BUILD = 'v84';
+    var BUILD = 'v85';
     try {
       var seen = localStorage.getItem('nh.build');
       if (!seen) { localStorage.setItem('nh.build', BUILD); return; }
