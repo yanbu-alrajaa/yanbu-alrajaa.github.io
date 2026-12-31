@@ -235,6 +235,12 @@ footer{padding-bottom:112px}.bar{bottom:96px}
 #toast{bottom:104px}
 .dlgfoot{position:sticky;bottom:-2px;background:var(--card);padding:10px 0 6px;border-top:1px solid var(--line);z-index:3}
 #panel{max-height:60vh;overflow:auto}
+html[data-look="notte"]{--link:#ff8f86}
+html[data-look="verde"]{--link:#ffd9a3}
+:root{--link:var(--accent)}
+a{color:var(--link)}
+.ownlink{color:var(--link)}
+.aboutcard a{color:var(--link)}
 </style>
 </head>
 <body>
@@ -265,7 +271,7 @@ footer{padding-bottom:112px}.bar{bottom:96px}
 <dialog id="modal"><div class="dlg" id="dlgbody"></div></dialog>
 <script>
 /* ---------- build marker: bumped on every publish, used by the self-update check ---------- */
-const BUILD='gm-2026-12-31-t';
+const BUILD='gm-2026-12-31-x';
 (function(){
  try{
   const seen=localStorage.getItem('gm_build_seen');
@@ -542,7 +548,7 @@ function cards(){
       <p class="pdesc">${esc(name(p.desc))}</p>
       <div class="pfoot">${of?'':`<span class="price">${euro(p.price)}</span>`}<button class="act small"${of?' style="margin-inline-start:auto"':''} onclick="openItem(${p.id})">${IC_PLUS}<span>${t('add')}</span></button></div>
     </div>
-  </article>`}).join('')||'<div class="empty">—</div>';
+  </article>`}).join('')||('<div class="empty">'+TX('Nessuna pizza trovata','مفيش بيتزا بالبحث ده','No pizza found')+'<br><span class="note">'+TX('Prova un altro nome o un ingrediente.','جرّب اسم تاني أو مكوّن.','Try another name or an ingredient.')+'</span></div>');
 }
 function viewMenu(){
  return `<h1>${t('welcome')}</h1>
@@ -572,7 +578,7 @@ function openItem(id){
  document.getElementById('dlgbody').innerHTML=`
   <div class="row spread dlghead"><h2 style="margin:0">${esc(p.name)}</h2><button class="x" onclick="closeModal()">✕</button></div>
   <p class="muted">${esc(name(p.desc))} · <b class="price"${offerOf(p.id)?' style="color:var(--off)"':''}>${euro(priceNow(p))}</b>${offerOf(p.id)?` <s class="offold">${euro(p.price)}</s> <em class="offtag">-${offerOf(p.id).pct}%</em>`:''}</p>
-  ${PHOTO_BIG[p.id]?`<div class="prevwrap"><img src="${PHOTO_BIG[p.id]}" alt="${esc(p.name)}" style="width:100%;max-width:320px;max-height:24vh;object-fit:cover;border-radius:14px;display:block;margin:0 auto"></div>`:``}
+  ${(PHOTO_BIG[p.id]||PHOTO[p.id])?`<div class="prevwrap"><img src="${PHOTO_BIG[p.id]||PHOTO[p.id]}" alt="${esc(p.name)}" style="width:100%;max-width:320px;max-height:24vh;object-fit:cover;border-radius:14px;display:block;margin:0 auto"></div>`:``}
   <label>${t('size')}</label><div class="slots">${sizeHtml}</div>
   <div class="note" style="margin-bottom:8px"><span id="allg">${name(ALT)}: ${allergensOf(p).join(', ')}</span></div>
   <label>${t('remove')}</label><div class="chips">${remHtml}</div>
@@ -593,6 +599,7 @@ function itemPrice(){const p=state.menu.find(x=>x.id===state.editing.id)||{price
  return Math.max(0,priceNow(p)+(Number(sz.d)||0)+ex)}
 function itemTotal(){const el=document.getElementById('itemtotal');if(el)el.textContent=euro(itemPrice()*state.editing.qty)}
 function addItem(){
+ if(!state.user){closeModal();guestBlock();return}
  const e=state.editing,p=state.menu.find(x=>x.id===e.id);
  const notes=(document.getElementById('notein')||{}).value||'';
  state.cart.push({menuId:p.id,name:p.name,size:e.size,extras:[...e.extras],removed:[...e.removed],qty:e.qty,price:itemPrice(),notes});
@@ -634,6 +641,7 @@ function chg(i,n){state.cart[i].qty+=n;if(state.cart[i].qty<=0)state.cart.splice
 function rm(i){state.cart.splice(i,1);save();render()}
 
 function startCheckout(){
+ if(!state.user){guestBlock();return}
  state.checkout={step:1,method:'pickup',address:(state.user&&state.user.address)||'',gname:(state.user&&state.user.name)||'',gphone:(state.user&&state.user.phone)||'',slot:null,day:dayKey(new Date())};
  go('cart');openCheckout();
 }
@@ -682,15 +690,14 @@ function openCheckout(){
       ${dayChoices().map(d=>`<div class="slot ${c.day===d?'on':''}" style="font-size:12px;padding:9px 2px" onclick="pickDay('${d}')">${dayShort(d)}</div>`).join('')}
     </div>
     <label>${TX('Orario','الوقت','Time')}</label>
+    <p class="note" style="margin:-2px 0 6px">${TX('Aperti 11:30–14:30 e 18:00–22:00. Ultimo ordine 30 minuti prima della chiusura.','مفتوحين ١١:٣٠–٢:٣٠ و ٦:٠٠–١٠:٠٠ مساءً. آخر طلب قبل القفل بنص ساعة.','Open 11:30–14:30 and 18:00–22:00. Last order 30 minutes before closing.')}</p>
     ${slots.length?`<div class="slots">${slotHtml}</div>`:`<p class="note">${TX('Nessun orario rimasto in questo giorno. Scegli un altro giorno.','مفيش مواعيد فاضلة في اليوم ده. اختار يوم تاني.','No times left on this day. Pick another day.')}</p>`}
     <div class="row spread dlgfoot"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
   `:''}
   ${c.step===3?`
     <div class="card" style="margin:0 0 10px">
-      ${state.user?`<div class="row spread"><span class="muted">${t('customer')}</span><b>${esc(state.user.name)}</b></div>
-      <div class="row spread"><span class="muted">${t('phone')}</span><b><bdi dir="ltr">${esc(state.user.phone)}</bdi></b></div>`
-      :`<label>${t('name')}</label><input id="c_name" autocomplete="name" value="${esc(c.gname||'')}" oninput="state.checkout.gname=this.value">
-        <label>${t('phone')}</label><input id="c_phone" type="tel" autocomplete="tel" value="${esc(c.gphone||'')}" oninput="state.checkout.gphone=this.value">`}
+      <div class="row spread"><span class="muted">${t('customer')}</span><b>${esc((state.user||{}).name||'')}</b></div>
+      <div class="row spread"><span class="muted">${t('phone')}</span><b><bdi dir="ltr">${esc((state.user||{}).phone||'')}</bdi></b></div>
       <div class="row spread"><span class="muted">${c.method==='delivery'?t('address'):t('pickup')}</span><b>${esc(c.method==='delivery'?c.address:SHOP_ADDR)}</b></div>
       <div class="row spread"><span class="muted">${c.method==='delivery'?t('deliveryAt'):t('pickupAt')}</span><b class="price">${c.slot||'—'}${c.day?' · '+dayShort(c.day):''}</b></div>
     </div>
@@ -871,12 +878,74 @@ function doReset(){
  notify(TX('Password cambiata su questo telefono','الباسورد اتغير على التليفون ده','Password changed on this phone'));
  state.page='login';render();
 }
+/* ---------- customer accounts: real Firebase email/password ---------- */
+function fbErr(e){const c=String((e&&e.code)||'');
+ if(c.indexOf('email-already-in-use')>=0)return TX('Questa email ha già un account','الإيميل ده عنده حساب','That email already has an account');
+ if(c.indexOf('wrong-password')>=0||c.indexOf('invalid-credential')>=0||c.indexOf('user-not-found')>=0)return TX('Email o password sbagliati','الإيميل أو الباسورد غلط','Wrong email or password');
+ if(c.indexOf('weak-password')>=0)return TX('Password troppo corta','الباسورد قصير','Password too short');
+ if(c.indexOf('invalid-email')>=0)return TX('Email non valida','الإيميل مش صحيح','Email is not valid');
+ if(c.indexOf('too-many-requests')>=0)return TX('Troppi tentativi, riprova tra poco','محاولات كتير، جرّب بعد شوية','Too many attempts, try again shortly');
+ return TX('Connessione non riuscita','الاتصال ما نجحش','Could not connect')}
+async function fbMods(){if(!CLOUD.auth)await cloudInit();
+ const au=await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js");
+ return au}
+async function fbRegister(){
+ const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+ const name=g('r_name'),email=g('r_email'),phone=g('r_phone'),address=g('r_address'),dob=g('r_dob');
+ const pw=(document.getElementById('r_pw')||{}).value||'',pw2=(document.getElementById('r_pw2')||{}).value||'';
+ if(!name||!email||!phone||!address||!dob){notify(TX('Compila tutti i campi','املا كل الخانات','Fill in every field'));return}
+ if(!/^\S+@\S+\.\S+$/.test(email)){notify(TX('Email non valida','الإيميل مش صحيح','Email is not valid'));return}
+ if(!pw||pw.length<6){notify(TX('La password deve avere almeno 6 caratteri','الباسورد 6 حروف على الأقل','Password must be at least 6 characters'));return}
+ if(pw!==pw2){notify(TX('Le due password non coincidono','الباسوردين مش زي بعض','The two passwords do not match'));return}
+ try{
+  const au=await fbMods();
+  const cred=await au.createUserWithEmailAndPassword(CLOUD.auth,email,pw);
+  const uid=cred.user.uid;
+  try{const {doc,setDoc}=CLOUD.fs;await setDoc(doc(CLOUD.db,'customers',uid),{name,email,phone,address,dob,createdAt:new Date().toISOString()})}catch(e){console.warn('profile',e)}
+  state.user={name,email,phone,address,dob,uname:''};state.userKey=uid;state.guest=false;save();
+  notify(TX('Account creato','تم إنشاء الحساب','Account created'));
+  state.page='menu';window.scrollTo(0,0);render();
+ }catch(e){notify(fbErr(e))}
+}
+async function fbLogin(){
+ const email=((document.getElementById('l_id')||{}).value||'').trim(),pw=(document.getElementById('l_pw')||{}).value||'';
+ if(!email||!pw){notify(TX('Scrivi email e password','اكتب الإيميل والباسورد','Enter your email and password'));return}
+ try{
+  const au=await fbMods();
+  const cred=await au.signInWithEmailAndPassword(CLOUD.auth,email,pw);
+  let prof={name:'',email:email,phone:'',address:'',dob:''};
+  try{const {doc,getDoc}=CLOUD.fs;const snap=await getDoc(doc(CLOUD.db,'customers',cred.user.uid));if(snap.exists())prof=Object.assign(prof,snap.data())}catch(e){}
+  state.user={name:prof.name||'',email:prof.email||email,phone:prof.phone||'',address:prof.address||'',dob:prof.dob||'',uname:''};
+  state.userKey=cred.user.uid;state.guest=false;save();
+  notify(TX('Bentornato','أهلاً بيك','Welcome back'));
+  state.page='home';window.scrollTo(0,0);render();
+ }catch(e){notify(fbErr(e))}
+}
+async function fbReset(){
+ const email=((document.getElementById('x_email')||{}).value||'').trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){notify(TX('Scrivi la tua email','اكتب إيميلك','Enter your email'));return}
+ try{
+  const au=await fbMods();
+  await au.sendPasswordResetEmail(CLOUD.auth,email);
+  notify(TX('Ti abbiamo mandato un link via email','بعتنا لك لينك على الإيميل','We sent you a link by email'));
+  state.page='login';window.scrollTo(0,0);render();
+ }catch(e){notify(fbErr(e))}
+}
+async function fbRestore(u){
+ try{
+  const {doc,getDoc}=CLOUD.fs;const snap=await getDoc(doc(CLOUD.db,'customers',u.uid));
+  const prof=snap.exists()?snap.data():{};
+  if(!prof.name)return;
+  state.user={name:prof.name,email:prof.email||u.email||'',phone:prof.phone||'',address:prof.address||'',dob:prof.dob||'',uname:''};
+  state.userKey=u.uid;state.guest=false;save();try{render()}catch(e){}
+ }catch(e){}
+}
 function viewLogin(){
  return `<h1>${TX('Accedi','تسجيل الدخول','Sign in')}</h1>
  <div class="card">
-   <label>${TX('Nome utente, email o telefono','اسم المستخدم أو الإيميل أو التليفون','Username, email or phone')}</label><input id="l_id" autocomplete="username">
+   <label>${TX('Email','الإيميل','Email')}</label><input id="l_id" type="email" autocomplete="email">
    <label>${TX('Password','الباسورد','Password')}</label><input id="l_pw" type="password" autocomplete="current-password">
-   <div class="row" style="margin-top:14px"><button class="act" onclick="doLogin()">${TX('Accedi','دخول','Sign in')}</button></div>
+   <div class="row" style="margin-top:14px"><button class="act" onclick="fbLogin()">${TX('Accedi','دخول','Sign in')}</button></div>
    <p style="margin:12px 0 0"><button class="ownlink" onclick="go('reset')">${TX('Password dimenticata?','نسيت الباسورد؟','Forgot password?')}</button></p>
  </div>
  <p class="center" style="margin-top:16px">${TX('Non hai un account?','مش عندك حساب؟','No account yet?')}
@@ -891,20 +960,21 @@ function viewSignup(title){
     <label>${t('phone')}</label><input id="r_phone" type="tel" autocomplete="tel" value="${esc((state.user||{}).phone||'')}">
     <label>${t('email')}</label><input id="r_email" type="email" autocomplete="email" value="${esc((state.user||{}).email||'')}">
     <label>${t('address')}</label><input id="r_address" autocomplete="street-address" value="${esc((state.user||{}).address||'')}">
+    <label>${TX('Data di nascita','تاريخ الميلاد','Date of birth')}</label><input id="r_dob" type="date" autocomplete="bday" value="${esc((state.user||{}).dob||'')}">
     <label>${TX('Password','الباسورد','Password')}</label><input id="r_pw" type="password" autocomplete="new-password">
     <label>${TX('Ripeti la password','كرر الباسورد','Repeat the password')}</label><input id="r_pw2" type="password" autocomplete="new-password">
     <label style="margin-top:12px">${t('look')}</label><p class="note" style="margin:2px 0 6px">${t('lookSub')}</p>
     <div class="lookcards">${lookCards()}</div>
-    <div class="row" style="margin-top:16px"><button class="act" onclick="${state.editingUser?'saveEdit()':'doSignup()'}">${TX('Crea account','اعمل حساب','Create account')}</button></div>
+    <div class="row" style="margin-top:16px"><button class="act" onclick="${state.editingUser?'saveEdit()':'fbRegister()'}">${TX('Crea account','اعمل حساب','Create account')}</button></div>
   </div>
   <p class="center" style="margin-top:10px"><button class="ownlink" onclick="go('login')">${TX('Ho già un account','عندي حساب بالفعل','I already have an account')}</button></p>`;
 }
 function viewReset(){
  return `<h1>${TX('Password dimenticata','نسيت الباسورد','Forgot password')}</h1>
  <div class="card">
-   <label>${TX('Nome utente, email o telefono','اسم المستخدم أو الإيميل أو التليفون','Username, email or phone')}</label><input id="x_id" autocomplete="username">
-   <label>${TX('Nuova password','باسورد جديد','New password')}</label><input id="x_pw" type="password" autocomplete="new-password">
-   <div class="row" style="margin-top:14px"><button class="act" onclick="doReset()">${TX('Cambia la password','غيّر الباسورد','Change the password')}</button></div>
+   <p class="muted">${TX('Scrivi l’email del tuo account: ti mandiamo un link per scegliere una nuova password.','اكتب إيميل حسابك: هنبعتلك لينك تختار منه باسورد جديد.','Enter your account email: we will send you a link to choose a new password.')}</p>
+   <label>${TX('Email','الإيميل','Email')}</label><input id="x_email" type="email" autocomplete="email">
+   <div class="row" style="margin-top:14px"><button class="act" onclick="fbReset()">${TX('Invia il link','ابعت اللينك','Send the link')}</button></div>
  </div>
  <p class="center" style="margin-top:10px"><button class="ownlink" onclick="go('login')">${TX('Torna all’accesso','رجوع لتسجيل الدخول','Back to sign in')}</button></p>`;
 }
@@ -1055,6 +1125,7 @@ const SHOP_PHONE='0331 431 339', SHOP_MOBILE='380 467 6936', SHOP_MAPS='https://
 function viewAbout(){
  const a=ABT[state.lang];
  return `<h1>${TX('Chi siamo','عن المطعم','About us')}</h1>
+ <p class="note" style="margin:-2px 0 8px"><b>Pizzeria Giulia &amp; Maya</b> · Via F. Tosi 4, 20035 Villa Cortese MI · <bdi dir="ltr">0331 431 339</bdi></p>
  <div class="aboutcard">
    <h2>${SVG_PIZZA}<span>${a.t}</span></h2>
    <p>${ABOUT[state.lang]}</p>
@@ -1171,6 +1242,13 @@ function openNav(){
  document.getElementById('dlgbody').innerHTML=`<div class="row spread dlghead"><h2 style="margin:0">${TX('Menu','القائمة','Menu')}</h2><button class="x" onclick="closeModal()">✕</button></div><div class="card" style="margin:0">${rows}</div>`;
  document.getElementById('modal').showModal();
 }
+function guestBlock(){
+ document.getElementById('dlgbody').innerHTML=`<div class="row spread dlghead"><h2 style="margin:0">${TX('Registrati per ordinare','سجّل عشان تطلب','Register to order')}</h2><button class="x" onclick="closeModal()">✕</button></div>
+ <p class="muted">${TX('Per completare il tuo ordine, ti chiediamo di registrarti.','لإكمال طلبك، نرجو التسجيل','To complete your order, please register.')}</p>
+ <div class="card" style="margin:0"><div class="row" style="gap:8px"><button class="act" onclick="closeModal();go('signup')">${TX('Registrati','سجّل','Register')}</button><button class="ghost" onclick="closeModal();go('login')">${TX('Ho già un account','عندي حساب','I have an account')}</button></div></div>
+ <p class="center" style="margin-top:10px"><button class="ownlink" onclick="closeModal()">${TX('Più tardi','بعدين','Later')}</button></p>`;
+ document.getElementById('modal').showModal();
+}
 function openDeliveryInfo(){
  const fee=Number(state.fee)||0;
  document.getElementById('dlgbody').innerHTML=`<div class="row spread dlghead"><h2 style="margin:0">${t('delivery')}</h2><button class="x" onclick="closeModal()">✕</button></div>
@@ -1221,7 +1299,8 @@ function viewHome(){
     <div class="popprice">${of?`<span class="offnow">${euro(of.now)}</span> <s class="offold">${euro(of.old)}</s>`:euro(p.price)}</div>
     <button class="act small" onclick="openItem(${p.id})">${IC_PLUS}<span>${t('add')}</span></button>
    </article>`}).join('');
- return `<img class="hero" src="${HERO[state.look]||HERO.classic}" alt="La vera Pizza Italiana">
+ return `${state.user?'':'<div class="card" style="margin:0 0 10px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span class="note">'+TX('Stai navigando come ospite: per ordinare serve un account.','انت بتتصفح كضيف: عشان تطلب لازم حساب.','You are browsing as a guest: ordering needs an account.')+'</span><button class="ghost small" onclick="go(\'signup\')">'+TX('Registrati','سجّل','Register')+'</button></div>'}
+ <img class="hero" src="${HERO[state.look]||HERO.classic}" alt="La vera Pizza Italiana">
  <div class="tiles">${tile(SVG_PIZZA,t('menu'),'openMenu()')}${tile('％',TX('Vedi offerte','شوف العروض','See offers'),"openOffers()")}${tile(SVG_SCOOT,t('delivery'),"openDeliveryInfo()")}${tile(SVG_SHOP,TX('Chi siamo','عن المطعم','About us'),"go('about')")}</div>
  <button class="act cta" onclick="openMenu()">${SVG_FORK} <span>${t('order')}</span></button>
  <div class="pophead"><h2>${TX('Le più famose','أشهر البيتزا','Most popular')}</h2><button class="linkmore" onclick="openMenu()"><span>${TX('Vedi tutti','شوف الكل','See all')}</span>${IC_CHEV}</button></div>
@@ -1276,6 +1355,7 @@ async function cloudInit(){
   au.onAuthStateChanged(CLOUD.auth,u=>{
    CLOUD.uid=u?u.uid:null;CLOUD.admin=!!u&&u.uid===ADMIN_UID;CLOUD.ready=true;
    if(CLOUD.admin){cloudPullAll()}else{cloudPullPrices()}
+   if(u&&!u.isAnonymous&&u.uid!==ADMIN_UID)fbRestore(u)
    try{render()}catch(e){}
   });
   if(!CLOUD.auth.currentUser)await au.signInAnonymously(CLOUD.auth);
@@ -1370,7 +1450,7 @@ function cloudMountAdminCard(){
  const d=document.createElement("div");d.id="cloudcard";d.className="card";
  const admin=CLOUD.admin,on=CLOUD.ready;
  d.innerHTML='<div class="row spread"><b>'+TX("Cloud","السحابة","Cloud")+'</b><span class="note">'+
-  (admin?TX("connesso come titolare","متصل كصاحب المحل","signed in as owner"):on?TX("connesso","متصل","connected"):TX("non connesso","غير متصل","not connected"))+'</span></div>'+
+  (admin?TX("titolare collegato","صاحب المحل متصل","owner signed in"):on?TX("cloud attivo, titolare non collegato","السحابة شغالة، صاحب المحل مش متصل","cloud on, owner not signed in"):TX("cloud non disponibile","السحابة مش متاحة","cloud unavailable"))+'</span></div>'+
   (admin?'<div class="row" style="margin-top:8px"><button class="ghost small" onclick="cloudLogout()">'+TX("Esci dal cloud","خروج من السحابة","Sign out of cloud")+'</button></div>'
   :'<p class="note">'+TX("Accedi con l email del titolare per ricevere gli ordini da tutti i telefoni.","ادخل بإيميل صاحب المحل لاستلام الطلبات من كل الهواتف.","Sign in with the owner email to receive orders from every phone.")+'</p>'+
    '<input id="cl_email" type="email" autocomplete="username" placeholder="email" style="width:100%;margin-bottom:8px">'+
@@ -1384,7 +1464,7 @@ render=function(){_gmRender.apply(this,arguments);try{cloudMountAdminCard()}catc
 /* ---------- end cloud ---------- */
 
 /* ---------- boot ---------- */
-if(!state.user&&!state.guest)state.page='login';
+if(!state.user&&!state.guest)state.page='home';
 render();
 try{if(location.protocol!=='file:')history.replaceState({gm:state.page},'','#'+state.page)}catch(e){}
 window.addEventListener('popstate',function(e){var pg=(e.state&&e.state.gm)||'home';go(pg,false)});
