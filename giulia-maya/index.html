@@ -1,0 +1,643 @@
+<!doctype html>
+<!--
+  Giulia & Maya · single-file pizza ordering app
+  Ready to upload to GitHub Pages as index.html (no build, no server, no dependencies).
+  Data lives in this browser's localStorage only: orders placed on a customer's phone
+  do NOT reach the shop. A shared backend is needed for real orders.
+-->
+<html lang="it" data-look="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Giulia &amp; Maya</title>
+<style>
+:root{
+  --bg:#f4e7d3; --card:#fffaf1; --ink:#2b2118; --muted:#7a6a55; --accent:#a3201f; --accent-ink:#fff8ee;
+  --cta:#a3201f; --cta-ink:#fff8ee; --line:#e4d3b8; --chip:#f0e2cb; --chip-ink:#3a2d1e;
+  --ok:#3f6b3f; --radius:14px; --radius-s:12px;
+}
+html[data-look="verde"]{
+  --bg:#0e3a24; --card:#14512f; --ink:#f6efdd; --muted:#b9c9b6; --accent:#e2bd7c; --accent-ink:#12240f;
+  --cta:#e2bd7c; --cta-ink:#12240f; --line:#1d5c38; --chip:#1a5c39; --chip-ink:#e9e0c6;
+  --ok:#8fd0a2; --radius:16px; --radius-s:12px;
+}
+html[data-look="notte"]{
+  --bg:#101010; --card:#1c1c1c; --ink:#f5f2ee; --muted:#a8a29c; --accent:#d1202a; --accent-ink:#ffffff;
+  --cta:#d1202a; --cta-ink:#ffffff; --line:#2c2c2c; --chip:#262626; --chip-ink:#f0eae4;
+  --ok:#2f9e57; --radius:16px; --radius-s:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px system-ui,'Noto Sans','Noto Sans Arabic',sans-serif;transition:background .25s,color .25s}
+header{background:var(--card);border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:5}
+.wrap{max-width:950px;margin:auto;padding:0 16px}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 0 8px}
+.brand{font-weight:900;font-size:24px;color:#c81020;letter-spacing:-.6px;background:#fff;border:2px solid #c81020;border-radius:9px;padding:3px 12px}
+.brand b{color:#08752c}
+.spacer{flex:1}
+.langs{display:flex;gap:4px}
+.langs button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:800}
+.langs button.on{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
+.looks{display:flex;gap:6px;align-items:center}
+.looks button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.looks button.on{border-color:var(--ink)}
+.looks button[data-look="classic"]{background:linear-gradient(140deg,#a3201f 0 55%,#f4e7d3 55% 100%)}
+.looks button[data-look="verde"]{background:linear-gradient(140deg,#14512f 0 55%,#e2bd7c 55% 100%)}
+.looks button[data-look="notte"]{background:linear-gradient(140deg,#d1202a 0 55%,#141414 55% 100%)}
+.cartbtn{background:var(--cta);color:var(--cta-ink);border:0;border-radius:10px;padding:8px 12px;font-weight:900;font-size:13px;cursor:pointer}
+nav{display:flex;gap:6px;padding:0 0 10px;overflow:auto}
+nav button{flex:1 0 auto;background:var(--chip);color:var(--chip-ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--accent);color:var(--accent-ink)}
+main{max-width:950px;margin:auto;padding:16px}
+h1{font-size:clamp(24px,5vw,34px);margin:6px 0 4px;letter-spacing:-.6px}
+h2{font-size:19px;margin:16px 0 8px}
+h3{font-size:14px;margin:14px 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pizza{font-size:46px;line-height:1}
+.price{color:var(--accent);font-weight:900}
+button.act{background:var(--cta);color:var(--cta-ink);border:0;border-radius:var(--radius-s);padding:11px 16px;font:inherit;font-weight:900;font-size:14px;cursor:pointer}
+button.ghost{background:var(--chip);color:var(--chip-ink);border:0;border-radius:var(--radius-s);padding:11px 16px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+button.small{padding:6px 10px;font-size:12px;border-radius:9px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);width:100%;max-width:100%}
+label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px;letter-spacing:.02em}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.spread{justify-content:space-between}
+.tag{background:var(--chip);color:var(--chip-ink);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:900}
+.tag.new{background:#f6dcd6;color:#8f1a19}
+.tag.prep{background:#f3e6c8;color:#6d5217}
+.tag.ready{background:#d9ead9;color:#255b25}
+.tag.done{background:var(--chip);color:var(--muted)}
+html[data-look="verde"] .tag.new,html[data-look="notte"] .tag.new{background:#4a1a1a;color:#ff9b9b}
+html[data-look="verde"] .tag.prep,html[data-look="notte"] .tag.prep{background:#4a3a1a;color:#f0cd8e}
+html[data-look="verde"] .tag.ready,html[data-look="notte"] .tag.ready{background:#1d4a2c;color:#a7e0b5}
+dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:92%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dlg{padding:16px}
+.x{background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.opt.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 11px;font-size:12.5px;font-weight:800;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.off{text-decoration:line-through;opacity:.55}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.slot{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 0;text-align:center;font-weight:900;font-size:14px;cursor:pointer}
+.slot.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps div{flex:1;height:4px;border-radius:4px;background:var(--chip)}
+.steps div.on{background:var(--accent)}
+.daybar{display:flex;gap:6px;overflow:auto;margin-bottom:10px}
+.daybar button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);cursor:pointer;white-space:nowrap}
+.daybar button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.daybar button small{display:block;font-size:10px;font-weight:700;opacity:.75}
+.stats{display:flex;gap:8px;margin-bottom:10px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.stat .k{font-size:10.5px;color:var(--muted);font-weight:700}
+.stat .v{font-size:18px;font-weight:900}
+.cust{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px;margin-bottom:10px}
+.custhead{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--chip);color:var(--chip-ink);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+.cname{font-weight:900;font-size:14px}
+.order{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:7px;background:color-mix(in srgb,var(--card) 88%,var(--bg))}
+.oid{font-weight:900;font-size:13px}
+.times{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:3px}
+.times b{color:var(--ink)}
+.times .pick b{color:var(--accent)}
+.items{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.it{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+.it .q{color:var(--accent);font-weight:900;margin-inline-end:6px}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px}
+.tot b{font-size:14px}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px}
+.bar .act,.bar .ghost{flex:1;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:24px 0}
+.ok{width:56px;height:56px;border-radius:50%;background:var(--chip);color:var(--ok);font-size:26px;display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
+.center{text-align:center}
+.big{font-size:40px;font-weight:900;letter-spacing:-1.4px;color:var(--accent);line-height:1.05}
+.note{font-size:11.5px;color:var(--muted)}
+footer{padding:20px 16px 40px;text-align:center;color:var(--muted);font-size:11.5px}
+html[dir="rtl"] .times,html[dir="rtl"] .it{direction:rtl}
+
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #0001;font-size:13.5px}
+.prow input{width:92px;padding:6px 8px;border-radius:8px;border:1px solid #0002;background:transparent;color:inherit;font:inherit;text-align:right}
+.prices{max-height:none}
+.pthumb{height:130px;display:flex;align-items:center;justify-content:center}
+.pthumb img{width:126px;height:126px;border-radius:50%;object-fit:cover;box-shadow:0 8px 18px #0002}
+.pz{position:relative;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 50% 44%,#f7dd9a 0 52%,#edc179 52% 62%,#d99f57 62% 74%,#bd7c39 74% 100%);box-shadow:0 8px 18px #0003,inset 0 -4px 12px #0002;transition:transform .18s ease}
+.pz i{position:absolute;width:9%;height:9%;border-radius:50%;transform:translate(-50%,-50%);box-shadow:inset 0 0 3px #0004}
+.pz.pop{transform:scale(1.04)}
+.prevwrap{display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
+.strip{display:flex;gap:14px;overflow:auto;padding:2px 0 4px}
+.strip .one{text-align:center;flex:0 0 auto}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="hrow">
+    <div class="brand">Giulia <b>&amp;</b> Maya</div>
+    <div class="spacer"></div>
+    <div class="langs" id="langs"></div>
+    <div class="looks" id="looks"></div>
+    <button class="cartbtn" onclick="go('cart')" aria-label="Carrello"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg> <span id="cartcount">0</span></button>
+  </div>
+  <nav id="nav"></nav>
+</div></header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<dialog id="modal"><div class="dlg" id="dlgbody"></div></dialog>
+<script>
+/* ---------- data ---------- */
+const LOOKS=["classic","verde","notte"];
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('gm_'+k));return v??d}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem('gm_'+k,JSON.stringify(v))}catch(e){}};
+
+const BASE_MENU=[
+ {"id": 1, "name": "Amalfitana", "desc": {"it": "Pomodoro, mozzarella, salame piccante, funghi, carciofi, olive, acciughe, capperi", "en": "Tomato, mozzarella, spicy salami, mushrooms, artichokes, olives, anchovies, capers", "ar": "طماطم، موتزاريلا , سلامي حار , مشروم , خرشوف , زيتون , أنشوجة , كبر"}, "price": 10.0, "base": ["tomato", "mozzarella", "salami", "funghi", "carciofi", "olive", "acciughe", "capperi"], "available": true},
+ {"id": 2, "name": "Artu'", "desc": {"it": "Pomodoro, bufala, salsiccia", "en": "Tomato, buffalo mozzarella, sausage", "ar": "طماطم , بوفالا , سجق"}, "price": 9.0, "base": ["tomato", "bufala", "salsiccia"], "available": true},
+ {"id": 3, "name": "Braccio Di Ferro", "desc": {"it": "Pomodoro, mozzarella, verdure grigliate, zola, salame piccante", "en": "Tomato, mozzarella, grilled vegetables, gorgonzola, spicy salami", "ar": "طماطم، موتزاريلا , خضار مشوي , جورجونزولا , سلامي حار"}, "price": 10.0, "base": ["tomato", "mozzarella", "salami", "zola", "verdure"], "available": true},
+ {"id": 4, "name": "Brianza", "desc": {"it": "Pomodoro, mozzarella, salsiccia, scamorza", "en": "Tomato, mozzarella, sausage, scamorza", "ar": "طماطم، موتزاريلا , سجق , سكامورزا"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "scamorza"], "available": true},
+ {"id": 5, "name": "Briosa", "desc": {"it": "Pomodoro, mozzarella, speck, brie", "en": "Tomato, mozzarella, speck, brie", "ar": "طماطم، موتزاريلا , سبيك , بري"}, "price": 9.0, "base": ["tomato", "mozzarella", "speck", "brie"], "available": true},
+ {"id": 6, "name": "Bufala", "desc": {"it": "Pomodoro, mozzarella di bufala", "en": "Tomato, buffalo mozzarella", "ar": "طماطم، موتزاريلا بوفالا"}, "price": 9.0, "base": ["tomato", "bufala", "mozzarella"], "available": true},
+ {"id": 7, "name": "Bufalina", "desc": {"it": "Pomodoro, bufala, pomodorini", "en": "Tomato, buffalo mozzarella, cherry tomatoes", "ar": "طماطم , بوفالا , طماطم شيري"}, "price": 9.5, "base": ["tomato", "bufala", "pomodorini"], "available": true},
+ {"id": 8, "name": "Calabrese", "desc": {"it": "Pomodoro, mozzarella, 'nduja, pomodorini secchi", "en": "Tomato, mozzarella, nduja, sun-dried tomatoes", "ar": "طماطم، موتزاريلا , ندوجا , طماطم مجففة"}, "price": 9.0, "base": ["tomato", "mozzarella", "pomodorini", "nduja"], "available": true},
+ {"id": 9, "name": "Calamari", "desc": {"it": "Pomodoro, mozzarella, calamari e patatine fritte", "en": "Tomato, mozzarella, squid and fried potatoes", "ar": "طماطم، موتزاريلا , كاليماري و بطاطس مقلية"}, "price": 10.0, "base": ["tomato", "mozzarella", "calamari", "patatine"], "available": true},
+ {"id": 10, "name": "Capricciosa", "desc": {"it": "Pomodoro, mozzarella, olive, acciughe, funghi, prosciutto", "en": "Tomato, mozzarella, olives, anchovies, mushrooms, ham", "ar": "طماطم، موتزاريلا , زيتون , أنشوجة , مشروم , بروشوتو"}, "price": 9.0, "base": ["tomato", "mozzarella", "funghi", "olive", "acciughe", "prosciutto"], "available": true},
+ {"id": 11, "name": "Contadina", "desc": {"it": "Pomodoro, mozzarella, trevisana, scamorza", "en": "Tomato, mozzarella, radicchio, scamorza", "ar": "طماطم، موتزاريلا , راديكيو , سكامورزا"}, "price": 8.5, "base": ["tomato", "mozzarella", "scamorza", "trevisana"], "available": true},
+ {"id": 12, "name": "Delizia", "desc": {"it": "Mozzarella, prosciutto crudo, zola, noci", "en": "Mozzarella, parma ham, gorgonzola, walnuts", "ar": "موتزاريلا , بروشوتو , جورجونزولا , جوز"}, "price": 9.0, "base": ["mozzarella", "zola", "noci", "crudo", "prosciutto"], "available": true},
+ {"id": 13, "name": "Diavola", "desc": {"it": "Pomodoro, mozzarella, salame piccante", "en": "Tomato, mozzarella, spicy salami", "ar": "طماطم، موتزاريلا , سلامي حار"}, "price": 8.0, "base": ["tomato", "mozzarella", "salami"], "available": true},
+ {"id": 14, "name": "Diversa", "desc": {"it": "Pomodoro, mozzarella, scamorza, prosciutto crudo", "en": "Tomato, mozzarella, scamorza, parma ham", "ar": "طماطم، موتزاريلا , سكامورزا , بروشوتو"}, "price": 9.0, "base": ["tomato", "mozzarella", "scamorza", "crudo", "prosciutto"], "available": true},
+ {"id": 15, "name": "Fantasia", "desc": {"it": "Sorpresa del pizzaiolo", "en": "Pizzaiolo's surprise", "ar": "مفاجأة الشيف"}, "price": 11.0, "base": [], "available": true},
+ {"id": 16, "name": "Frutti Di Mare", "desc": {"it": "Pomodoro, mozzarella, frutti di mare", "en": "Tomato, mozzarella, seafood", "ar": "طماطم، موتزاريلا , مأكولات بحرية"}, "price": 9.0, "base": ["tomato", "mozzarella", "mare"], "available": true},
+ {"id": 17, "name": "Gamberetti", "desc": {"it": "Pomodoro, mozzarella, gamberetti", "en": "Tomato, mozzarella, shrimp", "ar": "طماطم، موتزاريلا , جمبري"}, "price": 9.0, "base": ["tomato", "mozzarella", "gamberetti"], "available": true},
+ {"id": 18, "name": "Giulia&Maya", "desc": {"it": "Pomodoro, mozzarella, carciofi, salame piccante, peperoni", "en": "Tomato, mozzarella, artichokes, spicy salami, peppers", "ar": "طماطم، موتزاريلا , خرشوف , سلامي حار , فلفل"}, "price": 9.0, "base": ["tomato", "mozzarella", "salami", "carciofi", "peperoni", "pepe"], "available": true},
+ {"id": 19, "name": "Grana E Pepe", "desc": {"it": "Mozzarella, patata schiacciata, pepe, grana", "en": "Mozzarella, crushed potato, pepper, grana", "ar": "موتزاريلا , بطاطس مهروسة , فلفل أسود , جرانا"}, "price": 9.0, "base": ["mozzarella", "pepe", "grana", "patata"], "available": true},
+ {"id": 20, "name": "Gustosa", "desc": {"it": "Pomodoro, mozzarella, speck, grana", "en": "Tomato, mozzarella, speck, grana", "ar": "طماطم، موتزاريلا , سبيك , جرانا"}, "price": 9.0, "base": ["tomato", "mozzarella", "speck", "grana"], "available": true},
+ {"id": 21, "name": "Il Caprino", "desc": {"it": "Pomodoro, mozzarella, caprino fresco, prosciutto cotto, carciofi", "en": "Tomato, mozzarella, fresh goat cheese, cooked ham, artichokes", "ar": "طماطم، موتزاريلا , جبنة ماعز , لانشون , خرشوف"}, "price": 9.0, "base": ["tomato", "mozzarella", "carciofi", "cotto", "prosciutto", "caprino"], "available": true},
+ {"id": 22, "name": "La Jenna", "desc": {"it": "Mozzarella, mozzarella di bufala, patata schiacciata, pancetta arrotolata", "en": "Mozzarella, buffalo mozzarella, crushed potato, rolled pancetta", "ar": "موتزاريلا، موتزاريلا بوفالو، بطاطس مهروسة، بانشيتا ملفوفة"}, "price": 9.0, "base": ["bufala", "mozzarella", "patata", "pancetta"], "available": true},
+ {"id": 23, "name": "Macellaia", "desc": {"it": "Pomodoro, mozzarella, salsiccia, pancetta", "en": "Tomato, mozzarella, sausage, pancetta", "ar": "طماطم، موتزاريلا , سجق , بانشيتا"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "pancetta"], "available": true},
+ {"id": 24, "name": "Mappazzone", "desc": {"it": "Pomodoro, mozzarella, salsiccia, zola, cipolla", "en": "Tomato, mozzarella, sausage, gorgonzola, onion", "ar": "طماطم، موتزاريلا، سجق، جبنة زولا، بصل"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "zola", "cipolla"], "available": true},
+ {"id": 25, "name": "Mare E Monti", "desc": {"it": "Pomodoro, mozzarella, frutti di mare, porcini", "en": "Tomato, mozzarella, seafood, porcini", "ar": "طماطم، موتزاريلا , مأكولات بحرية , بورشيني"}, "price": 10.0, "base": ["tomato", "mozzarella", "funghi", "mare"], "available": true},
+ {"id": 26, "name": "Margherita", "desc": {"it": "Pomodoro, mozzarella", "en": "Tomato, mozzarella", "ar": "طماطم، موتزاريلا"}, "price": 7.0, "base": ["tomato", "mozzarella"], "available": true},
+ {"id": 27, "name": "Marinara", "desc": {"it": "Pomodoro, olio aromatizzato all'aglio", "en": "Tomato, garlic oil", "ar": "طماطم , زيت بالثوم"}, "price": 6.0, "base": ["tomato", "garlic"], "available": true},
+ {"id": 28, "name": "Mezza Napoli", "desc": {"it": "Pomodoro, mozzarella, friarielli, brie", "en": "Tomato, mozzarella, friarielli, brie", "ar": "طماطم، موتزاريلا , فريارييلي , بري"}, "price": 9.0, "base": ["tomato", "mozzarella", "brie", "friarielli"], "available": true},
+ {"id": 29, "name": "Milano", "desc": {"it": "Pomodoro, mozzarella, salame dolce", "en": "Tomato, mozzarella, sweet salami", "ar": "طماطم، موتزاريلا , سلامي حلو"}, "price": 8.0, "base": ["tomato", "mozzarella", "salami"], "available": true},
+ {"id": 30, "name": "Napoletana", "desc": {"it": "Pomodoro, mozzarella, acciughe, origano", "en": "Tomato, mozzarella, anchovies, oregano", "ar": "طماطم، موتزاريلا , أنشوجة , أوريجانو"}, "price": 8.0, "base": ["tomato", "mozzarella", "oregano", "acciughe"], "available": true},
+ {"id": 31, "name": "Nduja", "desc": {"it": "Pomodoro, mozzarella, 'nduja", "en": "Tomato, mozzarella, nduja", "ar": "طماطم، موتزاريلا , ندوجا"}, "price": 8.0, "base": ["tomato", "mozzarella", "nduja"], "available": true},
+ {"id": 32, "name": "Pancetta", "desc": {"it": "Pomodoro, mozzarella, pancetta", "en": "Tomato, mozzarella, pancetta", "ar": "طماطم، موتزاريلا , بانشيتا"}, "price": 8.0, "base": ["tomato", "mozzarella", "pancetta"], "available": true},
+ {"id": 33, "name": "Patatine", "desc": {"it": "Pomodoro, mozzarella, patatine fritte", "en": "Tomato, mozzarella, fried potatoes", "ar": "طماطم، موتزاريلا , بطاطس مقلية"}, "price": 8.0, "base": ["tomato", "mozzarella", "patatine"], "available": true},
+ {"id": 34, "name": "Patatine E Wurstel", "desc": {"it": "Pomodoro, mozzarella, patatine fritte, wurstel", "en": "Tomato, mozzarella, fried potatoes, wurstel", "ar": "طماطم، موتزاريلا , بطاطس مقلية , هوت دوج"}, "price": 9.0, "base": ["tomato", "mozzarella", "patatine", "wurstel"], "available": true},
+ {"id": 35, "name": "Philly", "desc": {"it": "Mozzarella, philadelphia, speck", "en": "Mozzarella, philadelphia, speck", "ar": "موتزاريلا , فيلادلفيا , سبيك"}, "price": 9.0, "base": ["mozzarella", "speck", "philadelphia"], "available": true},
+ {"id": 36, "name": "Pizza Al Sugo", "desc": {"it": "Sugo di pomodoro, grana, basilico", "en": "Tomato sauce, grana, basil", "ar": "صلصة طماطم , جرانا , ريحان"}, "price": 8.0, "base": ["tomato", "basil", "grana"], "available": true},
+ {"id": 37, "name": "Porcella", "desc": {"it": "Pomodoro, mozzarella, pancetta, salsiccia, cotto, wurstel", "en": "Tomato, mozzarella, pancetta, sausage, cooked ham, wurstel", "ar": "طماطم، موتزاريلا , بانشيتا , سجق , لانشون , هوت دوج"}, "price": 10.0, "base": ["tomato", "mozzarella", "salsiccia", "cotto", "wurstel", "pancetta"], "available": true},
+ {"id": 38, "name": "Porcini", "desc": {"it": "Pomodoro, mozzarella, porcini", "en": "Tomato, mozzarella, porcini", "ar": "طماطم، موتزاريلا , بورشيني"}, "price": 9.0, "base": ["tomato", "mozzarella", "funghi"], "available": true},
+ {"id": 39, "name": "Primavera", "desc": {"it": "Pomodoro, mozzarella, rucola, pomodorini", "en": "Tomato, mozzarella, rocket, cherry tomatoes", "ar": "طماطم، موتزاريلا , روكولا , طماطم شيري"}, "price": 8.5, "base": ["tomato", "mozzarella", "pomodorini", "rucola"], "available": true},
+ {"id": 40, "name": "Primo Amore", "desc": {"it": "Pomodoro, mozzarella, salmone, panna, noci", "en": "Tomato, mozzarella, salmon, cream, walnuts", "ar": "طماطم، موتزاريلا، سلمون، كريمة، عين جمل"}, "price": 10.0, "base": ["tomato", "noci", "salmone", "panna"], "available": true},
+ {"id": 41, "name": "Prosciutto Cotto", "desc": {"it": "Pomodoro, mozzarella, prosciutto cotto", "en": "Tomato, mozzarella, cooked ham", "ar": "طماطم، موتزاريلا , لانشون"}, "price": 8.0, "base": ["tomato", "mozzarella", "cotto", "prosciutto"], "available": true},
+ {"id": 42, "name": "Prosciutto Crudo", "desc": {"it": "Pomodoro, mozzarella, prosciutto crudo", "en": "Tomato, mozzarella, parma ham", "ar": "طماطم، موتزاريلا , بروشوتو"}, "price": 8.5, "base": ["tomato", "mozzarella", "crudo", "prosciutto"], "available": true},
+ {"id": 43, "name": "Pugliese", "desc": {"it": "Pomodoro, mozzarella, cipolla", "en": "Tomato, mozzarella, onion", "ar": "طماطم، موتزاريلا , بصل"}, "price": 8.0, "base": ["tomato", "mozzarella", "cipolla"], "available": true},
+ {"id": 44, "name": "Quattro Formaggi", "desc": {"it": "Pomodoro, mozzarella, formaggi misti", "en": "Tomato, mozzarella, mixed cheeses", "ar": "طماطم، موتزاريلا , أجبان متنوعة"}, "price": 9.0, "base": ["tomato", "mozzarella", "formaggi"], "available": true},
+ {"id": 45, "name": "Quattro Salumi", "desc": {"it": "Pomodoro, mozzarella, speck, crudo, salame piccante, pancetta", "en": "Tomato, mozzarella, speck, parma ham, spicy salami, pancetta", "ar": "طماطم، موتزاريلا , سبيك , بروشوتو , سلامي حار , بانشيتا"}, "price": 10.0, "base": ["tomato", "mozzarella", "salami", "speck", "crudo", "pancetta"], "available": true},
+ {"id": 46, "name": "Quattro Stagioni", "desc": {"it": "Pomodoro, mozzarella, prosciutto, carciofi, funghi, olive", "en": "Tomato, mozzarella, ham, artichokes, mushrooms, olives", "ar": "طماطم، موتزاريلا , بروشوتو , خرشوف , مشروم , زيتون"}, "price": 9.0, "base": ["tomato", "mozzarella", "funghi", "carciofi", "olive", "prosciutto"], "available": true},
+ {"id": 47, "name": "Romana", "desc": {"it": "Pomodoro, mozzarella, capperi, acciughe", "en": "Tomato, mozzarella, capers, anchovies", "ar": "طماطم، موتزاريلا , كبر , أنشوجة"}, "price": 8.0, "base": ["tomato", "mozzarella", "acciughe", "capperi"], "available": true},
+ {"id": 48, "name": "Salmone", "desc": {"it": "Pomodoro, mozzarella, salmone", "en": "Tomato, mozzarella, salmon", "ar": "طماطم، موتزاريلا , سلمون"}, "price": 9.0, "base": ["tomato", "mozzarella", "salmone"], "available": true},
+ {"id": 49, "name": "Salsiccia E Friarielli", "desc": {"it": "Pomodoro, mozzarella, salsiccia, friarielli", "en": "Tomato, mozzarella, sausage, friarielli", "ar": "طماطم، موتزاريلا , سجق , فريارييلي"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "friarielli"], "available": true},
+ {"id": 50, "name": "Saporita", "desc": {"it": "Pomodoro, mozzarella, prosciutto crudo, patatine fritte", "en": "Tomato, mozzarella, parma ham, fried potatoes", "ar": "طماطم، موتزاريلا , بروشوتو , بطاطس مقلية"}, "price": 9.0, "base": ["tomato", "mozzarella", "patatine", "crudo", "prosciutto"], "available": true},
+ {"id": 51, "name": "Sbagliata", "desc": {"it": "Mozzarella, patatine, pancetta", "en": "Mozzarella, potatoes, pancetta", "ar": "موتزاريلا , بطاطس , بانشيتا"}, "price": 9.0, "base": ["mozzarella", "patatine", "pancetta"], "available": true},
+ {"id": 52, "name": "Siciliana", "desc": {"it": "Pomodoro, acciughe, capperi, olive", "en": "Tomato, anchovies, capers, olives", "ar": "طماطم , أنشوجة , كبر , زيتون"}, "price": 8.0, "base": ["tomato", "olive", "acciughe", "capperi"], "available": true},
+ {"id": 53, "name": "Sorrentina", "desc": {"it": "Pomodoro, mozzarella, prosciutto cotto, funghi", "en": "Tomato, mozzarella, cooked ham, mushrooms", "ar": "طماطم، موتزاريلا , لانشون , مشروم"}, "price": 9.0, "base": ["tomato", "mozzarella", "funghi", "cotto", "prosciutto"], "available": true},
+ {"id": 54, "name": "Speck E Zola", "desc": {"it": "Pomodoro, mozzarella, speck, zola", "en": "Tomato, mozzarella, speck, gorgonzola", "ar": "طماطم، موتزاريلا , سبيك , جورجونزولا"}, "price": 9.0, "base": ["tomato", "mozzarella", "speck", "zola"], "available": true},
+ {"id": 55, "name": "Tonno E Cipolla", "desc": {"it": "Pomodoro, mozzarella, tonno, cipolla", "en": "Tomato, mozzarella, tuna, onion", "ar": "طماطم، موتزاريلا , تونة , بصل"}, "price": 8.5, "base": ["tomato", "mozzarella", "tonno", "cipolla"], "available": true},
+ {"id": 56, "name": "Valtellina", "desc": {"it": "Pomodoro, mozzarella, bresaola, rucola, grana", "en": "Tomato, mozzarella, bresaola, rocket, grana", "ar": "طماطم، موتزاريلا , بريساولا , روكولا , جرانا"}, "price": 10.0, "base": ["tomato", "mozzarella", "grana", "rucola", "bresaola"], "available": true},
+ {"id": 57, "name": "Verdure", "desc": {"it": "Pomodoro, mozzarella, verdure miste grigliate", "en": "Tomato, mozzarella, grilled vegetables", "ar": "طماطم، موتزاريلا , خضار مشوي"}, "price": 9.0, "base": ["tomato", "mozzarella", "verdure"], "available": true},
+ {"id": 58, "name": "Villa Cortese", "desc": {"it": "Pomodoro, mozzarella, salsiccia, rucola, grana", "en": "Tomato, mozzarella, sausage, rocket, grana", "ar": "طماطم، موتزاريلا , سجق , روكولا , جرانا"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "grana", "rucola"], "available": true},
+ {"id": 59, "name": "VIP", "desc": {"it": "Pomodoro, mozzarella, salame piccante, zola, patatine", "en": "Tomato, mozzarella, spicy salami, gorgonzola, potatoes", "ar": "طماطم، موتزاريلا , سلامي حار , جورجونزولا , بطاطس"}, "price": 10.0, "base": ["tomato", "mozzarella", "salami", "zola", "patatine"], "available": true},
+ {"id": 60, "name": "Wurstel", "desc": {"it": "Pomodoro, mozzarella, wurstel", "en": "Tomato, mozzarella, wurstel", "ar": "طماطم، موتزاريلا , هوت دوج"}, "price": 8.0, "base": ["tomato", "mozzarella", "wurstel"], "available": true},
+ {"id": 61, "name": "Zola", "desc": {"it": "Pomodoro, mozzarella, zola", "en": "Tomato, mozzarella, gorgonzola", "ar": "طماطم، موتزاريلا , جورجونزولا"}, "price": 8.0, "base": ["tomato", "mozzarella", "zola"], "available": true},
+ {"id": 62, "name": "Zola E Mele", "desc": {"it": "Zola, mele, mozzarella", "en": "Gorgonzola, apple, mozzarella", "ar": "جورجونزولا , تفاح , موتزاريلا"}, "price": 9.0, "base": ["mozzarella", "zola", "mele"], "available": true}
+];
+const PARTIAL=BASE_MENU.filter(p=>Object.values(p.desc).some(d=>d.includes('['))).map(p=>p.id);
+BASE_MENU.forEach(p=>{
+ if(p.id===25||p.id===38)p.base=p.base.map(i=>i==='funghi'?'porcini':i);
+ for(const k in p.desc)p.desc[k]=p.desc[k].replace(/\s*\[[^\]]*\]/g,'');
+ if(p.base.includes('cotto')||p.base.includes('crudo'))p.base=p.base.filter(i=>i!=='prosciutto');
+ if(p.id===1)['acciughe','capperi'].forEach(k=>{if(!p.base.includes(k))p.base.push(k)});
+ if(p.id===29)p.base=p.base.map(i=>i==='salami'?'salame':i);
+});
+const ING={
+ tomato:{it:"Pomodoro",ar:"طماطم",en:"Tomato"}, mozzarella:{it:"Mozzarella",ar:"موتزاريلا",en:"Mozzarella"},
+ basil:{it:"Basilico",ar:"ريحان",en:"Basil"}, salami:{it:"Salame piccante",ar:"سلامي حار",en:"Spicy salami"},
+ garlic:{it:"Aglio",ar:"ثوم",en:"Garlic"}, oregano:{it:"Origano",ar:"أوريجانو",en:"Oregano"},
+ gorgonzola:{it:"Gorgonzola",ar:"جورجونزولا",en:"Gorgonzola"}, fontina:{it:"Fontina",ar:"فونتينَا",en:"Fontina"},
+ parmesan:{it:"Parmigiano",ar:"بارميزان",en:"Parmesan"},
+ funghi:{it:"Funghi",ar:"مشروم",en:"Mushrooms"}, olive:{it:"Olive",ar:"زيتون",en:"Olives"},
+ prosciutto:{it:"Prosciutto",ar:"بروشوتو (خنزير)",en:"Ham"},salame:{it:"Salame dolce",ar:"سلامي حلو",en:"Sweet salami"}, bufala:{it:"Mozzarella di bufala",ar:"موتزاريلا بوفالا",en:"Buffalo mozzarella"},
+ peperoncino:{it:"Peperoncino",ar:"شطة",en:"Chilli"},
+ carciofi:{it:"Carciofi",ar:"خرشوف",en:"Artichokes"},acciughe:{it:"Acciughe",ar:"أنشوجة",en:"Anchovies"},capperi:{it:"Capperi",ar:"كبر",en:"Capers"},salsiccia:{it:"Salsiccia",ar:"سجق",en:"Sausage"},scamorza:{it:"Scamorza",ar:"سكامورزا",en:"Scamorza"},speck:{it:"Speck",ar:"سبيك",en:"Speck"},brie:{it:"Brie",ar:"بري",en:"Brie"},zola:{it:"Gorgonzola",ar:"جورجونزولا",en:"Gorgonzola"},noci:{it:"Noci",ar:"جوز",en:"Walnuts"},pomodorini:{it:"Pomodorini",ar:"طماطم شيري",en:"Cherry tomatoes"},nduja:{it:"'Nduja",ar:"ندوجا",en:"Nduja"},calamari:{it:"Calamari",ar:"كاليماري",en:"Squid"},patatine:{it:"Patatine",ar:"بطاطس",en:"Potatoes"},cotto:{it:"Prosciutto cotto",ar:"هام مطبوخ (خنزير)",en:"Cooked ham"},crudo:{it:"Prosciutto crudo",ar:"بروشوتو",en:"Parma ham"},caprino:{it:"Caprino",ar:"جبنة ماعز",en:"Goat cheese"},trevisana:{it:"Trevisana",ar:"راديكيو",en:"Radicchio"},peperoni:{it:"Peperoni",ar:"فلفل",en:"Peppers"},pepe:{it:"Pepe",ar:"فلفل أسود",en:"Pepper"},grana:{it:"Grana",ar:"جرانا",en:"Grana"},patata:{it:"Patata",ar:"بطاطس",en:"Potato"},verdure:{it:"Verdure grigliate",ar:"خضار مشوي",en:"Grilled vegetables"},salmone:{it:"Salmone",ar:"سلمون",en:"Salmon"},panna:{it:"Panna",ar:"كريمة",en:"Cream"},rucola:{it:"Rucola",ar:"روكولا",en:"Rocket"},bresaola:{it:"Bresaola",ar:"بريساولا",en:"Bresaola"},porcini:{it:"Porcini",ar:"بورشيني",en:"Porcini"},mare:{it:"Frutti di mare",ar:"مأكولات بحرية",en:"Seafood"},gamberetti:{it:"Gamberetti",ar:"جمبري",en:"Shrimp"},tonno:{it:"Tonno",ar:"تونة",en:"Tuna"},cipolla:{it:"Cipolla",ar:"بصل",en:"Onion"},wurstel:{it:"Wurstel",ar:"هوت دوج",en:"Wurstel"},friarielli:{it:"Friarielli",ar:"فريارييلي",en:"Friarielli"},pancetta:{it:"Pancetta",ar:"بانشيتا",en:"Pancetta"},mele:{it:"Mele",ar:"تفاح",en:"Apple"},philadelphia:{it:"Philadelphia",ar:"فيلادلفيا",en:"Philadelphia"},formaggi:{it:"Formaggi misti",ar:"أجبان متنوعة",en:"Mixed cheeses"}
+};
+const AL={fish:{it:'Pesce',ar:'سمك',en:'Fish'},mol:{it:'Molluschi',ar:'رخويات',en:'Molluscs'},cru:{it:'Crostacei',ar:'قشريات',en:'Crustaceans'},milk:{it:'Latte',ar:'لبن',en:'Milk'},nuts:{it:'Frutta a guscio',ar:'مكسرات',en:'Tree nuts'},glu:{it:'Glutine',ar:'جلوتين',en:'Gluten'},ask:{it:'Chiedi in pizzeria',ar:'اسأل المحل',en:'Ask the shop'}};
+const ALLERGEN={acciughe:['fish'],salmone:['fish'],tonno:['fish'],mare:['fish','mol','cru'],gamberetti:['cru'],calamari:['mol'],noci:['nuts']};
+'zola gorgonzola fontina parmesan grana scamorza brie caprino philadelphia formaggi mozzarella bufala panna'.split(' ').forEach(k=>ALLERGEN[k]=['milk']);
+const allergensOf=(p,extras=[])=>{
+ const out=new Set(['glu']);(p.base||[]).concat(extras).forEach(k=>(ALLERGEN[k]||[]).forEach(x=>out.add(x)));
+ if(!(p.base||[]).length||PARTIAL.includes(p.id))out.add('ask');
+ return [...out].map(k=>name(AL[k]))};
+const ALT={it:'Allergeni',ar:'مسببات الحساسية',en:'Allergens'};
+const EXTRAS=[["funghi",1.0],["olive",0.8],["prosciutto",2.0],["bufala",1.5],["peperoncino",0.5]];
+const SHOP_ADDR='Via F. Tosi 4, 20035 Villa Cortese MI';
+const SIZES={p:{it:"Piccola",ar:"صغيرة",en:"Small",d:-1},m:{it:"Media",ar:"وسط",en:"Medium",d:0},g:{it:"Grande",ar:"كبيرة",en:"Large",d:2}};
+
+const L={
+ it:{menu:"Menu",cart:"Carrello",orders:"I miei ordini",account:"Account",admin:"Gestione",welcome:"La vera pizza italiana",order:"Ordina ora",add:"Aggiungi",size:"Dimensione",extras:"Aggiungi",remove:"Togli",notes:"Note",qty:"Quantità",total:"Totale",checkout:"Conferma ordine",name:"Nome e cognome",phone:"Telefono",email:"Email",address:"Indirizzo",delivery:"Consegna",pickup:"Ritiro",when:"A che ora?",whenSub:"Scegli l'orario del ritiro o della consegna",soon:"Prima possibile",pay:"Pagamento",cash:"In cassa",cod:"Alla consegna",empty:"Il carrello è vuoto",status:"Stato",new:"Nuovo",prep:"In preparazione",ready:"Pronto",done:"Consegnato",save:"Salva",continue:"Continua",back:"Indietro",thanks:"Ordine confermato",show:"Mostra il numero",register:"Crea il tuo account",registerSub:"Serve per seguire l'ordine e consegnare al tuo indirizzo",create:"Crea account",have:"Hai già un account?",login:"Accedi",look:"Il tuo look",lookSub:"Puoi cambiarlo quando vuoi",logout:"Esci",demo:"Demo locale: i dati restano su questo dispositivo, nessun ordine viene inviato a un server.",today:"Oggi",yesterday:"Ieri",all:"Tutti i giorni",neworders:"Nuovi",revenue:"Incassato",byPickup:"per orario di ritiro",byPlaced:"per orario dell'ordine",sort:"Ordina",noorders:"Nessun ordine per questo giorno",customer:"Cliente",placedAt:"Ordinato",pickupAt:"Ritiro",deliveryAt:"Consegna",items:"Articoli",advance:"Avanti",pizzas:"pizze",call:"Chiama",wa:"WhatsApp",itemsList:"Voci",day:"Giorno",profile:"I tuoi dati",edit:"Modifica",added:"Aggiunto al carrello",back2:"Torna al menu",myorders:"I miei ordini",notyet:"Ancora nessun ordine",ordshort:"ordini",oneOrd:"ordine",allStatus:"Tutti",notesLabel:"Note"},
+ ar:{menu:"المنيو",cart:"السلة",orders:"طلباتي",account:"حسابي",admin:"الإدارة",welcome:"البيتزا الإيطالية الأصيلة",order:"اطلب الآن",add:"أضف",size:"الحجم",extras:"إضافات",remove:"إزالة",notes:"ملاحظات",qty:"الكمية",total:"الإجمالي",checkout:"تأكيد الطلب",name:"الاسم بالكامل",phone:"التليفون",email:"الإيميل",address:"العنوان",delivery:"توصيل",pickup:"استلام",when:"متى؟",whenSub:"اختار وقت الاستلام أو التوصيل",soon:"أقرب وقت",pay:"الدفع",cash:"كاش في المحل",cod:"كاش عند الاستلام",empty:"السلة فاضية",status:"الحالة",new:"جديد",prep:"قيد التحضير",ready:"جاهز",done:"تم التسليم",save:"حفظ",continue:"متابعة",back:"رجوع",thanks:"تم تأكيد الطلب",show:"اعرض الرقم",register:"اعمل حسابك",registerSub:"محتاجينه لمتابعة الطلب والتوصيل لعنوانك",create:"إنشاء الحساب",have:"عندك حساب؟",login:"دخول",look:"شكل البرنامج",lookSub:"تقدر تغيره في أي وقت",logout:"خروج",demo:"نسخة محلية: البيانات على الجهاز ده بس، ومفيش طلبات بتوصل لسيرفر.",today:"اليوم",yesterday:"أمس",all:"كل الأيام",neworders:"جديد",revenue:"الإجمالي",byPickup:"بوقت الاستلام",byPlaced:"بوقت الطلب",sort:"ترتيب",noorders:"مفيش طلبات في اليوم ده",customer:"الزبون",placedAt:"اتطلب",pickupAt:"استلام",deliveryAt:"توصيل",items:"الأصناف",advance:"التالي",pizzas:"بيتزا",call:"اتصال",wa:"واتساب",itemsList:"الأصناف",day:"اليوم",profile:"بياناتك",edit:"تعديل",added:"تمت الإضافة",back2:"رجوع للمنيو",myorders:"طلباتي",notyet:"لسه مفيش طلبات",ordshort:"طلبات",oneOrd:"طلب",allStatus:"الكل",notesLabel:"ملاحظات"},
+ en:{menu:"Menu",cart:"Cart",orders:"My orders",account:"Account",admin:"Management",welcome:"Real Italian pizza",order:"Order now",add:"Add",size:"Size",extras:"Extras",remove:"Remove",notes:"Notes",qty:"Quantity",total:"Total",checkout:"Place order",name:"Full name",phone:"Phone",email:"Email",address:"Address",delivery:"Delivery",pickup:"Pickup",when:"What time?",whenSub:"Choose pickup or delivery time",soon:"As soon as possible",pay:"Payment",cash:"Pay at the shop",cod:"Cash on delivery",empty:"Your cart is empty",status:"Status",new:"New",prep:"Preparing",ready:"Ready",done:"Delivered",save:"Save",continue:"Continue",back:"Back",thanks:"Order confirmed",show:"Show the number",register:"Create your account",registerSub:"Needed to follow the order and deliver to your address",create:"Create account",have:"Already have an account?",login:"Log in",look:"Your look",lookSub:"You can change it anytime",logout:"Log out",demo:"Local demo: data stays on this device, no order is sent to a server.",today:"Today",yesterday:"Yesterday",all:"All days",neworders:"New",revenue:"Total",byPickup:"by pickup time",byPlaced:"by order time",sort:"Sort",noorders:"No orders for this day",customer:"Customer",placedAt:"Ordered",pickupAt:"Pickup",deliveryAt:"Delivery",items:"Items",advance:"Next",pizzas:"pizzas",call:"Call",wa:"WhatsApp",itemsList:"Items",day:"Day",profile:"Your details",edit:"Edit",added:"Added to cart",back2:"Back to menu",myorders:"My orders",notyet:"No orders yet",ordshort:"orders",oneOrd:"order",allStatus:"All",notesLabel:"Notes"}
+};
+
+/* ---------- state ---------- */
+const PRICES=read('prices',Object.fromEntries((read('menu',[])||[]).map(p=>[p.id,p.price])));
+let state={
+ lang:read('lang','it'), look:read('look','classic'),
+ menu:BASE_MENU.map(p=>({...p,price:PRICES[p.id]??p.price})), cart:read('cart',[]), orders:read('orders',[]),
+ user:read('user',null), page:'menu', adminDay:null, adminFilter:'all', adminSort:'pickup',
+ checkout:{step:1, method:'pickup', address:'', slot:null}, editing:null, confirm:null, favs:read('favs',[]), q:'', filter:'all', resume:false, draft:{}
+};
+const t=k=>(L[state.lang]||L.it)[k]||k;
+const name=(o)=>o&&typeof o==='object'?(o[state.lang]||o.it):o;
+const euro=n=>Number(n).toFixed(2).replace('.',',')+' €';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{write('cart',state.cart);write('orders',state.orders);write('user',state.user);write('prices',Object.fromEntries(state.menu.map(p=>[p.id,p.price])));write('favs',state.favs);write('lang',state.lang);write('look',state.look)};
+const uid=()=>String(state.orders.reduce((m,o)=>Math.max(m,+o.id||0),0)+1);
+const hhmm=d=>new Date(d).toLocaleTimeString(state.lang==='en'?'en-GB':'it-IT',{hour:'2-digit',minute:'2-digit'});
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const dayLabel=key=>{const d=new Date(key+'T12:00:00');const today=dayKey(new Date());const y=new Date(Date.now()-864e5);
+ if(key===today)return t('today');if(key===dayKey(y))return t('yesterday');
+ return d.toLocaleDateString(state.lang==='ar'?'ar-EG':state.lang==='en'?'en-GB':'it-IT',{weekday:'short',day:'numeric',month:'short'})};
+const slotDate=o=>new Date(o.day+'T'+(o.slot||'12:00')+':00');
+const sum=()=>state.cart.reduce((a,x)=>a+x.price*x.qty,0);
+
+/* ---------- chrome ---------- */
+function chrome(){
+ document.documentElement.lang=state.lang;
+ document.documentElement.dir=state.lang==='ar'?'rtl':'ltr';
+ document.documentElement.dataset.look=state.look;
+ document.getElementById('langs').innerHTML=['it','ar','en'].map(l=>`<button class="${state.lang===l?'on':''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('');
+ document.getElementById('looks').innerHTML=LOOKS.map(l=>`<button class="${state.look===l?'on':''}" data-look="${l}" title="${l}" onclick="setLook('${l}')"></button>`).join('');
+ const pages=['menu','cart','orders','account','admin'];
+ document.getElementById('nav').innerHTML=pages.map(p=>`<button class="${state.page===p?'on':''}" onclick="go('${p}')">${t(p)}${p==='cart'&&state.cart.reduce((a,x)=>a+x.qty,0)?' ('+state.cart.reduce((a,x)=>a+x.qty,0)+')':''}</button>`).join('');
+ document.getElementById('cartcount').textContent=state.cart.reduce((a,x)=>a+x.qty,0);
+ document.getElementById('foot').textContent='Giulia & Maya · '+t('demo');
+}
+function setLang(l){state.lang=l;save();render()}
+function setLook(l){state.look=l;save();render()}
+function go(p){if(p!=='account')state.resume=false;if(p==='admin'&&!state.adminOk){state.page='pin';window.scrollTo(0,0);render();return}state.page=p;window.scrollTo(0,0);render()}
+function viewPin(){
+ return `<h1>${state.lang==='ar'?'الإدارة':state.lang==='en'?'Management':'Gestione'}</h1>
+ <div class="card center"><p class="muted">${state.lang==='ar'?'اكتب كود المحل':state.lang==='en'?'Enter the shop code':'Inserisci il codice del negozio'}</p>
+ <input id="pinin" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:24px;letter-spacing:.3em" placeholder="••••">
+ <div class="row spread" style="margin-top:14px"><button class="ghost" onclick="go('menu')">${t('back')}</button><button class="act" onclick="checkPin()">${state.lang==='ar'?'دخول':state.lang==='en'?'Enter':'Entra'}</button></div>
+ <div class="note" style="margin-top:10px">Demo: codice 1234. Con il collegamento al server il codice sarà dell'owner e non più fisso.</div></div>`;
+}
+function checkPin(){const el=document.getElementById('pinin');if(!el)return;
+ if((el.value||'').trim()===String(state.pin||'1234')){state.adminOk=true;save();go('admin')}
+ else{el.value='';el.style.borderColor='#c0392b';el.placeholder='✕'}}
+
+
+/* ---------- live pizza preview ---------- */
+const PHOTO={26:'img/sample-margherita.jpg'};
+const photoOf=id=>PHOTO[id]||null;
+const TOPPING_COLORS={"tomato": "#c94b3a", "salame": "#a8524a", "mozzarella": "#f7edd2", "basil": "#5f9e57", "salami": "#b8342a", "garlic": "#efe4cf", "oregano": "#6f8f4f", "bufala": "#fdfaf0", "funghi": "#b99a6b", "olive": "#4e6b34", "prosciutto": "#c98a8a", "peperoncino": "#b8261f", "carciofi": "#8aa06a", "acciughe": "#8d8f96", "capperi": "#6b7a3a", "salsiccia": "#9b5b45", "scamorza": "#f0e2c4", "speck": "#b4635a", "brie": "#f2ead6", "zola": "#e8e3cf", "noci": "#8b6a45", "pomodorini": "#d4483a", "nduja": "#a8321f", "calamari": "#efe0cb", "patatine": "#e0c06a", "cotto": "#e2a7a0", "crudo": "#cf8f8f", "caprino": "#f6f2e6", "trevisana": "#6c4a6b", "peperoni": "#d1a13a", "pepe": "#4a4038", "grana": "#e6d29b", "patata": "#e6d6a8", "verdure": "#7f9b52", "salmone": "#e08a70", "panna": "#f7f3ea", "rucola": "#4f7a3a", "bresaola": "#a4494a", "porcini": "#a98a63", "mare": "#d9b98a", "gamberetti": "#e79a86", "tonno": "#c98f7a", "cipolla": "#e6d9e4", "wurstel": "#d98a7a", "friarielli": "#3f6b34", "pancetta": "#c1766a", "mele": "#dfe0a0", "philadelphia": "#f6f4ee", "formaggi": "#efe2bf"};
+function activeIngs(item){
+ const p=state.menu.find(m=>m.id===item.menuId)||{};
+ const base=(p.base||[]).filter(i=>!(item.removed||[]).includes(i));
+ return base.concat(item.extras||[]);
+}
+function pizzaHTML(item,px){
+ const ings=activeIngs(item);
+ let dots='';
+ ings.forEach((ing,idx)=>{
+   const c=TOPPING_COLORS[ing]||'#c9a97f';
+   const n=ing==='basil'?3:4;
+   for(let k=0;k<n;k++){
+     const a=(idx*61+k*47+13)*Math.PI/180, r=13+((idx*11+k*19)%21);
+     const x=50+Math.cos(a)*r, y=50+Math.sin(a)*r*0.92;
+     dots+=`<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;background:${c}"></i>`;
+   }
+  });
+ const drawn=`<div class="pz" style="width:${px}px;height:${px}px">${dots}</div>`;
+ const id=item&&item.menuId!==undefined?item.menuId:item&&item.id;
+ const clean=item&&!(item.extras&&item.extras.length)&&!(item.removed&&item.removed.length);
+ if(clean&&photoOf(id)) return `<img src="${photoOf(id)}" alt="" data-mid="${id}" data-px="${px}" style="width:${px}px;height:${px}px;border-radius:50%;object-fit:cover;box-shadow:0 8px 18px #0002" onerror="pzFallback(this)">`;
+ return drawn;
+}
+function pzFallback(img){try{const px=+img.dataset.px||120,mid=+img.dataset.mid;img.outerHTML=pizzaHTML({menuId:mid},px)}catch(e){img.style.display='none'}}
+function updatePreview(){
+ const el=document.getElementById('prev');
+ if(!el||!state.editing)return;
+ el.innerHTML=pizzaHTML(state.editing,128);
+ const pz=el.querySelector('.pz'); if(pz){pz.classList.add('pop');setTimeout(()=>pz.classList.remove('pop'),160)}
+}
+
+/* ---------- render ---------- */
+const FIELDS=['r_name','r_email','r_phone','r_address'];
+function render(){
+ FIELDS.forEach(i=>{const e=document.getElementById(i);if(e&&e.value)state.draft[i]=e.value});
+ chrome();
+ const app=document.getElementById('app');
+ if(state.page==='menu')app.innerHTML=viewMenu();
+ else if(state.page==='cart')app.innerHTML=viewCart();
+ else if(state.page==='orders')app.innerHTML=viewOrders();
+ else if(state.page==='account'){app.innerHTML=viewAccount();if(!state.user)FIELDS.forEach(i=>{const e=document.getElementById(i);if(e&&state.draft[i])e.value=state.draft[i]})}
+ else if(state.page==='confirm')app.innerHTML=viewConfirm();
+ else if(state.page==='pin')app.innerHTML=viewPin();
+ else if(state.page==='admin')app.innerHTML=viewAdmin();
+ else app.innerHTML=viewMenu();
+}
+
+const F={all:{it:'Tutte',ar:'الكل',en:'All'},fav:{it:'Preferite',ar:'المفضلة',en:'Favourites'},veg:{it:'Vegetariane',ar:'نباتي',en:'Vegetarian'},nopork:{it:'Senza maiale',ar:'من غير خنزير',en:'No pork'},hot:{it:'Piccanti',ar:'حار',en:'Spicy'}};
+const PORK=['salami','salame','prosciutto','crudo','cotto','speck','salsiccia','pancetta','wurstel','nduja'];
+const MEAT=PORK.concat('bresaola','acciughe','mare','gamberetti','salmone','tonno','calamari');
+const WARN={it:'Filtri basati sugli ingredienti elencati. Per allergie chiedi in pizzeria.',ar:'الفلتر مبني على المكونات المكتوبة. لو عندك حساسية اسأل المحل.',en:'Filters use the listed ingredients. For allergies, ask the shop.'};
+const SEARCH={it:'Cerca una pizza o un ingrediente',ar:'دوّر على بيتزا أو مكون',en:'Search a pizza or ingredient'};
+function match(p){
+ const q=state.q.trim().toLowerCase(),f=state.filter,has=l=>p.base.some(i=>l.includes(i));
+ if(q&&!(p.name+' '+name(p.desc)+' '+p.base.map(i=>name(ING[i])).join(' ')).toLowerCase().includes(q))return false;
+ if(f==='fav')return state.favs.includes(p.id);
+ if(f!=='all'&&(!p.base.length||PARTIAL.includes(p.id)))return false;
+ if(f==='veg')return !has(MEAT);
+ if(f==='nopork')return !has(PORK);
+ if(f==='hot')return has(['salami','nduja','peperoncino']);
+ return true;
+}
+function cards(){
+ return state.menu.filter(p=>p.available!==false&&match(p)).map(p=>`
+  <article class="card">
+    <div class="pthumb">${photoOf(p.id)?`<img src="${photoOf(p.id)}" alt="${esc(p.name)}" loading="lazy" onerror="pzFallback(this)" data-mid="${p.id}" data-px="120">`:pizzaHTML({menuId:p.id},120)}</div>
+    <div class="row spread"><span></span><button class="x" style="color:var(--accent);font-size:28px" aria-label="${name(F.fav)}" aria-pressed="${state.favs.includes(p.id)}" onclick="fav(${p.id})">${state.favs.includes(p.id)?'♥':'♡'}</button></div>
+    <h2 style="margin:6px 0 2px">${esc(p.name)}</h2>
+    <p class="muted">${esc(name(p.desc))}</p>
+    <div class="row spread"><span class="price">${euro(p.price)}</span><button class="act small" onclick="openItem(${p.id})">${t('add')} +</button></div>
+  </article>`).join('')||'<div class="empty">—</div>';
+}
+function viewMenu(){
+ return `<h1>${t('welcome')}</h1>
+ <input type="search" value="${esc(state.q)}" placeholder="${SEARCH[state.lang]}" oninput="state.q=this.value;document.getElementById('grid').innerHTML=cards()">
+ <div class="chips" style="margin-top:8px">${Object.keys(F).map(k=>`<button class="chip ${state.filter===k?'on':''}" style="color:${state.filter===k?'var(--accent-ink)':'var(--ink)'}" onclick="state.filter='${k}';render()">${name(F[k])}</button>`).join('')}</div>
+ <p class="note">${WARN[state.lang]}</p>
+ <p class="muted" style="margin:4px 0 10px">${t('demo')}</p>
+ <div class="grid" id="grid">${cards()}</div>`;
+}
+function fav(id){const i=state.favs.indexOf(id);i<0?state.favs.push(id):state.favs.splice(i,1);save();render()}
+const AGAIN={it:'Ordina di nuovo',ar:'اطلب تاني',en:'Order again'};
+function reorder(id){
+ const o=state.orders.find(x=>x.id===id);
+ o.items.forEach(x=>{const p=state.menu.find(m=>m.id===x.menuId);if(!p||p.available===false)return;
+  const ex=x.extras.reduce((a,i)=>a+((EXTRAS.find(e=>e[0]===i)||[0,0])[1]),0);
+  state.cart.push({...x,extras:[...x.extras],removed:[...x.removed],price:Math.max(0,p.price+SIZES[x.size].d+ex)})});
+ save();go('cart');
+}
+
+function openItem(id){
+ state.editing={id, menuId:id, size:'m', removed:[], extras:[], qty:1, notes:''};
+ const p=state.menu.find(x=>x.id===id);
+ const sizeHtml=Object.entries(SIZES).map(([k,s])=>`<div class="slot ${k==='m'?'on':''}" data-size="${k}" onclick="pickSize('${k}')">${name(s)}<div class="note">${s.d>0?'+':''}${s.d?s.d.toFixed(2).replace('.',',')+' €':''}</div></div>`).join('');
+ const remHtml=(p.base||[]).map(i=>`<div class="chip" data-rem="${i}" onclick="toggleRem('${i}')">${name(ING[i]||i)}</div>`).join('');
+ const extHtml=EXTRAS.map(([i,pr])=>`<div class="chip" data-ext="${i}" onclick="toggleExt('${i}')">${name(ING[i])} +${pr.toFixed(2).replace('.',',')} €</div>`).join('');
+ document.getElementById('dlgbody').innerHTML=`
+  <div class="row spread"><h2 style="margin:0">${esc(p.name)}</h2><button class="x" onclick="closeModal()">✕</button></div>
+  <p class="muted">${esc(name(p.desc))} · <b class="price">${euro(p.price)}</b></p>
+  <div class="prevwrap"><div id="prev"></div></div>
+  <label>${t('size')}</label><div class="slots">${sizeHtml}</div>
+  <div class="note" style="margin-bottom:8px"><span id="allg">${name(ALT)}: ${allergensOf(p).join(', ')}</span></div>
+  <label>${t('remove')}</label><div class="chips">${remHtml}</div>
+  <label>${t('extras')}</label><div class="chips">${extHtml}</div>
+  <label>${t('qty')}</label><div class="row"><button class="ghost small" onclick="qty(-1)">−</button><b id="qtyv">1</b><button class="ghost small" onclick="qty(1)">+</button></div>
+  <label>${t('notes')}</label><input id="notein" placeholder="${state.lang==='ar'?'مثال: مقطعة، بدون بصل':state.lang==='en'?'e.g. sliced, no onion':'es. tagliata, senza cipolla'}">
+  <div class="row spread" style="margin-top:14px"><b id="itemtotal">${euro(p.price)}</b><button class="act" onclick="addItem()">${t('add')}</button></div>`;
+ document.getElementById('modal').showModal();
+ itemTotal();updatePreview();
+}
+function pickSize(k){state.editing.size=k;document.querySelectorAll('[data-size]').forEach(e=>e.classList.toggle('on',e.dataset.size===k));itemTotal();updatePreview()}
+function toggleRem(i){const a=state.editing.removed;const x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);document.querySelector(`[data-rem="${i}"]`).classList.toggle('off',a.includes(i));updatePreview()}
+function toggleExt(i){const a=state.editing.extras;setTimeout(()=>{const g=document.getElementById('allg');if(g)g.textContent=name(ALT)+': '+allergensOf(state.menu.find(x=>x.id===state.editing.id),a).join(', ')});const x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);document.querySelector(`[data-ext="${i}"]`).classList.toggle('on',a.includes(i));itemTotal();updatePreview()}
+function qty(n){state.editing.qty=Math.max(1,Math.min(20,state.editing.qty+n));document.getElementById('qtyv').textContent=state.editing.qty;itemTotal()}
+function itemPrice(){const p=state.menu.find(x=>x.id===state.editing.id);const ex=state.editing.extras.reduce((a,i)=>a+(EXTRAS.find(e=>e[0]===i)[1]),0);
+ return Math.max(0,p.price+SIZES[state.editing.size].d+ex)}
+function itemTotal(){const el=document.getElementById('itemtotal');if(el)el.textContent=euro(itemPrice()*state.editing.qty)}
+function addItem(){
+ const e=state.editing,p=state.menu.find(x=>x.id===e.id);
+ const notes=(document.getElementById('notein')||{}).value||'';
+ state.cart.push({menuId:p.id,name:p.name,size:e.size,extras:[...e.extras],removed:[...e.removed],qty:e.qty,price:itemPrice(),notes});
+ save();closeModal();go('cart');
+}
+function closeModal(){const m=document.getElementById('modal');if(m.open)m.close()}
+
+function viewCart(){
+ if(!state.cart.length)return `<h1>${t('cart')}</h1><div class="empty">${t('empty')}</div><div class="bar"><button class="act" onclick="go('menu')">${t('menu')}</button></div>`;
+ const rows=state.cart.map((x,i)=>`
+  <div class="card">
+    <div class="row spread"><b>${esc(x.name)} · ${name(SIZES[x.size])} × ${x.qty}</b><span class="price">${euro(x.price*x.qty)}</span></div>
+    <p class="muted">${x.extras.map(e=>'+ '+name(ING[e])).concat(x.removed.map(e=>'− '+name(ING[e]))).join(' · ')}${x.notes?' · '+esc(x.notes):''}</p>
+    <div class="row"><button class="ghost small" onclick="chg(${i},-1)">−</button><button class="ghost small" onclick="chg(${i},1)">+</button><button class="ghost small" onclick="rm(${i})">${t('remove')}</button></div>
+  </div>`).join('');
+ const strip=`<div class="card"><div class="note" style="margin-bottom:8px;font-weight:800">${t('itemsList')} · ${state.cart.reduce((a,x)=>a+x.qty,0)}</div>
+   <div class="strip">${state.cart.map(x=>`<div class="one">${pizzaHTML(x,74)}<div class="note" style="margin-top:5px">${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</div></div>`).join('')}</div></div>`;
+ return `<h1>${t('cart')}</h1>${strip}${rows}
+  <h2>${t('total')}: ${euro(sum())}</h2>
+  <div class="bar"><button class="ghost" onclick="go('menu')">${t('menu')}</button><button class="act" onclick="startCheckout()">${t('checkout')}</button></div>`;
+}
+function chg(i,n){state.cart[i].qty+=n;if(state.cart[i].qty<=0)state.cart.splice(i,1);save();render()}
+function rm(i){state.cart.splice(i,1);save();render()}
+
+function startCheckout(){
+ if(!state.user){state.resume=true;state.page='account';render();return}
+ state.checkout={step:1,method:'pickup',address:state.user.address||'',slot:null};
+ go('cart');openCheckout();
+}
+function slotList(){
+ const q=15*60000,start=Math.ceil((Date.now()+20*60000)/q)*q;
+ return Array.from({length:9},(_,i)=>{const d=new Date(start+i*q);return {label:hhmm24(d),day:dayKey(d)}});
+}
+const hhmm24=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function openCheckout(){
+ const c=state.checkout;
+ const slots=slotList().map(x=>x.label);
+ const slotHtml=slots.map(s=>`<div class="slot ${c.slot===s?'on':''}" onclick="pickSlot('${s}')">${s}</div>`).join('');
+ document.getElementById('dlgbody').innerHTML=`
+  <div class="row spread"><h2 style="margin:0">${t('checkout')}</h2><button class="x" onclick="closeModal()">✕</button></div>
+  <div class="steps"><div class="on"></div><div class="${c.step>=2?'on':''}"></div><div class="${c.step>=3?'on':''}"></div></div>
+  ${c.step===1?`
+    <label>${t('delivery')} / ${t('pickup')}</label>
+    <div class="slots" style="grid-template-columns:1fr 1fr">
+      <div class="slot ${c.method==='pickup'?'on':''}" onclick="setMethod('pickup')">${t('pickup')}</div>
+      <div class="slot ${c.method==='delivery'?'on':''}" onclick="setMethod('delivery')">${t('delivery')}</div>
+    </div>
+    ${c.method==='delivery'?`<label>${t('address')}</label><input id="addr" value="${esc(c.address)}" placeholder="Via, numero, città">`:''}
+    <p class="note" style="margin-top:10px">${c.method==='delivery'?t('delivery'):t('pickup')+' · '+SHOP_ADDR}</p>
+    <div class="row spread" style="margin-top:14px"><b>${euro(sum())}</b><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
+  `:''}
+  ${c.step===2?`
+    <h3 style="margin-top:4px">${t('when')}</h3><p class="muted">${t('whenSub')}</p>
+    <div class="slots">${slotHtml}</div>
+    <div class="row spread" style="margin-top:14px"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
+  `:''}
+  ${c.step===3?`
+    <div class="card" style="margin:0 0 10px">
+      <div class="row spread"><span class="muted">${t('customer')}</span><b>${esc(state.user.name)}</b></div>
+      <div class="row spread"><span class="muted">${t('phone')}</span><b>${esc(state.user.phone)}</b></div>
+      <div class="row spread"><span class="muted">${c.method==='delivery'?t('address'):t('pickup')}</span><b>${esc(c.method==='delivery'?c.address:SHOP_ADDR)}</b></div>
+      <div class="row spread"><span class="muted">${c.method==='delivery'?t('deliveryAt'):t('pickupAt')}</span><b class="price">${c.slot||'—'}</b></div>
+    </div>
+    <div class="card" style="margin:0">
+      ${state.cart.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}
+      <div class="tot"><span>${t('pay')}: ${c.method==='delivery'?t('cod'):t('cash')}</span><b class="price">${euro(sum())}</b></div>
+    </div>
+    <div class="row spread" style="margin-top:14px"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="placeOrder()">${t('checkout')}</button></div>
+  `:''}`;
+ if(!document.getElementById('modal').open)document.getElementById('modal').showModal();
+}
+function setMethod(m){state.checkout.method=m;const a=document.getElementById('addr');if(a)state.checkout.address=a.value;openCheckout()}
+function pickSlot(s){state.checkout.slot=s;openCheckout()}
+function checkoutNext(){
+ const a=document.getElementById('addr');if(a)state.checkout.address=a.value;
+ if(state.checkout.step===1){if(state.checkout.method==='delivery'&&!state.checkout.address.trim()){alert(t('address'));return}state.checkout.step=2;openCheckout();return}
+ if(state.checkout.step===2){if(!state.checkout.slot){alert(t('when'));return}state.checkout.step=3;openCheckout();return}
+}
+function checkoutBack(){state.checkout.step=Math.max(1,state.checkout.step-1);openCheckout()}
+function placeOrder(){
+ const c=state.checkout;
+ const chosen=slotList().find(x=>x.label===c.slot);
+ if(!chosen){c.slot=null;c.step=2;openCheckout();return}
+ const o={id:uid(),day:chosen.day,ts:new Date().toISOString(),slot:c.slot,method:c.method,
+  address:c.method==='delivery'?c.address:SHOP_ADDR,
+  items:state.cart.map(x=>({...x})),total:sum(),status:'new',
+  customer:{name:state.user.name,phone:state.user.phone,email:state.user.email,address:state.user.address}};
+ state.orders.unshift(o);state.cart=[];save();closeModal();
+ state.confirm=o;state.page='confirm';render();
+}
+function viewConfirm(){
+ const o=state.confirm||state.orders[0];
+ if(!o)return `<h1>${t('orders')}</h1><div class="empty">${t('notyet')}</div>`;
+ return `<div class="ok">✓</div><div class="center"><h1>${t('thanks')}</h1><p class="muted">#${o.id} · ${esc(o.customer.name)}</p></div>
+ <div class="card center"><div class="muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')}</div>
+ <div class="big">${o.slot}</div><div class="muted">${dayLabel(o.day)}</div></div>
+ <div class="card">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}
+ <div class="tot"><span>${t('pay')}: ${o.method==='delivery'?t('cod'):t('cash')}</span><b class="price">${euro(o.total)}</b></div></div>
+ <div class="bar"><button class="ghost" onclick="go('menu')">${t('back2')}</button><button class="act" onclick="go('orders')">${t('myorders')}</button></div>`;
+}
+function viewOrders(){
+ if(!state.orders.length)return `<h1>${t('orders')}</h1><div class="empty">${t('notyet')}</div>`;
+ return `<h1>${t('orders')}</h1>`+state.orders.map(o=>`
+  <div class="card">
+    <div class="row spread"><b>#${o.id}</b><span class="tag ${o.status}">${t(o.status)}</span></div>
+    <div class="times"><span>${t('placedAt')} <b>${hhmm(o.ts)}</b></span><span class="pick">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')} <b>${o.slot}</b></span></div>
+    <div class="items">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}</div>
+    <div class="tot"><span class="muted">${o.method==='delivery'?t('delivery'):t('pickup')} · ${esc(o.address)}</span><b>${euro(o.total)}</b></div>
+    <button class="act small" style="margin-top:8px" onclick="reorder('${o.id}')">${AGAIN[state.lang]}</button>
+  </div>`).join('');
+}
+
+function viewAccount(){
+ if(!state.user){
+  return `<h1>${t('register')}</h1><p class="muted">${t('registerSub')}</p>
+   <div class="card">
+     <label>${t('name')}</label><input id="r_name" autocomplete="name">
+     <label>${t('email')}</label><input id="r_email" type="email" autocomplete="email">
+     <label>${t('phone')}</label><input id="r_phone" type="tel" autocomplete="tel">
+     <label>${t('address')}</label><input id="r_address" autocomplete="street-address">
+     <label>${t('look')}</label><p class="note" style="margin:2px 0 6px">${t('lookSub')}</p>
+     <div class="row">${LOOKS.map(l=>`<button class="chip ${state.look===l?'on':''}" onclick="setLook('${l}')">${l}</button>`).join('')}</div>
+     <div class="row" style="margin-top:14px"><button class="act" onclick="register()">${t('create')}</button></div>
+   </div>`;
+ }
+ return `<h1>${t('account')}</h1>
+  <div class="card">
+    <div class="row spread"><b>${esc(state.user.name)}</b><button class="ghost small" onclick="logout()">${t('logout')}</button></div>
+    <p class="muted">${esc(state.user.email)}</p>
+    <p class="muted">${esc(state.user.phone)}</p>
+    <p class="muted">${esc(state.user.address)}</p>
+  </div>
+  <div class="card"><label>${t('look')}</label><div class="row">${LOOKS.map(l=>`<button class="chip ${state.look===l?'on':''}" onclick="setLook('${l}')">${l}</button>`).join('')}</div></div>
+  <p class="note">${t('demo')}</p>`;
+}
+function register(){
+ const g=id=>document.getElementById(id).value.trim();
+ const u={name:g('r_name'),email:g('r_email'),phone:g('r_phone'),address:g('r_address')};
+ if(!u.name||!u.phone){alert(t('name')+' / '+t('phone'));return}
+ state.user=u;state.draft={};save();state.page='menu';render();
+ if(state.resume){state.resume=false;if(state.cart.length)startCheckout()}
+}
+function logout(){state.user=null;save();render()}
+
+const PM={it:"Prezzi",ar:"الأسعار",en:"Prices"};
+const PH={it:"Modifica i prezzi. I tipi di pizza restano quelli del menu.",ar:"عدّل الأسعار. أنواع البيتزا ثابتة زي المنيو.",en:"Edit the prices. The pizza types stay as in the menu."};
+/* ---------- owner panel ---------- */
+function viewAdmin(){
+ const lock=`<button class="ghost small" onclick="state.adminOk=false;save();go('menu')">🔒</button>`;
+ const days=[...new Set(state.orders.map(o=>o.day))].sort().reverse();
+ if(!state.adminDay)state.adminDay=days[0]||dayKey(new Date());
+ const dayOrders=state.orders.filter(o=>state.adminDay==='__all'||o.day===state.adminDay);
+ const filtered=dayOrders.filter(o=>state.adminFilter==='all'||o.status===state.adminFilter);
+ const groups={};
+ filtered.forEach(o=>{const k=o.customer.name+'|'+o.customer.phone;(groups[k]=groups[k]||[]).push(o)});
+ const sortFn=(a,b)=>state.adminSort==='pickup'?(a.slot>b.slot?1:-1):(a.ts>b.ts?1:-1);
+ const groupHtml=Object.keys(groups).map(k=>{
+   const list=groups[k].sort(sortFn);
+   const total=list.reduce((a,o)=>a+o.total,0);
+   const c=list[0].customer;
+   return `<div class="cust">
+     <div class="custhead"><div class="av">${esc((c.name||'?').trim().charAt(0))}</div>
+       <div><div class="cname">${esc(c.name)}</div><div class="note">${list.length} ${list.length===1?t('oneOrd'):t('ordshort')} · ${euro(total)} · ${esc(c.phone)}</div></div></div>
+     ${list.map(o=>`<div class="order">
+        <div class="row spread"><div class="oid">#${o.id}</div><span class="tag ${o.status}">${t(o.status)}</span></div>
+        <div class="times"><span>${t('placedAt')} <b>${hhmm(o.ts)}</b></span><span class="pick">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')} <b>${o.slot}</b></span></div>
+        <div class="items">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}${x.extras.length?' · +'+x.extras.map(e=>name(ING[e])).join(', '):''}${x.removed.length?' · −'+x.removed.map(e=>name(ING[e])).join(', '):''}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}</div>
+        ${o.items.some(x=>x.notes)?`<div class="note" style="margin-top:5px">${t('notesLabel')}: ${esc(o.items.filter(x=>x.notes).map(x=>x.notes).join(' · '))}</div>`:''}
+        <div class="tot"><span>${o.method==='delivery'?t('delivery')+': '+esc(o.address):t('pickup')+' · '+SHOP_ADDR}</span><b class="price">${euro(o.total)}</b></div>
+        <div class="row" style="margin-top:8px">${nextStatus(o)}</div>
+     </div>`).join('')}
+   </div>`;
+ }).join('');
+ const count=s=>dayOrders.filter(o=>o.status===s).length;
+ const revenue=dayOrders.reduce((a,o)=>a+o.total,0);
+ return `<div class="row spread"><h1 style="margin:0">${t('admin')}</h1>${lock}</div><p class="muted">${t('demo')}</p>
+  <div class="daybar">${days.length?days.map(d=>`<button class="${state.adminDay===d?'on':''}" onclick="setDay('${d}')">${dayLabel(d)}<small>${state.orders.filter(o=>o.day===d).length} ${state.orders.filter(o=>o.day===d).length===1?t('oneOrd'):t('ordshort')}</small></button>`).join(''):''}
+    <button class="${state.adminDay==='__all'?'on':''}" onclick="setDay('__all')">${t('all')}</button></div>
+  <div class="stats">
+    <div class="stat"><div class="k">${t('ordshort')}</div><div class="v">${dayOrders.length}</div></div>
+    <div class="stat"><div class="k">${t('neworders')}</div><div class="v" style="color:var(--accent)">${count('new')}</div></div>
+    <div class="stat"><div class="k">${t('revenue')}</div><div class="v">${euro(revenue)}</div></div>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    ${['all','new','prep','ready','done'].map(f=>`<button class="chip ${state.adminFilter===f?'on':''}" onclick="setFilter('${f}')">${f==='all'?t('allStatus'):t(f)} ${f==='all'?dayOrders.length:count(f)}</button>`).join('')}
+    <span class="note" style="margin-inline-start:auto">${t('sort')}: <b onclick="toggleSort()" style="cursor:pointer;color:var(--accent)">${state.adminSort==='pickup'?t('byPickup'):t('byPlaced')} ▾</b></span>
+  </div>
+  ${filtered.length?groupHtml:`<div class="empty">${t('noorders')}</div>`}
+  <div class="card" style="margin:12px 0">
+    <div class="row spread" style="margin-bottom:6px"><b>${PM[state.lang]}</b><span class="note">${PH[state.lang]}</span></div>
+    ${state.menu.map(p=>`<label class="prow"><span>${esc(p.name)}</span><input type="number" step="0.5" min="0" inputmode="decimal" value="${Number(p.price).toFixed(2)}" onchange="setPrice(${p.id},this.value)"></label>`).join('')}
+  </div>`;
+
+}
+function nextStatus(o){
+ const flow=['new','prep','ready','done'];
+ const nx=flow[Math.min(flow.indexOf(o.status)+1,3)];
+ if(o.status==='done')return `<span class="note">${t('done')}</span>`;
+ return `<button class="act small" onclick="advance('${o.id}')">${t(nx)} →</button>
+  <select class="small" style="max-width:150px;padding:6px" onchange="setStatus('${o.id}',this.value)">
+    ${flow.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${t(s)}</option>`).join('')}
+  </select>`;
+}
+function advance(id){const o=state.orders.find(x=>x.id===id);const flow=['new','prep','ready','done'];o.status=flow[Math.min(flow.indexOf(o.status)+1,3)];save();render()}
+function setStatus(id,s){const o=state.orders.find(x=>x.id===id);o.status=s;save();render()}
+function setDay(d){state.adminDay=d;render()}
+function setFilter(f){state.adminFilter=f;render()}
+function setPrice(id,v){const p=state.menu.find(x=>x.id===id);if(!p)return;const n=Math.round(Number(v)*100)/100;if(!isFinite(n)||n<0)return;p.price=n;save();render()}
+function toggleSort(){state.adminSort=state.adminSort==='pickup'?'placed':'pickup';render()}
+
+/* ---------- boot ---------- */
+render();
+</script>
+</body></html>
