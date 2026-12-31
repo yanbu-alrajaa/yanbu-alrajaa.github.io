@@ -574,6 +574,8 @@ function scheduleFlush() {
 }
 
 function enqueueMany(items) {
+  items = (items || []).filter(pushable);
+  if (!items.length) return Promise.resolve();
   const p = serial(async () => {
     const cur = await readOutbox();
     for (const item of items) {
@@ -587,7 +589,20 @@ function enqueueMany(items) {
   return p;
 }
 
+// An activity row written by another member can never be pushed from this
+// account: the server only accepts a row whose user_id is the caller. Those rows
+// arrive with the pull, and queueing them put a permanent "13 changes" on the
+// screen that no tap could ever clear. They are derived history, not the
+// person's work, so they are not queued at all.
+function pushable(item) {
+  const s = session();
+  const me = s && s.user ? s.user.id : null;
+  if (!item || item.table !== 'activity' || !item.row || !me) return true;
+  return !item.row.user_id || item.row.user_id === me;
+}
+
 function enqueue(item) {
+  if (!pushable(item)) return Promise.resolve();
   const p = serial(async () => {
     const items = await readOutbox();
     const same = items.findIndex(x => x.id === item.id);
@@ -671,6 +686,10 @@ export async function flushAll() {
     // not the person adding them, so the owner's save was being skipped here and
     // members never landed on the server.
     if (item.table !== 'project_members' && item.row && item.row.user_id && me && item.row.user_id !== me) {
+      // History that came down from the server with someone else's name on it:
+      // nothing to push and nothing to keep. Dropped from the queue only; the
+      // row stays in the local history and no content is touched.
+      if (item.table === 'activity') { sentAt.set(item.id, item.at || 0); done.add(item.id); continue; }
       failed.add(item.id);
       errs.set(item.id, 'مكتوب باسم عضو تاني — مش هيتطلع من الجهاز ده');
       continue;
