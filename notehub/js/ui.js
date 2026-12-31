@@ -19,6 +19,19 @@ export function toast(msg) {
 }
 
 export function openSheet(html, mount) {
+  // Where the sheet grows from: the control that was pressed, so the menu opens
+  // out of it instead of appearing from nowhere.
+  try {
+    const src = window.__nhLastTap;
+    if (src && src.getBoundingClientRect && document.contains(src)) {
+      const r = src.getBoundingClientRect();
+      document.documentElement.style.setProperty('--menu-x', (r.left + r.width / 2) + 'px');
+      document.documentElement.style.setProperty('--menu-y', (r.top + r.height / 2) + 'px');
+      document.documentElement.dataset.menuOrigin = '1';
+    } else {
+      delete document.documentElement.dataset.menuOrigin;
+    }
+  } catch (e) {}
   closeSheet();
   const back = document.createElement('div');
   back.className = 'sheet-back';
@@ -159,6 +172,7 @@ export function watchSync() {
   const kick = () => { paintSync(); };
   window.addEventListener('online', kick);
   window.addEventListener('offline', kick);
+  window.addEventListener('nh:synced', kick);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kick(); });
   if (syncTimer) clearInterval(syncTimer);
   syncTimer = setInterval(kick, 20000);
@@ -257,7 +271,7 @@ export function navHTML(active) {
   ];
   return `<nav class="nav">
     ${items.map(([key, label, ico]) => key === 'create'
-      ? `<button data-action="create"><span class="plus">+</span></button>`
+      ? `<button data-action="create" data-magnetic><span class="plus">+</span></button>`
       : `<button data-nav="#/${key}" class="${active === key ? 'on' : ''}">
            <span class="ico">${ico}</span><span>${label}</span>
            ${key === 'notifications' ? `<span class="badge nav-badge" hidden></span>` : ''}

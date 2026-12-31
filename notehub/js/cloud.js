@@ -800,7 +800,11 @@ export function startSync(onChange, everyMs = 20000) {
   const tick = async () => {
     if (signedIn() && navigator.onLine) {
       try {
-        await flushAll();
+        const flushed = await flushAll();
+        // The strip above the page counts what is still queued. After a flush
+        // that count changed, so let it repaint now instead of up to 20 seconds
+        // later, when it would still claim changes that already went up.
+        if (flushed && flushed.pushed) window.dispatchEvent(new Event('nh:synced'));
         const data = await pull();
         if (data && onChange) onChange(data);
       } catch (e) {

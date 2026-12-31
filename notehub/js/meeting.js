@@ -60,7 +60,7 @@ export function openCreateMeeting(projectId, onDone, opts = {}) {
       ${members.map(u => `<label class="check-row"><span class="check ${u.isAI ? '' : 'on'}" data-mt-user="${u.id}">✓</span>${U.avatar(u, 'sm')}<span class="grow">${U.esc(u.name)}</span>${u.isAI ? '<span class="chip ai">AI</span>' : ''}</label>`).join('')}
     </div>
     <label class="check-row"><span class="check on" id="mt-remind">✓</span><span class="grow">تذكير قبل 15 دقيقة</span></label>
-    <button class="btn orange" id="mt-save" style="margin-top:12px">جدولة الاجتماع</button>`, (sheet) => {
+    <button class="btn orange" id="mt-save" data-prog style="margin-top:12px">جدولة الاجتماع</button>`, (sheet) => {
     sheet.querySelectorAll('[data-mt-user]').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
     sheet.querySelector('#mt-remind').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
     sheet.querySelector('#mt-save').addEventListener('click', async () => {

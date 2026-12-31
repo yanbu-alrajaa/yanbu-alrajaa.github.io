@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./css/app.css">
   <link rel="stylesheet" href="./css/design.css">
   <link rel="stylesheet" href="./css/theme.css">
+  <link rel="stylesheet" href="./css/motion.css">
   <script>
   // Paint in the right theme before the app boots, so a dark phone never shows
   // a white flash. The app takes over the moment it starts.
@@ -38,7 +39,7 @@
   // Guarded twice, and skipped while offline, so it can never loop or strand a
   // phone with no files.
   (function () {
-    var BUILD = 'v83';
+    var BUILD = 'v84';
     try {
       var seen = localStorage.getItem('nh.build');
       if (!seen) { localStorage.setItem('nh.build', BUILD); return; }
@@ -66,7 +67,11 @@
   </script>
 </head>
 <body>
-<div id="app" class="app" aria-live="polite"></div>
+<div id="app" class="app" aria-live="polite"><div class="scroll"><div class="skeleton sk-boot" aria-hidden="true">
+  <div class="sk-row"><span class="sk-av"></span><span class="sk-lines"><span class="sk-l1"></span><span class="sk-l2"></span></span></div>
+  <div class="sk-row"><span class="sk-av"></span><span class="sk-lines"><span class="sk-l1"></span><span class="sk-l2"></span></span></div>
+  <div class="sk-row"><span class="sk-av"></span><span class="sk-lines"><span class="sk-l1"></span><span class="sk-l2"></span></span></div>
+</div></div></div>
 <div id="sheet-root"></div>
 <div id="toast" class="toast" hidden></div>
 <script>

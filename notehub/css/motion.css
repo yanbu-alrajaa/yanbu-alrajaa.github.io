@@ -1,0 +1,97 @@
+/* NoteHub motion — the ten small movements, in CSS only where possible.
+   Short by design: 120-260ms, no delay before the tap's own effect, and nothing
+   moves at all when the phone asks for reduced motion. */
+
+:root{ --ease-out:cubic-bezier(.22,.9,.24,1); --ease-spring:cubic-bezier(.34,1.56,.64,1); }
+[data-motion="off"] *{ animation:none !important; transition:none !important; }
+
+/* 1 — toggle squash: a control dips under the finger and springs back */
+@keyframes sq{
+  0%{ transform:scale(1) }
+  35%{ transform:scale(.92,.88) }
+  70%{ transform:scale(1.03,1.02) }
+  100%{ transform:scale(1) }
+}
+.sq{ animation:sq .22s var(--ease-out) both }
+
+/* 2 — hold to confirm: a ring fills while the finger stays down */
+.holdable{ position:relative; overflow:hidden }
+.holdring{
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:conic-gradient(currentColor calc(var(--p,0) * 360deg), transparent 0);
+  opacity:0; transition:opacity .12s linear; mix-blend-mode:multiply;
+}
+[data-theme="dark"] .holdring{ mix-blend-mode:screen; opacity:.55 }
+.holdable.holding .holdring{ opacity:.22 }
+.holdable.holding{ transform:scale(.985); transition:transform .1s var(--ease-out) }
+
+/* 3 — magnetic button: the floating + leans toward the finger */
+[data-magnetic]{ transition:transform .18s var(--ease-out) }
+
+/* 4 — tab pill glide: the selected tab's pill travels to the new tab */
+.navpill{
+  position:absolute; top:6px; left:0; width:44px; height:34px; margin-left:-22px;
+  border-radius:12px; background:var(--bg); z-index:0; pointer-events:none;
+  transition:transform .28s var(--ease-spring);
+}
+[data-theme="dark"] .navpill{ background:rgba(255,255,255,.07) }
+.nav{ position:fixed }          /* already fixed; the pill is positioned inside it */
+.nav button{ position:relative; z-index:1 }
+.nav button.on{ color:#2563EB }
+
+/* 5 — skeleton handoff: the shape of the page, then the page */
+.skeleton{ display:flex; flex-direction:column; gap:10px; padding:6px 2px }
+.sk-row{ display:flex; gap:12px; align-items:center; background:var(--card); border-radius:14px; padding:14px }
+.sk-av{ width:38px; height:38px; border-radius:50%; flex:none;
+  background:linear-gradient(90deg,var(--line) 25%,var(--bg) 50%,var(--line) 75%);
+  background-size:200% 100%; animation:sk 1.1s linear infinite }
+.sk-lines{ flex:1; display:flex; flex-direction:column; gap:8px }
+.sk-l1,.sk-l2{ height:11px; border-radius:6px;
+  background:linear-gradient(90deg,var(--line) 25%,var(--bg) 50%,var(--line) 75%);
+  background-size:200% 100%; animation:sk 1.1s linear infinite }
+.sk-l1{ width:62% } .sk-l2{ width:38% }
+@keyframes sk{ from{ background-position:200% 0 } to{ background-position:-200% 0 } }
+.sk-out{ opacity:0; transform:translateY(-4px); transition:opacity .2s linear, transform .2s var(--ease-out) }
+.sk-in{ animation:skin .26s var(--ease-out) both }
+@keyframes skin{ from{ opacity:.4; transform:translateY(6px) } to{ opacity:1; transform:none } }
+
+/* 6 — button to progress: the button carries the wait */
+.btn.working,.send.working{ position:relative; color:transparent !important }
+.btn.working::after,.send.working::after{
+  content:''; position:absolute; inset:0; margin:auto; width:18px; height:18px; border-radius:50%;
+  border:2px solid rgba(255,255,255,.45); border-top-color:#fff; animation:spin .7s linear infinite;
+}
+.btn.ghost.working::after,.btn:not(.orange):not(.navy).working::after{
+  border-color:rgba(22,35,63,.25); border-top-color:var(--navy);
+}
+@keyframes spin{ to{ transform:rotate(360deg) } }
+
+/* 7 — origin-aware menu: the sheet grows from the button that opened it */
+.sheet{ transform-origin:var(--menu-x,50%) var(--menu-y,100%) }
+[data-menu-origin="1"] .sheet{ animation:menugrow .24s var(--ease-out) both }
+@keyframes menugrow{
+  from{ opacity:.4; transform:scale(.92) translateY(6px) }
+  to{ opacity:1; transform:none }
+}
+
+/* 8 — search expand: the field grows out of its icon */
+[data-expand]{ transition:max-width .26s var(--ease-out), box-shadow .2s linear; max-width:100%; overflow:hidden }
+[data-expand]:not(.expanded){ max-width:62% }
+[data-expand].expanded{ max-width:100%; box-shadow:0 6px 18px rgba(15,31,61,.10) }
+
+/* 9 — velocity tilt: lists lean with the throw and settle */
+.htile,.hrow-p,.note-item,.card.tilt{ transition:transform .16s var(--ease-out) }
+
+/* 10 — liquid heart: the reaction swells and wobbles */
+@keyframes liquid{
+  0%{ transform:scale(1) }
+  30%{ transform:scale(1.42,.86) }
+  55%{ transform:scale(.9,1.18) }
+  75%{ transform:scale(1.08,.96) }
+  100%{ transform:scale(1) }
+}
+.react.liquid,.popt.liquid{ animation:liquid .34s var(--ease-spring) both }
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation:none !important; transition:none !important }
+}

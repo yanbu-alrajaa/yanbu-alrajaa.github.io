@@ -66,7 +66,7 @@ export function viewRoom(p) {
         </div>
         <div class="brow">
           <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
-          <button class="send" id="send">إرسال</button>
+          <button class="send" id="send" data-prog>إرسال</button>
         </div>
       </div>
     </div>` : `<div class="composer inpage"><p class="small muted center">دورك مشاهد — تقدر تقرأ الغرفة فقط.</p></div>`}`,
@@ -91,7 +91,7 @@ function openPollSheet(p) {
     </div>
     <div class="sheet-actions">
       <button class="btn" id="poll-cancel">إلغاء</button>
-      <button class="btn orange" id="poll-go">انشر التصويت</button>
+      <button class="btn orange" id="poll-go" data-prog>انشر التصويت</button>
     </div>`, (sheet) => {
     const opts = () => U.els('#poll-opts .input', sheet);
     sheet.querySelector('#poll-add').addEventListener('click', () => {

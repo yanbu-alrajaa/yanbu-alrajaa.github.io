@@ -4,6 +4,7 @@ import * as U from './ui.js';
 import { viewNote, viewNewNote, viewHistory, viewCompare } from './note.js';
 import { viewRoom, bindRoom, repaintRoom } from './room.js';
 import { viewNotifications, viewProfile, viewSettings, viewSearch, viewChanges, viewStatus } from './misc.js';
+import * as M from './motion.js';
 import { viewMeeting, openCreateMeeting } from './meeting.js';
 import * as C from './cloud.js';
 import * as L from './i18n.js';
@@ -212,6 +213,7 @@ async function render() {
   setTimeout(() => { if (document.documentElement.dir === 'ltr') L.translate(root); }, 700);
   U.updateBadge();
   U.paintSync(root);
+  M.motion(root);
   U.toTop();
   // The project tabs scroll sideways on a phone; bring the open tab into view
   // so it never sits half off the edge.
@@ -929,7 +931,7 @@ function viewProjectNotes(p, folderId = null) {
   return `${folderId ? '' : summaryCard(p)}
     ${crumb}
     ${notes.length + folders.length > 0 ? `<div class="proj-tools">
-      <label class="searchbar sm">${U.ico('search', 16)}<input id="proj-q" placeholder="ابحث في ملاحظات المشروع" autocomplete="off"></label>
+      <label class="searchbar sm" data-expand>${U.ico('search', 16)}<input id="proj-q" placeholder="ابحث في ملاحظات المشروع" autocomplete="off"></label>
       <div class="sortrow" id="proj-sort">
         <button class="chip on" data-sort="new">الأحدث</button>
         <button class="chip" data-sort="old">الأقدم</button>
@@ -1174,7 +1176,7 @@ function viewProjectFiles(p) {
             </div>`).join('')}</div>` : ''}
           </div>
           <button class="btn sm ghost" data-fopen="${f.id}">فتح</button>
-          ${canWrite ? `<button class="btn sm ghost" data-ftrash="${f.id}" style="color:var(--danger)">حذف</button>` : ''}
+          ${canWrite ? `<button class="btn sm ghost" data-ftrash="${f.id}" data-hold style="color:var(--danger)">حذف</button>` : ''}
         </div>`;
         }).join('');
       })()}</div>` : U.emptyState('folder', rows.length ? 'مفيش ملفات بالفلتر ده' : 'لا ملفات بعد', canWrite ? 'ارفع أول ملف للمشروع.' : '')}
