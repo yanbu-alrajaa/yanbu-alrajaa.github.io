@@ -725,6 +725,18 @@ export async function flushAll() {
         const row = item.row;
         let healed = false;
         if (row && row.user_id && me && row.user_id !== me && (e.status === 403 || e.status === 401) && item.op !== 'delete') {
+          // First: is this row already on the server? History that came down with
+          // the pull can end up queued as if it were new. Re-stamping one of those
+          // would put someone else's message in this person's name, so a row that
+          // already exists is simply taken out of the queue.
+          let onServer = false;
+          if (row.id) {
+            try {
+              const found = await call(`/rest/v1/${item.table}?select=id&id=eq.${encodeURIComponent(row.id)}&limit=1`);
+              onServer = Array.isArray(found) && found.length > 0;
+            } catch (e3) { onServer = false; }
+          }
+          if (onServer) { done.add(item.id); continue; }
           try {
             await call(`/rest/v1/${item.table}?on_conflict=${CONFLICT[item.table] || 'id'}`, {
               method: 'POST', body: { ...row, user_id: me }, prefer: 'resolution=merge-duplicates,return=minimal'
