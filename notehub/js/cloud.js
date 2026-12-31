@@ -685,13 +685,14 @@ export async function flushAll() {
     // A membership row is the exception: its user_id is the member being added,
     // not the person adding them, so the owner's save was being skipped here and
     // members never landed on the server.
-    if (item.table !== 'project_members' && item.row && item.row.user_id && me && item.row.user_id !== me) {
-      // History that came down from the server with someone else's name on it:
-      // nothing to push and nothing to keep. Dropped from the queue only; the
-      // row stays in the local history and no content is touched.
-      if (item.table === 'activity') { sentAt.set(item.id, item.at || 0); done.add(item.id); continue; }
-      failed.add(item.id);
-      errs.set(item.id, 'مكتوب باسم عضو تاني — مش هيتطلع من الجهاز ده');
+    // History that came down from the server with someone else's name on it has
+    // nothing to push: it is dropped from the queue only, and the row stays in
+    // the local history. Everything else is offered to the server and the server
+    // decides. A client-side guess about whose row it is was parking real work:
+    // rows that look like another member's but are fine were never even tried.
+    if (item.table === 'activity' && item.row && item.row.user_id && me && item.row.user_id !== me) {
+      sentAt.set(item.id, item.at || 0);
+      done.add(item.id);
       continue;
     }
     sentAt.set(item.id, item.at || 0);
@@ -724,7 +725,10 @@ export async function flushAll() {
       .filter(x => !(done.has(x.id) && (x.at || 0) <= (sentAt.get(x.id) || 0)))
       .map(x => errs.has(x.id) ? { ...x, err: errs.get(x.id) } : (x.err ? { ...x, err: '' } : x)));
   });
-  return { pushed, pending: failed.size + (await readOutbox()).length };
+  // The queue after the rewrite is the honest number: failed items are still in
+  // it, so adding them again double-counted and the strip showed more work than
+  // there was.
+  return { pushed, pending: (await readOutbox()).length };
 }
 
 // ---------- mapping between the app's shape and Postgres ----------
