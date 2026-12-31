@@ -14,7 +14,10 @@
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);height:100%;overflow:hidden}
 body{font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.55;
   overscroll-behavior-y:contain}
-.app{max-width:540px;margin:0 auto;height:100dvh;background:var(--bg);position:relative;
+.app{max-width:540px;margin:0 auto;background:var(--bg);
+  /* Pinned to the visual viewport: 100dvh on iOS is shorter than the screen and
+     left an empty strip under the bar, and content painted under the status bar. */
+  position:fixed;inset:0;height:auto;padding-top:env(safe-area-inset-top);
   display:flex;flex-direction:column;overflow:hidden}
 /* The page scrolls inside this box, never the document. A fixed composer and
    bottom bar over a scrolling document detach and float on iOS; with the
@@ -44,7 +47,7 @@ p{margin:0}
 .menu-item .ico .ico-svg{width:19px;height:19px}
 
 /* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 16px 8px;
   display:flex;align-items:center;gap:12px;min-height:var(--top-h)}
 .top.solid{background:var(--navy);color:#fff}
 .top.solid .iconbtn{color:#fff}
