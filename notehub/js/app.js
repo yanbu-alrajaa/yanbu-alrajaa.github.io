@@ -554,11 +554,31 @@ function activityRow(a) {
 }
 
 // ---------- projects ----------
+// One project as a row in the list: the colour is a spine and a small square,
+// the name carries the hierarchy, and one muted line says what is inside.
+function projectRow(p) {
+  const st = S.projectStats(p);
+  const faces = (p.memberIds || []).slice(0, 3).map(S.user).filter(Boolean);
+  const meta = [
+    st.notes ? arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات') : 'لا ملاحظات',
+    arCount(st.members, 'عضو واحد', 'عضوان', 'أعضاء'),
+    st.last ? 'آخر تعديل ' + S.fmtWhen(st.last) : 'جديد'
+  ].join(' · ');
+  return `<button class="prow" data-nav="#/project/${p.id}" style="--c:${p.color}">
+    <span class="prow-sq">${U.ico(p.icon || 'doc', 19)}</span>
+    <span class="prow-g"><span class="prow-nm ellipsis">${U.esc(p.name)}</span><span class="prow-mt ellipsis">${U.esc(meta)}</span></span>
+    <span class="prow-faces">${faces.map(u => U.avatar(u, 'xs')).join('')}</span>
+    <span class="prow-ch">‹</span>
+  </button>`;
+}
+
 function viewProjects() {
   const projects = S.myProjects();
-  const body = `${U.topBar('مشاريعي', { right: S.can('createProject') ? `<button class="iconbtn" data-nav="#/new-project">+</button>` : '' })}
-  <div class="page">
-    ${projects.length ? `<div class="col">${projects.map(projectCard).join('')}</div>`
+  const body = `${U.topBar('مشاريعي')}
+  <div class="page pscreen">
+    <button class="psearch" data-nav="#/search"><span>بحث في المشاريع</span>${U.ico('search', 17)}</button>
+    ${projects.length ? `<div class="pcount"><b>${arCount(projects.length, 'مشروع واحد', 'مشروعان', 'مشاريع')}</b>${S.can('createProject') ? '<button class="pnew" data-nav="#/new-project">+ مشروع جديد</button>' : ''}</div>` : ''}
+    ${projects.length ? `<div class="plist">${projects.map(projectRow).join('')}</div>`
       : U.emptyState('▦', 'لا مشروع بعد', S.can('createProject') ? 'أنشئ أول مشروع للفريق.' : 'المشرف لم يضفك إلى مشروع بعد.',
         S.can('createProject') ? `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>` : '')}
   </div>`;
