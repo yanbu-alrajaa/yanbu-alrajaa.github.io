@@ -46,12 +46,12 @@ export function viewNotifications() {
       <div class="card">${g.rows.map(n => {
         const u = S.user(n.userId);
         const p = n.projectId ? S.project(n.projectId) : null;
-        return `<button class="menu-item notif-row" data-kind="${U.esc(n.type || '')}" data-open="${n.projectId || ''}" data-para="${n.paraId || ''}" data-target="${n.targetId || ''}"
+        return `<button class="menu-item notif-row" data-kind="${U.esc(n.type || '')}" data-go="${U.esc(n.go || '')}"
           style="align-items:flex-start;${p ? 'border-inline-start:3px solid ' + p.color + ';' : ''}">
           ${U.avatar(u, 'sm')}
           <div class="grow">
-            <div class="small"><b style="color:${u && !u.isAI ? S.userColor(u.id) : 'inherit'}">${U.esc(u ? u.name : 'النظام')}</b> ${U.esc(n.text)}</div>
-            <div class="tiny muted">${p ? `<span style="color:${p.color};font-weight:700">${U.esc(p.name)}</span> · ` : ''}${U.esc(S.fmtWhen(n.at))}</div>
+            <div class="small">${p ? `<b style="color:${p.color}">${U.esc(p.name)}</b>: ` : ''}${U.esc(n.text)}</div>
+            <div class="tiny muted">${n.count > 1 ? `${n.count} تغيير · ` : ''}${U.esc(S.fmtWhen(n.at))}</div>
           </div>
           ${n.unread ? '<span class="dot" style="background:var(--orange);margin-top:6px"></span>' : ''}
         </button>`;
@@ -71,8 +71,8 @@ export function viewNotifications() {
         const f = e.currentTarget.dataset.nfilter;
         rows.forEach(row => {
           const kind = row.dataset.kind || '';
-          const show = f === 'all' || (f === 'comments' && (kind === 'comment.add' || kind === 'comment.reply' || kind === 'mention'))
-            || (f === 'projects' && !(kind === 'comment.add' || kind === 'comment.reply' || kind === 'mention'));
+          const talk = kind === 'room.message' || kind === 'comment.add' || kind === 'comment.reply' || kind === 'mention';
+          const show = f === 'all' || (f === 'comments' && talk) || (f === 'projects' && !talk);
           row.style.display = show ? '' : 'none';
         });
       }, r);
@@ -81,7 +81,8 @@ export function viewNotifications() {
         await S.markNotificationsSeen();
         U.updateBadge(); render();
       });
-      U.els('[data-open]', r).forEach(b => b.addEventListener('click', () => {
+      U.els('[data-go]', r).forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.go) { U.go(b.dataset.go); return; }
         const pid = b.dataset.open, paraId = b.dataset.para, target = b.dataset.target;
         // Straight to the paragraph the notification is about, when we know it.
         if (paraId) {

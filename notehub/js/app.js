@@ -181,7 +181,7 @@ async function render() {
     switch (route) {
       case 'home': out = viewHome(); break;
       case 'projects': out = viewProjects(); break;
-      case 'project': out = viewProject(seg[1], q.get('tab') || 'notes', q.get('folder') || null); break;
+      case 'project': out = viewProject(seg[1], q.get('tab') || 'notes', q.get('folder') || null); S.markProjectSeen(seg[1]); break;
       case 'note':
         if (seg[2] === 'history') out = viewHistory(seg[1], seg[3]);
         else if (seg[2] === 'compare') out = viewCompare(seg[1], seg[3], seg[4]);
@@ -191,7 +191,7 @@ async function render() {
       case 'new-project': out = viewNewProject(); break;
       case 'admin': out = viewAdmin(); break;
       case 'add-user': out = viewAddUser(); break;
-      case 'meeting': out = viewMeeting(seg[1], seg[2]); break;
+      case 'meeting': out = viewMeeting(seg[1], seg[2]); { const mt = S.meeting(seg[1]); if (mt) S.markProjectSeen(mt.projectId); } break;
       case 'notifications': out = viewNotifications(); break;
       case 'me': out = viewProfile(); break;
       case 'settings': out = viewSettings(); break;

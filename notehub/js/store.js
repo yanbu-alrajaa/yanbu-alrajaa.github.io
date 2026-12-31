@@ -1164,17 +1164,85 @@ export async function log(projectId, type, text, targetId = null, paraId = null)
 export function projectActivity(projectId, limit = 40) {
   return state.activity.filter(a => a.projectId === projectId).slice(0, limit);
 }
+// What is new to ME, and only that. A notification is not "someone wrote
+// something": it is work that landed while I was not in it. Anything I wrote
+// myself, anything in a project I opened after it happened, and anything from a
+// meeting I was in, is not news to me. Everything in one project in one stretch
+// is a single line, not one line per message.
+const KINDS = {
+  'room.message': 'نقاش في الغرفة',
+  'note.create': 'ملاحظة جديدة',
+  'note.update': 'تعديل في ملاحظة',
+  'comment.add': 'تعليق',
+  'comment.reply': 'رد على تعليق',
+  'mention': 'إشارة ليك',
+  'task.create': 'مهمة جديدة',
+  'task.update': 'تحديث مهمة',
+  'file.upload': 'ملف جديد',
+  'file.delete': 'حذف ملف',
+  'meeting.create': 'اجتماع مجدول',
+  'meeting.summary': 'ملخص اجتماع',
+  'meeting.start': 'اجتماع بدأ',
+  'meeting.end': 'اجتماع انتهى'
+};
+const KIND_ORDER = ['mention', 'comment.add', 'comment.reply', 'note.create', 'note.update', 'file.upload', 'task.create', 'task.update', 'room.message', 'meeting.create', 'meeting.summary', 'meeting.start', 'meeting.end'];
+
 export function notifications() {
   const me = state.user;
   if (!me) return [];
   const mine = new Set(myProjects().map(p => p.id));
-  const seen = state.settings.lastSeenNotifications || 0;
-  return state.activity
-    .filter(a => (a.projectId === null || mine.has(a.projectId)) && a.userId !== me.id)
-    .map(a => ({ ...a, unread: a.at > seen }));
+  const seenAll = state.settings.lastSeenNotifications || 0;
+  const seenIn = state.settings.seenProjects || {};
+  const attending = new Set((state.meetings || [])
+    .filter(m => (m.attendeeIds || []).includes(me.id))
+    .map(m => m.id));
+  const rows = state.activity.filter(a => {
+    if (a.projectId !== null && !mine.has(a.projectId)) return false;
+    if (a.userId === me.id) return false;
+    if (a.at <= Math.max(seenAll, seenIn[a.projectId] || 0)) return false;
+    // A meeting I was in is not news to me, whatever was written in it.
+    if (a.targetId && attending.has(a.targetId)) return false;
+    return true;
+  });
+  const byProject = new Map();
+  for (const a of rows) {
+    const key = a.projectId || 'none';
+    if (!byProject.has(key)) byProject.set(key, []);
+    byProject.get(key).push(a);
+  }
+  const out = [];
+  for (const [key, list] of byProject) {
+    const kinds = [];
+    for (const k of KIND_ORDER) if (list.some(a => a.type === k)) kinds.push(KINDS[k]);
+    const last = list.slice().sort((x, y) => y.at - x.at)[0];
+    const types = new Set(list.map(a => a.type));
+    let go = '#/project/' + key + '?tab=activity';
+    if (types.has('room.message')) go = '#/project/' + key + '?tab=room';
+    else if ([...types].some(t => t.startsWith('meeting'))) go = '#/project/' + key + '?tab=meetings';
+    else if (types.has('file.upload') || types.has('file.delete')) go = '#/project/' + key + '?tab=files';
+    else if (types.has('note.create') || types.has('note.update')) go = '#/project/' + key + '?tab=notes';
+    const head = kinds.slice(0, 2).join(' و');
+    const more = kinds.length > 2 ? ' وكمان ' + kinds.slice(2).join(' و') : '';
+    out.push({
+      id: key + ':' + last.at, projectId: key === 'none' ? null : key, userId: last.userId,
+      type: last.type, at: last.at, unread: true, count: list.length,
+      text: head + more, go
+    });
+  }
+  return out.sort((a, b) => b.at - a.at);
 }
 export function unreadCount() { return notifications().filter(n => n.unread).length; }
 export async function markNotificationsSeen() { await setSetting('lastSeenNotifications', Date.now()); }
+// Opening a project is being present in it: what happened before that moment is
+// not news any more, and what comes after it is.
+export async function markProjectSeen(projectId) {
+  if (!projectId) return;
+  const map = { ...(state.settings.seenProjects || {}) };
+  const now = Date.now();
+  if ((map[projectId] || 0) > now - 30000) return;
+  map[projectId] = now;
+  await setSetting('seenProjects', map);
+}
 
 export function changesSinceVisit() {
   const since = state.settings.lastVisit || 0;
