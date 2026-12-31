@@ -15,11 +15,13 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);height:100%;
 body{font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.55;
   overscroll-behavior-y:contain}
 .app{max-width:540px;margin:0 auto;background:var(--bg);
-  /* Pinned to the visual viewport: 100dvh on iOS is shorter than the screen and
-     left an empty strip under the bar, and content painted under the status bar.
-     The status-bar inset lives on each screen's own header, never here: with it
-     in both places the header started one inset too low and left a blank band. */
-  position:fixed;inset:0;height:auto;
+  /* Pinned to the top and sized by the viewport height, not by bottom:0. On iOS
+     standalone a fixed box with inset:0 ended above the screen bottom and left a
+     strip of page background under the tab bar; a height of 100dvh (100vh on
+     older phones) is the screen itself. The status-bar inset lives on each
+     screen's own header, never here. */
+  position:fixed;top:0;left:0;right:0;bottom:auto;
+  height:var(--app-h, 100vh);
   display:flex;flex-direction:column;overflow:hidden}
 /* The page scrolls inside this box, never the document. A fixed composer and
    bottom bar over a scrolling document detach and float on iOS; with the
@@ -598,3 +600,34 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .sheet textarea.input{min-height:110px;width:100%;box-sizing:border-box;font-size:15px;line-height:1.8}
 .sheet .field + .mention-row{margin-top:-2px}
 .sheet .btn.wide{width:100%}
+
+/* ---------- polls in the room ---------- */
+.pollrow{display:flex;gap:6px;margin-bottom:8px}
+.composer .chip.poll{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:700;gap:6px}
+.composer .chip.poll .ico-svg{color:#fff}
+.pollbox{margin-top:6px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.pollbox .pq{font-weight:700;font-size:14px;color:var(--text);margin-bottom:8px}
+.popt{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;width:100%;text-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin-bottom:6px;
+  font-size:13.5px;color:var(--text)}
+.popt .pbar{position:absolute;inset-inline-start:0;top:0;bottom:0;background:rgba(37,99,235,.18);z-index:0}
+.popt .pn{position:relative;z-index:1;width:22px;height:22px;border-radius:7px;background:var(--orange-soft);
+  color:#8A4B00;font-weight:700;font-size:11px;display:grid;place-items:center;flex:none}
+.popt .pt{position:relative;z-index:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.popt .pc{position:relative;z-index:1;font-size:11px;color:var(--muted);flex:none;
+  background:var(--card);border-radius:7px;padding:1px 6px;white-space:nowrap}
+.popt.mine{border-color:var(--orange)}
+.popt.mine .pbar{background:rgba(242,135,14,.28)}
+.popt.mine .pn{background:var(--orange);color:#fff}
+.popt.mine .pc{color:#8A4B00;background:#FFF3E2}
+.pollbox .pf{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
+.poptrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.poptrow .pnum{width:28px;height:28px;border-radius:9px;background:var(--bg);border:1px solid var(--line);
+  color:var(--navy);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none}
+.poptrow .input{flex:1;width:auto;min-width:0}
+.linkbtn{background:none;border:0;color:#2563EB;font-size:13px;font-weight:600;padding:2px 0;margin:2px 0 12px}
+.sheet .sheet-actions{display:flex;gap:8px;margin-top:4px}
+.sheet .sheet-actions .btn{flex:1}
+.sheet .sheet-actions .btn.orange{flex:1.4}
+[data-theme="dark"] .popt .pbar{background:rgba(37,99,235,.30)}
+[data-theme="dark"] .popt.mine .pbar{background:rgba(242,135,14,.34)}

@@ -381,6 +381,24 @@ export async function setVote(projectId, messageId, on) {
   }
 }
 
+// A poll answer: one row per person per poll, carrying the option they picked.
+// Voting again on another option rewrites that row, which is why votes needed an
+// UPDATE policy.
+export async function setPollVote(projectId, messageId, optionIndex) {
+  const s = session();
+  if (!s) return { error: 'سجّل الدخول الأول عشان تصوّت' };
+  try {
+    await call('/rest/v1/votes?on_conflict=message_id,user_id', {
+      method: 'POST',
+      body: { message_id: messageId, user_id: s.user.id, project_id: projectId, option_index: optionIndex },
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    });
+    return { ok: true };
+  } catch (e) {
+    return { error: 'التصويت مش راح، جرّب تاني' };
+  }
+}
+
 // ---------- presence ----------
 // A beat while the app is open. Presence in the room is derived from this and
 // nothing else, so a green dot always means the app was open seconds ago.
@@ -740,6 +758,7 @@ export const map = {
     approved_by: m.approval ? m.approval.byId : null,
     approved_at: m.approval ? new Date(m.approval.at).toISOString() : null,
     audio_path: m.audioPath || null,
+    poll_options: m.poll && m.poll.options ? m.poll.options : null,
     created_at: new Date(m.at).toISOString()
   }),
   meeting: (m) => ({
@@ -994,7 +1013,8 @@ export function toLocal(data) {
     replyTo: m.reply_to || null,
     audioPath: m.audio_path || null,
     filePath: m.file_path || null, fileName: m.file_name || null, fileMime: m.file_mime || null,
-    approval: m.approved_by ? { byId: m.approved_by, at: Date.parse(m.approved_at) } : null
+    approval: m.approved_by ? { byId: m.approved_by, at: Date.parse(m.approved_at) } : null,
+    poll: m.poll_options ? { options: m.poll_options } : null
   }));
   const meetings = (data.meetings || []).map(m => ({
     id: m.id, projectId: m.project_id, title: m.title, agenda: m.agenda,
@@ -1009,6 +1029,7 @@ export function toLocal(data) {
     text: a.body, targetId: a.target_id, paraId: a.para_id, at: Date.parse(a.created_at)
   }));
   const votes = (data.votes || []).map(v => ({
+    optionIndex: v.option_index || 0,
     messageId: v.message_id, userId: v.user_id, projectId: v.project_id, at: Date.parse(v.created_at)
   }));
   return { users, projects, folders, notes, tasks, messages, meetings, activity, votes, reports, files, reactions };

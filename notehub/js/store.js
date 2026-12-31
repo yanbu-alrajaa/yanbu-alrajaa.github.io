@@ -824,6 +824,42 @@ export async function trashNote(id, on = true) {
 }
 
 // ---------- room ----------
+// ---------- polls ----------
+// A poll is a message whose type is 'poll': the question in its text, the
+// numbered choices in its poll.options. Answers live in the votes store, one row
+// per person, carrying the option they picked.
+export function pollOptions(m) {
+  return (m && m.poll && Array.isArray(m.poll.options)) ? m.poll.options : [];
+}
+export function pollVotes(messageId) {
+  return (state.votes || []).filter(v => v.messageId === messageId);
+}
+export function myPollVote(messageId) {
+  const me = state.user;
+  return (state.votes || []).find(v => v.messageId === messageId && v.userId === (me && me.id)) || null;
+}
+export async function createPoll(projectId, question, options) {
+  const clean = (options || []).map(o => String(o || '').trim()).filter(Boolean);
+  if (!String(question || '').trim() || clean.length < 2) return { error: 'اكتب سؤال واختيارين على الأقل' };
+  const m = await postMessage(projectId, { type: 'poll', text: String(question).trim(), poll: { options: clean } });
+  return { message: m };
+}
+export async function votePoll(projectId, messageId, optionIndex) {
+  const me = state.user;
+  if (!me) return { error: 'لازم تدخل الأول' };
+  const before = myPollVote(messageId);
+  state.votes = (state.votes || []).filter(v => !(v.messageId === messageId && v.userId === me.id));
+  state.votes.push({ messageId, userId: me.id, projectId, optionIndex, at: Date.now() });
+  const res = await C.setPollVote(projectId, messageId, optionIndex);
+  if (res && res.error) {
+    // the server refused: put the previous answer back rather than show a vote
+    // that nobody else will ever see
+    state.votes = (state.votes || []).filter(v => !(v.messageId === messageId && v.userId === me.id));
+    if (before) state.votes.push(before);
+  }
+  return res;
+}
+
 // One changeable vote per person per idea.
 export function votesFor(messageId) {
   return (state.votes || []).filter(v => v.messageId === messageId);
@@ -863,9 +899,9 @@ export async function toggleReaction(messageId, emoji) {
   state.reactions.push(r);
   await db.put('reactions', r);
 }
-export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null, replyTo = null, filePath = null, fileName = null, fileMime = null }) {
+export async function postMessage(projectId, { type = 'idea', text = '', audioId = null, transcript = '', meetingId = null, replyTo = null, filePath = null, fileName = null, fileMime = null, poll = null }) {
   const m = {
-    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId, replyTo, filePath, fileName, fileMime,
+    id: uid('m_'), projectId, type, text, audioId, transcript, meetingId, replyTo, filePath, fileName, fileMime, poll,
     userId: state.user.id, at: Date.now(), approved: false, approval: null
   };
   await db.put('messages', m);

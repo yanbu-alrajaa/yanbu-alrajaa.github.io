@@ -39,8 +39,21 @@ export function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#080B14' : '#FFF3E6');
+  if (meta) meta.setAttribute('content', dark ? '#16233F' : '#FFFFFF');
 }
+
+// iOS reports a layout viewport that can be shorter than the glass; the visual
+// viewport is the screen the person is actually looking at. The shell is sized
+// from it, so the tab bar ends at the real bottom edge.
+function fitShell() {
+  const vv = window.visualViewport;
+  const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+  if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
+}
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fitShell);
+window.addEventListener('resize', fitShell);
+window.addEventListener('orientationchange', () => setTimeout(fitShell, 120));
+fitShell();
 
 // ---------- router ----------
 function parse() {

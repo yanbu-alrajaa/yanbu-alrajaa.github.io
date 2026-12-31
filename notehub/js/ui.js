@@ -276,6 +276,7 @@ const P = {
   smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/>',
   doc: '<path d="M6 3.5h7l5 5V20.5H6z"/><path d="M13 3.5v5h5"/><path d="M9 13h6M9 16.5h6"/>',
   note: '<path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/>',
+  poll: '<path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/>',
   chat: '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4.2 3.4a.6.6 0 0 1-1-.5v-2.9H6.5a2 2 0 0 1-2-2z"/>',
   mic: '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   pin: '<path d="M9 3.5h6l-1 5 3 3.5H7l3-3.5z"/><path d="M12 12v8"/>',

@@ -188,6 +188,7 @@ export function viewProfile() {
       <button class="menu-item" id="logout" style="color:var(--danger)"><span class="ico">↩︎</span> تسجيل الخروج</button>
     </div>
     <p class="small muted center" style="margin-top:16px">NoteHub — نسخة الويب الأولى</p>
+    <p class="tiny muted center" style="margin-top:4px">الإصدار <b dir="ltr">${U.esc(BUILD)}</b></p>
   </div>`;
   return {
     html: body + U.navHTML('me'),

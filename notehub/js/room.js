@@ -5,7 +5,7 @@ import * as U from './ui.js';
 import * as C from './cloud.js';
 import { meetingCardHTML, bindMeetingCard, openCreateMeeting } from './meeting.js';
 
-let typesOpen = false;
+let typesOpen = true;
 let fmtOpen = false;
 let replyToId = null;   // stays open across a repaint
 const TYPES = [
@@ -46,6 +46,7 @@ export function viewRoom(p) {
       <div class="types" id="types-row" ${typesOpen ? '' : 'hidden'}>
         ${TYPES.map(([k, label, ico], i) => `<button class="chip ${i === 0 ? 'on' : ''}" data-type="${k}">${ico} ${label}</button>`).join('')}
         <button class="chip" id="new-meeting">${U.ico('calendar', 14)} اجتماع</button>
+        <button class="chip poll" id="new-poll">${U.ico('poll', 14)} تصويت</button>
         ${S.can('approveIdea') ? `<button class="chip navy" id="approve-btn">اعتماد الفكرة النهائية</button>` : ''}
       </div>
       <div id="fmt-row" class="fmtrow" ${fmtOpen ? '' : 'hidden'}>
@@ -71,6 +72,49 @@ export function viewRoom(p) {
     </div>` : `<div class="composer inpage"><p class="small muted center">دورك مشاهد — تقدر تقرأ الغرفة فقط.</p></div>`}`,
     mount(r) { bindRoom(r, p); }
   };
+}
+
+// The poll form: the question, then numbered choices. It scrolls inside the
+// sheet, so «انشر التصويت» stays reachable on a short phone.
+function openPollSheet(p) {
+  U.openSheet(`<h2>تصويت جديد</h2>
+    <p class="small muted" style="margin:0 0 12px">السؤال فوق، والاختيارات مرقّمة. كل عضو يختار واحد.</p>
+    <div class="field"><label>السؤال</label>
+      <input class="input" id="poll-q" placeholder="سؤال ……….؟" autocomplete="off"></div>
+    <div class="field"><label>الاختيارات</label>
+      <div id="poll-opts">
+        <div class="poptrow"><span class="pnum">١</span><input class="input" placeholder="……….؟"></div>
+        <div class="poptrow"><span class="pnum">٢</span><input class="input" placeholder="……….؟"></div>
+        <div class="poptrow"><span class="pnum">٣</span><input class="input" placeholder="……….؟"></div>
+      </div>
+      <button class="linkbtn" id="poll-add">+ اختيار كمان</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn" id="poll-cancel">إلغاء</button>
+      <button class="btn orange" id="poll-go">انشر التصويت</button>
+    </div>`, (sheet) => {
+    const opts = () => U.els('#poll-opts .input', sheet);
+    sheet.querySelector('#poll-add').addEventListener('click', () => {
+      const box = sheet.querySelector('#poll-opts');
+      const n = box.children.length;
+      if (n >= 9) return;
+      const row = document.createElement('div');
+      row.className = 'poptrow';
+      row.innerHTML = `<span class="pnum">${OPT_NUM[n] || n + 1}</span><input class="input" placeholder="……….؟">`;
+      box.appendChild(row);
+      const inputs = U.els('#poll-opts .input', sheet);
+      if (inputs[inputs.length - 1]) inputs[inputs.length - 1].focus();
+    });
+    sheet.querySelector('#poll-cancel').addEventListener('click', () => U.closeSheet());
+    sheet.querySelector('#poll-go').addEventListener('click', async () => {
+      const q = sheet.querySelector('#poll-q').value;
+      const list = opts().map(i => i.value);
+      const res = await S.createPoll(p.id, q, list);
+      if (res && res.error) { U.toast(res.error); return; }
+      U.closeSheet();
+      repaintRoom(p.id);
+    });
+  });
 }
 
 function typeChip(t) {
@@ -108,6 +152,44 @@ function formatRoomText(text) {
   return out.replace(/\n/g, '<br>');
 }
 
+// A poll in the room. Before you answer you only see the question and the
+// numbered choices; after you answer, every choice becomes a bar whose length is
+// its share of the room's members (not of the people who voted) with that share
+// and the number of voices written beside it.
+const AR_DIGITS = (n) => new Intl.NumberFormat('ar-EG').format(n);
+const OPT_NUM = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+function voiceText(n) {
+  if (n === 0) return 'مفيش أصوات';
+  if (n === 1) return 'صوت واحد';
+  if (n === 2) return 'صوتان';
+  return AR_DIGITS(n) + ' أصوات';
+}
+function pollHTML(m, p) {
+  const opts = S.pollOptions(m);
+  const votes = S.pollVotes(m.id);
+  const mine = S.myPollVote(m.id);
+  const members = Math.max(1, S.projectMembers(p.id).length);
+  const shown = !!mine;
+  return `<div class="pollbox">
+    <div class="pq">${U.esc(m.text || '')}</div>
+    ${opts.map((o, i) => {
+      const n = votes.filter(v => (v.optionIndex || 0) === i).length;
+      const pct = Math.round((n / members) * 100);
+      const chosen = mine && (mine.optionIndex || 0) === i;
+      return `<button class="popt${chosen ? ' mine' : ''}" data-poll="${m.id}" data-opt="${i}">
+        ${shown ? `<span class="pbar" style="width:${pct}%"></span>` : ''}
+        <span class="pn">${OPT_NUM[i] || AR_DIGITS(i + 1)}</span>
+        <span class="pt">${U.esc(o)}</span>
+        ${shown ? `<span class="pc">${AR_DIGITS(pct)}٪ (${voiceText(n)})</span>` : ''}
+      </button>`;
+    }).join('')}
+    <div class="pf">
+      <span>${shown ? `${AR_DIGITS(votes.length)} من ${AR_DIGITS(members)} صوّتوا` : 'اضغط على اختيارك'}</span>
+      ${mine ? `<span>اختيارك: ${U.esc(opts[mine.optionIndex || 0] || '')}</span>` : ''}
+    </div>
+  </div>`;
+}
+
 function messageHTML(m, p) {
   const u = S.user(m.userId);
   const mine = m.userId === S.currentUser().id;
@@ -126,7 +208,7 @@ function messageHTML(m, p) {
         const ou = orig ? S.user(orig.userId) : null;
         return `<div class="quoted" data-jump="${m.replyTo}"><b style="color:${ou ? S.userColor(ou.id) : 'inherit'}">${U.esc(ou ? ou.name : '')}</b> ${U.esc(((orig && orig.text) || 'رسالة صوتية').slice(0, 70))}</div>`;
       })() : ''}
-      ${m.text ? `<div class="body">${formatRoomText(m.text)}</div>` : ''}
+      ${m.type === 'poll' ? pollHTML(m, p) : (m.text ? `<div class="body">${formatRoomText(m.text)}</div>` : '')}
       ${m.filePath ? (String(m.fileMime || '').startsWith('image/')
         ? `<div class="msg-img"><img data-msg-img="${m.id}" alt=""></div>`
         : `<button class="msg-file" data-msg-file="${m.id}">${U.ico('doc', 16)} ${U.esc(m.fileName || 'ملف')}</button>`) : ''}
@@ -383,6 +465,15 @@ function bindRoom(r, p) {
       fmtBtn.classList.toggle('on', fmtOpen);
     });
   }
+  const pollBtn = r.querySelector('#new-poll');
+  if (pollBtn) pollBtn.addEventListener('click', () => openPollSheet(p));
+  U.els('[data-poll]', r).forEach(b => b.addEventListener('click', async () => {
+    const id = b.dataset.poll;
+    const opt = parseInt(b.dataset.opt, 10) || 0;
+    const res = await S.votePoll(p.id, id, opt);
+    if (res && res.error) { U.toast(res.error); return; }
+    repaintRoom(p.id);
+  }));
   const moreBtn = r.querySelector('#composer-more');
   const typesRow = r.querySelector('#types-row');
   if (moreBtn && typesRow) {
