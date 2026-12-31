@@ -705,7 +705,7 @@ function viewSignup(title){
  return `<h1>${title||TX('Nuova registrazione','تسجيل جديد','Create an account')}</h1><p class="muted">${t('registerSub')}</p>
   <div class="card">
     <label>${t('name')}</label><input id="r_name" autocomplete="name" value="${esc((state.user||{}).name||'')}">
-    <label>${TX('Nome utente','اسم المستخدم','Username')}</label><input id="r_uname" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc((state.user||{}).uname||'')}"><p class="note" style="margin:-4px 0 8px">${TX('3-20 caratteri: lettere, numeri, punto, trattino o _','من 3 لـ 20 حرف: حروف أو أرقام أو . أو - أو _','3-20 characters: letters, numbers, dot, dash or _')}</p>
+    <label>${TX('Nome utente','اسم المستخدم','Username')}</label><input id="r_uname" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc((state.user||{}).uname||'')}"><p class="note" style="margin:6px 0 2px">${TX('3-20 caratteri: lettere, numeri, punto, trattino o _','من 3 لـ 20 حرف: حروف أو أرقام أو . أو - أو _','3-20 characters: letters, numbers, dot, dash or _')}</p>
     <label>${t('phone')}</label><input id="r_phone" type="tel" autocomplete="tel" value="${esc((state.user||{}).phone||'')}">
     <label>${t('email')}</label><input id="r_email" type="email" autocomplete="email" value="${esc((state.user||{}).email||'')}">
     <label>${t('address')}</label><input id="r_address" autocomplete="street-address" value="${esc((state.user||{}).address||'')}">
