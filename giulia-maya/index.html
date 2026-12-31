@@ -175,6 +175,8 @@ html[dir="rtl"] .times,html[dir="rtl"] .it{direction:rtl}
 .aboutcard .hr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .aboutcard .hr:last-of-type{border-bottom:0}
 .aboutcard a{color:var(--accent);text-decoration:none;font-weight:700}
+.prow a{overflow-wrap:anywhere;word-break:break-word;display:inline-block;max-width:100%}
+.prow span{min-width:0;overflow-wrap:anywhere}
 .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #0001;font-size:13.5px}
 .prow input{width:92px;padding:6px 8px;border-radius:8px;border:1px solid #0002;background:transparent;color:inherit;font:inherit;text-align:right}
 .prices{max-height:none}
@@ -261,7 +263,7 @@ footer{padding-bottom:112px}.bar{bottom:96px}
 <dialog id="modal"><div class="dlg" id="dlgbody"></div></dialog>
 <script>
 /* ---------- build marker: bumped on every publish, used by the self-update check ---------- */
-const BUILD='gm-2026-12-31-j';
+const BUILD='gm-2026-12-31-l';
 (function(){
  try{
   const seen=localStorage.getItem('gm_build_seen');
