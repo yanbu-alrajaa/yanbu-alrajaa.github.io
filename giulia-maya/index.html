@@ -159,8 +159,10 @@ html[data-look="notte"] .tiles button{background:none;border:0}html[data-look="n
 .pop3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pop3 button{font:inherit;font-size:13px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;cursor:pointer}
 .pop3 img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;margin:0 0 9px}.pop3 b{display:block;color:var(--accent)}
-#nav{position:fixed;bottom:0;inset-inline:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav{position:fixed;bottom:0;inset-inline:0;z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 #nav button{flex:none;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-align:center;min-height:44px}#nav button.on{background:none;color:var(--accent)}
+#nav.n5 button{font-size:11px;gap:2px;padding:0 1px}
+#nav.n5 span{font-size:21px}
 footer{padding-bottom:100px}.bar{bottom:68px}
 </style>
 </head>
@@ -586,6 +588,9 @@ function viewOrders(){
 /* ---------- accounts: this device only, passwords never stored as typed ---------- */
 const ACCTS=read('accounts',{});
 function acctKey(v){return String(v||'').trim().toLowerCase()}
+const digitsOf=v=>String(v||'').replace(/\D/g,'');
+const UNAME_RE=/^[a-z0-9][a-z0-9._-]{2,19}$/i;
+function unameTaken(u,exceptKey){const k=String(u||'').toLowerCase();if(!k)return false;if(ACCTS[k]&&k!==exceptKey)return true;return Object.keys(ACCTS).some(x=>x!==exceptKey&&ACCTS[x].uname&&String(ACCTS[x].uname).toLowerCase()===k)}
 function newSalt(){let s='';for(let i=0;i<16;i++)s+=('0'+Math.floor(Math.random()*256).toString(16)).slice(-2);return s}
 function sha256(ascii){
  function rr(v,a){return (v>>>a)|(v<<(32-a))}
@@ -618,20 +623,29 @@ function sha256(ascii){
 }
 function hashPw(pw,salt){let h=sha256(salt+':'+pw);for(let i=0;i<1200;i++)h=sha256(h+salt);return h}
 function saveAccts(){write('accounts',ACCTS)}
-function findAcct(id){const k=acctKey(id);return ACCTS[k]?{key:k,a:ACCTS[k]}:null}
+function findAcct(id){
+ const k=acctKey(id);
+ if(ACCTS[k])return{key:k,a:ACCTS[k]};
+ const u=k.replace(/^@/,'');
+ const byName=Object.keys(ACCTS).find(x=>ACCTS[x].uname&&String(ACCTS[x].uname).toLowerCase()===u);
+ if(byName)return{key:byName,a:ACCTS[byName]};
+ const d=digitsOf(id);
+ if(d.length>=9){const byPhone=Object.keys(ACCTS).find(x=>{const ph=digitsOf(ACCTS[x].phone);return ph.length>=9&&(ph===d||ph.endsWith(d)||d.endsWith(ph))});if(byPhone)return{key:byPhone,a:ACCTS[byPhone]}}
+ return null;
+}
 /* ---------- demo accounts: seeded on any device, passwords kept as salted hashes ---------- */
 (function seedDemo(){
  const DEMO=[
-  {key:'admin@giuliaemaya.demo',name:'Demo Gestore',email:'admin@giuliaemaya.demo',phone:'+39 000 000 0000',address:'Via Demo 1, Milano',salt:'9f2c41d7be0a5c33',hash:'51368d33603228599761ba0d80c11ecd2dba03a63f9483efbefd77a0e28d8b56',look:'classic',admin:true},
-  {key:'cliente@giuliaemaya.demo',name:'Mario Rossi',email:'cliente@giuliaemaya.demo',phone:'+39 333 000 0000',address:'Via Roma 12, Milano',salt:'3d81ba60cf47e215',hash:'a7918498f75ed10801e7ce0e99b26d0608f906c3c52534b194566bdb28935fb3',look:'classic'}
+  {key:'admin@giuliaemaya.demo',uname:'admin',name:'Demo Gestore',email:'admin@giuliaemaya.demo',phone:'+39 000 000 0000',address:'Via Demo 1, Milano',salt:'9f2c41d7be0a5c33',hash:'51368d33603228599761ba0d80c11ecd2dba03a63f9483efbefd77a0e28d8b56',look:'classic',admin:true},
+  {key:'cliente@giuliaemaya.demo',uname:'user',name:'Mario Rossi',email:'cliente@giuliaemaya.demo',phone:'+39 333 000 0000',address:'Via Roma 12, Milano',salt:'3d81ba60cf47e215',hash:'a7918498f75ed10801e7ce0e99b26d0608f906c3c52534b194566bdb28935fb3',look:'classic'}
  ];
  let changed=false;
- DEMO.forEach(d=>{if(!ACCTS[d.key]){ACCTS[d.key]=d;changed=true}});
+ DEMO.forEach(d=>{const cur=ACCTS[d.key];if(!cur){ACCTS[d.key]=d;changed=true}else if(!cur.uname){cur.uname=d.uname;changed=true}});
  if(changed)saveAccts();
 })();
 function enterAccount(key){
  const a=ACCTS[key];
- state.user={name:a.name,email:a.email,phone:a.phone,address:a.address};
+ state.user={name:a.name,email:a.email,phone:a.phone,address:a.address,uname:a.uname||''};
  state.userKey=key;state.guest=false;state.editingUser=false;state.draft={};
  if(a.look)state.look=a.look;
  if(a.admin){state.adminOk=true;state.adminDay='__all';state.page='admin'}
@@ -647,9 +661,12 @@ function doLogin(){
 }
 function doSignup(){
  const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
- const u={name:g('r_name'),email:g('r_email'),phone:g('r_phone'),address:g('r_address')};
+ const u={name:g('r_name'),email:g('r_email'),phone:g('r_phone'),address:g('r_address'),uname:g('r_uname').replace(/^@/,'')};
  const pw=g('r_pw'), pw2=g('r_pw2');
  if(!u.name||!u.phone){notify(t('name')+' / '+t('phone'));return}
+ if(!u.uname){notify(TX('Scegli un nome utente','اختار اسم مستخدم','Choose a username'));return}
+ if(!UNAME_RE.test(u.uname)){notify(TX('Nome utente: 3-20 caratteri, lettere, numeri, punto, trattino o _','اسم المستخدم: من 3 لـ 20 حرف، حروف أو أرقام أو . أو - أو _','Username: 3-20 characters, letters, numbers, dot, dash or _'));return}
+ if(unameTaken(u.uname)){notify(TX('Questo nome utente è già in uso','اسم المستخدم ده مستخدم بالفعل','That username is already taken'));return}
  if(!pw||pw.length<4){notify(TX('La password deve avere almeno 4 caratteri','الباسورد لازم 4 حروف على الأقل','Password must be at least 4 characters'));return}
  if(pw!==pw2){notify(TX('Le due password non sono uguali','الباسوردين مش زي بعض','The two passwords do not match'));return}
  const key=acctKey(u.email||u.phone);
@@ -675,7 +692,7 @@ function doReset(){
 function viewLogin(){
  return `<h1>${TX('Accedi','تسجيل الدخول','Sign in')}</h1>
  <div class="card">
-   <label>${TX('Email o telefono','الإيميل أو التليفون','Email or phone')}</label><input id="l_id" autocomplete="username">
+   <label>${TX('Nome utente, email o telefono','اسم المستخدم أو الإيميل أو التليفون','Username, email or phone')}</label><input id="l_id" autocomplete="username">
    <label>${TX('Password','الباسورد','Password')}</label><input id="l_pw" type="password" autocomplete="current-password">
    <div class="row" style="margin-top:14px"><button class="act" onclick="doLogin()">${TX('Accedi','دخول','Sign in')}</button></div>
    <p style="margin:12px 0 0"><button class="ownlink" onclick="go('reset')">${TX('Password dimenticata?','نسيت الباسورد؟','Forgot password?')}</button></p>
@@ -688,6 +705,7 @@ function viewSignup(title){
  return `<h1>${title||TX('Nuova registrazione','تسجيل جديد','Create an account')}</h1><p class="muted">${t('registerSub')}</p>
   <div class="card">
     <label>${t('name')}</label><input id="r_name" autocomplete="name" value="${esc((state.user||{}).name||'')}">
+    <label>${TX('Nome utente','اسم المستخدم','Username')}</label><input id="r_uname" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc((state.user||{}).uname||'')}"><p class="note" style="margin:-4px 0 8px">${TX('3-20 caratteri: lettere, numeri, punto, trattino o _','من 3 لـ 20 حرف: حروف أو أرقام أو . أو - أو _','3-20 characters: letters, numbers, dot, dash or _')}</p>
     <label>${t('phone')}</label><input id="r_phone" type="tel" autocomplete="tel" value="${esc((state.user||{}).phone||'')}">
     <label>${t('email')}</label><input id="r_email" type="email" autocomplete="email" value="${esc((state.user||{}).email||'')}">
     <label>${t('address')}</label><input id="r_address" autocomplete="street-address" value="${esc((state.user||{}).address||'')}">
@@ -703,7 +721,7 @@ function viewReset(){
  return `<h1>${TX('Password dimenticata','نسيت الباسورد','Forgot password')}</h1>
  <div class="card">
    <p class="note" style="margin:0 0 10px">${TX('Su questo telefono non parte nessuna email: il cambio vale solo per questo dispositivo.','مفيش إيميل بيتبعت من التليفون ده: التغيير بيسري على الجهاز ده بس.','No email is sent from this phone: the change applies to this device only.')}</p>
-   <label>${TX('Email o telefono','الإيميل أو التليفون','Email or phone')}</label><input id="x_id" autocomplete="username">
+   <label>${TX('Nome utente, email o telefono','اسم المستخدم أو الإيميل أو التليفون','Username, email or phone')}</label><input id="x_id" autocomplete="username">
    <label>${TX('Nuova password','باسورد جديد','New password')}</label><input id="x_pw" type="password" autocomplete="new-password">
    <div class="row" style="margin-top:14px"><button class="act" onclick="doReset()">${TX('Cambia la password','غيّر الباسورد','Change the password')}</button></div>
  </div>
@@ -715,6 +733,7 @@ function viewAccount(){
  return `<h1>${t('account')}</h1>
   <div class="card">
     <div class="row spread"><b>${esc(state.user.name)}</b><button class="ghost small" onclick="editUser()">${TX('Modifica','تعديل','Edit')}</button></div>
+    ${state.user.uname?`<p class="muted">@${esc(state.user.uname)}</p>`:''}
     <p class="muted">${esc(state.user.email)}</p>
     <p class="muted">${esc(state.user.phone)}</p>
     <p class="muted">${esc(state.user.address)}</p>
@@ -725,13 +744,16 @@ function viewAccount(){
 function editUser(){state.draft={};state.editingUser=true;state.page='account';window.scrollTo(0,0);render()}
 function saveEdit(){
  const g=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
- const u={name:g('r_name'),email:g('r_email'),phone:g('r_phone'),address:g('r_address')};
+ const u={name:g('r_name'),email:g('r_email'),phone:g('r_phone'),address:g('r_address'),uname:g('r_uname').replace(/^@/,'')};
  if(!u.name||!u.phone){notify(t('name')+' / '+t('phone'));return}
+ if(!u.uname){notify(TX('Scegli un nome utente','اختار اسم مستخدم','Choose a username'));return}
+ if(!UNAME_RE.test(u.uname)){notify(TX('Nome utente: 3-20 caratteri, lettere, numeri, punto, trattino o _','اسم المستخدم: من 3 لـ 20 حرف، حروف أو أرقام أو . أو - أو _','Username: 3-20 characters, letters, numbers, dot, dash or _'));return}
  const old=state.userKey, rec=old?ACCTS[old]:null;
+ if(unameTaken(u.uname,old)){notify(TX('Questo nome utente è già in uso','اسم المستخدم ده مستخدم بالفعل','That username is already taken'));return}
  const key=acctKey(u.email||u.phone);
  if(rec&&key!==old){if(ACCTS[key]){notify(TX('Esiste già un account con questi dati','فيه حساب بالبيانات دي','An account with those details already exists'));return}
-   rec.name=u.name;rec.email=u.email;rec.phone=u.phone;rec.address=u.address;ACCTS[key]=rec;delete ACCTS[old];saveAccts();state.userKey=key;
- } else if(rec){rec.name=u.name;rec.email=u.email;rec.phone=u.phone;rec.address=u.address;saveAccts()}
+   rec.name=u.name;rec.email=u.email;rec.phone=u.phone;rec.address=u.address;rec.uname=u.uname;ACCTS[key]=rec;delete ACCTS[old];saveAccts();state.userKey=key;
+ } else if(rec){rec.name=u.name;rec.email=u.email;rec.phone=u.phone;rec.address=u.address;rec.uname=u.uname;saveAccts()}
  state.user=u;state.draft={};state.editingUser=false;save();state.page='account';render();
 }
 function skipRegister(){state.guest=true;save();state.page='home';render()}
@@ -829,6 +851,7 @@ render=function(){
  if(state.page==='home')document.getElementById('app').innerHTML=viewHome();
  const fav=state.page==='menu'&&state.filter==='fav';
  const item=(on,i,l,f)=>`<button class="${on?'on':''}" onclick="${f}"><span>${i}</span>${l}</button>`;
+ document.getElementById('nav').classList.toggle('n5',!!state.adminOk);
  document.getElementById('nav').innerHTML=item(state.page==='home',SVG_HOME,TX('Home','الرئيسية','Home'),"go('home')")+item(state.page==='orders',SVG_RECEIPT,t('orders'),"go('orders')")+item(fav,SVG_HEART,name(F.fav),'openFav()')+item(state.page==='account',SVG_USER,t('account'),"go('account')")+(state.adminOk?item(state.page==='admin','<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',TX('Gestione','الإدارة','Manage'),"go('admin')"):'');
 };
 function notify(m){
