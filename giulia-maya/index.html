@@ -263,7 +263,7 @@ footer{padding-bottom:112px}.bar{bottom:96px}
 <dialog id="modal"><div class="dlg" id="dlgbody"></div></dialog>
 <script>
 /* ---------- build marker: bumped on every publish, used by the self-update check ---------- */
-const BUILD='gm-2026-12-31-o';
+const BUILD='gm-2026-12-31-p';
 (function(){
  try{
   const seen=localStorage.getItem('gm_build_seen');
@@ -313,7 +313,7 @@ const BASE_MENU=[
  {"id": 19, "name": "Grana E Pepe", "desc": {"it": "Mozzarella, patata schiacciata, pepe, grana", "en": "Mozzarella, crushed potato, pepper, grana", "ar": "موتزاريلا , بطاطس مهروسة , فلفل أسود , جرانا"}, "price": 9.0, "base": ["mozzarella", "pepe", "grana", "patata"], "available": true},
  {"id": 20, "name": "Gustosa", "desc": {"it": "Pomodoro, mozzarella, speck, grana", "en": "Tomato, mozzarella, speck, grana", "ar": "طماطم، موتزاريلا , سبيك , جرانا"}, "price": 9.0, "base": ["tomato", "mozzarella", "speck", "grana"], "available": true},
  {"id": 21, "name": "Il Caprino", "desc": {"it": "Pomodoro, mozzarella, caprino fresco, prosciutto cotto, carciofi", "en": "Tomato, mozzarella, fresh goat cheese, cooked ham, artichokes", "ar": "طماطم، موتزاريلا , جبنة ماعز , لانشون , خرشوف"}, "price": 9.0, "base": ["tomato", "mozzarella", "carciofi", "cotto", "prosciutto", "caprino"], "available": true},
- {"id": 22, "name": "La Jenna", "desc": {"it": "Mozzarella di bufala, patata schiacciata, pancetta aromatica [riga tagliata in foto]", "en": "Mozzarella buffalo mozzarella, crushed potato, pancetta aromatica [riga tagliata in foto]", "ar": "موتزاريلا بوفالا , بطاطس مهروسة , بانشيتا aromatica [riga tagliata in foto]"}, "price": 9.0, "base": ["bufala", "mozzarella", "patata", "pancetta"], "available": true},
+ {"id": 22, "name": "La Jenna", "desc": {"it": "Mozzarella, mozzarella di bufala, patata schiacciata, pancetta arrotolata", "en": "Mozzarella, buffalo mozzarella, crushed potato, rolled pancetta", "ar": "موتزاريلا , موتزاريلا بوفالا , بطاطس مهروسة , بانشيتا ملفوفة"}, "price": 9.0, "base": ["bufala", "mozzarella", "patata", "pancetta"], "available": true},
  {"id": 23, "name": "Macellaia", "desc": {"it": "Pomodoro, mozzarella, salsiccia, pancetta", "en": "Tomato, mozzarella, sausage, pancetta", "ar": "طماطم، موتزاريلا , سجق , بانشيتا"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "pancetta"], "available": true},
  {"id": 24, "name": "Mappazzone", "desc": {"it": "Pomodoro, mozzarella, salsiccia, zola, cipolla [riga tagliata in foto]", "en": "Tomato, mozzarella, sausage, gorgonzola, onion [riga tagliata in foto]", "ar": "طماطم، موتزاريلا , سجق , جورجونزولا , بصل [riga tagliata in foto]"}, "price": 9.0, "base": ["tomato", "mozzarella", "salsiccia", "zola", "cipolla"], "available": true},
  {"id": 25, "name": "Mare E Monti", "desc": {"it": "Pomodoro, mozzarella, frutti di mare, porcini", "en": "Tomato, mozzarella, seafood, porcini", "ar": "طماطم، موتزاريلا , مأكولات بحرية , بورشيني"}, "price": 10.0, "base": ["tomato", "mozzarella", "funghi", "mare"], "available": true},
@@ -336,7 +336,7 @@ const BASE_MENU=[
  {"id": 42, "name": "Prosciutto Crudo", "desc": {"it": "Pomodoro, mozzarella, prosciutto crudo", "en": "Tomato, mozzarella, parma ham", "ar": "طماطم، موتزاريلا , بروشوتو"}, "price": 8.5, "base": ["tomato", "mozzarella", "crudo", "prosciutto"], "available": true},
  {"id": 43, "name": "Pugliese", "desc": {"it": "Pomodoro, mozzarella, cipolla", "en": "Tomato, mozzarella, onion", "ar": "طماطم، موتزاريلا , بصل"}, "price": 8.0, "base": ["tomato", "mozzarella", "cipolla"], "available": true},
  {"id": 44, "name": "Quattro Formaggi", "desc": {"it": "Pomodoro, mozzarella, formaggi misti", "en": "Tomato, mozzarella, mixed cheeses", "ar": "طماطم، موتزاريلا , أجبان متنوعة"}, "price": 9.0, "base": ["tomato", "mozzarella", "formaggi"], "available": true},
- {"id": 45, "name": "Quattro Salumi", "desc": {"it": "Pomodoro, mozzarella, speck, crudo, salame piccante, pancetta", "en": "Tomato, mozzarella, speck, parma ham, spicy salami, pancetta", "ar": "طماطم، موتزاريلا , سبيك , بروشوتو , سلامي حار , بانشيتا"}, "price": 10.0, "base": ["tomato", "mozzarella", "salami", "speck", "crudo", "pancetta"], "available": true},
+ {"id": 45, "name": "Quattro Salumi", "desc": {"it": "Pomodoro, mozzarella, speck, crudo, salame piccante, pancetta (tutto nel forno)", "en": "Tomato, mozzarella, speck, parma ham, spicy salami, pancetta (all baked in the oven)", "ar": "طماطم، موتزاريلا , سبيك , بروشوتو , سلامي حار , بانشيتا (كله في الفرن)"}, "price": 10.0, "base": ["tomato", "mozzarella", "salami", "speck", "crudo", "pancetta"], "available": true},
  {"id": 46, "name": "Quattro Stagioni", "desc": {"it": "Pomodoro, mozzarella, prosciutto, carciofi, funghi, olive", "en": "Tomato, mozzarella, ham, artichokes, mushrooms, olives", "ar": "طماطم، موتزاريلا , بروشوتو , خرشوف , مشروم , زيتون"}, "price": 9.0, "base": ["tomato", "mozzarella", "funghi", "carciofi", "olive", "prosciutto"], "available": true},
  {"id": 47, "name": "Romana", "desc": {"it": "Pomodoro, mozzarella, capperi, acciughe", "en": "Tomato, mozzarella, capers, anchovies", "ar": "طماطم، موتزاريلا , كبر , أنشوجة"}, "price": 8.0, "base": ["tomato", "mozzarella", "acciughe", "capperi"], "available": true},
  {"id": 48, "name": "Salmone", "desc": {"it": "Pomodoro, mozzarella, salmone", "en": "Tomato, mozzarella, salmon", "ar": "طماطم، موتزاريلا , سلمون"}, "price": 9.0, "base": ["tomato", "mozzarella", "salmone"], "available": true},
@@ -503,7 +503,6 @@ function render(){
  else if(state.page==='account'){app.innerHTML=viewAccount();if(!state.user||state.editingUser)FIELDS.forEach(i=>{const e=document.getElementById(i);if(e&&state.draft[i])e.value=state.draft[i]})}
  else if(state.page==='confirm')app.innerHTML=viewConfirm();
  else if(state.page==='prices')app.innerHTML=viewPrices();
- else if(state.page==='credits')app.innerHTML=viewCredits();
  else if(state.page==='about')app.innerHTML=viewAbout();
  else if(state.page==='admin')app.innerHTML=viewAdmin();
  else app.innerHTML=viewMenu();
@@ -549,7 +548,7 @@ function viewMenu(){
  <div class="chips" style="margin-top:8px">${Object.keys(F).map(k=>`<button class="chip ${state.filter===k?'on':''}" style="color:${state.filter===k?'var(--accent-ink)':'var(--ink)'}" onclick="state.filter='${k}';render()">${name(F[k])}</button>`).join('')}</div>
  <p class="note">${WARN[state.lang]}</p>
  <div class="grid" id="grid">${cards()}</div>
- <p class="center" style="margin:18px 0 4px"><button class="ownlink note" onclick="go('about')">${TX('Chi siamo','عن المطعم','About us')}</button> · <button class="ownlink note" onclick="go('credits')">${CR[state.lang]}</button></p>`;
+ <p class="center" style="margin:18px 0 4px"><button class="ownlink note" onclick="go('about')">${TX('Chi siamo','عن المطعم','About us')}</button></p>`;
 }
 function fav(id){const i=state.favs.indexOf(id);i<0?state.favs.push(id):state.favs.splice(i,1);save();render()}
 const AGAIN={it:'Ordina di nuovo',ar:'اطلب تاني',en:'Order again'};
@@ -1070,19 +1069,13 @@ function viewAbout(){
    <div class="hr"><span>${a.mob}</span><b><a href="https://wa.me/393804676936" target="_blank" rel="noopener">${SHOP_MOBILE}</a></b></div>
    <p class="note" style="margin:10px 0 0"><a href="${SHOP_MAPS}" target="_blank" rel="noopener">${a.map} ↗</a></p>
  </div>
+ <p class="note" style="margin-top:14px;font-size:11px;line-height:1.5">${CREDITS_LINE[state.lang]}</p>
  <div class="row" style="margin:12px 0"><button class="ghost" onclick="go('account')">${t('back')}</button></div>`;
-}
-const CR={it:'Crediti foto',ar:'مصادر الصور',en:'Photo credits'};
-const CRH={it:'Le foto del menu vengono da archivi liberi (Wikimedia Commons, Pexels, Unsplash) e si possono riusare. Qui sotto la fonte e la licenza di ognuna.',ar:'صور المنيو من أرشيفات حرة (ويكيميديا كومنز، بيكسلز، أنسبلاش) ومسموح إعادة استخدامها. تحت كل صورة المصدر والرخصة.',en:'Menu photos come from free archives (Wikimedia Commons, Pexels, Unsplash) and may be reused. Source and licence for each one below.'};
-const credName=a=>String(a||'').split('\n')[0].split(' (')[0].replace(/[\w.+-]+@[\w.-]+/g,'').trim();
-function viewCredits(){
- const rows=state.menu.filter(p=>photoOf(p.id)&&PHOTO_CREDITS[p.id]).map(p=>{const c=PHOTO_CREDITS[p.id];
-  return `<div class="prow" style="align-items:flex-start"><span><b>${esc(p.name)}</b><br><span class="note">${esc(credName(c.author))} · ${esc(c.lic||'')}</span><br><a href="${esc(c.page||'#')}" target="_blank" rel="noopener" class="note" style="color:var(--accent)">${esc(c.page||'')}</a></span></div>`}).join('')||`<p class="note">—</p>`;
- return `<h1>${CR[state.lang]}</h1>
- <p class="note">${CRH[state.lang]}</p>
- <div class="card">${rows}</div>
- <div class="row" style="margin:12px 0"><button class="ghost" onclick="go('menu')">${t('back')}</button></div>`;
-}
+}const CREDITS_LINE={
+ it:'Foto del menu: Peachyeung316 (CC BY-SA 4.0) · Ryan Snyder (CC BY 2.0) · ウィ貴公子 (CC BY-SA 4.0) · Ruthven (CC0) · Arnaud 25 (CC0) · Marco Tripisciano (CC BY-SA 3.0).',
+ en:'Menu photos: Peachyeung316 (CC BY-SA 4.0) · Ryan Snyder (CC BY 2.0) · ウィ貴公子 (CC BY-SA 4.0) · Ruthven (CC0) · Arnaud 25 (CC0) · Marco Tripisciano (CC BY-SA 3.0).',
+ ar:'صور المنيو: Peachyeung316 (CC BY-SA 4.0) · Ryan Snyder (CC BY 2.0) · ウィ貴公子 (CC BY-SA 4.0) · Ruthven (CC0) · Arnaud 25 (CC0) · Marco Tripisciano (CC BY-SA 3.0).'
+};
 function viewPrices(){
  const h=`<h1 style="display:flex;align-items:center;gap:8px">${SVG_LOCK}<span>${PM[state.lang]}</span></h1>`;
  if(!state.pricesOk){
