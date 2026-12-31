@@ -61,9 +61,10 @@ function fitInsets() {
     sab = parseFloat(cs.paddingBottom) || 0;
     probe.remove();
   } catch (e) {}
+  // With the default status-bar style the page starts below the status bar and
+  // iOS reports honest insets, so nothing is invented here: a 0 from env() now
+  // means 0, and the status-bar zone is painted by iOS in the theme colour.
   const standalone = navigator.standalone === true;
-  if (standalone && !sat) sat = 47;
-  if (standalone && !sab) sab = Math.max(0, Math.min(60, Math.round((window.screen ? screen.height : 0) - window.innerHeight)));
   const root = document.documentElement.style;
   root.setProperty('--sat', sat + 'px');
   root.setProperty('--sab', sab + 'px');

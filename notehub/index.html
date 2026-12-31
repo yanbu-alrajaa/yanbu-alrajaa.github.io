@@ -6,7 +6,7 @@
 <title>NoteHub</title>
 <meta name="theme-color" content="#16233F">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="NoteHub">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
@@ -38,7 +38,7 @@
   // Guarded twice, and skipped while offline, so it can never loop or strand a
   // phone with no files.
   (function () {
-    var BUILD = 'v82';
+    var BUILD = 'v83';
     try {
       var seen = localStorage.getItem('nh.build');
       if (!seen) { localStorage.setItem('nh.build', BUILD); return; }
