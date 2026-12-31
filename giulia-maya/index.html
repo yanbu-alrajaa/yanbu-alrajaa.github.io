@@ -78,9 +78,11 @@ label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10p
 html[data-look="verde"] .tag.new,html[data-look="notte"] .tag.new{background:#4a1a1a;color:#ff9b9b}
 html[data-look="verde"] .tag.prep,html[data-look="notte"] .tag.prep{background:#4a3a1a;color:#f0cd8e}
 html[data-look="verde"] .tag.ready,html[data-look="notte"] .tag.ready{background:#1d4a2c;color:#a7e0b5}
-dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:92%;background:var(--card);color:var(--ink)}
+dialog{border:0;border-radius:18px;padding:0;max-width:520px;width:92%;background:var(--card);color:var(--ink);overflow:hidden}
 dialog::backdrop{background:#0008}
-.dlg{padding:16px}
+.dlg{padding:16px 16px 0;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.dlghead{position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0 8px;margin:-6px 0 0}
+.dlgfoot{position:sticky;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--line);padding:10px 0 14px;margin-top:12px}
 .x{background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .opt.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
@@ -308,13 +310,13 @@ let state={
  lang:read('lang','it'), look:read('look','classic'),
  menu:BASE_MENU.map(p=>({...p,price:PRICES[p.id]??p.price})), cart:read('cart',[]), orders:read('orders',[]),
  user:read('user',null), userKey:read('userKey',null), guest:read('guest',false), adminOk:read('adminOk',false), page:'home', editingUser:false, adminDay:null, adminFilter:'all', adminSort:'pickup',
- checkout:{step:1, method:'pickup', address:'', slot:null}, editing:null, confirm:null, favs:read('favs',[]), q:'', filter:'all', resume:false, draft:{}
+ checkout:{step:1, method:'pickup', address:'', slot:null}, editing:null, confirm:null, favs:read('favs',[]), fee:read('fee',1), q:'', filter:'all', resume:false, draft:{}
 };
 const t=k=>(L[state.lang]||L.it)[k]||k;
 const name=(o)=>o&&typeof o==='object'?(o[state.lang]||o.it):o;
 const euro=n=>Number(n).toFixed(2).replace('.',',')+' €';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const save=()=>{write('guest',state.guest);write('adminOk',state.adminOk);write('userKey',state.userKey);write('cart',state.cart);write('orders',state.orders);write('user',state.user);write('prices',Object.fromEntries(state.menu.map(p=>[p.id,p.price])));write('favs',state.favs);write('lang',state.lang);write('look',state.look)};
+const save=()=>{write('guest',state.guest);write('adminOk',state.adminOk);write('userKey',state.userKey);write('cart',state.cart);write('orders',state.orders);write('user',state.user);write('prices',Object.fromEntries(state.menu.map(p=>[p.id,p.price])));write('favs',state.favs);write('fee',state.fee);write('lang',state.lang);write('look',state.look)};
 const uid=()=>String(state.orders.reduce((m,o)=>Math.max(m,+o.id||0),0)+1);
 const hhmm=d=>new Date(d).toLocaleTimeString(state.lang==='en'?'en-GB':'it-IT',{hour:'2-digit',minute:'2-digit'});
 const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -323,6 +325,7 @@ const dayLabel=key=>{const d=new Date(key+'T12:00:00');const today=dayKey(new Da
  return d.toLocaleDateString(state.lang==='ar'?'ar-EG':state.lang==='en'?'en-GB':'it-IT',{weekday:'short',day:'numeric',month:'short'})};
 const slotDate=o=>new Date(o.day+'T'+(o.slot||'12:00')+':00');
 const sum=()=>state.cart.reduce((a,x)=>a+x.price*x.qty,0);
+const grand=()=>Math.round((sum()+((state.checkout&&state.checkout.method==='delivery')?(Number(state.fee)||0):0))*100)/100;
 
 /* ---------- chrome ---------- */
 function chrome(){
@@ -452,16 +455,16 @@ function openItem(id){
  const remHtml=(p.base||[]).map(i=>`<div class="chip" data-rem="${i}" onclick="toggleRem('${i}')">${name(ING[i]||i)}</div>`).join('');
  const extHtml=EXTRAS.map(([i,pr])=>`<div class="chip" data-ext="${i}" onclick="toggleExt('${i}')">${name(ING[i])} +${pr.toFixed(2).replace('.',',')} €</div>`).join('');
  document.getElementById('dlgbody').innerHTML=`
-  <div class="row spread"><h2 style="margin:0">${esc(p.name)}</h2><button class="x" onclick="closeModal()">✕</button></div>
+  <div class="row spread dlghead"><h2 style="margin:0">${esc(p.name)}</h2><button class="x" onclick="closeModal()">✕</button></div>
   <p class="muted">${esc(name(p.desc))} · <b class="price">${euro(p.price)}</b></p>
-  ${PHOTO_BIG[p.id]?`<div class="prevwrap"><img src="${PHOTO_BIG[p.id]}" alt="${esc(p.name)}" style="width:100%;max-width:320px;border-radius:14px;display:block;margin:0 auto"></div>`:``}
+  ${PHOTO_BIG[p.id]?`<div class="prevwrap"><img src="${PHOTO_BIG[p.id]}" alt="${esc(p.name)}" style="width:100%;max-width:320px;max-height:24vh;object-fit:cover;border-radius:14px;display:block;margin:0 auto"></div>`:``}
   <label>${t('size')}</label><div class="slots">${sizeHtml}</div>
   <div class="note" style="margin-bottom:8px"><span id="allg">${name(ALT)}: ${allergensOf(p).join(', ')}</span></div>
   <label>${t('remove')}</label><div class="chips">${remHtml}</div>
   <label>${t('extras')}</label><div class="chips">${extHtml}</div>
   <label>${t('qty')}</label><div class="row"><button class="ghost small" onclick="qty(-1)">−</button><b id="qtyv">1</b><button class="ghost small" onclick="qty(1)">+</button></div>
   <label>${t('notes')}</label><input id="notein" placeholder="${state.lang==='ar'?'مثال: مقطعة، بدون بصل':state.lang==='en'?'e.g. sliced, no onion':'es. tagliata, senza cipolla'}">
-  <div class="row spread" style="margin-top:14px"><b id="itemtotal">${euro(p.price)}</b><button class="act" onclick="addItem()">${t('add')}</button></div>`;
+  <div class="row spread dlgfoot"><b id="itemtotal">${euro(p.price)}</b><button class="act" onclick="addItem()">${t('add')}</button></div>`;
  document.getElementById('modal').showModal();
  itemTotal();updatePreview();
 }
@@ -469,8 +472,9 @@ function pickSize(k){state.editing.size=k;document.querySelectorAll('[data-size]
 function toggleRem(i){const a=state.editing.removed;const x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);document.querySelector(`[data-rem="${i}"]`).classList.toggle('off',a.includes(i));updatePreview()}
 function toggleExt(i){const a=state.editing.extras;setTimeout(()=>{const g=document.getElementById('allg');if(g)g.textContent=name(ALT)+': '+allergensOf(state.menu.find(x=>x.id===state.editing.id),a).join(', ')});const x=a.indexOf(i);x<0?a.push(i):a.splice(x,1);document.querySelector(`[data-ext="${i}"]`).classList.toggle('on',a.includes(i));itemTotal();updatePreview()}
 function qty(n){state.editing.qty=Math.max(1,Math.min(20,state.editing.qty+n));document.getElementById('qtyv').textContent=state.editing.qty;itemTotal()}
-function itemPrice(){const p=state.menu.find(x=>x.id===state.editing.id);const ex=state.editing.extras.reduce((a,i)=>a+(EXTRAS.find(e=>e[0]===i)[1]),0);
- return Math.max(0,p.price+SIZES[state.editing.size].d+ex)}
+function itemPrice(){const p=state.menu.find(x=>x.id===state.editing.id)||{price:0};const sz=SIZES[state.editing.size]||SIZES.m;
+ const ex=(state.editing.extras||[]).reduce((a,i)=>a+((EXTRAS.find(e=>e[0]===i)||[0,0])[1]||0),0);
+ return Math.max(0,(Number(p.price)||0)+(Number(sz.d)||0)+ex)}
 function itemTotal(){const el=document.getElementById('itemtotal');if(el)el.textContent=euro(itemPrice()*state.editing.qty)}
 function addItem(){
  const e=state.editing,p=state.menu.find(x=>x.id===e.id);
@@ -491,8 +495,11 @@ function viewCart(){
  const withPic=state.cart.filter(x=>pizzaHTML(x,74));
  const strip=withPic.length?`<div class="card"><div class="strip">${withPic.map(x=>`<div class="one">${pizzaHTML(x,74)}<div class="note" style="margin-top:5px">${esc(x.name)}${x.qty>1?' ×'+x.qty:''}</div></div>`).join('')}</div></div>`:'';
  return `<h1>${t('cart')}</h1>${strip}${rows}
-  <h2>${t('total')}: ${euro(sum())}</h2>
-  <div class="bar"><button class="ghost" onclick="go('menu')">${t('menu')}</button><button class="act" onclick="startCheckout()">${t('checkout')}</button></div>`;
+  <div class="card"><div class="row spread"><span class="muted">${TX('Subtotale','المجموع الفرعي','Subtotal')}</span><b>${euro(sum())}</b></div>
+   <div class="row spread"><span class="muted">${TX('Consegna','التوصيل','Delivery')}</span><span class="note">+${euro(Number(state.fee)||0)} ${TX('solo se scegli la consegna','لو اخترت التوصيل','only if you choose delivery')}</span></div></div>
+  <p class="note">${TX('Indirizzo, consegna o ritiro e orario: si chiedono una volta sola alla conferma.','العنوان والتوصيل أو الاستلام والساعة: بيتسألوا مرة واحدة عند التأكيد.','Address, delivery or pickup and time: asked once, at confirmation.')}</p>
+  <p class="note">${TX('Le pizze restano qui finché non confermi: puoi aggiungerne quante vuoi.','البيتزا بتفضل هنا لحد ما تأكد: ضيف اللي تحبه.','Pizzas stay here until you confirm: add as many as you like.')}</p>
+  <div class="bar"><button class="ghost" onclick="go('menu')">${TX('Aggiungi pizze','ضيف بيتزا','Add pizzas')}</button><button class="act" onclick="startCheckout()">${t('checkout')}</button></div>`;
 }
 function chg(i,n){state.cart[i].qty+=n;if(state.cart[i].qty<=0)state.cart.splice(i,1);save();render()}
 function rm(i){state.cart.splice(i,1);save();render()}
@@ -512,7 +519,7 @@ function openCheckout(){
  const slots=slotList().map(x=>x.label);
  const slotHtml=slots.map(s=>`<div class="slot ${c.slot===s?'on':''}" onclick="pickSlot('${s}')">${s}</div>`).join('');
  document.getElementById('dlgbody').innerHTML=`
-  <div class="row spread"><h2 style="margin:0">${t('checkout')}</h2><button class="x" onclick="closeModal()">✕</button></div>
+  <div class="row spread dlghead"><h2 style="margin:0">${t('checkout')}</h2><button class="x" onclick="closeModal()">✕</button></div>
   <div class="steps"><div class="on"></div><div class="${c.step>=2?'on':''}"></div><div class="${c.step>=3?'on':''}"></div></div>
   ${c.step===1?`
     <label>${t('delivery')} / ${t('pickup')}</label>
@@ -522,12 +529,17 @@ function openCheckout(){
     </div>
     ${c.method==='delivery'?`<label>${t('address')}</label><input id="addr" value="${esc(c.address)}" placeholder="Via, numero, città">`:''}
     <p class="note" style="margin-top:10px">${c.method==='delivery'?t('delivery'):t('pickup')+' · '+SHOP_ADDR}</p>
-    <div class="row spread" style="margin-top:14px"><b>${euro(sum())}</b><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
+    <div class="card" style="margin:12px 0 0;padding:10px 12px">
+      <div class="row spread"><span class="muted">${TX('Subtotale','المجموع الفرعي','Subtotal')}</span><span>${euro(sum())}</span></div>
+      <div class="row spread"><span class="muted">${TX('Consegna','التوصيل','Delivery')}</span><span>${c.method==='delivery'?euro(Number(state.fee)||0):euro(0)}</span></div>
+      <div class="row spread"><b>${t('total')}</b><b class="price">${euro(grand())}</b></div>
+    </div>
+    <div class="row spread dlgfoot"><b>${euro(grand())}</b><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
   `:''}
   ${c.step===2?`
     <h3 style="margin-top:4px">${t('when')}</h3><p class="muted">${t('whenSub')}</p>
     <div class="slots">${slotHtml}</div>
-    <div class="row spread" style="margin-top:14px"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
+    <div class="row spread dlgfoot"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="checkoutNext()">${t('continue')}</button></div>
   `:''}
   ${c.step===3?`
     <div class="card" style="margin:0 0 10px">
@@ -538,9 +550,11 @@ function openCheckout(){
     </div>
     <div class="card" style="margin:0">
       ${state.cart.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}
-      <div class="tot"><span>${t('pay')}: ${c.method==='delivery'?t('cod'):t('cash')}</span><b class="price">${euro(sum())}</b></div>
+      <div class="it"><span>${TX('Subtotale','المجموع الفرعي','Subtotal')}</span><span>${euro(sum())}</span></div>
+      ${c.method==='delivery'?`<div class="it"><span>${TX('Consegna','التوصيل','Delivery')}</span><span>${euro(Number(state.fee)||0)}</span></div>`:''}
+      <div class="tot"><span>${t('pay')}: ${c.method==='delivery'?t('cod'):t('cash')}</span><b class="price">${euro(grand())}</b></div>
     </div>
-    <div class="row spread" style="margin-top:14px"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="placeOrder()">${t('checkout')}</button></div>
+    <div class="row spread dlgfoot"><button class="ghost" onclick="checkoutBack()">${t('back')}</button><button class="act" onclick="placeOrder()">${t('checkout')}</button></div>
   `:''}`;
  if(!document.getElementById('modal').open)document.getElementById('modal').showModal();
 }
@@ -558,7 +572,7 @@ function placeOrder(){
  if(!chosen){c.slot=null;c.step=2;openCheckout();return}
  const o={id:uid(),day:chosen.day,ts:new Date().toISOString(),slot:c.slot,method:c.method,
   address:c.method==='delivery'?c.address:SHOP_ADDR,
-  items:state.cart.map(x=>({...x})),total:sum(),status:'new',
+  items:state.cart.map(x=>({...x})),subtotal:sum(),fee:c.method==='delivery'?(Number(state.fee)||0):0,total:grand(),status:'new',
   customer:{name:state.user.name,phone:state.user.phone,email:state.user.email,address:state.user.address}};
  state.orders.unshift(o);state.cart=[];save();closeModal();
  state.confirm=o;state.page='confirm';render();
@@ -570,8 +584,9 @@ function viewConfirm(){
  <div class="card center"><div class="muted" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')}</div>
  <div class="big">${o.slot}</div><div class="muted">${dayLabel(o.day)}</div></div>
  <div class="card">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}
+ ${o.fee?`<div class="it"><span>${TX('Consegna','التوصيل','Delivery')}</span><span>${euro(o.fee)}</span></div>`:''}
  <div class="tot"><span>${t('pay')}: ${o.method==='delivery'?t('cod'):t('cash')}</span><b class="price">${euro(o.total)}</b></div></div>
- <div class="bar"><button class="ghost" onclick="go('menu')">${t('back2')}</button><button class="act" onclick="go('orders')">${t('myorders')}</button></div>`;
+ <div class="bar"><button class="ghost" onclick="go('menu')">${TX('Ordina ancora','اطلب كمان','Order more')}</button><button class="act" onclick="go('orders')">${t('myorders')}</button></div>`;
 }
 function viewOrders(){
  if(!state.orders.length)return `<h1>${t('orders')}</h1><div class="empty">${t('notyet')}</div>`;
@@ -580,7 +595,7 @@ function viewOrders(){
     <div class="row spread"><b>#${o.id}</b><span class="tag ${o.status}">${t(o.status)}</span></div>
     <div class="times"><span>${t('placedAt')} <b>${hhmm(o.ts)}</b></span><span class="pick">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')} <b>${o.slot}</b></span></div>
     <div class="items">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}</div>
-    <div class="tot"><span class="muted">${o.method==='delivery'?t('delivery'):t('pickup')} · ${esc(o.address)}</span><b>${euro(o.total)}</b></div>
+    <div class="tot"><span class="muted">${o.method==='delivery'?t('delivery')+(o.fee?' + '+euro(o.fee):''):t('pickup')} · ${esc(o.address)}</span><b>${euro(o.total)}</b></div>
     <button class="act small" style="margin-top:8px" onclick="reorder('${o.id}')">${AGAIN[state.lang]}</button>
   </div>`).join('');
 }
@@ -781,7 +796,7 @@ function viewAdmin(){
      ${list.map(o=>`<div class="order">
         <div class="row spread ohead"><div class="oid">#${o.id}</div><span class="tag ${o.status}">${t(o.status)}</span></div>
         <div class="times"><span>${t('placedAt')} <b>${hhmm(o.ts)}</b></span><span class="pick">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')} <b>${o.slot}</b></span></div>
-        <div class="items">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}${x.extras.length?' · +'+x.extras.map(e=>name(ING[e])).join(', '):''}${x.removed.length?' · −'+x.removed.map(e=>name(ING[e])).join(', '):''}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}</div>
+        <div class="items">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}${x.extras.length?' · +'+x.extras.map(e=>name(ING[e])).join(', '):''}${x.removed.length?' · −'+x.removed.map(e=>name(ING[e])).join(', '):''}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}${o.fee?`<div class="it"><span>${TX('Consegna','التوصيل','Delivery')}</span><span>${euro(o.fee)}</span></div>`:''}</div>
         ${o.items.some(x=>x.notes)?`<div class="note" style="margin-top:5px">${t('notesLabel')}: ${esc(o.items.filter(x=>x.notes).map(x=>x.notes).join(' · '))}</div>`:''}
         <div class="tot"><span>${o.method==='delivery'?t('delivery')+': '+esc(o.address):t('pickup')+' · '+SHOP_ADDR}</span><b class="price">${euro(o.total)}</b></div>
         <div class="row" style="margin-top:8px">${nextStatus(o)}</div>
@@ -806,6 +821,10 @@ function viewAdmin(){
   <div class="card" style="margin:12px 0">
     <div class="row spread" style="margin-bottom:6px"><b>${PM[state.lang]}</b><span class="note">${PH[state.lang]}</span></div>
     ${state.menu.map(p=>`<label class="prow"><span>${esc(p.name)}</span><input type="text" inputmode="decimal" value="${Number(p.price).toFixed(2).replace('.',',')}" onchange="setPrice(${p.id},this.value)"></label>`).join('')}
+  </div>
+  <div class="card" style="margin:12px 0">
+    <div class="row spread" style="margin-bottom:6px"><b>${TX('Costo consegna','قيمة التوصيل','Delivery fee')}</b><span class="note">€</span></div>
+    <label class="prow"><span>${TX('Per ogni ordine con consegna','لكل طلب توصيل','Per delivery order')}</span><input type="text" inputmode="decimal" value="${(Number(state.fee)||0).toFixed(2).replace('.',',')}" onchange="setFee(this.value)"></label>
   </div>`;
 
 }
@@ -822,6 +841,7 @@ function advance(id){const o=state.orders.find(x=>x.id===id);const flow=['new','
 function setStatus(id,s){const o=state.orders.find(x=>x.id===id);o.status=s;save();render()}
 function setDay(d){state.adminDay=d;render()}
 function setFilter(f){state.adminFilter=f;render()}
+function setFee(v){const n=Math.round(Number(String(v).replace(',','.'))*100)/100;if(!isFinite(n)||n<0||n>50)return;state.fee=n;save();render()}
 function setPrice(id,v){const p=state.menu.find(x=>x.id===id);if(!p)return;const n=Math.round(Number(String(v).replace(',','.'))*100)/100;if(!isFinite(n)||n<0)return;p.price=n;save();render()}
 function toggleSort(){state.adminSort=state.adminSort==='pickup'?'placed':'pickup';render()}
 
