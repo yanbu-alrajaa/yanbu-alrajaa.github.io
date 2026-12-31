@@ -321,7 +321,7 @@ const PRICES=read('prices',Object.fromEntries((read('menu',[])||[]).map(p=>[p.id
 let state={
  lang:read('lang','it'), look:read('look','classic'),
  menu:BASE_MENU.map(p=>({...p,price:PRICES[p.id]??p.price})), cart:read('cart',[]), orders:read('orders',[]),
- user:read('user',null), userKey:read('userKey',null), guest:read('guest',false), adminOk:read('adminOk',false), page:'home', editingUser:false, adminDay:null, adminFilter:'all', adminSort:'pickup',
+ user:read('user',null), userKey:read('userKey',null), guest:read('guest',false), adminOk:read('adminOk',false), pricesOk:false, page:'home', editingUser:false, adminDay:null, adminFilter:'all', adminSort:'pickup',
  checkout:{step:1, method:'pickup', address:'', slot:null}, editing:null, confirm:null, favs:read('favs',[]), fee:read('fee',1), q:'', filter:'all', resume:false, draft:{}
 };
 const t=k=>(L[state.lang]||L.it)[k]||k;
@@ -354,13 +354,14 @@ function chrome(){
  const po=document.getElementById('porders');if(po)po.textContent=t('myorders');
  const pa=document.getElementById('paccount');if(pa)pa.textContent=t('account');
  const pages=['menu','cart','orders','account','admin'];
- document.getElementById('nav').innerHTML=pages.map(p=>`<button class="${state.page===p?'on':''}" onclick="go('${p}')">${t(p)}${p==='cart'&&state.cart.reduce((a,x)=>a+x.qty,0)?' ('+state.cart.reduce((a,x)=>a+x.qty,0)+')':''}</button>`).join('');
+ const cur=state.page==='prices'?'admin':state.page;
+ document.getElementById('nav').innerHTML=pages.map(p=>`<button class="${cur===p?'on':''}" onclick="go('${p}')">${t(p)}${p==='cart'&&state.cart.reduce((a,x)=>a+x.qty,0)?' ('+state.cart.reduce((a,x)=>a+x.qty,0)+')':''}</button>`).join('');
  document.getElementById('cartcount').textContent=state.cart.reduce((a,x)=>a+x.qty,0);
  document.getElementById('foot').textContent='Giulia & Maya · '+t('demo');
 }
 function setLang(l){state.lang=l;save();render()}
 function setLook(l){state.look=l;save();render()}
-function go(p){if(p!=='account')state.resume=false;if(p==='admin'&&!state.adminOk){notify(TX('Accedi con l\u2019account del gestore','ادخل بحساب صاحب المحل','Sign in with the owner account'));state.page='login';window.scrollTo(0,0);render();return}state.page=p;window.scrollTo(0,0);render()}
+function go(p){if(state.page==='prices'&&p!=='prices')state.pricesOk=false;if(p!=='account')state.resume=false;if(p==='admin'&&!state.adminOk){notify(TX('Accedi con l\u2019account del gestore','ادخل بحساب صاحب المحل','Sign in with the owner account'));state.page='login';window.scrollTo(0,0);render();return}state.page=p;window.scrollTo(0,0);render()}
 function viewPin(){
  return `<h1>${state.lang==='ar'?'الإدارة':state.lang==='en'?'Management':'Gestione'}</h1>
  <div class="card center"><p class="muted">${state.lang==='ar'?'اكتب كود المحل':state.lang==='en'?'Enter the shop code':'Inserisci il codice del negozio'}</p>
@@ -415,6 +416,7 @@ function render(){
  else if(state.page==='account'){app.innerHTML=viewAccount();if(!state.user||state.editingUser)FIELDS.forEach(i=>{const e=document.getElementById(i);if(e&&state.draft[i])e.value=state.draft[i]})}
  else if(state.page==='confirm')app.innerHTML=viewConfirm();
  else if(state.page==='pin')app.innerHTML=viewPin();
+ else if(state.page==='prices')app.innerHTML=viewPrices();
  else if(state.page==='admin')app.innerHTML=viewAdmin();
  else app.innerHTML=viewMenu();
 }
@@ -673,7 +675,7 @@ function findAcct(id){
  DEMO.forEach(d=>{const cur=ACCTS[d.key];if(!cur){ACCTS[d.key]=d;changed=true}else if(!cur.uname){cur.uname=d.uname;changed=true}});
  if(changed)saveAccts();
 })();
-function enterAccount(key){
+function enterAccount(key){state.pricesOk=false;
  const a=ACCTS[key];
  state.user={name:a.name,email:a.email,phone:a.phone,address:a.address,uname:a.uname||''};
  state.userKey=key;state.guest=false;state.editingUser=false;state.draft={};
@@ -787,7 +789,7 @@ function saveEdit(){
  state.user=u;state.draft={};state.editingUser=false;save();state.page='account';render();
 }
 function skipRegister(){state.guest=true;save();state.page='home';render()}
-function logout(){state.user=null;state.userKey=null;state.guest=false;state.editingUser=false;state.draft={};save();state.page='login';window.scrollTo(0,0);render()}
+function logout(){state.pricesOk=false;state.adminOk=false;state.user=null;state.userKey=null;state.guest=false;state.editingUser=false;state.draft={};save();state.page='login';window.scrollTo(0,0);render()}
 
 const PM={it:"Prezzi",ar:"الأسعار",en:"Prices"};
 const PH={it:"Modifica i prezzi. I tipi di pizza restano quelli del menu.",ar:"عدّل الأسعار. أنواع البيتزا ثابتة زي المنيو.",en:"Edit the prices. The pizza types stay as in the menu."};
@@ -834,14 +836,67 @@ function viewAdmin(){
   </div>
   ${filtered.length?groupHtml:`<div class="empty">${t('noorders')}</div>`}
   <div class="card" style="margin:12px 0">
-    <div class="row spread" style="margin-bottom:6px"><b>${PM[state.lang]}</b><span class="note">${PH[state.lang]}</span></div>
-    ${state.menu.map(p=>`<label class="prow"><span>${esc(p.name)}</span><input type="text" inputmode="decimal" value="${Number(p.price).toFixed(2).replace('.',',')}" onchange="setPrice(${p.id},this.value)"></label>`).join('')}
+    <div class="row spread" style="margin-bottom:6px"><b>${PM[state.lang]}</b><span class="note">${PR_LOCKED[state.lang]}</span></div>
+    <p class="note" style="margin:0 0 10px">${PR_CARD[state.lang]}</p>
+    <button class="act" onclick="openPrices()">${SVG_LOCK} ${PR_BTN[state.lang]}</button>
   </div>
   <div class="card" style="margin:12px 0">
     <div class="row spread" style="margin-bottom:6px"><b>${TX('Costo consegna','قيمة التوصيل','Delivery fee')}</b><span class="note">€</span></div>
     <label class="prow"><span>${TX('Per ogni ordine con consegna','لكل طلب توصيل','Per delivery order')}</span><input type="text" inputmode="decimal" value="${(Number(state.fee)||0).toFixed(2).replace('.',',')}" onchange="setFee(this.value)"></label>
   </div>`;
 
+}
+const PR_LOCKED={it:"Bloccati",ar:"مقفولة",en:"Locked"};
+const PR_CARD={it:"La lista dei prezzi è chiusa dietro una password sua, diversa da quella dell'account.",ar:"قائمة الأسعار مقفولة بباسورد خاص بيها، غير باسورد الحساب.",en:"The price list sits behind its own password, separate from the account password."};
+const PR_BTN={it:"Apri la lista prezzi",ar:"افتح قائمة الأسعار",en:"Open the price list"};
+const PR_ASK={it:"Password dei prezzi",ar:"باسورد الأسعار",en:"Prices password"};
+const PR_OPEN={it:"Apri",ar:"افتح",en:"Open"};
+const PR_CHG={it:"Cambia la password dei prezzi",ar:"غيّر باسورد الأسعار",en:"Change the prices password"};
+const PR_CHGNOTE={it:"Almeno 6 caratteri",ar:"٦ حروف على الأقل",en:"At least 6 characters"};
+const PR_NEW={it:"Nuova password",ar:"باسورد جديد",en:"New password"};
+const PR_REP={it:"Ripeti la password",ar:"كرر الباسورد",en:"Repeat password"};
+const PR_CLOSE={it:"Chiudi e blocca",ar:"اقفل واخرج",en:"Close and lock"};
+const PR_WRONG={it:"Password sbagliata",ar:"الباسورد غلط",en:"Wrong password"};
+const PR_SHORT={it:"La password deve avere almeno 6 caratteri",ar:"الباسورد لازم ٦ حروف على الأقل",en:"The password needs at least 6 characters"};
+const PR_MISMATCH={it:"Le due password non coincidono",ar:"الباسوردين مش زي بعض",en:"The passwords do not match"};
+const PR_SAVED={it:"Password dei prezzi aggiornata",ar:"باسورد الأسعار اتغير",en:"Prices password updated"};
+function pricesRec(){return read('pricesPw',null)}
+function openPrices(){if(!state.adminOk){go('menu');return}state.pricesOk=false;state.page='prices';window.scrollTo(0,0);render()}
+function lockPrices(){state.pricesOk=false;state.page='admin';window.scrollTo(0,0);render()}
+function checkPrices(){const el=document.getElementById('pxin');if(!el)return;const v=String(el.value||'');const rec=pricesRec();
+ const ok=rec?hashPw(v,rec.salt)===rec.hash:v==='prezzi1234';
+ if(ok){if(!rec){const s=newSalt();write('pricesPw',{salt:s,hash:hashPw('prezzi1234',s)})}state.pricesOk=true;window.scrollTo(0,0);render()}
+ else{el.value='';el.style.borderColor='#c0392b';el.placeholder='\u2715';notify(PR_WRONG[state.lang])}}
+function setPricesPw(){const a=document.getElementById('px1'),b=document.getElementById('px2');if(!a||!b)return;
+ const p1=String(a.value||''),p2=String(b.value||'');
+ if(p1.length<6){notify(PR_SHORT[state.lang]);return}
+ if(p1!==p2){notify(PR_MISMATCH[state.lang]);return}
+ const s=newSalt();write('pricesPw',{salt:s,hash:hashPw(p1,s)});a.value='';b.value='';notify(PR_SAVED[state.lang])}
+function viewPrices(){
+ const h=`<h1 style="display:flex;align-items:center;gap:8px">${SVG_LOCK}<span>${PM[state.lang]}</span></h1>`;
+ if(!state.pricesOk){
+  return `${h}
+  <div class="card center">
+    <p class="muted">${PR_ASK[state.lang]}</p>
+    <input id="pxin" type="password" autocomplete="off" placeholder="${PR_ASK[state.lang]}" style="text-align:center;letter-spacing:.15em">
+    <div class="row spread" style="margin-top:14px"><button class="ghost" onclick="go('admin')">${t('back')}</button><button class="act" style="width:auto" onclick="checkPrices()">${SVG_LOCK}${PR_OPEN[state.lang]}</button></div>
+  </div>`;
+ }
+ return `${h}
+ <p class="note" style="margin:0 0 10px">${PH[state.lang]}</p>
+ <div class="card">
+   ${state.menu.map(p=>`<label class="prow"><span>${esc(p.name)}</span><input type="text" inputmode="decimal" value="${Number(p.price).toFixed(2).replace('.',',')}" onchange="setPrice(${p.id},this.value)"></label>`).join('')}
+ </div>
+ <div class="card" style="margin:12px 0">
+   <div class="row spread" style="margin-bottom:8px"><b>${PR_CHG[state.lang]}</b><span class="note">${PR_CHGNOTE[state.lang]}</span></div>
+   <input id="px1" type="password" autocomplete="new-password" placeholder="${PR_NEW[state.lang]}">
+   <input id="px2" type="password" autocomplete="new-password" placeholder="${PR_REP[state.lang]}" style="margin-top:8px">
+   <button class="act" style="margin-top:10px" onclick="setPricesPw()">${IC_CHECK}${t('save')}</button>
+ </div>
+ <div class="row spread" style="margin:12px 0 4px">
+   <button class="ghost" onclick="go('admin')">${t('back')}</button>
+   <button class="ghost" onclick="lockPrices()">${SVG_LOCK}${PR_CLOSE[state.lang]}</button>
+ </div>`;
 }
 function nextStatus(o){
  const flow=['new','prep','ready','done'];
