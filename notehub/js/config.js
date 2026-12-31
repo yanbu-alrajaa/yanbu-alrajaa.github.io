@@ -1,6 +1,6 @@
 // The build this device is running. Shown in the app so anyone can tell whether
 // a phone is still on an old cached copy.
-export const BUILD = 'v69';
+export const BUILD = 'v70';
 
 // Public key for phone notifications. The private half lives only in the
 // notify function's secrets.

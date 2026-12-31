@@ -308,6 +308,13 @@ export function emptyState(icon, title, text, action = '') {
   return `<div class="empty"><div class="ico">${glyph}</div><h3>${esc(title)}</h3>
     <p class="small">${esc(text)}</p>${action}</div>`;
 }
+export function scroller() { return document.querySelector('.app > .scroll'); }
+export function toTop() { const s = scroller(); if (s) s.scrollTop = 0; else window.scrollTo(0, 0); }
+export function toEnd(smooth) {
+  const s = scroller();
+  if (s) { if (smooth && s.scrollTo) s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); else s.scrollTop = s.scrollHeight; }
+  else window.scrollTo(0, document.body.scrollHeight);
+}
 export function bindNav(root = document) {
   els('[data-nav]', root).forEach(b => b.addEventListener('click', () => go(b.dataset.nav)));
 }

@@ -106,8 +106,9 @@ function repaintFromRemote() {
     if (a.isContentEditable && a.dataset.dirty === '1') return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   }
-  const y = window.scrollY;
-  render().then(() => window.scrollTo(0, y)).catch(() => {});
+  const box = U.scroller();
+  const y = box ? box.scrollTop : window.scrollY;
+  render().then(() => { const b = U.scroller(); if (b) b.scrollTop = y; else window.scrollTo(0, y); }).catch(() => {});
 }
 
 async function render() {
@@ -153,7 +154,7 @@ async function render() {
     }
   }
 
-  root.innerHTML = U.swapEmoji(out.html);
+  root.innerHTML = '<div class="scroll">' + U.swapEmoji(out.html) + '</div>';
   U.bindNav(root);
   U.els('[data-action="create"]', root).forEach(b => b.addEventListener('click', openCreateSheet));
   if (out.mount) out.mount(root);
@@ -163,7 +164,7 @@ async function render() {
   setTimeout(() => { if (document.documentElement.dir === 'ltr') L.translate(root); }, 700);
   U.updateBadge();
   U.paintSync(root);
-  window.scrollTo(0, 0);
+  U.toTop();
   // The project tabs scroll sideways on a phone; bring the open tab into view
   // so it never sits half off the edge.
   const onTab = root.querySelector('.tabs .tab.on');

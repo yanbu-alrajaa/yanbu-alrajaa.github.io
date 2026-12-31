@@ -162,10 +162,12 @@ export function repaintRoom(projectId) {
   if (!r || !p) return false;
   const list = r.querySelector('#room-list');
   if (!list || !document.body.contains(list)) return false;
-  const nearBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 160);
+  const box0 = U.scroller();
+  const nearBottom = box0 ? (box0.scrollTop + box0.clientHeight) >= (box0.scrollHeight - 160)
+    : (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 160);
   paint(r, p);
   bindMedia(r);
-  if (nearBottom) window.scrollTo(0, document.body.scrollHeight);
+  if (nearBottom) U.toEnd();
   return true;
 }
 
@@ -329,7 +331,7 @@ function paint(r, p) {
 
 function bindRoom(r, p) {
   // Opening the room lands on the newest message, the way a chat should.
-  requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+  requestAnimationFrame(() => U.toEnd());
   U.els('[data-wrap]', r).forEach(b => b.addEventListener('click', () => {
     const box = r.querySelector('#msg-text');
     if (!box) return;
@@ -418,7 +420,7 @@ function bindRoom(r, p) {
     paint(r, p);
     U.chime('send');
     window.dispatchEvent(new CustomEvent('nh:changed'));
-    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    U.toEnd(true);
   };
   U.el('#send', r).addEventListener('click', send);
   text.addEventListener('keydown', e => {
