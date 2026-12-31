@@ -235,7 +235,7 @@ export function sceneSVG(h = 176) {
  ${night ? '<g fill="#E2E8F0" opacity=".8"><circle cx="58" cy="26" r="1.6"/><circle cx="92" cy="46" r="1.2"/><circle cx="124" cy="20" r="1.4"/><circle cx="176" cy="44" r="1.1"/><circle cx="300" cy="24" r="1.5"/></g>' : ''}
  <path d="M0 ${h - 52}c34-26 60-6 92-20s52-22 88-6 66 6 96-6 60-6 90 4v${h}H0z" fill="url(#hill${id})" opacity=".85"/>
  <path d="M0 ${h - 32}c40-18 66 4 104-8s62-16 96-2 70 8 100-2 46 0 66 6v${h}H0z" fill="${night ? '#0F1E3D' : '#1E40AF'}" opacity=".92"/>
- <g fill="${night ? '#02040A' : '#0F2A5C'}" opacity=".38"><rect x="40" y="${h - 68}" width="10" height="26" rx="2"/><rect x="56" y="${h - 76}" width="8" height="34" rx="2"/><rect x="70" y="${h - 64}" width="12" height="22" rx="2"/><rect x="248" y="${h - 66}" width="9" height="24" rx="2"/><rect x="264" y="${h - 74}" width="11" height="32" rx="2"/><rect x="282" y="${h - 62}" width="8" height="20" rx="2"/></g>
+ <g fill="${night ? '#02040A' : '#0F2A5C'}" opacity=".30"><rect x="40" y="${h - 68}" width="10" height="26" rx="2"/><rect x="56" y="${h - 76}" width="8" height="34" rx="2"/><rect x="70" y="${h - 64}" width="12" height="22" rx="2"/><rect x="214" y="${h - 60}" width="9" height="22" rx="2"/><rect x="230" y="${h - 68}" width="11" height="30" rx="2"/><rect x="246" y="${h - 56}" width="8" height="18" rx="2"/></g>
 </svg>`;
 }
 

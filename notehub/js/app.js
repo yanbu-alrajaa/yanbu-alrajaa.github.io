@@ -491,7 +491,7 @@ function viewHome() {
     return `<button class="htile" style="background:${p.color}" data-nav="#/project/${p.id}">
       <span class="htile-ico">${U.ico(p.icon || 'doc', 22)}</span>
       <b class="htile-name">${U.esc(p.name)}</b>
-      <span class="htile-sub">${arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</span>
+      <span class="htile-sub">${st.notes ? arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات') : 'لا ملاحظات لسه'}</span>
     </button>`;
   };
   const row = (p) => {
@@ -535,7 +535,7 @@ function viewHome() {
   </div>
   <div class="page home-page">
     <button class="hsum" data-nav="#/projects">
-      <span class="hsum-t"><b>مشاريع</b><em>${arCount(notes.length, 'ملاحظة واحدة مفتوحة', 'ملاحظتان مفتوحتان', 'ملاحظات مفتوحة')}</em></span>
+      <span class="hsum-t"><b>مشاريع</b><em>${notes.length ? arCount(notes.length, 'ملاحظة واحدة مفتوحة', 'ملاحظتان مفتوحتان', 'ملاحظات مفتوحة') : 'مفيش ملاحظات مفتوحة'}</em></span>
       <span class="hsum-n">${new Intl.NumberFormat('ar-EG').format(projects.length)}</span>
       <span class="hsum-go">‹</span>
     </button>
@@ -613,7 +613,7 @@ function projectCard(p) {
         <div class="row between"><b class="ellipsis">${U.esc(p.name)}</b></div>
         <div class="small muted ellipsis">${U.esc(p.desc || '')}</div>
         <div class="pill-row" style="margin-top:6px">
-          <span class="chip">${arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</span>
+          <span class="chip">${st.notes ? arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات') : 'لا ملاحظات'}</span>
           <span class="chip">${arCount(st.members, 'عضو واحد', 'عضوان', 'أعضاء')}</span>
           <span class="chip">${st.last ? S.fmtWhen(st.last) : 'جديد'}</span>
         </div>
