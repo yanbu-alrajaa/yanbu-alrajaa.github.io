@@ -410,6 +410,13 @@ function viewLogin() {
 }
 
 // ---------- home ----------
+function arCount(n, one, two, many) {
+  const num = new Intl.NumberFormat('ar-EG').format(n);
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return num + ' ' + many;
+}
+
 function viewHome() {
   const me = S.currentUser();
   const projects = S.myProjects();
@@ -433,9 +440,8 @@ function viewHome() {
       </button>
     </div>
     <div class="greet">
-      <span class="wave">${U.ico('wave', 36)}</span>
-      <h1>مرحبًا <span class="gname">${U.esc(me.name.split(' ')[0])}</span></h1>
-      <p class="gsub">أهلاً بك في NoteHub</p>
+      <h1 class="ctx">${U.esc(me.name.split(' ')[0])} · ${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
+      <p class="gsub">${arCount(projects.length, 'مشروع واحد', 'مشروعان', 'مشاريع')} · ${arCount(recentNotes.length, 'ملاحظة حديثة', 'ملاحظتان حديثتان', 'ملاحظات حديثة')}</p>
     </div>
     <button class="searchbar2" data-nav="#/search">
       <span>البحث في المشاريع والملاحظات…</span>${U.ico('search', 19)}

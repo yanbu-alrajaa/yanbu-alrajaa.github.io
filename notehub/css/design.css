@@ -1,0 +1,90 @@
+/* Unslop pass, preview only. Criteria: heydamir/unslop (CC BY 4.0), RTL reference.
+   Identity kept: navy surface, orange accent, Cairo, RTL, phone-first.
+   What changes: quiet chrome, one accent, 4px rhythm, calm type, no gradients. */
+
+/* ---- colour: surfaces neutral, one accent, no hue gradients ---- */
+.hero2{background:var(--navy) !important;background-image:none !important;border-radius:0 0 20px 20px;
+  padding:16px 16px 20px !important}
+.avatar.ai{background:var(--navy-2) !important;background-image:none !important}
+.chip.ai{background:var(--navy-2) !important;background-image:none !important;border-color:transparent}
+.msg.ai .bubble{background:var(--card) !important;background-image:none !important;border:1px solid var(--line) !important}
+.pinned{background:var(--card) !important;background-image:none !important;border:1px solid var(--line) !important}
+.input:focus{box-shadow:none !important;border-color:var(--navy) !important;outline:2px solid rgba(22,35,63,.14);outline-offset:1px}
+.swatch.on,.avatar-pick button.on{box-shadow:0 0 0 2px var(--card) inset !important}
+.presence .plamp.on,.pdot.on{box-shadow:none !important}
+
+/* ---- type: Cairo kept, calm weights, Arabic line height ---- */
+h1,h2,h3,h4{font-weight:600 !important;letter-spacing:0 !important}
+body{font-size:16px;line-height:1.7}
+.small{font-size:13px;line-height:1.65}
+.tiny{font-size:13px;line-height:1.6}
+.greet{padding:16px 0 12px !important}
+.greet h1.ctx{font-size:19px;font-weight:600;line-height:1.35;margin:0}
+.greet .gsub{margin-top:4px;font-size:13px;opacity:.72;line-height:1.6}
+
+/* ---- spacing: one 4px rhythm ---- */
+.page{padding:16px 16px 24px !important}
+.card{padding:16px !important;border-radius:16px}
+.card + .card{margin-top:8px}
+.section-title{margin:24px 0 8px !important}
+.tile{padding:16px !important;gap:12px}
+.pgrid2{gap:12px !important}
+.searchbar2{padding:12px 14px !important;border-radius:14px;background:rgba(255,255,255,.10) !important;
+  border:1px solid rgba(255,255,255,.16) !important;color:#fff}
+.hrow{gap:8px !important;margin-bottom:8px}
+
+/* ---- room: one calm surface, hairlines, no glow ---- */
+.room-head{background:var(--navy) !important;background-image:none !important}
+.msg .bubble{border-radius:14px !important}
+.msg .meta,.msg .when{opacity:.7}
+.composer{background:var(--card) !important;border-top:1px solid var(--line) !important;box-shadow:none !important}
+.composer.inpage{border-radius:16px 16px 0 0 !important;box-shadow:none !important;border:1px solid var(--line) !important}
+.composer .send,.composer .mic{background:var(--navy) !important;border-radius:12px !important}
+.composer .send{background:var(--orange) !important}
+.nav{border-top:1px solid var(--line) !important;box-shadow:none !important}
+.btn,.btn.orange{border-radius:12px !important;font-weight:500}
+.chip{border-radius:10px !important}
+
+/* header on navy: text and icons in white, muted second line */
+.hero2 .iconbtn.navy,.hero2 .iconbtn{color:#fff !important}
+.hero2 .greet h1,.hero2 .greet h1.ctx{color:#fff !important}
+.hero2 .greet .gsub{color:rgba(255,255,255,.72) !important;opacity:1 !important}
+.hero2 .searchbar2 span{color:rgba(255,255,255,.78) !important}
+.hero2 .searchbar2 .ico-svg,.hero2 .searchbar2 svg{color:#fff;opacity:.85}
+
+/* ---- room: quiet message surfaces, hairline, one accent kept for send ---- */
+.msg .bubble{background:var(--card) !important;background-image:none !important;color:var(--text) !important;
+  border:1px solid var(--line) !important;border-radius:14px !important;box-shadow:none !important;padding:12px 14px !important}
+.msg .bubble .who,.msg .bubble b{color:var(--navy) !important}
+.msg.mine .bubble{border-color:#D8DEEA !important}
+.msg .type-chip,.msg .chip{background:var(--bg) !important;color:var(--muted) !important;border-color:var(--line) !important}
+.msg .when,.msg .meta{color:var(--muted) !important;font-size:13px !important}
+.votebar .vote{background:transparent !important;border:1px solid var(--line) !important;color:var(--muted) !important;box-shadow:none !important}
+.votebar .vote.on{background:var(--orange-soft) !important;color:#8A4B00 !important;border-color:#F3D6AE !important}
+.msg .react-row,.msg .acts{opacity:.75}
+.room .msg + .msg{margin-top:12px}
+
+/* ---- composer: one line of tools, the field and one clear action ---- */
+.composer .box{display:flex;flex-direction:column;gap:8px}
+.composer .tools{display:flex;gap:8px}
+.composer .tool{width:40px;height:40px;border-radius:12px;background:var(--bg);border:1px solid var(--line);
+  color:var(--navy);display:grid;place-items:center;font-size:15px;font-weight:500}
+.composer .tool:active{background:#EDF0F6}
+.composer .brow{display:flex;gap:8px;align-items:flex-end}
+.composer .brow textarea{flex:1 1 auto;min-height:48px;max-height:132px;border-radius:14px;border:1px solid var(--line);
+  background:var(--bg);padding:12px 14px;font-size:16px;line-height:1.6}
+.composer .send{width:auto;height:48px;padding:0 20px;border-radius:12px;background:var(--orange) !important;
+  color:#fff;font-size:15px;font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+
+/* ---- presence: a strip pinned under the room header, chips not lamps ---- */
+.presence{position:sticky;top:56px;z-index:19;height:auto;align-items:center;gap:8px;
+  background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;margin:0;overflow-x:auto}
+.presence .plabel{font-weight:500;color:var(--muted);font-size:13px;flex:none}
+.presence .pchip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--muted);flex:none;line-height:1.2}
+.presence .pchip b{font-weight:500;font-size:13px}
+.presence .pchip.on{color:var(--navy);border-color:#D8DEEA}
+.presence .pchip.mine{border-color:#1FA463;background:#F1FAF5;color:#1D6B49}
+.pdot2{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.pdot2.on{background:#1FA463}
+.pdot2.off{background:#C7CDD8}

@@ -20,13 +20,17 @@ const TYPES = [
 // room 24 pixels and never wraps; many members scroll sideways.
 function presenceInner(p) {
   const list = S.projectMembers(p.id);
-  const on = list.filter(u => S.isOnline(u)).length;
-  return `<span class="plabel">${U.ico('users', 12)} ${on}/${list.length}</span>` +
-    list.map(u => {
-      const live = S.isOnline(u);
-      // The lamp says whether they are here; the name colour says who they are.
-      return `<span class="pwho${live ? ' on' : ''}"><i class="plamp ${live ? 'on' : 'off'}"></i><b style="color:${u.isAI ? 'inherit' : S.userColor(u.id)}">${U.esc(u.name)}</b></span>`;
-    }).join('');
+  const me = S.currentUser();
+  const chip = u => {
+    const live = S.isOnline(u);
+    const mine = me && u.id === me.id;
+    return `<span class="pchip${live ? ' on' : ''}${mine ? ' mine' : ''}">` +
+      `<b>${U.esc(u.name)}${mine ? ' (أنت)' : ''}</b><i class="pdot2 ${live ? 'on' : 'off'}"></i></span>`;
+  };
+  // whoever is here first, then the rest, so the strip reads at a glance
+  const on = list.filter(u => S.isOnline(u));
+  const off = list.filter(u => !S.isOnline(u));
+  return `<span class="plabel">في الدردشة الآن</span>` + on.concat(off).map(chip).join('');
 }
 
 export function viewRoom(p) {
@@ -53,15 +57,16 @@ export function viewRoom(p) {
       <div id="reply-bar" hidden></div>
       <div id="rec-slot"></div>
       <div class="box">
-        <div class="brow">
-          <button class="more" id="composer-attach" aria-label="إرفاق ملف">${U.ico('doc', 16)}</button>
-          <button class="more" id="composer-more" aria-label="خيارات">+</button>
-          <button class="more" id="composer-fmt" aria-label="تنسيق">Aa</button>
-          <span class="grow"></span>
-          <button class="mic" id="mic" aria-label="تسجيل صوتي">🎙</button>
-          <button class="send" id="send" aria-label="إرسال">➤</button>
+        <div class="tools">
+          <button class="tool" id="mic" aria-label="تسجيل صوتي">${U.ico('mic', 20)}</button>
+          <button class="tool" id="composer-attach" aria-label="إرفاق ملف">${U.ico('doc', 20)}</button>
+          <button class="tool" id="composer-fmt" aria-label="تنسيق">Aa</button>
+          <button class="tool" id="composer-more" aria-label="خيارات">${U.ico('more', 20)}</button>
         </div>
-        <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
+        <div class="brow">
+          <textarea id="msg-text" rows="1" placeholder="اكتب رسالة…"></textarea>
+          <button class="send" id="send">إرسال</button>
+        </div>
       </div>
     </div>` : `<div class="composer inpage"><p class="small muted center">دورك مشاهد — تقدر تقرأ الغرفة فقط.</p></div>`}`,
     mount(r) { bindRoom(r, p); }
