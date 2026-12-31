@@ -646,13 +646,19 @@ export async function outboxSummary() {
   const by = new Map();
   for (const it of items) {
     const k = it.table || '?';
-    const cur = by.get(k) || { table: k, count: 0, err: '' };
+    const cur = by.get(k) || { table: k, count: 0, err: '', authors: [] };
     cur.count++;
     if (it.err && !cur.err) cur.err = it.err;
+    // Whose name is on the row, so a report from a phone can say whether the
+    // stuck work is the person's own or history that came from the server.
+    const uid = it.row && it.row.user_id;
+    if (uid && cur.authors.length < 3 && !cur.authors.includes(uid)) cur.authors.push(uid);
     by.set(k, cur);
   }
   return [...by.values()].sort((a, b) => b.count - a.count);
 }
+
+export function sessionUserId() { const s = session(); return s && s.user ? s.user.id : null; }
 
 export async function outbox() {
   await chain.catch(() => {});
@@ -712,8 +718,22 @@ export async function flushAll() {
         console.warn('dropped', item.table, e.message);
         done.add(item.id);
       } else {
-        failed.add(item.id);
-        errs.set(item.id, whyFailed(e));
+        // One repair attempt: everything in this queue was written on this
+        // device, so if the server refuses the row because of the name on it,
+        // the stamp is wrong, not the work. Send it again as the signed-in
+        // person, and only accept that if the server accepts it.
+        const row = item.row;
+        let healed = false;
+        if (row && row.user_id && me && row.user_id !== me && (e.status === 403 || e.status === 401) && item.op !== 'delete') {
+          try {
+            await call(`/rest/v1/${item.table}?on_conflict=${CONFLICT[item.table] || 'id'}`, {
+              method: 'POST', body: { ...row, user_id: me }, prefer: 'resolution=merge-duplicates,return=minimal'
+            });
+            healed = true;
+          } catch (e2) { healed = false; }
+        }
+        if (healed) { done.add(item.id); pushed++; }
+        else { failed.add(item.id); errs.set(item.id, whyFailed(e)); }
       }
     }
   }

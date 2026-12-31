@@ -204,7 +204,14 @@ async function render() {
     }
   }
 
+  // The "still uploading" strip lives inside the app box, and the line below
+  // replaces everything inside it. That took the strip off the screen for a
+  // frame and then put it back, so the page under it moved down and up on every
+  // screen change: the dip Peter sees when he opens a project and comes back.
+  // Carry the same node across the swap instead, so its height never changes.
+  const strip = root.querySelector('#syncbar');
   root.innerHTML = '<div class="scroll">' + U.swapEmoji(out.html) + '</div>';
+  if (strip) root.insertBefore(strip, root.firstChild);
   U.bindNav(root);
   U.els('[data-action="create"]', root).forEach(b => b.addEventListener('click', openCreateSheet));
   if (out.mount) out.mount(root);

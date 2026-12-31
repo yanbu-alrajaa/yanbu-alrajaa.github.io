@@ -1238,6 +1238,7 @@ export async function markNotificationsSeen() { await setSetting('lastSeenNotifi
 // The app can look perfectly signed in and still be unable to reach the server:
 // the local account and the cloud session are two different things. This is how
 // the screen asks whether the cloud half is alive.
+export function sessionUserId() { try { return C.sessionUserId(); } catch (e) { return null; } }
 export function cloudSignedIn() { try { return C.signedIn(); } catch (e) { return false; } }
 export async function cloudRefresh() { try { return !!(await C.refresh()); } catch (e) { return false; } }
 

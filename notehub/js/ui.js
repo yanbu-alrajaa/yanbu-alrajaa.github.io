@@ -190,7 +190,7 @@ export async function paintSync(root) {
         <button class="btn ghost" id="sync-copy" style="margin-top:10px">انسخ التفاصيل</button>`);
       const copy = document.getElementById('sync-copy');
       if (copy) copy.addEventListener('click', async () => {
-        const text = JSON.stringify({ pending: rows, at: new Date().toISOString(), build: (window.__nhBuild || '') });
+        const text = JSON.stringify({ pending: rows, me: S.sessionUserId ? S.sessionUserId() : null, at: new Date().toISOString(), build: (window.__nhBuild || '') });
         try { await navigator.clipboard.writeText(text); copy.textContent = 'اتنسخت'; }
         catch (err) { copy.textContent = 'مش قادر ينسخ'; }
       });
