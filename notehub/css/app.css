@@ -27,7 +27,7 @@ body{font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;font-size:15px;l
    bottom bar over a scrolling document detach and float on iOS; with the
    document still, they stay where they belong. */
 .app > .scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px)}
+  overscroll-behavior:contain;padding-bottom:calc(var(--nav-h) + var(--sab, env(safe-area-inset-bottom)) + 10px)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:var(--orange);text-decoration:none}
@@ -51,7 +51,7 @@ p{margin:0}
 .menu-item .ico .ico-svg{width:19px;height:19px}
 
 /* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--sat, env(safe-area-inset-top)) + 10px) 16px 8px;
   display:flex;align-items:center;gap:12px;min-height:var(--top-h)}
 .top.solid{background:var(--navy);color:#fff}
 .top.solid .iconbtn{color:#fff}
@@ -117,7 +117,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 /* ---------- login ---------- */
 /* login and setup: light, like the approved design */
-.auth{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 28px) 22px 28px;gap:18px;
+.auth{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--sat, env(safe-area-inset-top)) + 28px) 22px 28px;gap:18px;
   background:linear-gradient(180deg,#F7FAFF 0%,#EAF2FC 100%);color:var(--text)}
 .auth .logo{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:4px}
 .auth h1{font-size:24px;text-align:center;color:#16233F}
@@ -132,7 +132,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 /* ---------- home ---------- */
 .hero{background:linear-gradient(135deg,#16233F,#22355C 60%,#2C4A7C);color:#fff;border-radius:0 0 26px 26px;
-  padding:calc(env(safe-area-inset-top) + 14px) 18px 20px;margin:0 0 4px}
+  padding:calc(var(--sat, env(safe-area-inset-top)) + 14px) 18px 20px;margin:0 0 4px}
 .hero .row{gap:12px}
 .hero .hello{font-size:13px;color:#B9C2D6}
 .hero h1{font-size:20px}
@@ -145,7 +145,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .list{display:flex;flex-direction:column;gap:10px}
 
 /* ---------- project page ---------- */
-.proj-head{background:var(--navy);color:#fff;margin:0;padding:calc(env(safe-area-inset-top) + 8px) 16px 16px;border-radius:0 0 22px 22px}
+.proj-head{background:var(--navy);color:#fff;margin:0;padding:calc(var(--sat, env(safe-area-inset-top)) + 8px) 16px 16px;border-radius:0 0 22px 22px}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 4px;margin:0}
 .tabs::-webkit-scrollbar{display:none}
 .tab{padding:9px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;background:transparent;border:1px solid transparent}
@@ -170,7 +170,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   border:1px solid var(--line);font-size:14px;color:var(--muted);display:grid;place-items:center;z-index:3;box-shadow:var(--shadow);opacity:.45}
 .para:focus-within .pmenu,.para.sel .pmenu{opacity:1;border-color:var(--orange);color:var(--orange)}
 .para .pmeta{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);margin-top:2px;min-height:14px}
-.editor-bar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:0;margin:0 auto;
+.editor-bar{position:fixed;bottom:calc(10px + var(--sab, env(safe-area-inset-bottom)));inset-inline:0;margin:0 auto;
   max-width:540px;display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--card);
   border-radius:16px;box-shadow:var(--shadow-lg);z-index:15;border:1px solid var(--line);
   overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -202,7 +202,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .pinned{background:linear-gradient(135deg,#FFF7EC,#FFFFFF);border:1px solid #F3DFC4;border-radius:16px;padding:13px;margin-bottom:6px}
 [data-theme="dark"] .pinned{background:#1B2A49;border-color:#2C3F66}
 .composer{position:fixed;bottom:0;inset-inline:0;margin:0 auto;max-width:540px;background:var(--card);
-  border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:16}
+  border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--sab, env(safe-area-inset-bottom)));z-index:16}
 .composer .types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .composer .types::-webkit-scrollbar{display:none}
 /* The buttons keep their own row and the message field takes the full width
@@ -223,8 +223,8 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block}
 
 /* ---------- bottom nav ---------- */
-.nav{position:fixed;bottom:0;inset-inline:0;margin:0 auto;max-width:540px;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);display:grid;
+.nav{position:fixed;bottom:0;inset-inline:0;margin:0 auto;max-width:540px;height:calc(var(--nav-h) + var(--sab, env(safe-area-inset-bottom)));
+  padding-bottom:var(--sab, env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);display:grid;
   grid-template-columns:repeat(5,1fr);align-items:center;z-index:30}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--muted);height:100%;justify-content:center;position:relative;white-space:nowrap}
 .nav button.on{color:#2563EB}
@@ -235,7 +235,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 /* ---------- sheet / modal ---------- */
 .sheet-back{position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
-.sheet{background:var(--card);width:100%;max-width:540px;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));
+.sheet{background:var(--card);width:100%;max-width:540px;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + var(--sab, env(safe-area-inset-bottom)));
   box-shadow:var(--shadow-lg);max-height:88dvh;overflow:auto;animation:up .18s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translateY(16px)}to{transform:translateY(0)}}
@@ -272,7 +272,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .kv .k{color:var(--muted)}
 
 /* composer sits above the bottom nav when it lives inside a page */
-.composer.inpage{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(22,35,63,.10)}
+.composer.inpage{bottom:calc(var(--nav-h) + var(--sab, env(safe-area-inset-bottom)));border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(22,35,63,.10)}
 .page.has-composer{padding-bottom:190px}
 
 /* presence in the room: green = app open in the last minute */
@@ -296,7 +296,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 /* Sits just above the composer, never on top of it: he must still be able to
    write a message while the session is being fixed. */
-.authlost{position:fixed;left:0;right:0;top:calc(60px + env(safe-area-inset-top));bottom:auto;z-index:60;display:flex;gap:10px;align-items:center;
+.authlost{position:fixed;left:0;right:0;top:calc(60px + var(--sat, env(safe-area-inset-top)));bottom:auto;z-index:60;display:flex;gap:10px;align-items:center;
   margin:0 10px;border-radius:12px;padding:12px 14px;background:#B4453F;color:#fff;font-size:14px;line-height:1.45;
   box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .authlost span{flex:1}
@@ -329,7 +329,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .splash-dots i:nth-child(3){animation-delay:.3s}
 @keyframes sp{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1)}}
 /* welcome / onboarding */
-.welcome{padding:calc(env(safe-area-inset-top) + 28px) 22px calc(24px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.welcome{padding:calc(var(--sat, env(safe-area-inset-top)) + 28px) 22px calc(24px + var(--sab, env(safe-area-inset-bottom)));min-height:100dvh;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .wslide{display:none}
 .wslide.on{display:block;animation:fade .3s}
 .wico{font-size:64px;margin-bottom:14px}

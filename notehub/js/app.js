@@ -45,14 +45,39 @@ export function applyTheme() {
 // iOS reports a layout viewport that can be shorter than the glass; the visual
 // viewport is the screen the person is actually looking at. The shell is sized
 // from it, so the tab bar ends at the real bottom edge.
+// Some iOS standalone installs report env(safe-area-inset-*) as 0 while the
+// webview is still inset from the glass: the header then paints under the clock
+// and the tab bar stops above the bottom edge. Measure what env() actually
+// resolves to, and when it says nothing, fall back to the status-bar height and
+// to the gap between the screen and the viewport.
+function fitInsets() {
+  let sat = 0, sab = 0;
+  try {
+    const probe = document.createElement('div');
+    probe.setAttribute('style', 'position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)');
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    sat = parseFloat(cs.paddingTop) || 0;
+    sab = parseFloat(cs.paddingBottom) || 0;
+    probe.remove();
+  } catch (e) {}
+  const standalone = navigator.standalone === true;
+  if (standalone && !sat) sat = 47;
+  if (standalone && !sab) sab = Math.max(0, Math.min(60, Math.round((window.screen ? screen.height : 0) - window.innerHeight)));
+  const root = document.documentElement.style;
+  root.setProperty('--sat', sat + 'px');
+  root.setProperty('--sab', sab + 'px');
+}
+
 function fitShell() {
   const vv = window.visualViewport;
   const h = Math.round((vv && vv.height) || window.innerHeight || 0);
   if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
 }
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fitShell);
-window.addEventListener('resize', fitShell);
+window.addEventListener('resize', () => { fitInsets(); fitShell(); });
 window.addEventListener('orientationchange', () => setTimeout(fitShell, 120));
+fitInsets();
 fitShell();
 
 // ---------- router ----------
