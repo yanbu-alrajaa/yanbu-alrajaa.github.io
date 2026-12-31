@@ -842,7 +842,10 @@ export async function toggleVote(projectId, messageId, on) {
 }
 
 export function roomMessages(projectId) {
-  return state.messages.filter(m => m.projectId === projectId).sort((a, b) => a.at - b.at);
+  // Same-millisecond messages (a batch, or two people posting together) would
+  // otherwise land in whatever order the server returned them.
+  return state.messages.filter(m => m.projectId === projectId)
+    .sort((a, b) => (a.at - b.at) || String(a.id).localeCompare(String(b.id)));
 }
 export function reactionsFor(messageId) {
   return (state.reactions || []).filter(r => r.messageId === messageId);
