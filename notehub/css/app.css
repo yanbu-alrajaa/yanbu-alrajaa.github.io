@@ -597,6 +597,7 @@ mark{background:#FFF0B3;color:inherit;border-radius:3px;padding:0 1px}
 .syncbar.wait{background:#FFF3E2;color:#8A4B00;border-bottom:1px solid #F7D9AE}
 .syncbar.ok{background:#E9F7EE;color:#14683A;border-bottom:1px solid #C6EBD3}
 .syncbar.auth{background:#FDECEC;color:#8A1C1C;border-bottom:1px solid #F3C9C9}
+.syncbar .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .syncbar .sync-retry{background:#F2870E;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;font-family:inherit}
 .syncbar .sync-retry:disabled{opacity:.6}
 

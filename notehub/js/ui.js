@@ -121,6 +121,12 @@ const PENDING_NAMES = {
 };
 let syncWasPending = false;
 let syncFlashUntil = 0;
+// The queue is rewritten while a flush is in the air, so a read can catch it
+// empty for a moment. That made the strip vanish and come back, which moves the
+// whole screen down and up: the "shake" between tabs. Two zero reads in a row
+// are needed before the strip goes away.
+let zeroReads = 0;
+let lastCount = 0;
 
 export async function paintSync(root) {
   const host = root || document.getElementById('app');
@@ -128,6 +134,9 @@ export async function paintSync(root) {
   const online = navigator.onLine;
   let pending = 0;
   try { pending = (await S.pendingWrites()); } catch (e) { pending = 0; }
+  if (pending > 0) { zeroReads = 0; lastCount = pending; }
+  else if (lastCount > 0 && zeroReads < 1) { zeroReads++; pending = lastCount; }
+  else { zeroReads = 0; lastCount = 0; }
   // Two paints can overlap (the queue is read asynchronously), and a second bar
   // is worse than none: look again once the count is in.
   let bar = host.querySelector('#syncbar');
