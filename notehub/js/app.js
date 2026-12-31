@@ -812,9 +812,10 @@ function viewProject(id, tab, folderId) {
   const st = S.projectStats(p);
   const members = (p.memberIds || []).map(S.user).filter(Boolean);
   const tabs = [['notes', 'الملاحظات'], ['tasks', 'المهام'], ['report', 'تقرير اليوم'], ['files', 'الملفات'], ['trash', 'المحذوفات'], ['room', 'النقاش'], ['activity', 'النشاط'], ['members', 'الأعضاء'], ['settings', 'الإعدادات']];
-  const cover = projPhoto(p) || S.coverSrc(p);
+  // The cover picture that used to sit above the coloured header is gone: Peter
+  // asked for it to be taken off. The stored cover value stays on the project, so
+  // the picture still shows on cards and lists and nothing had to be deleted.
   const head = `<div class="proj-head banner bn-${S.bannerOf(p)}" style="background-color:${p.color}">
-    ${cover ? `<img class="proj-cover" src="${cover}" alt="">` : ''}
     <div class="row" style="gap:8px">
       <button class="iconbtn" style="color:#fff" data-nav="#/projects" aria-label="رجوع">‹</button>
       <div class="grow"></div>
