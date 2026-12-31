@@ -294,6 +294,7 @@ export function viewSettings() {
         document.documentElement.dataset.theme =
           b.dataset.theme === 'dark' || (b.dataset.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         U.els('[data-theme]', r).forEach(x => x.classList.toggle('navy', x.dataset.theme === b.dataset.theme));
+        if (window.__nhRender) window.__nhRender();
       }));
       U.els('[data-lang]', r).forEach(b => b.addEventListener('click', () => {
         L.setLang(b.dataset.lang);

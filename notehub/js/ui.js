@@ -178,11 +178,46 @@ export function avatar(u, cls = '') {
 export function projectDot(p, cls = '') {
   return `<span class="proj-dot ${cls}" style="background:${p.color}">${ico(p.icon || 'doc', 19)}</span>`;
 }
+
+// ---------- the look switch (moon in light, sun in dark) ----------
+export function themeNow() { return document.documentElement.dataset.theme === 'dark'; }
+const MOON = '<path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>';
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.2v2.3M12 19.5v2.3M2.2 12h2.3M19.5 12h2.3M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>';
+export function themeBtn() {
+  const dark = themeNow();
+  return `<button class="togbtn" type="button" data-theme-toggle aria-label="${dark ? 'الوضع الفاتح' : 'الوضع الداكن'}">`
+    + `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" `
+    + `stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dark ? SUN : MOON}</svg></button>`;
+}
+
+// The illustrated sky behind the home header and a project's cover: warm sun in
+// the light theme, moon and stars in the dark one.
+export function sceneSVG(h = 176) {
+  const night = themeNow();
+  const id = (night ? 'n' : 'd') + h;
+  return `<svg viewBox="0 0 366 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? '#0B1224' : '#3B82F6'}"/><stop offset="1" stop-color="${night ? '#1E3A8A' : '#1D4ED8'}"/></linearGradient>
+  <linearGradient id="hill${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? '#1E3A8A' : '#60A5FA'}"/><stop offset="1" stop-color="${night ? '#172554' : '#2563EB'}"/></linearGradient>
+  <linearGradient id="top${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${night ? '#05070F' : '#0B2A66'}" stop-opacity=".6"/><stop offset="1" stop-color="${night ? '#05070F' : '#0B2A66'}" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo${id}"><stop offset="0" stop-color="${night ? '#CBD5E1' : '#FDBA74'}" stop-opacity=".4"/><stop offset="1" stop-color="${night ? '#CBD5E1' : '#FDBA74'}" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="366" height="${h}" fill="url(#sky${id})"/>
+ <rect width="366" height="92" fill="url(#top${id})"/>
+ <circle cx="232" cy="28" r="${night ? 12 : 14}" fill="${night ? '#E2E8F0' : '#FDBA74'}" opacity=".95"/>
+ <circle cx="232" cy="28" r="34" fill="url(#halo${id})"/>
+ ${night ? '<g fill="#E2E8F0" opacity=".8"><circle cx="58" cy="26" r="1.6"/><circle cx="92" cy="46" r="1.2"/><circle cx="124" cy="20" r="1.4"/><circle cx="176" cy="44" r="1.1"/><circle cx="300" cy="24" r="1.5"/></g>' : ''}
+ <path d="M0 ${h - 52}c34-26 60-6 92-20s52-22 88-6 66 6 96-6 60-6 90 4v${h}H0z" fill="url(#hill${id})" opacity=".85"/>
+ <path d="M0 ${h - 32}c40-18 66 4 104-8s62-16 96-2 70 8 100-2 46 0 66 6v${h}H0z" fill="${night ? '#0F1E3D' : '#1E40AF'}" opacity=".92"/>
+ <g fill="${night ? '#02040A' : '#0F2A5C'}" opacity=".38"><rect x="40" y="${h - 68}" width="10" height="26" rx="2"/><rect x="56" y="${h - 76}" width="8" height="34" rx="2"/><rect x="70" y="${h - 64}" width="12" height="22" rx="2"/><rect x="248" y="${h - 66}" width="9" height="24" rx="2"/><rect x="264" y="${h - 74}" width="11" height="32" rx="2"/><rect x="282" y="${h - 62}" width="8" height="20" rx="2"/></g>
+</svg>`;
+}
+
 export function topBar(title, { back = '', right = '', sub = '', solid = false } = {}) {
   return `<header class="top ${solid ? 'solid' : ''}">
     ${back ? `<button class="iconbtn" data-nav="${back}" aria-label="رجوع">‹</button>` : ''}
     <div class="grow"><h1 class="ellipsis">${esc(title)}</h1>${sub ? `<div class="small muted">${esc(sub)}</div>` : ''}</div>
-    ${right}
+    ${right}${themeBtn()}
   </header>`;
 }
 export function navHTML(active) {

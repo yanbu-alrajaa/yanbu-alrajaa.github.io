@@ -16,6 +16,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/app.css">
   <link rel="stylesheet" href="./css/design.css">
+  <link rel="stylesheet" href="./css/theme.css">
+  <script>
+  // Paint in the right theme before the app boots, so a dark phone never shows
+  // a white flash. The app takes over the moment it starts.
+  (function () {
+    try {
+      var t = localStorage.getItem('nh.theme') || 'auto';
+      var dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', dark ? '#080B14' : '#FFF3E6');
+    } catch (e) {}
+  })();
+  </script>
 </head>
 <body>
 <div id="app" class="app" aria-live="polite"></div>

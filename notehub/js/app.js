@@ -39,7 +39,7 @@ export function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0E1626' : '#16233F');
+  if (meta) meta.setAttribute('content', dark ? '#080B14' : '#FFF3E6');
 }
 
 // ---------- router ----------
@@ -112,6 +112,7 @@ function repaintFromRemote() {
 }
 
 async function render() {
+  applyTheme();
   const { seg, q } = parse();
   const route = seg[0] || 'home';
   let out = { html: '' };
@@ -178,6 +179,16 @@ async function render() {
 }
 
 window.__nhRender = render;
+// The switch: one tap pins the theme on this device; until then the phone's own
+// setting decides. The screen is redrawn so the sky and the icon follow.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-theme-toggle]');
+  if (!b) return;
+  S.setTheme(themeNowDark() ? 'light' : 'dark');
+  applyTheme();
+  render();
+});
+function themeNowDark() { return document.documentElement.dataset.theme === 'dark'; }
 U.watchSync();
 window.__nhTaskSheet = openTaskSheet;
 window.addEventListener('hashchange', render);
@@ -272,7 +283,9 @@ function logoMark(cls = 'mark') {
   return `<img class="${cls}" src="./icons/mark.svg" alt="NoteHub" width="76" height="64">`;
 }
 function logoLockup(cls = 'lockup') {
-  return `<img class="${cls}" src="./icons/logo.svg" alt="NoteHub" width="220" height="226">`;
+  // The wordmark is navy, so the dark theme needs the light copy of it.
+  const dark = document.documentElement.dataset.theme === 'dark';
+  return `<img class="${cls}" src="./icons/${dark ? 'logo-dark' : 'logo'}.svg" alt="NoteHub" width="220" height="226">`;
 }
 
 function viewSetup() {
@@ -417,54 +430,146 @@ function arCount(n, one, two, many) {
   return num + ' ' + many;
 }
 
+// ---------- home ----------
+// The approved screen: greeting over the sky, a floating projects card, the
+// filter chips, two project tiles, the next projects as rows, the activity
+// feed and the room card. Everything below reads the real store.
+let homeFilter = 'all';
+
+function homeFeed(projects) {
+  const ids = new Set(projects.map(p => p.id));
+  const rows = [];
+  for (const n of S.state.notes) {
+    if (n.deletedAt || !ids.has(n.projectId)) continue;
+    const edited = (n.updatedAt || 0) - (n.createdAt || 0) > 4000;
+    rows.push({ kind: 'notes', userId: n.createdBy, text: edited ? 'عدّل ملاحظة' : 'أضاف ملاحظة', title: n.title, at: n.updatedAt || n.createdAt });
+  }
+  for (const t of (S.state.tasks || [])) {
+    if (!ids.has(t.projectId)) continue;
+    rows.push({ kind: 'tasks', userId: t.createdBy || t.assigneeId, text: 'أضاف مهمة', title: t.title, at: t.createdAt || 0 });
+  }
+  for (const m of (S.state.meetings || [])) {
+    if (!ids.has(m.projectId)) continue;
+    rows.push({ kind: 'meetings', userId: m.createdBy, text: 'جدول اجتماع', title: m.title, at: m.at || m.createdAt || 0 });
+  }
+  for (const m of S.state.messages) {
+    if (!ids.has(m.projectId)) continue;
+    const p = projects.find(x => x.id === m.projectId);
+    rows.push({ kind: 'room', userId: m.userId, text: 'كتب في الغرفة', title: (p ? p.name + ' · ' : '') + String(m.text || '').slice(0, 26), at: m.at });
+  }
+  return rows.filter(r => r.at).sort((a, b) => b.at - a.at);
+}
+
 function viewHome() {
   const me = S.currentUser();
   const projects = S.myProjects();
-  const recentNotes = S.state.notes
-    .filter(n => !n.deletedAt && projects.some(p => p.id === n.projectId))
-    .sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
-  const activity = S.state.activity
-    .filter(a => a.projectId && projects.some(p => p.id === a.projectId)).slice(0, 5);
+  const notes = S.state.notes.filter(n => !n.deletedAt && projects.some(p => p.id === n.projectId));
+  const feed = homeFeed(projects);
+  const shown = homeFilter === 'all' ? feed : feed.filter(r => r.kind === homeFilter);
   const unread = S.unreadCount();
-  const changes = S.changesSinceVisit();
+
+  // the two projects touched most recently get a tile, the next ones a row
+  const ranked = projects.slice().sort((a, b) => {
+    const sa = S.projectStats(a).last, sb = S.projectStats(b).last;
+    return (sb || 0) - (sa || 0);
+  });
+  const tiles = ranked.slice(0, 2);
+  const rows = ranked.slice(2, 3);
+
+  // the room card follows the newest message in any project the user is in
+  let room = null;
+  for (const p of projects) {
+    const ms = S.roomMessages(p.id);
+    const last = ms[ms.length - 1];
+    if (last && (!room || last.at > room.last.at)) room = { p, last, count: ms.length };
+  }
+
+  const chips = [['all', 'الكل'], ['notes', 'ملاحظات'], ['tasks', 'مهام'], ['meetings', 'اجتماعات']];
+
+  const tile = (p) => {
+    const st = S.projectStats(p);
+    return `<button class="htile" style="background:${p.color}" data-nav="#/project/${p.id}">
+      <span class="htile-ico">${U.ico(p.icon || 'doc', 22)}</span>
+      <b class="htile-name">${U.esc(p.name)}</b>
+      <span class="htile-sub">${arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</span>
+    </button>`;
+  };
+  const row = (p) => {
+    const st = S.projectStats(p);
+    return `<button class="hrow-p card" data-nav="#/project/${p.id}">
+      <span class="hrow-ico" style="background:${p.color}1F;color:${p.color}">${U.ico(p.icon || 'doc', 20)}</span>
+      <span class="grow">
+        <b class="hrow-name">${U.esc(p.name)}</b>
+        <span class="hrow-sub">${st.notes ? arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات') : 'لا ملاحظات لسه'}</span>
+      </span>
+      <span class="hrow-go">‹</span>
+    </button>`;
+  };
+  const feedRow = (a) => {
+    const u = S.user(a.userId);
+    const initial = u ? (u.name || '؟').trim().charAt(0) : '؟';
+    const hue = u && u.avatar === 'woman' ? 'blue' : (u && u.avatar === 'man' ? 'orange' : 'navy');
+    return `<div class="hfeed-row">
+      <span class="hfeed-av ${hue}">${U.esc(initial)}</span>
+      <span class="grow">
+        <span class="hfeed-t"><b>${U.esc(u ? u.name : '')}</b> ${U.esc(a.text)}</span>
+        <span class="hfeed-s">${U.esc(a.title)} · ${S.fmtWhen(a.at)}</span>
+      </span>
+    </div>`;
+  };
 
   const body = `
-  <div class="hero2">
+  <div class="hero2 home-hero">
+    <div class="h-scene">${U.sceneSVG(190)}</div>
     <div class="hrow">
-      <button class="avatar-btn" data-nav="#/me">${U.avatar(me, 'md')}</button>
-      <button class="iconbtn navy" id="home-more">${U.ico('more', 21)}</button>
-      <span class="grow"></span>
-      <button class="iconbtn navy" data-nav="#/search">${U.ico('search', 21)}</button>
-      <button class="iconbtn navy" data-nav="#/notifications" style="position:relative">${U.bellIcon}
+      <button class="iconbtn navy" data-nav="#/notifications" style="position:relative" aria-label="الإشعارات">${U.bellIcon}
         ${unread ? `<span class="badge red" style="position:absolute;top:-3px;inset-inline-end:-3px">${unread}</span>` : ''}
       </button>
+      <span class="grow"></span>
+      ${U.themeBtn()}
     </div>
-    <div class="greet">
-      <h1 class="ctx">${U.esc(me.name.split(' ')[0])} · ${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
-      <p class="gsub">${arCount(projects.length, 'مشروع واحد', 'مشروعان', 'مشاريع')} · ${arCount(recentNotes.length, 'ملاحظة حديثة', 'ملاحظتان حديثتان', 'ملاحظات حديثة')}</p>
+    <div class="greet greet2">
+      <p class="gsub">${greeting()}</p>
+      <h1>${U.esc(me.name.split(' ')[0])}</h1>
     </div>
-    <button class="searchbar2" data-nav="#/search">
-      <span>البحث في المشاريع والملاحظات…</span>${U.ico('search', 19)}
-    </button>
   </div>
-  <div class="page">
+  <div class="page home-page">
+    <button class="hsum" data-nav="#/projects">
+      <span class="hsum-t"><b>مشاريع</b><em>${arCount(notes.length, 'ملاحظة واحدة مفتوحة', 'ملاحظتان مفتوحتان', 'ملاحظات مفتوحة')}</em></span>
+      <span class="hsum-n">${new Intl.NumberFormat('ar-EG').format(projects.length)}</span>
+      <span class="hsum-go">‹</span>
+    </button>
 
-    <div class="section-title"><h2>مشاريعي</h2><a href="#/projects" class="seeall">عرض الكل</a></div>
-    ${projects.length ? `<div class="pgrid2">${projects.map(projectCard).join('')}</div>`
-      : U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`)}
+    <div class="hchips">${chips.map(([k, label]) => `<button class="chip ${homeFilter === k ? 'on' : ''}" data-hfilter="${k}">${label}</button>`).join('')}</div>
 
-    ${activity.length ? `<div class="section-title"><h2>آخر النشاطات</h2></div>
-      <div class="card">${activity.map(activityRow).join('')}</div>` : ''}
+    ${tiles.length ? `<div class="htiles">${tiles.map(tile).join('')}</div>` : ''}
+    ${rows.length ? `<div class="hrowlist">${rows.map(row).join('')}</div>` : ''}
+    ${!projects.length ? U.emptyState('▦', 'لا مشروع بعد', 'أنشئ أول مشروع وابدأ بملاحظة.', `<button class="btn orange" data-nav="#/new-project" style="margin-top:14px">مشروع جديد</button>`) : ''}
+
+    <div class="card hact">
+      <div class="hact-head"><b>آخر النشاط</b><button class="seeall" id="hact-all">الكل</button></div>
+      ${shown.length ? shown.slice(0, 2).map(feedRow).join('') : '<p class="small muted" style="padding:8px 2px">مفيش نشاط في القسم ده لسه.</p>'}
+    </div>
+
+    ${room ? `<button class="hroom card" data-nav="#/project/${room.p.id}?tab=room">
+      <span class="hroom-ico">${U.ico('chat', 20)}</span>
+      <span class="grow"><b class="hroom-t">غرفة ${U.esc(room.p.name)}</b>
+        <span class="hroom-s">${U.esc(S.userName(room.last.userId))}: ${U.esc(String(room.last.text || '').slice(0, 46))}</span></span>
+      <span class="hroom-mic">${U.ico('mic', 19)}</span>
+    </button>` : ''}
   </div>`;
   return {
     html: page(body, 'home'),
     mount(r) {
-      const more = U.el('#home-more', r);
-      if (more) more.addEventListener('click', () => U.openSheet(`<h2>NoteHub</h2>
-        <button class="menu-item" data-nav="#/new-project"><span class="ico">${U.ico('plus', 18)}</span> مشروع جديد</button>
-        <button class="menu-item" data-nav="#/meeting/new"><span class="ico">${U.ico('calendar', 18)}</span> اجتماع جديد</button>
-        <button class="menu-item" data-nav="#/search"><span class="ico">${U.ico('search', 18)}</span> بحث</button>
-        <button class="menu-item" data-nav="#/settings"><span class="ico">${U.ico('gear', 18)}</span> الإعدادات</button>`));
+      U.els('[data-hfilter]', r).forEach(b => b.addEventListener('click', () => {
+        homeFilter = b.dataset.hfilter;
+        if (window.__nhRender) window.__nhRender();
+      }));
+      const all = U.el('#hact-all', r);
+      if (all) all.addEventListener('click', () => {
+        U.openSheet(`<h2>آخر النشاط</h2>
+          <div style="max-height:60vh;overflow:auto">${(homeFilter === 'all' ? feed : shown).slice(0, 30).map(feedRow).join('') || '<p class="small muted">مفيش نشاط لسه.</p>'}</div>`);
+      });
     }
   };
 }
@@ -508,8 +613,8 @@ function projectCard(p) {
         <div class="row between"><b class="ellipsis">${U.esc(p.name)}</b></div>
         <div class="small muted ellipsis">${U.esc(p.desc || '')}</div>
         <div class="pill-row" style="margin-top:6px">
-          <span class="chip">${st.notes} ملاحظة</span>
-          <span class="chip">${st.members} عضو</span>
+          <span class="chip">${arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</span>
+          <span class="chip">${arCount(st.members, 'عضو واحد', 'عضوان', 'أعضاء')}</span>
           <span class="chip">${st.last ? S.fmtWhen(st.last) : 'جديد'}</span>
         </div>
       </div>
@@ -527,7 +632,7 @@ function coloredProjectCard(p) {
       <span class="hc-name">${U.esc(p.name)}</span>
     </span>
     <span class="hc-foot" style="background:${p.color}1A">
-      <span class="hc-count">${st.notes} ملاحظة</span>
+      <span class="hc-count">${arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</span>
       <span class="hc-avs">${faces.map(u => U.avatar(u, 'xs')).join('')}<span class="hc-plus">${U.ico('plus', 12)}</span></span>
     </span>
   </button>`;
@@ -666,6 +771,7 @@ function viewProject(id, tab, folderId) {
       ${S.can('writeNote') ? `<button class="chip" id="proj-new-note" style="background:#fff;color:${p.color};border:0;font-weight:700">${U.ico('note', 14)} ملاحظة جديدة</button>` : ''}
       <button class="chip" id="proj-new-meeting" style="background:rgba(255,255,255,.22);color:#fff;border:0">${U.ico('calendar', 14)} اجتماع جديد</button>
       <button class="iconbtn" style="color:#fff" data-nav="#/project/${p.id}?tab=settings" aria-label="إعدادات">⋯</button>
+      ${U.themeBtn()}
     </div>
     <div class="row" style="gap:12px">
       <span class="proj-dot" style="background:rgba(255,255,255,.22)">${U.ico(p.icon || 'doc', 19)}</span>
@@ -676,11 +782,11 @@ function viewProject(id, tab, folderId) {
     </div>
     <div class="row" style="margin-top:12px;gap:8px">
       <div class="stack">${members.slice(0, 4).map(u => U.avatar(u, 'sm')).join('')}</div>
-      <span class="small" style="opacity:.9">${st.members} أعضاء · المسؤول ${U.esc(S.userName(p.ownerId))}</span>
+      <span class="small" style="opacity:.9">${arCount(st.members, 'عضو واحد', 'عضوان', 'أعضاء')} · المسؤول ${U.esc(S.userName(p.ownerId))}</span>
     </div>
     <div class="row" style="margin-top:10px;gap:12px;flex-wrap:wrap">
-      <span class="small"><b>${st.notes}</b> ملاحظة</span>
-      <span class="small"><b>${S.roomMessages(p.id).length}</b> رسالة في الغرفة</span>
+      <span class="small"><b>${arCount(st.notes, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</b></span>
+      <span class="small"><b>${arCount(S.roomMessages(p.id).length, 'رسالة واحدة', 'رسالتان', 'رسائل')}</b> في الغرفة</span>
       <span class="small" style="opacity:.9">آخر تعديل ${st.last ? S.fmtWhen(st.last) : '—'}</span>
     </div>
   </div>
@@ -692,9 +798,10 @@ function viewProject(id, tab, folderId) {
     <button class="iconbtn" style="color:#fff" data-nav="#/project/${p.id}" aria-label="رجوع">‹</button>
     <div class="grow" style="min-width:0">
       <div class="rh-name ellipsis">${U.esc(p.name)}</div>
-      <div class="rh-sub">${U.esc(st.members)} أعضاء · ${S.roomMessages(p.id).length} رسالة</div>
+      <div class="rh-sub">${arCount(st.members, 'عضو واحد', 'عضوان', 'أعضاء')} · ${arCount(S.roomMessages(p.id).length, 'رسالة واحدة', 'رسالتان', 'رسائل')}</div>
     </div>
     <button class="iconbtn" style="color:#fff" id="room-menu" aria-label="خيارات">${U.ico('more', 20)}</button>
+    ${U.themeBtn()}
   </div>`;
 
   let body = '', mount = null;
@@ -769,7 +876,7 @@ function viewProjectNotes(p, folderId = null) {
     return `<button class="tile" data-folder="${f.id}">
       <span class="proj-dot" style="background:${p.color}">${U.ico('folder', 18)}</span>
       <div class="grow"><b class="ellipsis">${U.esc(f.name)}</b>
-      <div class="tiny muted">${count} ملاحظة</div></div>
+      <div class="tiny muted">${arCount(count, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات')}</div></div>
       <span class="chev">›</span></button>`;
   }).join('')}</div>` : '';
   return `${folderId ? '' : summaryCard(p)}

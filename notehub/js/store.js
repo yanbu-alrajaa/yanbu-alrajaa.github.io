@@ -128,7 +128,7 @@ export async function persistUser(u) {
   return u;
 }
 
-export function theme() { return localStorage.getItem(THEME_KEY) || 'light'; }
+export function theme() { return localStorage.getItem(THEME_KEY) || 'auto'; }
 export function setTheme(v) { localStorage.setItem(THEME_KEY, v); }
 export function lang() { return localStorage.getItem(LANG_KEY) || 'ar'; }
 export function setLang(v) { localStorage.setItem(LANG_KEY, v); }

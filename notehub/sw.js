@@ -1,6 +1,6 @@
-const CACHE = 'notehub-v75';
+const CACHE = 'notehub-v77';
 const SHELL = [
-  './', './index.html', './css/app.css', './manifest.webmanifest',
+  './', './index.html', './css/app.css', './css/design.css', './css/theme.css', './manifest.webmanifest',
   './reset.html',
   './js/app.js', './js/store.js', './js/db.js', './js/diff.js', './js/ui.js', './js/note.js', './js/room.js', './js/misc.js', './js/meeting.js', './js/cloud.js', './js/push.js', './js/i18n.js', './js/lock.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png', './icons/mark.svg', './icons/logo.svg', './icons/welcome-1.svg', './icons/welcome-2.svg', './icons/welcome-3.svg'
