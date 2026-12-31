@@ -133,6 +133,10 @@ export async function paintSync(root) {
   let bar = host.querySelector('#syncbar');
   let kind = '', text = '', action = '';
   if (!online) { kind = 'off'; text = 'مفيش نت — اللي بتكتبه محفوظ على الجهاز وهيطير لما النت يرجع'; }
+  // The account on the phone and the session on the server are two different
+  // things. If the session is gone the queue can never move, so say it plainly
+  // and give one tap to the sign-in screen instead of a spinner that never ends.
+  else if (pending > 0 && !S.cloudSignedIn()) { kind = 'auth'; text = 'الجلسة خلصت — سجّل الدخول تاني والتغييرات هتطلع لوحدها'; action = 'login'; }
   else if (pending > 0) { kind = 'wait'; text = pending === 1 ? 'تغيير واحد لسه بيطلع…' : pending + ' تغييرات لسه بتطلع…'; action = 'retry'; syncWasPending = true; }
   else if (syncWasPending || Date.now() < syncFlashUntil) {
     // One short confirmation after a real wait, then the strip gets out of the way.
@@ -147,7 +151,9 @@ export async function paintSync(root) {
     host.querySelectorAll('#syncbar').forEach((b, i) => { if (i > 0) b.remove(); });
   }
   bar.className = 'syncbar ' + kind;
-  bar.innerHTML = '<span class="grow">' + text + '</span>' + (action === 'retry' ? '<button class="sync-retry">جرّب دلوقتي</button>' : '');
+  bar.innerHTML = '<span class="grow">' + text + '</span>'
+    + (action === 'retry' ? '<button class="sync-retry">جرّب دلوقتي</button>' : '')
+    + (action === 'login' ? '<button class="sync-retry" data-sync-login="1">تسجيل الدخول</button>' : '');
   if (kind === 'ok') setTimeout(() => paintSync(host), Math.max(500, syncFlashUntil - Date.now() + 100));
   // The number alone tells nobody why it does not move. One tap says which
   // tables are still waiting and the exact answer the server gave each one.
@@ -160,6 +166,7 @@ export async function paintSync(root) {
       host.addEventListener('click', async (e) => {
       const barEl = e.target.closest && e.target.closest('#syncbar');
       if (!barEl) return;
+      if (barEl.classList.contains('auth')) return;
       if (e.target.closest && e.target.closest('.sync-retry')) return;
       let rows = [];
       try { rows = await S.pendingBreakdown(); } catch (err) { rows = []; }
@@ -170,10 +177,19 @@ export async function paintSync(root) {
         <div class="col" style="gap:8px">${rows.length ? rows.map(r => `<div class="card" style="padding:10px 12px;border-radius:14px">
             <div class="row between"><b>${esc(name(r.table))}</b><span class="chip">${r.count}</span></div>
             ${r.err ? `<div class="tiny" style="margin-top:6px;color:#8A4B00">${esc(r.err)}</div>` : ''}
-          </div>`).join('') : '<p class="small muted">مفيش حاجة مستنية.</p>'}</div>`);
+          </div>`).join('') : '<p class="small muted">مفيش حاجة مستنية.</p>'}</div>
+        <button class="btn ghost" id="sync-copy" style="margin-top:10px">انسخ التفاصيل</button>`);
+      const copy = document.getElementById('sync-copy');
+      if (copy) copy.addEventListener('click', async () => {
+        const text = JSON.stringify({ pending: rows, at: new Date().toISOString(), build: (window.__nhBuild || '') });
+        try { await navigator.clipboard.writeText(text); copy.textContent = 'اتنسخت'; }
+        catch (err) { copy.textContent = 'مش قادر ينسخ'; }
+      });
       });
     }
   }
+  const loginBtn = bar.querySelector('[data-sync-login]');
+  if (loginBtn) loginBtn.addEventListener('click', (e) => { e.stopPropagation(); go('#/login'); });
   const btn = bar.querySelector('.sync-retry');
   if (btn) btn.addEventListener('click', async (e) => {
     e.stopPropagation();

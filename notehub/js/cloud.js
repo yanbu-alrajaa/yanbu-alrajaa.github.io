@@ -124,10 +124,22 @@ export async function refresh() {
       saveSession(data);
       return data;
     } catch (e) {
-      // Only a real "this refresh token is no good" answer ends the session.
-      // A dropped connection or a 5xx must never sign the person out.
+      // Only a real "this refresh token is no good" answer ends the session, and
+      // only after a second try: Supabase rotates the token on every refresh, so
+      // two refreshes racing (a reload during a refresh, a second tab) make the
+      // loser look exactly like an expired login.
       const dead = e.status === 400 || e.status === 401;
-      if (dead) { saveSession(null); authLost('expired'); }
+      if (dead) {
+        await new Promise(r => setTimeout(r, 800));
+        try {
+          const again = await call('/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST', body: { refresh_token: s.refresh_token }, retry: false
+          });
+          saveSession(again);
+          return again;
+        } catch (e2) { /* really dead */ }
+        saveSession(null); authLost('expired');
+      }
       return null;
     } finally {
       refreshInFlight = null;
@@ -635,7 +647,15 @@ export async function outbox() {
 export async function flush() { return flushAll(); }
 
 export async function flushAll() {
-  if (!signedIn() || !navigator.onLine) return { pushed: 0, pending: (await readOutbox()).length };
+  if (!navigator.onLine) return { pushed: 0, pending: (await readOutbox()).length };
+  // A dead cloud session used to end here: the queue sat still for ever while
+  // the app looked signed in, because the account on the device and the session
+  // on the server are two different things. Try once to renew it, and if that
+  // fails say so instead of going quiet.
+  if (!signedIn()) {
+    const renewed = await refresh();
+    if (!renewed) return { pushed: 0, pending: (await readOutbox()).length, authLost: true };
+  }
   await chain.catch(() => {});
   const items = await readOutbox();
   const done = new Set();

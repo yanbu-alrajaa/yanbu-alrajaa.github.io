@@ -1235,6 +1235,12 @@ export function unreadCount() { return notifications().filter(n => n.unread).len
 export async function markNotificationsSeen() { await setSetting('lastSeenNotifications', Date.now()); }
 // Opening a project is being present in it: what happened before that moment is
 // not news any more, and what comes after it is.
+// The app can look perfectly signed in and still be unable to reach the server:
+// the local account and the cloud session are two different things. This is how
+// the screen asks whether the cloud half is alive.
+export function cloudSignedIn() { try { return C.signedIn(); } catch (e) { return false; } }
+export async function cloudRefresh() { try { return !!(await C.refresh()); } catch (e) { return false; } }
+
 export async function markProjectSeen(projectId) {
   if (!projectId) return;
   const map = { ...(state.settings.seenProjects || {}) };

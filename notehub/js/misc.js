@@ -5,6 +5,10 @@ import * as U from './ui.js';
 import * as C from './cloud.js';
 import * as P from './push.js';
 import { VAPID_PUBLIC, BUILD } from './config.js';
+
+// The build number travels with anything copied out of the app, so a report
+// from a phone says which version produced it.
+try { window.__nhBuild = BUILD; } catch (e) {}
 import * as L from './i18n.js';
 
 // app.js owns the renderer; this module asks it to repaint.
