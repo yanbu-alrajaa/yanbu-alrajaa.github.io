@@ -152,6 +152,17 @@ html[dir="rtl"] .times,html[dir="rtl"] .it{direction:rtl}
 .pcard{position:relative}
 .popoff{display:flex;align-items:baseline;gap:6px;justify-content:center;flex-wrap:wrap}
 .popoff .offnow{font-size:14px}
+.ratebox{margin-top:9px;padding:10px 11px;border:1px dashed var(--line);border-radius:12px;background:var(--card)}
+.ratebox .q{font-weight:800;font-size:12.5px;margin-bottom:6px}
+.stars{display:flex;gap:6px;margin:2px 0 8px}
+.stars button{background:none;border:0;font-size:26px;line-height:1;padding:0 2px;cursor:pointer;color:var(--muted)}
+.stars button.on{color:#e2a106}
+.stars button:disabled{cursor:default}
+.rated{margin-top:9px;padding:9px 11px;border-radius:12px;background:var(--chip);font-size:12.5px}
+.rated .st{color:#e2a106;font-size:15px;letter-spacing:1px}
+.rev{padding:9px 0;border-bottom:1px solid #0001;font-size:13px}
+.rev:last-child{border-bottom:0}
+.rev .st{color:#e2a106;letter-spacing:1px}
 .secH{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-weight:800;font-size:14.5px}
 .secH .note{font-weight:400}
 .divider{height:1px;background:var(--line);margin:14px 0}
@@ -250,7 +261,7 @@ footer{padding-bottom:112px}.bar{bottom:96px}
 <dialog id="modal"><div class="dlg" id="dlgbody"></div></dialog>
 <script>
 /* ---------- build marker: bumped on every publish, used by the self-update check ---------- */
-const BUILD='gm-2026-12-31-h';
+const BUILD='gm-2026-12-31-i';
 (function(){
  try{
   const seen=localStorage.getItem('gm_build_seen');
@@ -739,6 +750,13 @@ function viewOrders(){
     <div class="times"><span>${t('placedAt')} <b>${hhmm(o.ts)}</b></span><span class="pick">${o.method==='delivery'?t('deliveryAt'):t('pickupAt')} <b>${o.slot}</b>${o.day?' · '+esc(dayLabel(o.day)):''}</span></div>
     <div class="items">${o.items.map(x=>`<div class="it"><span><span class="q">${x.qty}×</span>${esc(x.name)} · ${name(SIZES[x.size])}</span><span>${euro(x.price*x.qty)}</span></div>`).join('')}</div>
     <div class="tot"><span class="muted">${o.method==='delivery'?t('delivery')+(o.fee?' <bdi dir="ltr">+'+euro(o.fee)+'</bdi>':''):t('pickup')} · <bdi dir="ltr">${esc(o.address)}</bdi></span><b>${euro(o.total)}</b></div>
+    ${o.rating?`<div class="rated"><span class="st">${STARS(o.rating.stars)}</span> <b>${o.rating.stars}/5</b>${o.rating.notes?`<div class="note" style="margin-top:4px">${esc(o.rating.notes)}</div>`:''}</div>`
+     :o.status==='done'?`<div class="ratebox">
+        <div class="q">${TX('Com\'è andata? Valuta questo ordine','كانت إيه؟ قيّم الطلب ده','How was it? Rate this order')}</div>
+        <div class="stars">${[1,2,3,4,5].map(n=>`<button class="${((state.rateDraft||{})[o.id]||0)>=n?'on':''}" onclick="setStars('${o.id}',${n})" aria-label="${n}">★</button>`).join('')}</div>
+        <input id="rate_${o.id}" placeholder="${TX('Scrivi qualcosa (facoltativo)','اكتب حاجة (اختياري)','Say something (optional)')}">
+        <button class="act small" style="margin-top:8px" onclick="saveRating('${o.id}')">${TX('Invia la valutazione','ابعت التقييم','Send rating')}</button>
+      </div>`:''}
     <button class="act small" style="margin-top:8px" onclick="reorder('${o.id}')">${AGAIN[state.lang]}</button>
   </div>`).join('');
 }
@@ -952,6 +970,7 @@ function viewAdmin(){
      </div>`).join('')}
    </div>`;
  }).join('');
+ const rated=state.orders.filter(o=>o.rating&&o.rating.stars).sort((a,b)=>(b.rating.ts||'')>(a.rating.ts||'')?1:-1);
  const count=s=>dayOrders.filter(o=>o.status===s).length;
  const revenue=dayOrders.reduce((a,o)=>a+o.total,0);
  return `<div class="row spread"><h1 style="margin:0">${t('admin')}</h1>${lock}</div><p class="muted">${t('demo')}</p>
@@ -971,6 +990,14 @@ function viewAdmin(){
     <span class="note" style="margin-inline-start:auto">${t('sort')}: <b onclick="toggleSort()" style="cursor:pointer;color:var(--accent)">${state.adminSort==='pickup'?t('byPickup'):t('byPlaced')} ▾</b></span>
   </div>
   ${filtered.length?groupHtml:`<div class="empty">${t('noorders')}<br><span class="note">${TX('Scegli un altro giorno qui sopra.','اختار يوم تاني من فوق.','Pick another day above.')}</span></div>`}
+  <div class="card" style="margin:12px 0">
+    <div class="row spread" style="margin-bottom:8px"><b>${TX('Messaggi e valutazioni','الرسائل والتقييمات','Messages and ratings')}</b><span class="note">${rated.length}</span></div>
+    ${rated.length?rated.map(o=>`<div class="rev">
+      <div class="row spread"><b>${esc(o.customer.name)}</b><span class="st">${STARS(o.rating.stars)}</span></div>
+      <div class="note">#${o.id} · ${esc(dayLabel(o.day))} · ${o.slot} · ${o.method==='delivery'?t('delivery'):t('pickup')} · ${euro(o.total)}</div>
+      ${o.rating.notes?`<div style="margin-top:5px">${esc(o.rating.notes)}</div>`:`<div class="note" style="margin-top:5px">${TX('Nessun commento','مفيش تعليق','No comment')}</div>`}
+    </div>`).join(''):`<p class="note" style="margin:0">${TX('Nessuna valutazione ancora. Il cliente può votare un ordine dopo che lo hai segnato Consegnato.','لسه مفيش تقييمات. الزبون يقدر يقيّم الطلب بعد ما تحطه «تم التسليم».','No ratings yet. The customer can rate an order once you mark it Delivered.')}</p>`}
+  </div>
   <div class="card" style="margin:12px 0">
     <div class="row spread" style="margin-bottom:6px"><b>${PM[state.lang]}</b><span class="note">${PR_LOCKED[state.lang]}</span></div>
     <p class="note" style="margin:0 0 10px">${PR_CARD[state.lang]}</p>
@@ -1103,6 +1130,15 @@ function nextStatus(o){
 }
 function advance(id){const o=state.orders.find(x=>x.id===id);const flow=['new','prep','ready','done'];o.status=flow[Math.min(flow.indexOf(o.status)+1,3)];save();render()}
 function setStatus(id,s){const o=state.orders.find(x=>x.id===id);o.status=s;save();render()}
+function setStars(id,n){state.rateDraft=state.rateDraft||{};state.rateDraft[id]=n;render()}
+function saveRating(id){
+ const o=state.orders.find(x=>x.id===id);if(!o)return;
+ const n=(state.rateDraft||{})[id]||0;
+ if(!n){notify(TX('Scegli da 1 a 5 stelle','اختار من ١ لـ٥ نجوم','Pick 1 to 5 stars'));return}
+ const el=document.getElementById('rate_'+id);
+ o.rating={stars:n,notes:(el?el.value:'').trim(),ts:new Date().toISOString()};
+ save();render();notify(TX('Grazie!','شكراً!','Thank you!'))}
+const STARS=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
 function setDay(d){state.adminDay=d;render()}
 function setFilter(f){state.adminFilter=f;render()}
 function setOfferMode(id,mode){
