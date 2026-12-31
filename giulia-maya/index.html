@@ -133,7 +133,7 @@ dialog::backdrop{background:#0008}
 .it .q{color:var(--accent);font-weight:900;margin-inline-end:6px}
 .tot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px}
 .tot b{font-size:14px}
-.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px}
+.bar{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--bg);padding:10px 0;display:flex;gap:8px}
 .bar .act,.bar .ghost{flex:1;text-align:center}
 .empty{text-align:center;color:var(--muted);padding:24px 0}
 .ok{width:56px;height:56px;border-radius:50%;background:var(--chip);color:var(--ok);font-size:26px;display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
@@ -265,7 +265,7 @@ footer{padding-bottom:112px}.bar{bottom:96px}
 <dialog id="modal"><div class="dlg" id="dlgbody"></div></dialog>
 <script>
 /* ---------- build marker: bumped on every publish, used by the self-update check ---------- */
-const BUILD='gm-2026-12-31-r';
+const BUILD='gm-2026-12-31-t';
 (function(){
  try{
   const seen=localStorage.getItem('gm_build_seen');
@@ -461,7 +461,7 @@ function chrome(){
 }
 function setLang(l){state.lang=l;save();render()}
 function setLook(l){state.look=l;save();render()}
-function go(p,push){if(state.page==='prices'&&p!=='prices')state.pricesOk=false;if(p!=='account')state.resume=false;if(p==='admin'&&!state.adminOk){notify(TX('Accedi con l\u2019account del gestore','ادخل بحساب صاحب المحل','Sign in with the owner account'));state.page='login';window.scrollTo(0,0);render();return}var pn=document.getElementById('panel');if(pn)pn.hidden=true;state.page=p;window.scrollTo(0,0);render();if(push!==false&&location.protocol!=='file:'){try{history.pushState({gm:p},'','#'+p)}catch(e){}}}
+function go(p,push){if(state.page==='prices'&&p!=='prices')state.pricesOk=false;if(p!=='account')state.resume=false;if(p==='admin'&&!state.adminOk){notify(TX('Accedi con l\u2019account del gestore','ادخل بحساب صاحب المحل','Sign in with the owner account'));state.page='login';window.scrollTo(0,0);render();return}var pn=document.getElementById('panel');if(pn)pn.hidden=true;var same=(state.page===p);state.page=p;window.scrollTo(0,0);render();if(push!==false&&!same&&location.protocol!=='file:'){try{history.pushState({gm:p},'','#'+p)}catch(e){}}}
 /* ---------- live pizza preview ---------- */
 const PHOTO_CREDITS={"6": {"author": "Peachyeung316", "lic": "CC BY-SA 4.0", "licurl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:A_Lava_Cheese_Pizza_from_Pizza_Express_Tuen_Mun.jpg"}, "10": {"author": "Ryan Snyder", "lic": "CC BY 2.0", "licurl": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:Luzzo%27s_Quattro_Stagioni_(5953605883).jpg"}, "26": {"author": "ウィ貴公子", "lic": "CC BY-SA 4.0", "licurl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:202405211953_IMG_8165.jpg"}, "27": {"author": "Ruthven", "lic": "CC0", "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en", "page": "https://commons.wikimedia.org/wiki/File:Pizza_marinara_(Napoli).jpg"}, "46": {"author": "Arnaud 25", "lic": "CC0", "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en", "page": "https://commons.wikimedia.org/wiki/File:Pizza_quatre_saisons_01.jpg"}, "57": {"author": "Marco Tripisciano", "lic": "CC BY-SA 3.0", "licurl": "http://creativecommons.org/licenses/by-sa/3.0/", "page": "https://commons.wikimedia.org/wiki/File:Birra_e_pizza.jpg"}};
 const PHOTO={};
